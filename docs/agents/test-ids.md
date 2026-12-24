@@ -263,7 +263,8 @@ path red, and `S64` pins the free-play Termo allow-list (below).
 
 - **`T-WEB-S374`** (`free-play-graph.test.ts`) — the value graph of every
   free-play file reaches no I/O module (beyond the storage port in
-  `packages/play/src/settings/settings.ts`, ADR-0102, ADR-0167) and nothing in `packages/db/src` or
+  `packages/play/src/settings/settings.ts` and
+  `packages/play/src/free-play/minesweeper-store.ts`, ADR-0102, ADR-0150, ADR-0167) and nothing in `packages/db/src` or
   `packages/games/src/termo-answers` (since #333; it reaches the free pool and
   none of the daily Termo modules); `termo-screen`'s graph lists exactly the five I/O
   modules, which pins the token list to the tree.

@@ -51,8 +51,8 @@ const PLAYED = [
   ...Array<string>(6).fill("0000000000"),
 ].join("");
 
-const record = (entries: string, closing: string) =>
-  `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,${closing},"game":"minesweeper","entries":[${[...entries].join(",")}]`;
+const record = (closing: string, tail = "") =>
+  `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,${closing},"game":"minesweeper","entries":[${[...PLAYED].join(",")}]${tail}}`;
 
 const memory = memoryStore();
 
@@ -88,7 +88,7 @@ describe("a Campo Minado day on a platform with no DOM", () => {
     expect([...memory.entries]).toEqual([
       [
         "miolos:play:minesweeper:2026-12-24",
-        `${record(PLAYED, '"concluded":false,"pendingSync":false,"syncOutcome":"pending"')}}`,
+        record('"concluded":false,"pendingSync":false,"syncOutcome":"pending"'),
       ],
     ]);
     expect(restored().game).toEqual(board.game);
@@ -110,7 +110,10 @@ describe("a Campo Minado day on a platform with no DOM", () => {
     expect([...memory.entries]).toEqual([
       [
         "miolos:play:minesweeper:2026-12-24",
-        `${record(PLAYED, '"concluded":true,"pendingSync":true,"syncOutcome":"pending"')},"hit":3}`,
+        record(
+          '"concluded":true,"pendingSync":true,"syncOutcome":"pending"',
+          ',"hit":3',
+        ),
       ],
     ]);
     expect(restored().game).toEqual(lost.game);

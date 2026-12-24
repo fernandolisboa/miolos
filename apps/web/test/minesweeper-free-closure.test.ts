@@ -35,7 +35,7 @@ describe("the best times, the size form and their copy reach the free-play route
     expect(daily.has("packages/play/src/free-play/catalog.ts")).toBe(false);
   });
 
-  it("the conclusion route maps the record without the move code (ADR-0138)", () => {
+  it("the conclusion route maps the record without the move code", () => {
     const conclusion = closureOf(
       "apps/web/app/campo-minado/concluido/page.tsx",
     );
