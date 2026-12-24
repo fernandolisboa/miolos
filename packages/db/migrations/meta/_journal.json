@@ -148,6 +148,13 @@
       "when": 1798151703345,
       "tag": "0020_deploy_proof",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798152101412,
+      "tag": "0021_deploy_proof_fails",
+      "breakpoints": true
     }
   ]
 }
