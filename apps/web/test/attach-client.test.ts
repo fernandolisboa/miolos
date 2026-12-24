@@ -140,6 +140,8 @@ describe("attach-client (T-WEB-S361)", () => {
     expect(await confirmAttach(TOKEN)).toBe("conflict");
     stubFetch(() => jsonResponse(409, { error: "sign-in-attached" }));
     expect(await confirmAttach(TOKEN)).toBe("sign-in-attached");
+    stubFetch(() => jsonResponse(409, { error: "other-browser" }));
+    expect(await confirmAttach(TOKEN)).toBe("other-browser");
 
     stubFetch(() => jsonResponse(500, { error: "boom" }));
     expect(await confirmAttach(TOKEN)).toBeUndefined();

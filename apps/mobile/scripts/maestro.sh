@@ -79,10 +79,12 @@ inside_bars() {
 # <size> <claro|escuro>
 look() {
   theme "$2"
-  attempt "aparencia-$1-$2" aparencia -e "SIZE=$1" -e "TEMA=$2"
+  for flow in aparencia sudoku-aparencia rainhas-aparencia; do
+    attempt "$flow-$1-$2" "$flow" -e "SIZE=$1" -e "TEMA=$2"
+  done
 }
 
-for flow in galeria motor atualizar reiniciar; do
+for flow in galeria motor atualizar reiniciar sudoku rainhas; do
   attempt "$flow" "$flow"
 done
 
@@ -94,12 +96,12 @@ if [ "$platform" = android ]; then
     look "${size%x*}" claro
     look "${size%x*}" escuro
   done
-  expected=47
+  expected=98
 else
   # The iPhone 17 simulator, at its own size.
   look 402 claro
   look 402 escuro
-  expected=28
+  expected=55
 fi
 
 shots="$(find "$out" -name '*.png' -path '*takeScreenshot*' | wc -l)"

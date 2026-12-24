@@ -1,7 +1,10 @@
 appId: app.miolos
 ---
+# Maestro calls "Fechar" visible while the sheet's edge still hides it, so
+# scroll once more. The title scrolls away: only "Fechar" shows it closed.
 - scrollUntilVisible:
     element: "Fechar"
     direction: DOWN
+- scroll
 - tapOn: "Fechar"
-- assertNotVisible: "Ajustes do jogo"
+- assertNotVisible: "Fechar"

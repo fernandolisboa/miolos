@@ -23,10 +23,9 @@ import { DIGITS_HEIGHT, DigitButtons } from "../binairo/digit-buttons";
 import { useBoardHaptics } from "../play/board-haptics";
 import { BoardWell } from "../play/board-well";
 import { EndingStage } from "../play/ending-stage";
-import { GeneratingNote } from "../play/generating-note";
 import { PlayFrame } from "../play/play-frame";
-import { FreePlayErrorCard } from "./error-card";
 import { generateBinairoOffThread } from "./off-thread";
+import { PendingBoard } from "./pending-board";
 import { FreePlaySolvedCard } from "./solved-card";
 
 const OFF_THREAD: FreeBinairoDeps = { generate: generateBinairoOffThread };
@@ -52,28 +51,18 @@ export function BinairoFreeScreen({
     );
   }
 
-  const failed = phase.kind === "failed";
-
   return (
-    <PlayFrame
+    <PendingBoard
       game="binairo"
       choices={choices}
-      state={{ kind: failed ? "error" : "generating" }}
+      failed={phase.kind === "failed"}
+      onRetry={regenerate}
+      below={<DigitButtons />}
+      belowHeight={BELOW}
+      cellBox={cellBox}
     >
-      {failed ? (
-        <FreePlayErrorCard game="binairo" onRetry={regenerate} />
-      ) : (
-        <BoardWell
-          game="binairo"
-          below={<DigitButtons />}
-          belowHeight={BELOW}
-          cellBox={cellBox}
-          overlay={<GeneratingNote />}
-        >
-          {(side) => <BinairoSkeleton side={side} />}
-        </BoardWell>
-      )}
-    </PlayFrame>
+      {(side) => <BinairoSkeleton side={side} />}
+    </PendingBoard>
   );
 }
 

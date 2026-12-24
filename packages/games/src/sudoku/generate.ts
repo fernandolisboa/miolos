@@ -3,7 +3,7 @@ import type { SeededRandom } from "../random";
 import type { Weekday } from "../weekday";
 import { CLASSIC_GEOMETRY } from "./board";
 import type { SudokuGeometry } from "./board";
-import { gradeInternal } from "./grade";
+import { gradeInternal, regains } from "./grade";
 import { countSolutionsInternal, fillGrid } from "./solve";
 import type {
   SudokuApprovalCriteria,
@@ -63,22 +63,20 @@ export function carve(
     }
     const removed = grid[idx]!;
     grid[idx] = 0;
-    if (countSolutionsInternal(grid, 2, geometry) > 1) {
+    if (regains(grid, idx, criteria.tier, geometry)) {
+      clues -= 1;
+    } else {
       grid[idx] = removed;
-      continue;
     }
-    const grade = gradeInternal(grid, geometry).grade;
-    if (grade === "beyond" || grade > criteria.tier) {
-      grid[idx] = removed;
-      continue;
-    }
-    clues -= 1;
   }
   const finalGrade = gradeInternal(grid, geometry).grade;
   if (finalGrade !== criteria.tier) {
     return null;
   }
   if (clues < criteria.minClues || clues > criteria.maxClues) {
+    return null;
+  }
+  if (countSolutionsInternal(grid, 2, geometry) !== 1) {
     return null;
   }
   return {

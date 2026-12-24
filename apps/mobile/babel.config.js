@@ -10,7 +10,14 @@ module.exports = (api) =>
             "react-native-worklets/plugin",
             {
               bundleMode: true,
-              importForwarding: { moduleNames: ["@miolos/games/binairo"] },
+              importForwarding: {
+                moduleNames: [
+                  "@miolos/games/binairo",
+                  "@miolos/games/queens",
+                  "@miolos/games/sudoku",
+                  "@miolos/games/sudoku-variants",
+                ],
+              },
             },
           ],
         ],

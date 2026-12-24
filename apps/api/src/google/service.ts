@@ -128,6 +128,13 @@ export async function resolveGoogleSignIn(
     if (!(await linkGoogle(db, requesterId, sub))) {
       return "conflict";
     }
+    if (
+      session.presentedHash === undefined ||
+      !(await sessionExists(db, session.presentedHash))
+    ) {
+      await unlinkGoogle(db, requesterId);
+      throw new Error("google sign-in: the session ended mid-flow");
+    }
     await rotateInto(db, sub, requesterId, session);
     return "ok";
   }

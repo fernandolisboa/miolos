@@ -266,3 +266,19 @@ describe("nextSudokuStep under a variant layout (ADR-0130)", () => {
     },
   );
 });
+
+describe("nextSudokuStep on a board with a wrong digit", () => {
+  it("still answers with the first step the ladder finds, right or not", () => {
+    const wrongAt48 = digitsOf(
+      "007000560000002080080500001020001900500000610078103000000000090009010035800200000",
+    );
+    expect(nextSudokuStep(wrongAt48)).toEqual({
+      index: 0,
+      digit: 1,
+      technique: "hiddenSingle",
+      unit: { kind: "column", index: 0 },
+      cells: [0, 9, 18, 27, 36, 45, 54, 63, 72],
+      after: "pointing",
+    });
+  });
+});

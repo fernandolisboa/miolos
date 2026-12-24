@@ -3,13 +3,18 @@ import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
 import { generateCrossword } from "@miolos/games/crossword";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
+import type { SudokuVariant } from "@miolos/games/sudoku";
 import { generateSudokuVariant } from "@miolos/games/sudoku-variants";
 
-import { generateBinairoOffThread } from "../free-play/off-thread";
+import {
+  generateBinairoOffThread,
+  generateSudokuOffThread,
+} from "../free-play/off-thread";
 import { openStorage } from "../platform/storage";
 
 const LONG_STOP_MS = 50;
 const BLOCKED_SHARE = 0.1;
+const SUDOKU_BUDGET_MS = 10_000;
 
 export function summarise(samples: readonly number[]) {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -54,15 +59,38 @@ export function judgeFreeze(gaps: readonly number[], ms: number) {
   };
 }
 
-export type Freeze = ReturnType<typeof judgeFreeze>;
+export type Freeze = ReturnType<typeof judgeFreeze> & {
+  readonly name: string;
+};
 
-export async function freezeCheck(): Promise<Freeze> {
-  const stop = watchFrames();
-  const start = performance.now();
-  for (let seed = 1; seed <= 50; seed++) {
-    await generateBinairoOffThread({ seed, weekday: 7 });
+const sudokuOffThread = (variant: SudokuVariant) => (seed: number) =>
+  // A build tries the seeds after its own, so the samples stand apart.
+  generateSudokuOffThread({ seeds: [seed * 1_000], weekday: 7, variant });
+
+const watched: readonly (readonly [
+  string,
+  number,
+  (seed: number) => Promise<unknown>,
+])[] = [
+  [
+    "50 Binairo difícil",
+    50,
+    (seed) => generateBinairoOffThread({ seed, weekday: 7 }),
+  ],
+  ["5 Sudoku difícil", 5, sudokuOffThread("classic")],
+];
+
+export async function freezeCheck(): Promise<readonly Freeze[]> {
+  const freezes: Freeze[] = [];
+  for (const [name, seeds, generate] of watched) {
+    const stop = watchFrames();
+    const start = performance.now();
+    for (let seed = 1; seed <= seeds; seed++) {
+      await generate(seed);
+    }
+    freezes.push({ name, ...judgeFreeze(stop(), performance.now() - start) });
   }
-  return judgeFreeze(stop(), performance.now() - start);
+  return freezes;
 }
 
 export async function timeSeeds(
@@ -79,7 +107,7 @@ export async function timeSeeds(
     await new Promise((resolve) => setTimeout(resolve, 0));
     const at = performance.now();
     try {
-      run(seed);
+      await run(seed);
     } catch {
       // A seed the generator gives up on still cost the wait.
     }
@@ -88,14 +116,13 @@ export async function timeSeeds(
   return summarise(samples);
 }
 
-const sudoku =
-  (weekday: 4 | 7, variant: "classic" | "diagonal" | "irregular") =>
-  (seed: number) =>
-    generateSudokuVariant({ seed, weekday, variant });
+const sudoku = (weekday: 4 | 7, variant: SudokuVariant) => (seed: number) =>
+  generateSudokuVariant({ seed, weekday, variant });
 
 export const waitingRows: readonly (readonly [
   string,
   (seed: number) => unknown,
+  number?,
 ])[] = [
   ["Binairo leve", (seed) => generateBinairo({ seed, weekday: 1 })],
   ["Binairo médio", (seed) => generateBinairo({ seed, weekday: 4 })],
@@ -105,10 +132,25 @@ export const waitingRows: readonly (readonly [
   ["Rainhas 7", (seed) => generateQueens({ seed, weekday: 7 })],
   ["Cruzadinha 5", (seed) => generateCrossword(seed, 5)],
   ["Cruzadinha 7", (seed) => generateCrossword(seed, 7)],
-  ["Sudoku médio", sudoku(4, "classic")],
-  ["Sudoku difícil", sudoku(7, "classic")],
-  ["Sudoku Diagonal", sudoku(7, "diagonal")],
-  ["Sudoku Formas", sudoku(7, "irregular")],
+  ["Sudoku médio", sudoku(4, "classic"), SUDOKU_BUDGET_MS],
+  ["Sudoku difícil", sudoku(7, "classic"), SUDOKU_BUDGET_MS],
+  ["Sudoku Diagonal", sudoku(7, "diagonal"), SUDOKU_BUDGET_MS],
+  ["Sudoku Formas", sudoku(7, "irregular"), SUDOKU_BUDGET_MS],
+  [
+    "Sudoku difícil, fora da linha",
+    sudokuOffThread("classic"),
+    SUDOKU_BUDGET_MS,
+  ],
+  [
+    "Sudoku Diagonal, fora da linha",
+    sudokuOffThread("diagonal"),
+    SUDOKU_BUDGET_MS,
+  ],
+  [
+    "Sudoku Formas, fora da linha",
+    sudokuOffThread("irregular"),
+    SUDOKU_BUDGET_MS,
+  ],
   ["Nonogram 15", (seed) => generateNonogram(seed, 7)],
   ["Cores 15", (seed) => generateColoredNonogram(seed, 15)],
 ];

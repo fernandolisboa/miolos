@@ -39,14 +39,20 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | -------- | --------- | -------------- | --------------------- |
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S551`    | `S550`         | `T-DB-21`             |
-| `T-API`  | `S872`    | `S871`         | `T-API-16`            |
-| `T-PLAY` | `S755`    | `S754`         | never used            |
-| `T-WEB`  | `S1864`   | `S1863`        | `T-WEB-23`            |
+| `T-API`  | `S898`    | `S897`         | `T-API-16`            |
+| `T-PLAY` | `S1112`   | `S1111`        | never used            |
+| `T-WEB`  | `S1882`   | `S1881`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
-| `T-MOB`  | `S287`    | `S286`         | never used            |
+| `T-MOB`  | `S735`    | `S734`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
 
 #516 (migrations on deploy, ADR-0181) spent **`T-DB-S444`** (`migrations-journal.test.ts`: `idx` is contiguous and `when` strictly increases), **`S445…S453`** (`deploy-migrations.test.ts`: the target guard, the lock, the refusal of a file Drizzle would skip) and **`S454`** (`migrate-deployment-script.test.ts`: the script fails with a reason and never prints the password), **`T-API-S850`** (`vercel-config.test.ts`: both apps migrate before they build) and **`T-WEB-S1841…S1843`** (`db-preview-host.node.test.ts`: a preview reads its own host). It started 280 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
+
+#484 (Rainhas in the app) spent **`T-PLAY-S1110`** and **`S1111`** (`queens-cell-view.test.ts`: which edges a cell draws, and its spoken label) and **`T-MOB-S720…S734`** (`queens.test.tsx`: the tap cycle, the stroke, conflicts, shading, the automatic X, the hint, the third mistake, accessibility actions, what a stroke re-renders, both themes, the caret, the win, the sizes, the wait and the cells the device flows name). They start past the frontier because another thread was allocating at the same time; the ids skipped are not free. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `S690` and `T-WEB-S1540`.
+
+#482 (Sudoku in the app, ADR-0174) spent **`T-PLAY-S1095…S1095a`** (`apps/web/test/free-sudoku-board.test.tsx`: the board hook the site and the app share), **`S1096…S1096c`** (`sudoku-cell-writers.test.tsx`: the accessibility writes, which never toggle), **`S1097…S1100`** (`sudoku-views.test.ts`: tones, labels, keys and highlight rules) and **`T-MOB-S627…S706`** (`S627` the turns and the three workers, `S628…S635` the variant picker, the frame, haptics and the key glyph, `S650…S673` the board and the keypad, `S690…S700` the screen, the index and the cells the device flows name, `S701…S706` passed-over levels, leaving the screen, sheets that outlive the wait, the card's tilt and the hint card on Formas). They start 340 above the frontier because other threads were allocating at the same time; the ids skipped are not free. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `T-LINT-S525` and `T-WEB-S1540`.
+
+An account's first email (ADR-0183) spent **`T-API-S890`** (`attach.test.ts`: the earlier sessions and reminder devices go, the fresh session and other accounts stay), **`S891`** (a refused attach drops nothing), **`S892`** (confirming the email the account already has signs nothing out), **`S893`** (a Google account takes its first email only from a browser signed in to it), **`S894`** (`native-session.test.ts`: the same through a bearer), **`S895`** (a request whose session ends before its body is in is 401), **`S896`** (a confirm never replaces another email), **`S897`** (`google.test.ts`: a sign-in whose session ended links nothing) and **`T-WEB-S1881`** (`attach-confirm.test.tsx`: the `other-browser` answer). They start 320 above `main`'s frontier because other threads were allocating at the same time; the ids skipped are not free.
 
 #503 (a merge drops the requester's reminder devices, ADR-0182) spent **`T-DB-S550`** (`merge.test.ts`: the dropped loser's subscriptions and tokens are deleted, the winner's stay), **`T-API-S870`** (`attach.test.ts`) and **`S871`** (`google.test.ts`: the same through each flow that merges), **`T-WEB-S1861`** (`push-subscribe.test.ts`: the browser registers the subscription it holds, or drops it), **`S1862`** (`attach-confirm.test.tsx`) and **`S1863`** (`ajustes-google.test.tsx`, with **`S1863a`**: when each page does it, even if the player leaves at once). They start 300 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 

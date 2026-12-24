@@ -3,14 +3,10 @@ import { messages } from "@miolos/play/i18n";
 import type { Press } from "@miolos/play/play/brush";
 import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
-import {
-  fadedCells,
-  NO_CELLS,
-  reachedCells,
-} from "@miolos/play/queens/shading";
+import { queensCellLabel, regionEdges } from "@miolos/play/queens/cell-view";
 import type { QueensCellValue, QueensMark } from "@miolos/play/queens/state";
-import { useSettings } from "@miolos/play/settings/settings";
-import { memo, useMemo } from "react";
+import { useQueensShading } from "@miolos/play/queens/use-queens-shading";
+import { memo } from "react";
 
 import spotlightStyles from "../play/spotlight.module.css";
 import {
@@ -63,19 +59,13 @@ export const Board = memo(function Board({
   readonly onClear: () => void;
 }) {
   const wrong = useWrongCells("queens", solution, null, entries, mistakes);
-  const { highlightRegion, fadeQueenLines } = useSettings().games.queens;
-  const puzzle = useMemo(() => ({ size, regions }), [size, regions]);
-  const reach = useMemo(
-    () =>
-      highlightRegion && spotlight.length === 0
-        ? reachedCells(puzzle, selected, entries)
-        : NO_CELLS,
-    [highlightRegion, spotlight, puzzle, selected, entries],
-  );
-  const faded = useMemo(
-    () => (fadeQueenLines ? fadedCells(puzzle, entries) : NO_CELLS),
-    [fadeQueenLines, puzzle, entries],
-  );
+  const { reach, faded } = useQueensShading({
+    size,
+    regions,
+    entries,
+    selected,
+    spotlight,
+  });
   const board = useBinaryBoard({
     size,
     selected,
@@ -147,15 +137,6 @@ const Cell = memo(function Cell({
   readonly faded: boolean;
   readonly selected: boolean;
 } & CellWiring) {
-  const row = Math.floor(index / size);
-  const column = index % size;
-  const label = messages.games.queens.play.cellAria(
-    row + 1,
-    column + 1,
-    region + 1,
-    value,
-    conflict,
-  );
   return (
     <button
       type="button"
@@ -174,7 +155,13 @@ const Cell = memo(function Cell({
         .join(" ")}
       style={regionFill(region)}
       {...cellProps({ index, tabbable, onCellFocus, onCellClick })}
-      aria-label={wrong ? messages.play.wrongCell(label) : label}
+      aria-label={queensCellLabel(index, {
+        size,
+        region,
+        value,
+        conflict,
+        wrong,
+      })}
     >
       {value === 1 ? <QueenGlyph /> : null}
       {wrong ? <WrongMark /> : null}
@@ -220,14 +207,12 @@ function edgeClasses(
   size: number,
   regions: readonly number[],
 ): string {
-  const row = Math.floor(index / size);
-  const column = index % size;
-  const region = regions[index];
+  const { top, left, right, bottom } = regionEdges(index, size, regions);
   return [
-    row === 0 || regions[index - size] !== region ? styles.edgeTop : "",
-    column === 0 || regions[index - 1] !== region ? styles.edgeLeft : "",
-    column === size - 1 ? styles.edgeRight : "",
-    row === size - 1 ? styles.edgeBottom : "",
+    top ? styles.edgeTop : "",
+    left ? styles.edgeLeft : "",
+    right ? styles.edgeRight : "",
+    bottom ? styles.edgeBottom : "",
   ]
     .filter((name) => name !== "")
     .join(" ");

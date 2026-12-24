@@ -10,6 +10,8 @@ import Home from "../src/app/index";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
 import Game from "../src/app/partida";
+import QueensGame from "../src/app/partida-rainhas";
+import SudokuGame from "../src/app/partida-sudoku";
 import { flags } from "../src/dev/flags";
 import { nativePlatform } from "../src/platform/native-platform";
 
@@ -25,6 +27,8 @@ const routes = {
   motor: Engine,
   atualizar: Update,
   partida: Game,
+  "partida-sudoku": SudokuGame,
+  "partida-rainhas": QueensGame,
   "+not-found": NotFound,
 };
 
@@ -41,13 +45,13 @@ describe("dev screens", () => {
     expect(screen.queryByTestId("gallery-button")).toBeNull();
   });
 
-  it.each(["/motor", "/partida"])(
+  it.each(["/motor", "/partida", "/partida-sudoku", "/partida-rainhas"])(
     "T-MOB-S285 keeps %s away without the flag",
     async (route) => {
       flags.devScreens = false;
       await renderRouter(routes, { initialUrl: route });
       expect(screen).not.toHavePathname(route);
-      expect(screen.queryByText("Partida")).toBeNull();
+      expect(screen.queryByText(/^Partida/)).toBeNull();
       expect(screen.queryByTestId("cell-0")).toBeNull();
     },
   );
@@ -64,10 +68,16 @@ describe("dev screens", () => {
   it("T-MOB-S16 are linked from the hub with the flag", async () => {
     flags.devScreens = true;
     await renderRouter(routes);
-    expect(screen.getByRole("button", { name: "Galeria" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Atualizar" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Partida" })).toBeOnTheScreen();
+    for (const name of [
+      "Galeria",
+      "Motor",
+      "Atualizar",
+      "Partida",
+      "Partida de Sudoku",
+      "Partida de Rainhas",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeOnTheScreen();
+    }
   });
 });
 

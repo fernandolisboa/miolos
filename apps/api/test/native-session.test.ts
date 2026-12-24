@@ -480,6 +480,20 @@ describe("POST /attach/confirm with a bearer (#475, ADR-0166)", () => {
     expect(await requireUserId(ctx.db, device.token)).toBeUndefined();
     expect(await requireUserId(ctx.db, bystander.token)).toBe(bystander.userId);
   });
+
+  it("T-API-S894: an app that confirms its own link leaves with the fresh token and its old one ends; with Google linked, its bearer is the proof", async () => {
+    const app = await mintNative();
+    await ctx.db
+      .update(users)
+      .set({ googleId: "sub-1" })
+      .where(eq(users.id, app.userId));
+    const attached = await confirmed(
+      await confirm(await linkFor(app.userId), app.token),
+    );
+    expect(attached.merged).toBe(false);
+    expect(await requireUserId(ctx.db, attached.sessionToken)).toBe(app.userId);
+    expect(await requireUserId(ctx.db, app.token)).toBeUndefined();
+  });
 });
 
 describe("one reader of the session (#475, ADR-0166)", () => {

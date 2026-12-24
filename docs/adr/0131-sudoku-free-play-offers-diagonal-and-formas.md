@@ -2,7 +2,7 @@
 
 **Status:** Accepted — 2026-10-16 (issue #371, part 2)
 **Amends:** [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md) decisions 2 and 3 (Sudoku gains a _Variante_ beside its level; its state is `{seed, level, variant}`, in component state); [ADR-0135](./0135-termo-free-play-offers-dueto-and-quarteto.md) decision 5 (Sudoku's variant code is static, not a lazy chunk; the trigger and menu are shared); [ADR-0130](./0130-sudoku-variants-are-layouts-of-units.md) decisions 5 and 6 (`generateSudokuVariant` moves to `@miolos/games/sudoku-variants`; a Formas region is named "região"); [ADR-0127](./0127-sudoku-notes-are-a-local-per-cell-mask.md) decision 2 (notes are cleaned across the layout's units, diagonals and regions included).
-**Amended by:** [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) (#479) — decision 1: `packages/play/src/free-play/generate-sudoku.ts` may import `@miolos/games/sudoku-variants` too, beside `use-free-sudoku.ts`.
+**Amended by:** [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) (#479) — decision 1: `packages/play/src/free-play/generate-sudoku.ts` may import `@miolos/games/sudoku-variants` too, beside `use-free-sudoku.ts`; [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — the app's `off-thread.ts` imports it too (the wall covers `apps/web` and `packages/play`), and `free-play/use-free-sudoku-board.ts` in `packages/play` is now the one free-play importer of `sudoku/hint`.
 **Depends on:** [ADR-0019](./0019-per-game-subpath-exports-in-packages-games.md), [ADR-0112](./0112-the-grid-game-routes-bundle-budget-is-a-leak-tripwire.md)
 
 ## Context

@@ -18,7 +18,7 @@ import { StrokeBench } from "./stroke-bench";
 // The order matters: nothing else may hold the thread while one of these runs.
 export function PerfChecks() {
   const { palette } = useTheme();
-  const [freeze, setFreeze] = useState<Freeze | null>(null);
+  const [freezes, setFreezes] = useState<readonly Freeze[]>([]);
   const [lines, setLines] = useState<readonly string[]>([]);
   const [stage, setStage] = useState<"timing" | "stroke" | "done">("timing");
 
@@ -29,15 +29,17 @@ export function PerfChecks() {
     };
     const run = async () => {
       try {
-        setFreeze(await freezeCheck());
+        setFreezes(await freezeCheck());
       } catch (error) {
         say(devCopy.failedRun(String(error)));
       }
-      for (const [name, generate] of waitingRows) {
+      for (const [name, generate, budgetMs] of waitingRows) {
         if (!current) {
           return;
         }
-        say(devCopy.summary(name, await timeSeeds(generate)));
+        say(
+          devCopy.summary(name, await timeSeeds(generate, undefined, budgetMs)),
+        );
       }
       say(devCopy.storageOpen(Math.round(storageOpenMs())));
       say(devCopy.summary(devCopy.writes, writeCost()));
@@ -65,12 +67,14 @@ export function PerfChecks() {
 
   return (
     <View>
-      {freeze === null ? null : (
+      {freezes.length === 0 ? null : (
         <View>
-          <Text testID="freeze-result" style={[type.note, ink]}>
-            {devCopy.freeze(freeze)}
-          </Text>
-          {freeze.passed ? (
+          {freezes.map((freeze) => (
+            <Text key={freeze.name} style={[type.note, ink]}>
+              {devCopy.freeze(freeze)}
+            </Text>
+          ))}
+          {freezes.every(({ passed }) => passed) ? (
             <Text testID="freeze-passed" style={[type.body, ink]}>
               {devCopy.freezePassed}
             </Text>

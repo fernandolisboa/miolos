@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-12-24 (issue #479)
 **Depends on:** [ADR-0011](./0011-free-play-is-generated-on-the-client.md), [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md)
 **Amends:** [ADR-0111](./0111-cruzadinha-free-play-offers-5x5-or-7x7.md) decision 4 (a build is async); [ADR-0131](./0131-sudoku-free-play-offers-diagonal-and-formas.md) decision 1 (a second file imports the variant engine); [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) decision 3 (the offline flow is Android only)
+**Amended by:** [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decision 1: Sudoku races three runtimes; its jobs are short turns, so a new level waits for one turn at most. *Motor*'s freeze check covers Sudoku too, apart from Binairo.
 
 ## Context
 

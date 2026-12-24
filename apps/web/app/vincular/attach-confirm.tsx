@@ -16,7 +16,8 @@ type Phase =
   | "merged"
   | "invalid"
   | "conflict"
-  | "sign-in-attached";
+  | "sign-in-attached"
+  | "other-browser";
 
 const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 
@@ -24,6 +25,7 @@ const refusalCopy = {
   invalid: messages.confirm.invalid,
   conflict: messages.confirm.conflict,
   "sign-in-attached": messages.confirm.signInAttached,
+  "other-browser": messages.confirm.otherBrowser,
 };
 
 export function AttachConfirm({ token }: { readonly token: string }) {
@@ -51,17 +53,13 @@ export function AttachConfirm({ token }: { readonly token: string }) {
     setPhase("posting");
     setFailed(false);
     const result = await confirmAttach(token);
-    if (result === "invalid-or-expired") {
-      setPhase("invalid");
-      return;
-    }
-    if (result === "conflict" || result === "sign-in-attached") {
-      setPhase(result);
-      return;
-    }
     if (result === undefined) {
       setFailed(true);
       setPhase("ready");
+      return;
+    }
+    if (typeof result === "string") {
+      setPhase(result === "invalid-or-expired" ? "invalid" : result);
       return;
     }
     void restoreSubscription();
@@ -82,11 +80,7 @@ export function AttachConfirm({ token }: { readonly token: string }) {
     );
   }
 
-  if (
-    phase === "invalid" ||
-    phase === "conflict" ||
-    phase === "sign-in-attached"
-  ) {
+  if (phase !== "ready" && phase !== "posting") {
     const copy = refusalCopy[phase];
     return (
       <section className={styles.card} data-confirm-state={phase}>

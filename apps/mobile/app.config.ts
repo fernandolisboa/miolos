@@ -5,6 +5,7 @@ const images = "./assets/images";
 
 const fonts = [
   "Fraunces-400-20",
+  "Fraunces-450-20",
   "Fraunces-500-20",
   "Fraunces-550-20",
   "Fraunces-550-22",
@@ -12,13 +13,16 @@ const fonts = [
   "Fraunces-550-30",
   "Fraunces-550-34",
   "Fraunces-600-20",
+  "Fraunces-600-22",
   "Fraunces-600-26",
   "Fraunces-600i-14",
   "Fraunces-600i-24",
   "Fraunces-600i-28",
   "Fraunces-600i-30",
   "InstrumentSans-400",
+  "InstrumentSans-500",
   "InstrumentSans-600",
+  "InstrumentSans-700",
 ].map((name) => `./assets/fonts/${name}.ttf`);
 
 const config: ExpoConfig = {

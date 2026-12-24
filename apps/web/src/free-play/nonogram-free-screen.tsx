@@ -6,7 +6,11 @@ import {
   type FreePlayLevel,
   type NonogramVariant,
 } from "@miolos/play/free-play/catalog";
-import { levelChoice, type Choice } from "@miolos/play/free-play/choice";
+import {
+  levelChoice,
+  variantChoice,
+  type Choice,
+} from "@miolos/play/free-play/choice";
 import {
   useFreeNonogram,
   type FreeNonogramDeps,
@@ -28,7 +32,6 @@ import { lazyChunk } from "../components/lazy-chunk";
 import { Board } from "../nonogram/board";
 import { Controls } from "../nonogram/controls";
 import { nonogramPageModifier } from "../nonogram/page-class";
-import { variantChoice } from "./choice-picker";
 import { ColoredGridIcon } from "./colored-grid-icon";
 import {
   NonogramFreeShell,

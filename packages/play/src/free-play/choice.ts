@@ -64,6 +64,23 @@ export function levelChoice(
   });
 }
 
+export function variantChoice<V extends string>(
+  options: readonly V[],
+  names: Readonly<Record<V, string>>,
+  variant: V,
+  onSelect: (variant: V) => void,
+): Choice {
+  const copy = messages.freePlay.variant;
+  return choice({
+    label: copy.label,
+    options,
+    selected: variant,
+    optionLabel: (option) => names[option],
+    optionAria: (option) => copy.aria(names[option]),
+    onSelect,
+  });
+}
+
 export function choiceLabel({ options, selected }: Choice): string {
   return options.find((option) => option.key === selected)?.label ?? "";
 }

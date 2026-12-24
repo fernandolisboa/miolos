@@ -24,7 +24,7 @@ interface SudokuLayoutMarks {
   readonly cells: readonly SudokuCellMarks[];
 }
 
-function isBoxLayout(layout: SudokuLayout): boolean {
+export function isBoxLayout(layout: SudokuLayout): boolean {
   return layout.regions.every(
     (region, index) => region === CLASSIC_LAYOUT.regions[index],
   );

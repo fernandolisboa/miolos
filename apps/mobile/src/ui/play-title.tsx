@@ -9,6 +9,11 @@ import { type } from "./type";
 
 const RING = 24;
 
+export interface OwnedRules {
+  readonly open: boolean;
+  readonly onOpen: () => void;
+}
+
 export function PlayTitle({
   title,
   rules,
@@ -17,13 +22,14 @@ export function PlayTitle({
   children,
 }: {
   readonly title: string;
-  readonly rules: string;
+  readonly rules: string | OwnedRules;
   readonly rulesLabel: string;
   readonly accent: Accent;
   readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
-  const [open, setOpen] = useState(false);
+  const [openHere, setOpenHere] = useState(false);
+  const open = typeof rules === "string" ? openHere : rules.open;
   const color = open ? palette.ink : palette.ink2;
 
   return (
@@ -41,9 +47,13 @@ export function PlayTitle({
         accessibilityLabel={rulesLabel}
         accessibilityState={{ expanded: open }}
         hitSlop={(touchTargetMin - RING) / 2}
-        onPress={() => {
-          setOpen(true);
-        }}
+        onPress={
+          typeof rules === "string"
+            ? () => {
+                setOpenHere(true);
+              }
+            : rules.onOpen
+        }
         style={{
           alignSelf: "center",
           marginRight: "auto",
@@ -59,14 +69,16 @@ export function PlayTitle({
         <Text style={[type.tip, { color }]}>i</Text>
       </Pressable>
       {children}
-      <RulesSheet
-        visible={open}
-        text={rules}
-        accent={accent}
-        onClose={() => {
-          setOpen(false);
-        }}
-      />
+      {typeof rules === "string" ? (
+        <RulesSheet
+          visible={open}
+          text={rules}
+          accent={accent}
+          onClose={() => {
+            setOpenHere(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }
