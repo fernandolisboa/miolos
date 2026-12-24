@@ -80,23 +80,18 @@ minimumReleaseAge: 10080
 # narrow `trustPolicyExclude` entry and a comment, the same way as below; do
 # not turn the policy off.
 trustPolicy: no-downgrade
-# The two entries the existing lockfile fails on, both the same false-positive
-# shape: an old-major MAINTENANCE release cut after the current major line had
-# already adopted provenance. Because the check orders by publish date and not
-# by semver, the back-port looks like evidence being withdrawn. Verified
-# against the registry rather than assumed — dates and attestation status from
+# The one entry the existing lockfile fails on, a false-positive shape: an
+# old-major MAINTENANCE release cut after the current major line had already
+# adopted provenance. Because the check orders by publish date and not by
+# semver, the back-port looks like evidence being withdrawn. Verified against
+# the registry rather than assumed — dates and attestation status from
 # `registry.npmjs.org/<pkg>`:
-# - semver@6.3.1, published 2023-07-10 with no attestation, while semver@7.5.1
-#   (2023-05-12) through 7.5.4 (2023-07-07) carry one. It is the npm CLI team's
-#   own back-port of the 6.x line, reached transitively through @babel/core,
-#   eslint-plugin-import and eslint-plugin-react — dev tooling only.
 # - eslint-import-resolver-typescript@3.10.1, published 2025-04-21 with no
 #   attestation, while the 4.x line has carried one since 4.2.6 (2025-03-28).
-#   Pinned to 3.x by eslint-config-next@16.3.8; not ours to bump.
-# Exact `name@version`, so both bypasses expire the moment either version
+#   Pinned to 3.x by eslint-config-next@16.5.2; not ours to bump.
+# Exact `name@version`, so the bypass expires the moment the version
 # moves. Recheck at the next eslint-config-next major: if it has moved to
 # eslint-import-resolver-typescript 4.x, delete that entry rather than
 # carrying it forward.
 trustPolicyExclude:
-  - semver@6.3.1
   - eslint-import-resolver-typescript@3.10.1

@@ -24,6 +24,7 @@ import {
   isJsonContentType,
   preflightResponse,
 } from "../../../src/cors";
+import { parseJsonBody } from "../../../src/http/json-body";
 import { errorResponse, tokenResponse } from "../../../src/http/responses";
 import { getDb } from "../../../src/db";
 import { buildSessionCookie } from "../../../src/session/cookie";
@@ -133,13 +134,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     return errorResponse(401, "no-session");
   }
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return errorResponse(400, "invalid-body");
-  }
-  const parsed = attachConfirmSchema.safeParse(raw);
+  const parsed = await parseJsonBody(request, attachConfirmSchema);
   if (!parsed.success) {
     return errorResponse(400, "invalid-body");
   }
