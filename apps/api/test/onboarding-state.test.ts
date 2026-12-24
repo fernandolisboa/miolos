@@ -73,7 +73,10 @@ async function readShow(token: string): Promise<boolean> {
   const response = await GET(stateRequest(token));
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  return onboardingStateResponseSchema.parse(await response.json()).show;
+  const raw: unknown = await response.json();
+  const body = onboardingStateResponseSchema.parse(raw);
+  expect(raw).toEqual(body);
+  return body.show;
 }
 
 describe("GET /onboarding/state — server-owned once-only (#35, ADR-0061)", () => {

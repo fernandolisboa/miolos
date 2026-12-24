@@ -6,7 +6,7 @@ import { calendarDateString, isoDateString } from "./daily";
 
 const statCount = z.number().int().min(0);
 
-export const timedGameStatsSchema = z.strictObject({
+export const timedGameStatsSchema = z.object({
   solved: statCount,
   bestMs: z.number().int().min(0).nullable(),
   averageMs: z.number().int().min(0).nullable(),
@@ -21,7 +21,7 @@ export const timedGameStatsSchema = z.strictObject({
   ]),
 });
 
-export const termoStatsSchema = z.strictObject({
+export const termoStatsSchema = z.object({
   solved: statCount,
   distribution: z.tuple([
     statCount,
@@ -34,7 +34,7 @@ export const termoStatsSchema = z.strictObject({
   ]),
 });
 
-export const statsResponseSchema = z.strictObject({
+export const statsResponseSchema = z.object({
   date: isoDateString,
   ...recordFor(TIMED_GAMES, () => timedGameStatsSchema),
   termo: termoStatsSchema,
@@ -45,10 +45,10 @@ export type StatsResponse = z.infer<typeof statsResponseSchema>;
 
 export const calendarDayStateSchema = z.enum(["onTime", "late", "missed"]);
 
-export const statsCalendarResponseSchema = z.strictObject({
+export const statsCalendarResponseSchema = z.object({
   days: z
     .array(
-      z.strictObject({
+      z.object({
         date: calendarDateString,
         state: calendarDayStateSchema,
         perfect: z.boolean(),
@@ -58,7 +58,7 @@ export const statsCalendarResponseSchema = z.strictObject({
 });
 export type StatsCalendarResponse = z.infer<typeof statsCalendarResponseSchema>;
 
-export const fullDaysResponseSchema = z.strictObject({
+export const fullDaysResponseSchema = z.object({
   dates: z.array(calendarDateString),
 });
 export type FullDaysResponse = z.infer<typeof fullDaysResponseSchema>;

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { FREE_HINTS_PER_PUZZLE, HINTS_PER_PUZZLE_CEILING } from "./completion";
+import { appVersionSchema } from "./contracts/app";
 
 const remoteConfigFields = {
   bufferDepth: z.number().int().min(1).max(30),
@@ -8,6 +9,8 @@ const remoteConfigFields = {
   pushOptInStreakThreshold: z.number().int().min(1).max(365),
   freeHintsPerPuzzle: z.number().int().min(1).max(HINTS_PER_PUZZLE_CEILING),
   termoAcceptsProfanity: z.boolean(),
+  minimumIosVersion: appVersionSchema,
+  minimumAndroidVersion: appVersionSchema,
 };
 
 export const remoteConfigSchema = z.object({
@@ -20,6 +23,9 @@ export const remoteConfigSchema = z.object({
   ),
   termoAcceptsProfanity:
     remoteConfigFields.termoAcceptsProfanity.default(false),
+  minimumIosVersion: remoteConfigFields.minimumIosVersion.default("0.0.0"),
+  minimumAndroidVersion:
+    remoteConfigFields.minimumAndroidVersion.default("0.0.0"),
 });
 
 export type RemoteConfig = z.infer<typeof remoteConfigSchema>;

@@ -28,7 +28,7 @@ export const termoGuessRequestSchema = z.strictObject({
 export type TermoGuessRequest = z.infer<typeof termoGuessRequestSchema>;
 
 export const termoGuessResponseSchema = z
-  .strictObject({
+  .object({
     game: z.literal("termo"),
     date: isoDateString,
     tiles: z.array(termoTilesSchema).min(1).max(TERMO_MAX_GUESSES),

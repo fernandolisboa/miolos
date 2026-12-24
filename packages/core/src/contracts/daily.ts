@@ -17,7 +17,7 @@ export const binairoCellSchema = z.union([
   z.null(),
 ]);
 
-export const dailyBinairoResponseSchema = z.strictObject({
+export const dailyBinairoResponseSchema = z.object({
   game: z.literal("binairo"),
   date: isoDateString,
   size: z.literal(8),
@@ -48,7 +48,7 @@ export const sudokuTierSchema = z.union([
   z.literal(5),
 ]);
 
-export const dailySudokuResponseSchema = z.strictObject({
+export const dailySudokuResponseSchema = z.object({
   game: z.literal("sudoku"),
   date: isoDateString,
   givens: z.array(sudokuGivenCellSchema).length(81),
@@ -69,7 +69,7 @@ export type NonogramSize = z.infer<typeof nonogramSizeSchema>;
 const nonogramClueLineSchema = z.array(z.number().int().positive());
 
 export const nonogramCluesSchema = z
-  .strictObject({
+  .object({
     size: nonogramSizeSchema,
     rows: z.array(nonogramClueLineSchema),
     cols: z.array(nonogramClueLineSchema),
@@ -79,7 +79,7 @@ export const nonogramCluesSchema = z
   });
 
 export const dailyNonogramResponseSchema = z
-  .strictObject({
+  .object({
     game: z.literal("nonogram"),
     date: isoDateString,
     size: nonogramSizeSchema,
@@ -91,7 +91,7 @@ export const dailyNonogramResponseSchema = z
 
 export type DailyNonogramResponse = z.infer<typeof dailyNonogramResponseSchema>;
 
-export const dailyTermoResponseSchema = z.strictObject({
+export const dailyTermoResponseSchema = z.object({
   game: z.literal("termo"),
   date: isoDateString,
 });
@@ -124,7 +124,7 @@ const crosswordClueIndexSchema = z
   .min(0)
   .max(MAX_CROSSWORD_SIZE - 1);
 
-const crosswordClueSchema = z.strictObject({
+const crosswordClueSchema = z.object({
   number: z.number().int().positive(),
   direction: crosswordDirectionSchema,
   row: crosswordClueIndexSchema,
@@ -150,7 +150,7 @@ function clueCellsAreWhite(
 }
 
 export const dailyCrosswordResponseSchema = z
-  .strictObject({
+  .object({
     game: z.literal("crossword"),
     date: isoDateString,
     grid: crosswordGridSchema,
@@ -204,7 +204,7 @@ export type QueensSize = z.infer<typeof queensSizeSchema>;
 export const queensRegionsSchema = z.array(z.number().int().min(0));
 
 export const dailyQueensResponseSchema = z
-  .strictObject({
+  .object({
     game: z.literal("queens"),
     date: isoDateString,
     size: queensSizeSchema,
@@ -256,7 +256,7 @@ function startIsClear(mines: readonly (0 | 1)[], start: number): boolean {
 }
 
 export const dailyMinesweeperResponseSchema = z
-  .strictObject({
+  .object({
     game: z.literal("minesweeper"),
     date: isoDateString,
     rows: z.literal(DAILY_MINESWEEPER_SIZE.rows),

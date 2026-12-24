@@ -1,6 +1,7 @@
 # ADR-0097 — Admins are an env allow-list of user ids and edit remote config through the API, one key at a time
 
 **Status:** Accepted — 2026-10-13 (issue #304)
+**Amended by:** [ADR-0168](./0168-contracts-only-grow-once-apps-are-installed.md) (#481) — decision 5 and the out-of-scope "non-numeric keys": a version key is a text row.
 **Superseded in part by:** [ADR-0100](./0100-admins-and-superusers-are-attached-emails-in-admin-users.md) (#314) — decisions 1 and 2: admins and superusers are attached emails in `admin_users`, managed on `/admin`, and the state is a union on `role`. Decisions 3–5 stand.
 **Amended by:** [ADR-0154](./0154-profanity-as-a-termo-guess-is-a-remote-config-switch-off-by-default.md) (#435) — decision 5 and the out-of-scope "non-numeric keys": a boolean key is a switch row.
 **Amended by:** [ADR-0166](./0166-two-carriers-for-one-session.md) (#475) — decisions 2 and 3: `GET /admin/state` and `POST /admin/config` answer cookie sessions only

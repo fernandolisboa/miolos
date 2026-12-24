@@ -272,6 +272,9 @@ importers:
       '@miolos/games':
         specifier: workspace:*
         version: link:../games
+      '@types/node':
+        specifier: 26.1.2
+        version: 26.1.2
       fast-check:
         specifier: 4.9.0
         version: 4.9.0

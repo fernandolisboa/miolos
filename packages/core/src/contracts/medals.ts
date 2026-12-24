@@ -5,7 +5,7 @@ export const medalIdSchema = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   .max(64);
 
-export const medalsResponseSchema = z.strictObject({
+export const medalsResponseSchema = z.object({
   medals: z
     .array(medalIdSchema)
     .max(64)

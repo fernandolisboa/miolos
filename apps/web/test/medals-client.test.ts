@@ -26,7 +26,7 @@ describe("fetchMedals (T-WEB-S160)", () => {
     expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("parses a valid body against the strict contract — a shape-valid UNKNOWN id included, which PASSES (the skew posture)", async () => {
+  it("parses a valid body against the contract — a shape-valid UNKNOWN id included, which PASSES (the skew posture)", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
@@ -43,12 +43,21 @@ describe("fetchMedals (T-WEB-S160)", () => {
     });
   });
 
+  it("drops a field this build does not know (T-WEB-S1297)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(jsonResponse(200, { medals: ["first-win"], extra: 1 })),
+      ),
+    );
+    expect(await fetchMedals()).toStrictEqual({ medals: ["first-win"] });
+  });
+
   it("answers undefined on a malformed 200 body — never a throw into the UI", async () => {
     const malformed: readonly unknown[] = [
       {},
       { medals: ["Not-A-Slug"] },
       { medals: ["first-win", "first-win"] },
-      { medals: ["first-win"], extra: 1 },
       { medals: "first-win" },
       "not an object",
     ];

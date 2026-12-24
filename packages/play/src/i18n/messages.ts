@@ -1048,6 +1048,8 @@ export const messages = {
       on: "Ligado",
       off: "Desligado",
       switchDefault: (on: boolean) => `Padrão: ${on ? "ligado" : "desligado"}`,
+      versionRange: (fallback: string) =>
+        `Três números, como 1.4.0 · padrão ${fallback}`,
       saved: "Salvo.",
       failed: "Não deu certo agora. Tente de novo.",
     },
@@ -1071,6 +1073,14 @@ export const messages = {
       termoAcceptsProfanity: {
         label: "Palavrões no Termo",
         hint: "Vale para o Termo do dia e do arquivo. O modo livre sempre recusa.",
+      },
+      minimumIosVersion: {
+        label: "Versão mínima no iOS",
+        hint: "Quem tem um app mais antigo precisa atualizar para jogar. Só aumente quando essa versão já estiver na App Store. 0.0.0 não bloqueia ninguém.",
+      },
+      minimumAndroidVersion: {
+        label: "Versão mínima no Android",
+        hint: "Quem tem um app mais antigo precisa atualizar para jogar. Só aumente quando essa versão já estiver no Google Play. 0.0.0 não bloqueia ninguém.",
       },
     } satisfies Record<RemoteConfigKey, { label: string; hint: string }>,
     members: {

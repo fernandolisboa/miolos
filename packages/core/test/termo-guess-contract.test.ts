@@ -186,14 +186,13 @@ describe("termoGuessResponseSchema", () => {
     }
   });
 
-  it("T-CORE-S21: `date` is server-derived — a strict shape, and no extra key", () => {
+  it("T-CORE-S21: `date` is server-derived — a strict shape, and an extra key is dropped", () => {
     expect(
       termoGuessResponseSchema.safeParse({ ...playing, date: "2026-8-2" })
         .success,
     ).toBe(false);
     expect(
-      termoGuessResponseSchema.safeParse({ ...playing, guesses: [WORD] })
-        .success,
-    ).toBe(false);
+      termoGuessResponseSchema.parse({ ...playing, guesses: [WORD] }),
+    ).toStrictEqual(playing);
   });
 });

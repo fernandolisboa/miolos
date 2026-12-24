@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { isoDateString } from "./daily";
 
-export const streakResponseSchema = z.strictObject({
+export const streakResponseSchema = z.object({
   date: isoDateString,
   streak: z.number().int().min(0),
 

@@ -58,13 +58,15 @@ async function seedDate(date: string, seed = 7): Promise<void> {
 }
 
 describe("GET /daily/nonogram", () => {
-  it("T-API-S26: 200 with today's puzzle; body strict-parses the nonogram MEMBER contract", async () => {
+  it("T-API-S26: 200 with today's puzzle; the body is exactly the nonogram MEMBER contract", async () => {
     const today = await todaySaoPaulo(ctx.db);
     await seedDate(today);
     const response = await GET();
     expect(response.status).toBe(200);
 
-    const body = dailyNonogramResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = dailyNonogramResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.game).toBe("nonogram");
     expect(body.date).toBe(today);
     expect(Object.keys(body).sort()).toEqual(["clues", "date", "game", "size"]);

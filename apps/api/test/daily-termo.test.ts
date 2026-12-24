@@ -63,7 +63,9 @@ describe("GET /daily/termo", () => {
     const response = await GET();
     expect(response.status).toBe(200);
 
-    const body = dailyTermoResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = dailyTermoResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body).toEqual({ game: "termo", date: today });
     expect(Object.keys(body).sort()).toEqual(["date", "game"]);
   });
