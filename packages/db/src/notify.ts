@@ -1,8 +1,13 @@
-import { notInArray, sql, type SQL } from "drizzle-orm";
+import type { NativePushPlatform } from "@miolos/core";
+import { inArray, notInArray, sql, type SQL } from "drizzle-orm";
 
 import type { Db } from "./client";
 import { SAO_PAULO_TIME_ZONE } from "./published";
-import { notificationSends } from "./schema";
+import {
+  nativePushTokens,
+  notificationSends,
+  pushSubscriptions,
+} from "./schema";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -72,14 +77,24 @@ function atRiskNow(
                          or ${notInArray(sql`n.user_id`, unreachedByPush)}))`;
 }
 
+type NativePlatforms = { nativePlatforms: NativePushPlatform[] };
+
+function reachableByPush({ nativePlatforms }: NativePlatforms): SQL {
+  return sql`(
+      select ${pushSubscriptions.userId} from ${pushSubscriptions}
+      union
+      select ${nativePushTokens.userId} from ${nativePushTokens}
+      where ${inArray(nativePushTokens.platform, nativePlatforms)})`;
+}
+
 export async function listPushNudgeCandidates(
   db: Db,
-  args: TickArgs,
+  args: TickArgs & NativePlatforms,
 ): Promise<string[]> {
   const result = await db.execute(sql`
     ${habitualHours(args.today)}
-    select distinct p.user_id
-    from push_subscriptions p
+    select p.user_id
+    from ${reachableByPush(args)} p
     join habitual h on h.user_id = p.user_id
     where ${atRiskNow(args, sql`p.user_id`)}
   `);
@@ -96,7 +111,7 @@ export async function listPushNudgeCandidates(
 
 export async function listEmailNudgeCandidates(
   db: Db,
-  args: TickArgs & { unreachedByPush?: string[] },
+  args: TickArgs & NativePlatforms & { unreachedByPush?: string[] },
 ): Promise<{ userId: string; email: string }[]> {
   const result = await db.execute(sql`
     ${habitualHours(args.today)}
@@ -105,7 +120,7 @@ export async function listEmailNudgeCandidates(
     join habitual h on h.user_id = u.id
     where u.reminder_consent_at is not null
       and u.email is not null and u.email_verified_at is not null
-      and not exists (select 1 from push_subscriptions p where p.user_id = u.id)
+      and u.id not in ${reachableByPush(args)}
       and ${atRiskNow(args, sql`u.id`, args.unreachedByPush)}
   `);
   return result.rows.map((row) => {

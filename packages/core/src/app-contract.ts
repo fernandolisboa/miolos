@@ -50,9 +50,12 @@ import {
 import { hintAllowanceResponseSchema } from "./contracts/hints";
 import { medalsResponseSchema } from "./contracts/medals";
 import {
+  nativePushTokenSchema,
   notificationsDismissResponseSchema,
   notificationsDismissSchema,
   notificationsStateResponseSchema,
+  pushSubscribeResponseSchema,
+  pushUnsubscribeResponseSchema,
 } from "./contracts/notifications";
 import {
   onboardingSeenResponseSchema,
@@ -179,6 +182,11 @@ const settingsOfAlmost4096Chars = {
   b: settingsGroup(40),
   c: settingsGroup(19),
 };
+
+const phones = [
+  { platform: "ios", token: "0af9".repeat(16) },
+  { platform: "android", token: `dQw4-_:${"A1b2".repeat(254)}` },
+];
 
 export const APP_ERROR: AppEndpoint = { response: apiErrorResponseSchema };
 
@@ -342,6 +350,16 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
     request: notificationsDismissSchema,
     requests: [{}],
     response: notificationsDismissResponseSchema,
+  },
+  "POST /push/native-tokens": {
+    request: nativePushTokenSchema,
+    requests: phones,
+    response: pushSubscribeResponseSchema,
+  },
+  "DELETE /push/native-tokens": {
+    request: nativePushTokenSchema,
+    requests: phones,
+    response: pushUnsubscribeResponseSchema,
   },
   "GET /onboarding/state": { response: onboardingStateResponseSchema },
   "POST /onboarding/seen": {

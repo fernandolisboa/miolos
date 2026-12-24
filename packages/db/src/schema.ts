@@ -3,6 +3,7 @@ import {
   COMPLETION_OUTCOMES,
   GAMES,
   HINT_GRANT_SOURCES,
+  NATIVE_PUSH_PLATFORMS,
 } from "@miolos/core";
 import { isNotNull, sql } from "drizzle-orm";
 import {
@@ -82,6 +83,25 @@ export const pushSubscriptions = pgTable(
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (t) => [index("push_subscriptions_user_id_idx").on(t.userId)],
+);
+
+export const nativePushTokens = pgTable(
+  "native_push_tokens",
+  {
+    token: text("token").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    platform: text("platform", { enum: NATIVE_PUSH_PLATFORMS }).notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("native_push_tokens_user_id_idx").on(t.userId),
+    check(
+      "native_push_tokens_platform_check",
+      sql`${t.platform} in ('ios', 'android')`,
+    ),
+  ],
 );
 
 export const notificationSends = pgTable(
