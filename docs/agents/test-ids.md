@@ -10,7 +10,7 @@ Named tests carry an id in their `it(...)` title (or, for a whole-suite regressi
 T-<AREA>-[S]<n>[<letter>]
 ```
 
-- **`<AREA>`** — `CORE`, `DB`, `PLAY`, `API`, `WEB`, `LINT`: `packages/core`, `packages/db`, `packages/play`, `apps/api`, `apps/web`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
+- **`<AREA>`** — `CORE`, `DB`, `PLAY`, `API`, `WEB`, `UI`, `MOB`, `LINT`: `packages/core`, `packages/db`, `packages/play`, `apps/api`, `apps/web`, `packages/ui`, `apps/mobile`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
 - **`[S]`** — the series letter. Bare is the first series; `S` is the current one.
 - **`<n>`** — allocated by the plan that introduces the test. A plan reserves a contiguous per-area range up front and states it.
 - **`[<letter>]`** — a sibling of an id that already landed (`T-API-9b`, `T-DB-9a…9e`). Use it rather than a fresh number when the new assertion belongs to the same claim.
@@ -42,9 +42,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-API`  | `S570`    | `S565`         | `T-API-16`            |
 | `T-PLAY` | `S491`    | `S490`         | never used            |
 | `T-WEB`  | `S1300`   | `S1297`        | `T-WEB-23`            |
+| `T-UI`   | `S3`      | `S2`           | never used            |
+| `T-MOB`  | `S25`     | `S24`          | never used            |
 | `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
 
 #478, the Rainhas PR (Rainhas joins `packages/play`) spent **`T-PLAY-S308`** (`queens-day.test.ts`, no DOM: two queens, their automatic ✕, a hand-made ✕ and a mistake, built by the hook's own `buildQueensRecord`, under the stored key and JSON, and read back). It started 180 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S68`, `S114`, `S118` and `T-WEB-S374` follow the files under the same ids.
+
+#477 (the Expo app's foundation, ADR-0165, ADR-0172) opened two areas. **`T-UI-S1`/`S2`** (`tokens.test.ts`: the committed `tokens.css` is what the generator writes; both palettes hold the same names). **`T-MOB-S1…S16`** cover the primitives, the theme choice, the engine check on Node and the development routes, and **`S17…S20`** (`fonts.test.ts`) the embedded fonts: digests, static files named by PostScript name, the optical size, and the three lists agreeing; **`S21`** an unknown link going to the hub (`S21a`: no Expo sitemap screen), **`S22`** the development-screens flag, **`S23`** the dark palette, **`S24`** the status bar following the app's own theme. **`T-LINT-S134`/`S135`** (`eslint-mobile-wall.test.ts`) are the app's import wall and its ban on colour literals; `S124…S133` are **burned**. Moved, not re-aimed: `T-WEB-S753` imports `BRAIN` from `@miolos/ui/brand-mark`. Widened: `T-WEB-S322` also bans `posthog-react-native` and expects the app's manifest.
 
 #478, the Campo Minado PR spent **`T-PLAY-S489…S489a`** (`minesweeper-day.test.ts`, no DOM: an open day's cells, flag and `?`, and a lost day's hit, under the stored key and JSON, and read back) and **`T-PLAY-S490…S490a`** (`minesweeper-store.test.ts`: the best times and the custom size the same way, and defaults when there is no store or opening it throws). They start 200 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S73`, `S114`, `S118` and `T-WEB-S374`, `S1052` follow the files under the same ids; `S1052` also pins that `/campo-minado/concluido` ships no move code, `T-LINT-S73` that each path it probes exists, and `T-WEB-S364a` now knows the `minesweeper` folders.
 

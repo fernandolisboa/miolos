@@ -18,6 +18,8 @@ Every non-epic issue also carries one flow label — `quick-change`, `defect`, `
 
 There is no label for the Records row: records work does not get an issue.
 
+`native-parity` marks a product change the site has and the app still lacks (ADR-0165).
+
 The old `tier-0`…`tier-3` labels were retired with ADR-0074. On an issue filed before then, read `tier-0`/`tier-1` as `quick-change` or `defect`, `tier-2` as `feature`, `tier-3` as `foggy`.
 
 Edit the right-hand column to match whatever vocabulary you actually use.
