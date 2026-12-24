@@ -1,3 +1,5 @@
 {
-  "ignoreCommand": "npx turbo-ignore"
+  "ignoreCommand": "npx turbo-ignore",
+  "buildCommand": "pnpm --filter @miolos/db db:migrate-deployment && turbo run build",
+  "git": { "deploymentEnabled": { "dependabot/**": false } }
 }
