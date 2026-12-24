@@ -5,11 +5,10 @@ import {
   hintAllowanceResponseSchema,
   type HintAllowanceResponse,
 } from "@miolos/core";
+import { apiGet } from "@miolos/play/api/client";
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { FreeHintsContext } from "@miolos/play/play/free-hints";
 import type { ReactElement, ReactNode } from "react";
-
-import { FreeHintsContext } from "../play/free-hints";
-import { apiGet } from "./client";
-import { useMountFetch } from "./use-mount-fetch";
 
 async function fetchHintAllowance(): Promise<
   HintAllowanceResponse | undefined

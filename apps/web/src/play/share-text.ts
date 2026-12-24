@@ -1,7 +1,6 @@
 import { TERMO_MAX_GUESSES, type Game } from "@miolos/core";
-
-import { formatElapsed, formatShortDate, messages } from "../i18n";
-import type { TermoPlayRecord } from "./play-record";
+import { formatElapsed, formatShortDate, messages } from "@miolos/play/i18n";
+import type { TermoPlayRecord } from "@miolos/play/play/play-record";
 
 export type ShareSubject =
   | TermoPlayRecord

@@ -1,3 +1,4 @@
+import { messages } from "@miolos/play/i18n";
 import {
   fireEvent,
   render,
@@ -8,7 +9,6 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import { PushPromptCard } from "../src/play/push-prompt-card";
 import { usePushState } from "../src/push/use-push-state";
 
@@ -28,9 +28,9 @@ vi.mock("../src/push/push-client", () => clientMock);
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 

@@ -27,7 +27,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const guessClient = vi.hoisted(() => ({ postGuesses: vi.fn() }));
 vi.mock("../src/termo/guess-client", () => guessClient);

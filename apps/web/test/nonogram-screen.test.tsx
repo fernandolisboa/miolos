@@ -5,6 +5,11 @@ import {
   type NonogramSize,
 } from "@miolos/core";
 import { generateNonogram, nextNonogramStep } from "@miolos/games/nonogram";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  playRecordKey,
+  type NonogramPlayRecord,
+} from "@miolos/play/play/play-record";
 import {
   act,
   createEvent,
@@ -16,7 +21,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DailyUnavailable } from "../src/components/daily-unavailable";
-import { formatElapsed, messages } from "../src/i18n";
 import { Board } from "../src/nonogram/board";
 import { filledTarget, solutionMarks } from "../src/nonogram/engine";
 import { nonogramHintExplanation } from "../src/nonogram/hint";
@@ -24,10 +28,6 @@ import styles from "../src/nonogram/nonogram-board.module.css";
 import { NonogramConclusion } from "../src/nonogram/nonogram-conclusion";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
 import type { NonogramCellValue, NonogramMark } from "../src/nonogram/state";
-import {
-  playRecordKey,
-  type NonogramPlayRecord,
-} from "../src/play/play-record";
 import sharedStyles from "../src/play/screen.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
 import {
@@ -48,7 +48,7 @@ const sync = vi.hoisted(() => ({
     Promise.resolve(record),
   ),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

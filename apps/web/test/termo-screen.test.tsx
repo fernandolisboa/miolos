@@ -10,6 +10,12 @@ import {
   WORD_LENGTH,
   type TileStates,
 } from "@miolos/games/termo";
+import { messages } from "@miolos/play/i18n";
+import {
+  readPlayRecord,
+  writePlayRecord,
+  type TermoPlayRecord,
+} from "@miolos/play/play/play-record";
 import {
   act,
   createEvent,
@@ -30,13 +36,7 @@ import {
 } from "vitest";
 
 import { DailyUnavailable } from "../src/components/daily-unavailable";
-import { messages } from "../src/i18n";
 import { ConclusionView } from "../src/play/conclusion-view";
-import {
-  readPlayRecord,
-  writePlayRecord,
-  type TermoPlayRecord,
-} from "../src/play/play-record";
 import sharedStyles from "../src/play/screen.module.css";
 import { Board } from "../src/termo/board";
 import { Keyboard, KeyboardSkeleton } from "../src/termo/keyboard";
@@ -59,7 +59,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const guessClient = vi.hoisted(() => ({ postGuesses: vi.fn() }));
 vi.mock("../src/termo/guess-client", () => guessClient);

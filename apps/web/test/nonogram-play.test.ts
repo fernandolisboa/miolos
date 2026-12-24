@@ -4,14 +4,14 @@ import {
   type DailyNonogramResponse,
 } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
   playRecordKey,
   playRecordSchema,
   type NonogramPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { solutionMarks } from "../src/nonogram/engine";
 import type { NonogramMark } from "../src/nonogram/state";
 import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
@@ -20,7 +20,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const PUZZLE = generateNonogram(20_260_801, 1);
 

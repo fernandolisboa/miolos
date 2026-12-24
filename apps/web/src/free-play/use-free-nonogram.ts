@@ -4,14 +4,17 @@ import type { DailyNonogramResponse } from "@miolos/core";
 import { dailyNonogramResponseSchema } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { motifTones } from "@miolos/games/nonogram-colors";
-
-import { FREE_PLAY_DATE, LEVEL_WEEKDAYS, type FreePlayLevel } from "./catalog";
+import {
+  FREE_PLAY_DATE,
+  LEVEL_WEEKDAYS,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreeGeneration,
   type FreeGenerationDeps,
-} from "./use-free-generation";
+} from "@miolos/play/free-play/use-free-generation";
 
 export interface FreeNonogramPuzzle {
   readonly seed: number;

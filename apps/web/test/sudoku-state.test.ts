@@ -10,10 +10,10 @@ import {
   isSudokuSolved,
   nextSudokuStep,
 } from "@miolos/games/sudoku";
+import type { SudokuPlayRecord } from "@miolos/play/play/play-record";
+import { elapsedMs } from "@miolos/play/play/timer";
 import { describe, expect, it } from "vitest";
 
-import type { SudokuPlayRecord } from "../src/play/play-record";
-import { elapsedMs } from "../src/play/timer";
 import { mergedGrid, solutionDigits } from "../src/sudoku/engine";
 import {
   initSudokuPlayState,

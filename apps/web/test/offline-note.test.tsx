@@ -1,3 +1,4 @@
+import { messages } from "@miolos/play/i18n";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -6,7 +7,6 @@ import {
   OFFLINE_LANDING_PARAM,
   OfflineNote,
 } from "../src/free-play/offline-note";
-import { messages } from "../src/i18n";
 
 function goOffline(offline: boolean) {
   vi.spyOn(navigator, "onLine", "get").mockReturnValue(!offline);

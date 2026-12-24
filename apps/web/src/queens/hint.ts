@@ -3,8 +3,7 @@ import {
   type QueensBoard,
   type QueensStep,
 } from "@miolos/games/queens";
-
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
 import {
   nextBinaryHint,
   nextLogicalHint,
@@ -13,7 +12,8 @@ import {
   type Hint,
   type HintReason,
   type LogicalHint,
-} from "../play/grid-hint";
+} from "@miolos/play/play/grid-hint";
+
 import type { QueensCellValue, QueensMark } from "./state";
 
 export type QueensHintReason = HintReason<QueensStep>;

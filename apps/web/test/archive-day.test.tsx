@@ -15,11 +15,16 @@ import {
 
 import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
+import {
+  formatLongDate,
+  formatMonth,
+  messages,
+  playRoutes,
+} from "@miolos/play/i18n";
+import { playRecordKey, readPlayRecord } from "@miolos/play/play/play-record";
 
-import { formatLongDate, formatMonth, messages, playRoutes } from "../src/i18n";
 import { solutionMarks } from "../src/nonogram/engine";
 import { closureOf, REPO_ROOT, routeEntries } from "./module-graph";
-import { playRecordKey, readPlayRecord } from "../src/play/play-record";
 
 const spies = vi.hoisted(() => ({
   stubDb: {},

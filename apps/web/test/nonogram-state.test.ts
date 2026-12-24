@@ -5,12 +5,12 @@ import {
   type DailyNonogramResponse,
 } from "@miolos/core";
 import { generateNonogram, type NonogramPuzzle } from "@miolos/games/nonogram";
-import { describe, expect, it } from "vitest";
-
 import type {
   BinairoPlayRecord,
   NonogramPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
+
 import { isPictureComplete, solutionMarks } from "../src/nonogram/engine";
 import {
   initNonogramPlayState,

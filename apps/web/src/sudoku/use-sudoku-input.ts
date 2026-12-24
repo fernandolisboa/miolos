@@ -1,8 +1,8 @@
+import { hasDecidedCell } from "@miolos/play/play/reset-board";
+import { useBoardEdits, type UndoAction } from "@miolos/play/play/undo";
+import { useSettings } from "@miolos/play/settings/settings";
 import { useCallback, type Dispatch } from "react";
 
-import { hasDecidedCell } from "../play/reset-board";
-import { useBoardEdits, type UndoAction } from "../play/undo";
-import { useSettings } from "../settings/settings";
 import { hasNote } from "./notes";
 import type { SudokuDigit, SudokuPlayAction, SudokuPlayState } from "./state";
 import { useDigitLock } from "./use-digit-lock";

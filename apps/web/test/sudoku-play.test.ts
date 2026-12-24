@@ -4,14 +4,14 @@ import {
   type DailySudokuResponse,
 } from "@miolos/core";
 import { generateDailySudoku, nextSudokuStep } from "@miolos/games/sudoku";
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
   playRecordKey,
   playRecordSchema,
   type SudokuPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { solutionDigits } from "../src/sudoku/engine";
 import type { SudokuDigit } from "../src/sudoku/state";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
@@ -21,7 +21,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const PUZZLE = generateDailySudoku({ seed: 20_260_801, weekday: 1 });
 

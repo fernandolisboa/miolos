@@ -1,3 +1,4 @@
+import { messages } from "@miolos/play/i18n";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -10,7 +11,6 @@ import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { messages } from "../src/i18n";
 import { BoardCard } from "../src/play/board-card";
 import { ResetControl } from "../src/play/reset-control";
 import shared from "../src/play/screen.module.css";

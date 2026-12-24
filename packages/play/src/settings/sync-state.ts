@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { platform } from "../platform";
 import { safely } from "../safely";
 
 const STORAGE_KEY = "miolos-settings-sync";
@@ -26,7 +27,10 @@ function stateFrom(raw: string | null): SyncState {
 }
 
 export function readSyncState(): SyncState {
-  const raw = safely(() => localStorage.getItem(STORAGE_KEY), null);
+  const raw = safely(
+    () => platform().storage.open()?.getItem(STORAGE_KEY) ?? null,
+    null,
+  );
   if (cache?.raw !== raw) {
     cache = { raw, state: stateFrom(raw) };
   }
@@ -38,9 +42,9 @@ const listeners = new Set<() => void>();
 export function writeSyncState(next: SyncState): void {
   safely(() => {
     if (next.on || next.pending) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      platform().storage.open()?.setItem(STORAGE_KEY, JSON.stringify(next));
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      platform().storage.open()?.removeItem(STORAGE_KEY);
     }
   }, undefined);
   for (const listener of listeners) {
@@ -50,10 +54,10 @@ export function writeSyncState(next: SyncState): void {
 
 function subscribe(onChange: () => void): () => void {
   listeners.add(onChange);
-  window.addEventListener("storage", onChange);
+  const leaveStorage = platform().storage.onExternalChange(onChange);
   return () => {
     listeners.delete(onChange);
-    window.removeEventListener("storage", onChange);
+    leaveStorage();
   };
 }
 

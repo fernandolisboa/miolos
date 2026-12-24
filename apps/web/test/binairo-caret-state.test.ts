@@ -1,16 +1,15 @@
 import type { DailyBinairoResponse } from "@miolos/core";
 import { generateBinairo, solveBinairo } from "@miolos/games/binairo";
-import { describe, expect, it } from "vitest";
-
 import {
   BINAIRO_MISTAKES,
   initPlayState,
   playReducer,
   type PlayAction,
   type PlayState,
-} from "../src/binairo/state";
-import { withMistakes } from "../src/play/mistakes";
-import type { UndoAction } from "../src/play/undo";
+} from "@miolos/play/binairo/state";
+import { withMistakes } from "@miolos/play/play/mistakes";
+import type { UndoAction } from "@miolos/play/play/undo";
+import { describe, expect, it } from "vitest";
 
 const PUZZLE = generateBinairo({ seed: 20_261_022, weekday: 2 });
 const DAILY: DailyBinairoResponse = {

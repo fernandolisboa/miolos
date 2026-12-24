@@ -1,13 +1,10 @@
 import type { DayResponse } from "@miolos/core";
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
-
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import {
   completedGames,
   readDayState,
   useDayState,
-} from "../src/play/day-state";
-import { DAY_GAMES } from "../src/play/day-games";
+} from "@miolos/play/play/day-state";
 import {
   playRecordKey,
   writePlayRecord,
@@ -16,7 +13,9 @@ import {
   type QueensPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 
 const DATE = "2026-07-30";
 const OTHER_DATE = "2026-07-29";

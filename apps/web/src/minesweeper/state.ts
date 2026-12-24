@@ -7,8 +7,7 @@ import {
   type MinesweeperSize,
   type MinesweeperState,
 } from "@miolos/games/minesweeper";
-
-import { applyTimerAction, type TimerState } from "../play/timer";
+import { applyTimerAction, type TimerState } from "@miolos/play/play/timer";
 
 export type MinesweeperFreeLevel = MinesweeperLevel | "custom";
 

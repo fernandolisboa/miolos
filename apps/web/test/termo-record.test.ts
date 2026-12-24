@@ -1,10 +1,9 @@
 import { MAX_GUESSES, WORD_LENGTH, type TileState } from "@miolos/games/termo";
-import { describe, expect, it } from "vitest";
-
 import {
   playRecordSchema,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
 
 const DATE = "2026-07-30";
 

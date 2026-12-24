@@ -3,9 +3,7 @@ import { join } from "node:path";
 
 import { TERMO_MAX_GUESSES } from "@miolos/core";
 import { TERMO_ANSWERS } from "@miolos/games/termo-answers";
-import { describe, expect, it } from "vitest";
-
-import { formatElapsed, formatShortDate, messages } from "../src/i18n";
+import { formatElapsed, formatShortDate, messages } from "@miolos/play/i18n";
 import {
   binairoPlayRecordSchema,
   minesweeperPlayRecordSchema,
@@ -16,9 +14,12 @@ import {
   type NonogramPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
+
 import { buildShareText } from "../src/play/share-text";
 import { closureFilesOf } from "./module-graph";
+import { PLAY_SRC } from "./ts-source";
 
 const DATE = "2026-08-14";
 const SHORT_DATE = formatShortDate(DATE);
@@ -26,6 +27,7 @@ const URL = "https://miolos.app/arquivo/2026-08-14/termo";
 const ELAPSED_MS = 432_000;
 
 const SRC = join(import.meta.dirname, "..", "src");
+const PLAY = join(import.meta.dirname, "..", PLAY_SRC);
 const SHARE_TEXT = join(SRC, "play", "share-text.ts");
 
 const SOURCE = readFileSync(SHARE_TEXT, "utf8");
@@ -268,9 +270,9 @@ describe("the three grid games, and the exclusion list (T-WEB-S191)", () => {
 
     for (const forbidden of [
       join(SRC, "medals"),
-      join(SRC, "streak"),
-      join(SRC, "stats"),
-      join(SRC, "play", "day-state"),
+      join(PLAY, "streak"),
+      join(PLAY, "stats"),
+      join(PLAY, "play", "day-state"),
     ]) {
       expect(
         graph.filter((path) => path.includes(forbidden)),
@@ -278,8 +280,8 @@ describe("the three grid games, and the exclusion list (T-WEB-S191)", () => {
       ).toEqual([]);
     }
 
-    expect(graph).toContain(join(SRC, "i18n", "messages.ts"));
-    expect(graph).toContain(join(SRC, "i18n", "format.ts"));
+    expect(graph).toContain(join(PLAY, "i18n", "messages.ts"));
+    expect(graph).toContain(join(PLAY, "i18n", "format.ts"));
   });
 
   it("(b) every excluded field that IS on the record is proved out by a differential", () => {
@@ -555,7 +557,7 @@ describe("every user-visible string comes from messages.share (T-WEB-S193)", () 
 
 describe("the share deck stays off the Termo word list (T-WEB-S206)", () => {
   it("neither share-text.ts nor messages.ts imports from @miolos/games/termo", () => {
-    const MESSAGES = join(SRC, "i18n", "messages.ts");
+    const MESSAGES = join(PLAY, "i18n", "messages.ts");
     const messagesSource = readFileSync(MESSAGES, "utf8");
 
     expect(SOURCE).toContain("buildShareText");

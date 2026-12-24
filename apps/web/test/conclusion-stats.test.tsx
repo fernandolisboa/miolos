@@ -1,17 +1,17 @@
 import { statsResponseSchema, type StatsResponse } from "@miolos/core";
-import { render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { ConclusionStatsBody } from "../src/play/conclusion-stats";
-import { ConclusionView } from "../src/play/conclusion-view";
+import { messages } from "@miolos/play/i18n";
 import {
   writePlayRecord,
   type BinairoPlayRecord,
   type MinesweeperPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ConclusionStatsBody } from "../src/play/conclusion-stats";
+import { ConclusionView } from "../src/play/conclusion-view";
 import { TermoConclusion } from "../src/termo/termo-conclusion";
-import { messages } from "../src/i18n";
 
 const DATE = "2026-07-30";
 const ELAPSED_MS = 407_000;
@@ -20,18 +20,18 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const clients = vi.hoisted(() => ({
   fetchStats: vi.fn(),
   fetchStatsCalendar: vi.fn(),
 }));
-vi.mock("../src/stats/stats-client", () => clients);
+vi.mock("@miolos/play/stats/stats-client", () => clients);
 
 const streak = vi.hoisted(() => ({
   fetchStreak: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock("../src/streak/streak-client", () => streak);
+vi.mock("@miolos/play/streak/streak-client", () => streak);
 
 function concludedBinairo(
   overrides: Partial<BinairoPlayRecord> = {},

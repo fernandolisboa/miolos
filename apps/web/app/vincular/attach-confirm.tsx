@@ -1,11 +1,11 @@
 "use client";
 
+import { messages, routes } from "@miolos/play/i18n";
+import { useStreak } from "@miolos/play/streak/use-streak";
 import Link from "next/link";
 import { useState } from "react";
 
 import { confirmAttach } from "../../src/attach/attach-client";
-import { messages, routes } from "../../src/i18n";
-import { useStreak } from "../../src/streak/use-streak";
 import styles from "./page.module.css";
 
 type Phase =

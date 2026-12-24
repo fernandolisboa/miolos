@@ -5,17 +5,17 @@ import {
   type DayResponse,
 } from "@miolos/core";
 import { generateDailySudoku } from "@miolos/games/sudoku";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { formatElapsed, messages, playRoutes, routes } from "../src/i18n";
+import { formatElapsed, messages, playRoutes, routes } from "@miolos/play/i18n";
 import {
   playRecordKey,
   writePlayRecord,
   type BinairoPlayRecord,
   type SudokuPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { jsonResponse, urlOf } from "./fetch-stub";
 import { tileFor } from "./hub-tile";
 

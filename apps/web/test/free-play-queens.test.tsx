@@ -1,18 +1,18 @@
 import { FREE_HINTS_PER_PUZZLE } from "@miolos/core";
 import { FORBIDDEN_DAILY_KEYS, collectKeys } from "@miolos/core/testing";
 import { generateQueens } from "@miolos/games/queens";
-import { fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
 import {
   FREE_PLAY_DATE,
   FREE_PLAY_LEVELS,
   LEVEL_WEEKDAYS,
   type FreePlayLevel,
-} from "../src/free-play/catalog";
+} from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { useFreeQueens } from "../src/free-play/use-free-queens";
-import { messages } from "../src/i18n";
 import styles from "../src/queens/queens-board.module.css";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";

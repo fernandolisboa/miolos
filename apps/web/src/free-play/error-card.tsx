@@ -1,4 +1,5 @@
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
+
 import styles from "./free-play.module.css";
 
 export function FreePlayErrorCard({

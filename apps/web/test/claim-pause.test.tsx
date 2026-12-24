@@ -9,12 +9,12 @@ import {
 import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import type { PlayCore } from "@miolos/play/play/types";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useBinairoPlay } from "../src/binairo/use-binairo-play";
 import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import type { PlayCore } from "../src/play/types";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
 import { useTermoPlay } from "../src/termo/use-termo-play";
 
@@ -22,9 +22,11 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
-vi.mock("../src/telemetry/client", () => ({ postPuzzleStarted: vi.fn() }));
+vi.mock("@miolos/play/telemetry/client", () => ({
+  postPuzzleStarted: vi.fn(),
+}));
 
 const DATE = "2026-07-30";
 

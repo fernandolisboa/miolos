@@ -2,15 +2,15 @@ import {
   completionRequestSchema,
   crosswordCompletionRequestSchema,
 } from "@miolos/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-
 import {
   crosswordPlayRecordSchema,
   readPlayRecord,
   writePlayRecord,
   type CrosswordPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+
 import { jsonResponse, stubSessionFetch } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
@@ -70,7 +70,7 @@ function completionBodies(fetchMock: ReturnType<typeof stubSessionFetch>) {
 
 async function freshSync() {
   vi.resetModules();
-  return await import("../src/play/sync");
+  return await import("@miolos/play/play/sync");
 }
 
 beforeEach(() => {

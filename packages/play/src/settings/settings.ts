@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
+import { platform } from "../platform";
 import { safely } from "../safely";
 
 const STORAGE_KEY = "miolos-settings";
@@ -92,11 +93,15 @@ function parse(raw: string | null): Settings {
   );
 }
 
+function storedSettings(): string | null {
+  return platform().storage.open()?.getItem(STORAGE_KEY) ?? null;
+}
+
 let cache: { readonly raw: string | null; readonly settings: Settings } | null =
   null;
 
 export function readSettings(): Settings {
-  const raw = safely(() => localStorage.getItem(STORAGE_KEY), null);
+  const raw = safely(storedSettings, null);
   if (cache?.raw !== raw) {
     cache = { raw, settings: parse(raw) };
   }
@@ -104,7 +109,7 @@ export function readSettings(): Settings {
 }
 
 export function hasStoredSettings(): boolean {
-  return safely(() => localStorage.getItem(STORAGE_KEY), null) !== null;
+  return safely(storedSettings, null) !== null;
 }
 
 const listeners = new Set<() => void>();
@@ -118,7 +123,7 @@ export function subscribeInTab(onChange: () => void): () => void {
 
 export function writeSettings(next: Settings): void {
   safely(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    platform().storage.open()?.setItem(STORAGE_KEY, JSON.stringify(next));
   }, undefined);
   for (const listener of listeners) {
     listener();
@@ -127,10 +132,10 @@ export function writeSettings(next: Settings): void {
 
 function subscribeToSettings(onChange: () => void): () => void {
   const leave = subscribeInTab(onChange);
-  window.addEventListener("storage", onChange);
+  const leaveStorage = platform().storage.onExternalChange(onChange);
   return () => {
     leave();
-    window.removeEventListener("storage", onChange);
+    leaveStorage();
   };
 }
 

@@ -1,19 +1,20 @@
 import { GAMES, recordFor, type Game } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import type { DayEntry } from "@miolos/play/play/day-state";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { HubProgress } from "../app/hub-day-state";
-import { messages } from "../src/i18n";
-import type { DayEntry } from "../src/play/day-state";
-import { DAY_GAMES } from "../src/play/day-games";
 
 const dayState = vi.hoisted(() => ({
   done: [] as readonly string[],
   played: [] as readonly string[],
 }));
 
-vi.mock("../src/play/day-state", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../src/play/day-state")>();
+vi.mock("@miolos/play/play/day-state", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@miolos/play/play/day-state")>();
   return {
     ...actual,
     useDayState: (): Readonly<Record<Game, DayEntry>> =>

@@ -1,15 +1,20 @@
-import { render, renderHook, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { LateResult } from "../src/archive/late-result";
-import { usePriorConclusion } from "../src/archive/use-prior-conclusion";
-import { formatLongDate, formatMonth, messages, routes } from "../src/i18n";
+import {
+  formatLongDate,
+  formatMonth,
+  messages,
+  routes,
+} from "@miolos/play/i18n";
 import {
   playRecordKey,
   prunePlayRecords,
   writePlayRecord,
   type PlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, renderHook, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { LateResult } from "../src/archive/late-result";
+import { usePriorConclusion } from "../src/archive/use-prior-conclusion";
 
 const DATE = "2026-03-02";
 

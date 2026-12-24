@@ -9,14 +9,15 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
-import { describe, expect, it } from "vitest";
-
 import {
   initPlayState,
   playReducer,
   type PlayAction,
   type PlayState,
-} from "../src/binairo/state";
+} from "@miolos/play/binairo/state";
+import type { UndoAction } from "@miolos/play/play/undo";
+import { describe, expect, it } from "vitest";
+
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,
@@ -29,7 +30,6 @@ import {
   type NonogramPlayAction,
   type NonogramPlayState,
 } from "../src/nonogram/state";
-import type { UndoAction } from "../src/play/undo";
 import {
   autoCrossingReducer,
   initQueensPlayState,

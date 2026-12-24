@@ -1,4 +1,5 @@
-import { messages } from "../../src/i18n";
+import { messages } from "@miolos/play/i18n";
+
 import { CARD_HEIGHT, CARD_WIDTH } from "../../src/og/card";
 import { ogCopy } from "../../src/og/copy";
 import { dailyCardHandler } from "../../src/og/handlers";

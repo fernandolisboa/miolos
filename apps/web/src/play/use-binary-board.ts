@@ -1,3 +1,6 @@
+import type { BinaryMark } from "@miolos/play/play/binary-grid";
+import type { Press } from "@miolos/play/play/brush";
+import { isShortcut, keyMove } from "@miolos/play/play/grid-selection";
 import {
   useCallback,
   useEffect,
@@ -8,9 +11,6 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-import type { BinaryMark } from "./binary-grid";
-import type { Press } from "./brush";
-import { isShortcut, keyMove } from "./grid-selection";
 import { usePointerStroke } from "./use-pointer-stroke";
 
 export interface BinaryBoard {

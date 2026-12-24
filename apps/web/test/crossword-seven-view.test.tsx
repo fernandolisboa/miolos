@@ -1,7 +1,7 @@
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import boardStyles from "../src/crossword/crossword-board.module.css";
 import clueStyles from "../src/crossword/clues.module.css";
 import {

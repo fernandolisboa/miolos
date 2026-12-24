@@ -3,14 +3,13 @@ import {
   solveBinairo,
   type BinairoCell,
 } from "@miolos/games/binairo";
-import { describe, expect, it } from "vitest";
-
 import {
   nextBinaryHint,
   nextHint,
   nextLogicalHint,
   toRowColumn,
-} from "../src/play/grid-hint";
+} from "@miolos/play/play/grid-hint";
+import { describe, expect, it } from "vitest";
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 

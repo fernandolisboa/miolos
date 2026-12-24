@@ -6,11 +6,11 @@ import {
   generateMinesweeperDaily,
   openMinesweeperCell,
 } from "@miolos/games/minesweeper";
+import { formatElapsed, messages } from "@miolos/play/i18n";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { formatElapsed, messages } from "../src/i18n";
 import { startedGame } from "../src/minesweeper/daily-record";
 
 const captured = vi.hoisted(() => ({

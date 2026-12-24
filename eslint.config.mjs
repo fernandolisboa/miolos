@@ -22,13 +22,13 @@ const importSource =
 const webNormalForm = {
   selector: `${importSource}[value=/(^|\\/)(?!\\.\\.\\/)[^\\/]+\\/\\.\\.?(\\/|$)|\\/\\.(\\/|$)|\\/\\/|[?#]/]`,
   message:
-    "apps/web writes an import specifier in normal form: no `.` or empty segment, `..` only as a leading run, and no `?query` or `#fragment`. Every wall ban matches the specifier string, and `../x/../play/sync`, `../play//sync` or `../play/sync?x` walks past a ban written against `**/play/sync` (ADR-0078).",
+    "apps/web and packages/play write an import specifier in normal form: no `.` or empty segment, `..` only as a leading run, and no `?query` or `#fragment`. Every wall ban matches the specifier string, and `../x/../play/sync`, `../play//sync` or `../play/sync?x` walks past a ban written against `**/play/sync` (ADR-0078).",
 };
 
 const webCodeExtension = {
   selector: `${importSource}[value=/^\\.\\.?\\/.*\\.[cm]?[jt]sx?$/]`,
   message:
-    "apps/web writes a relative source specifier without its code extension: `../play/sync.ts` walks past a ban written against `**/play/sync` (ADR-0078).",
+    "apps/web and packages/play write a relative source specifier without its code extension: `../play/sync.ts` walks past a ban written against `**/play/sync` (ADR-0078).",
 };
 
 const webDynamicDbImport = {
@@ -40,9 +40,9 @@ const webDynamicDbImport = {
 
 const webDynamicPackageSource = {
   selector:
-    "ImportExpression > Literal[value=/(packages|@miolos)\\/(db|core|games)\\/src(\\/|$)/]",
+    "ImportExpression > Literal[value=/(packages|@miolos)\\/(db|core|games|play)\\/src(\\/|$)/]",
   message:
-    "apps/web is client-serving: dynamic import of a relative path into packages/db/src, packages/core/src or packages/games/src is banned — it evades the deep-path import restrictions (ADR-0024, ADR-0026, ADR-0033).",
+    "apps/web is client-serving: dynamic import of a relative path into packages/db/src, packages/core/src, packages/games/src or packages/play/src is banned — it evades the deep-path import restrictions (ADR-0024, ADR-0026, ADR-0033, ADR-0167).",
 };
 
 const webDynamicCrosswordImport = {
@@ -89,7 +89,7 @@ const webComputedDynamicImport = {
 const webRequireCall = {
   selector: "CallExpression[callee.name='require']",
   message:
-    "apps/web is client-serving ESM: require() is banned — it evades the @miolos/db import restrictions (ADR-0024, ADR-0026).",
+    "client-serving ESM: require() is banned — it evades the @miolos/db import restrictions (ADR-0024, ADR-0026).",
 };
 
 const replayCapableClientGroups = [
@@ -185,6 +185,16 @@ const webWallImportPatterns = [
     ],
     message:
       "apps/web reaches the engines through `@miolos/games` or `@miolos/games/<game>`, never by relative path into packages/games/src — every ban on a game is written against the package specifier, and for Termo the deep path walks past all of them and ships the whole answer list (ADR-0005, ADR-0015, ADR-0047, ADR-0078).",
+  },
+  {
+    group: [
+      "**/packages/play/src",
+      "**/packages/play/src/*",
+      "**/packages/play/src/**",
+      ...symlinkSpelling("play"),
+    ],
+    message:
+      "apps/web reaches the shared play logic through `@miolos/play/<path>`, never by relative path into packages/play/src: one spelling per module, so the bans and the graph proofs read it one way (ADR-0167).",
   },
   crosswordEngineGroup,
 
@@ -300,7 +310,7 @@ const freePlayBannedModuleGroups = [
       "**/app/hub-day-state",
     ],
     message:
-      "free play records nothing and fetches nothing: the sync/record/lifecycle/session modules — and the daily hooks, screen roots, the daily route envelope, hub page and hub islands that reach them one hop in — are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0008 rule 5, ADR-0046).",
+      "free play records nothing and fetches nothing: the sync/record/lifecycle/session modules — and the daily hooks, screen roots, the daily route envelope, hub page and hub islands that reach them one hop in — are banned from free play (ADR-0011, ADR-0008 rule 5, ADR-0046).",
   },
   {
     group: [
@@ -326,17 +336,17 @@ const freePlayBannedModuleGroups = [
   {
     group: ["**/streak", "**/streak/**", "**/hub-streak"],
     message:
-      "free play never touches the streak: the streak client, hook and hub island are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0048).",
+      "free play never touches the streak: the streak client, hook and hub island are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0048).",
   },
   {
     group: ["**/attach", "**/attach/**", "**/hub-attach"],
     message:
-      "free play never touches identity or the attach flow: the attach client, hook and hub island are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0050).",
+      "free play never touches identity or the attach flow: the attach client, hook and hub island are banned from free play (ADR-0011, ADR-0046, ADR-0050).",
   },
   {
     group: ["**/onboarding", "**/onboarding/**", "**/hub-onboarding"],
     message:
-      "free play never touches identity or the first-visit introduction: the onboarding client, hook and hub island are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0061).",
+      "free play never touches identity or the first-visit introduction: the onboarding client, hook and hub island are banned from free play (ADR-0011, ADR-0046, ADR-0061).",
   },
   {
     group: [
@@ -346,37 +356,37 @@ const freePlayBannedModuleGroups = [
       "**/play/conclusion-stats",
     ],
     message:
-      "free play never touches the statistics: the stats client, hooks, the /estatisticas screen and the conclusion's statistics block are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0051).",
+      "free play never touches the statistics: the stats client, hooks, the /estatisticas screen and the conclusion's statistics block are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0051).",
   },
   {
     group: ["**/archive", "**/archive/**", "**/app/arquivo/**"],
     message:
-      "free play records nothing and reads no archive: the archive's screens, its late-result panel and the /arquivo routes are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0053).",
+      "free play records nothing and reads no archive: the archive's screens, its late-result panel and the /arquivo routes are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0053).",
   },
   {
     group: ["**/medals", "**/medals/**"],
     message:
-      "free play never touches the medals: the medals client and hook are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0052).",
+      "free play never touches the medals: the medals client and hook are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0052).",
   },
   {
     group: ["**/push", "**/push/**", "**/play/push-prompt-card"],
     message:
-      "free play never touches identity or the push opt-in: the push client, hook and prompt card are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0064).",
+      "free play never touches identity or the push opt-in: the push client, hook and prompt card are banned from free play (ADR-0011, ADR-0046, ADR-0064).",
   },
   {
     group: ["**/day", "**/day/**"],
     message:
-      "free play never touches the day: the day client and the day-truth store are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0060).",
+      "free play never touches the day: the day client and the day-truth store are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0060).",
   },
   {
     group: ["**/telemetry", "**/telemetry/**"],
     message:
-      "free play fires no telemetry: the puzzle_started relay client is banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0069).",
+      "free play fires no telemetry: the puzzle_started relay client is banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0069).",
   },
   {
     group: ["**/api", "**/api/**"],
     message:
-      "free play fetches nothing and mints no session: the shared authenticated mount fetch and the shared API client are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0048).",
+      "free play fetches nothing and mints no session: the shared authenticated mount fetch and the shared API client are banned from free play (ADR-0011, ADR-0046, ADR-0048).",
   },
 ];
 
@@ -389,6 +399,32 @@ const freePlayDynamicBannedModule = {
   message:
     "free play records nothing, fetches nothing, fires no telemetry, never touches the daily Termo, the streak, the day, the statistics, the medals, the attach flow, the onboarding flow or the push opt-in: dynamic import of the banned modules is banned too (ADR-0011, ADR-0008 rule 5, ADR-0046, ADR-0048, ADR-0050, ADR-0051, ADR-0052, ADR-0060, ADR-0061, ADR-0064, ADR-0069).",
 };
+
+const playWallImportPatterns = [
+  {
+    regex:
+      "^(?!\\.\\.?/(?!\\.\\./|node_modules/)|(?:react|zod|@miolos/core|@miolos/games|@miolos/games/binairo)$)",
+    message:
+      "packages/play runs in a browser and in React Native: it imports its own src by relative path, react, zod, @miolos/core, @miolos/games and @miolos/games/binairo, and nothing else (ADR-0167). What a platform provides comes through src/platform.ts.",
+  },
+];
+
+const RUNTIME_GLOBALS = [
+  "setTimeout",
+  "clearTimeout",
+  "setInterval",
+  "clearInterval",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+  "console",
+];
+
+const platformGlobals = [
+  "globalThis",
+  ...Object.keys({ ...globals.browser, ...globals.node }).filter(
+    (name) => !(name in globals.builtin) && !RUNTIME_GLOBALS.includes(name),
+  ),
+];
 
 const ogBannedGameGroups = [
   {
@@ -408,6 +444,16 @@ const nextConfigs = nextCoreWebVitals.map((config) =>
   config.ignores && !config.rules && !config.plugins
     ? config
     : { ...config, files: appGlobs },
+);
+
+const nextReactConfig = nextCoreWebVitals.find(
+  (config) => config.plugins?.["react-hooks"],
+);
+
+const reactHooksRules = Object.fromEntries(
+  Object.entries(nextReactConfig.rules).filter(([name]) =>
+    name.startsWith("react-hooks/"),
+  ),
 );
 
 export default tseslint.config(
@@ -435,6 +481,7 @@ export default tseslint.config(
             "vitest.shared.ts",
             "packages/db/vitest.config.ts",
             "packages/core/vitest.config.ts",
+            "packages/play/vitest.config.ts",
             "packages/ui/vitest.config.ts",
             "apps/api/vitest.config.ts",
           ],
@@ -451,6 +498,11 @@ export default tseslint.config(
     },
   },
   ...nextConfigs,
+  {
+    files: ["packages/play/src/**/*.ts"],
+    plugins: { "react-hooks": nextReactConfig.plugins["react-hooks"] },
+    rules: reactHooksRules,
+  },
   {
     files: appGlobs,
     settings: {
@@ -526,6 +578,45 @@ export default tseslint.config(
     },
   },
   {
+    files: [`packages/play/src/**/*.${webWallExtensions}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: playWallImportPatterns, paths: webWallImportPaths },
+      ],
+      "no-restricted-globals": ["error", ...platformGlobals],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ImportExpression",
+          message:
+            "packages/play loads nothing dynamically: the import allowlist never sees `import()` (ADR-0167).",
+        },
+        {
+          selector:
+            "MemberExpression[object.name='Intl'][property.name!=/^(Collator|DateTimeFormat|NumberFormat)$/]",
+          message:
+            "Hermes, the engine of the native apps, has only Intl.Collator, Intl.DateTimeFormat and Intl.NumberFormat: anything else crashes the app (ADR-0167).",
+        },
+        webRequireCall,
+        webNormalForm,
+        webCodeExtension,
+      ],
+    },
+  },
+  {
+    files: [`packages/play/src/free-play/**/*.${webWallExtensions}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [...playWallImportPatterns, ...freePlayBannedModuleGroups],
+          paths: webWallImportPaths,
+        },
+      ],
+    },
+  },
+  {
     files: [`apps/web/**/*.${webWallExtensions}`],
     rules: {
       "no-restricted-imports": [
@@ -554,6 +645,7 @@ export default tseslint.config(
     files: [
       `apps/web/app/**/*.${webWallExtensions}`,
       `apps/web/src/**/*.${webWallExtensions}`,
+      "apps/web/instrumentation-client.ts",
     ],
     rules: {
       "no-restricted-imports": [

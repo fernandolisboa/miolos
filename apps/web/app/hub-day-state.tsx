@@ -1,18 +1,18 @@
 "use client";
 
 import { dayMarkOf, type Game } from "@miolos/core";
-import Link from "next/link";
-import type { ReactNode } from "react";
-
-import { formatElapsed, messages, playRoutes } from "../src/i18n";
-import { BLANK_VALUE } from "../src/play/blank-value";
+import { formatElapsed, messages, playRoutes } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import {
   completedGames,
   useDayState,
   type DayEntry,
-} from "../src/play/day-state";
-import { DAY_GAMES } from "../src/play/day-games";
-import { useStats } from "../src/stats/use-stats";
+} from "@miolos/play/play/day-state";
+import { useStats } from "@miolos/play/stats/use-stats";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { BLANK_VALUE } from "../src/play/blank-value";
 import { useTucked } from "../src/hub/use-tucked";
 import styles from "./page.module.css";
 

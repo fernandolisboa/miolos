@@ -1,11 +1,11 @@
 import { generateNonogram } from "@miolos/games/nonogram";
 import { motifTones } from "@miolos/games/nonogram-colors";
+import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LEVEL_WEEKDAYS } from "../src/free-play/catalog";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
-import { messages } from "../src/i18n";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import { flushGeneration } from "./free-generation";
 import { installPointerStubs, stubElementFromPoint } from "./pointer";

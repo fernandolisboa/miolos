@@ -1,7 +1,6 @@
 import { epochDay } from "@miolos/core";
+import { buildMonthCells, WEEK_LENGTH } from "@miolos/play/calendar/month-grid";
 import { describe, expect, it } from "vitest";
-
-import { buildMonthCells, WEEK_LENGTH } from "../src/calendar/month-grid";
 
 describe("the shared month-grid geometry (T-WEB-S309)", () => {
   it("2026-08 — 31 days starting Saturday — is the 6-week worst case: 42 cells", () => {

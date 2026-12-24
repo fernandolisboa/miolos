@@ -1,49 +1,8 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-import { ESLint } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, expect, it, vi } from "vitest";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-const eslint = new ESLint({
-  cwd: repoRoot,
-  overrideConfigFile: join(repoRoot, "eslint.config.mjs"),
-  overrideConfig: [
-    {
-      files: ["**/*.{ts,tsx}"],
-      ...tseslint.configs.disableTypeChecked,
-      languageOptions: {
-        parserOptions: { projectService: false, project: false },
-      },
-    },
-  ],
-});
+import { lintProbe, ruleIds, wallHits } from "./lint-probe";
 
 vi.setConfig({ testTimeout: 40_000 });
-
-const WALL_RULES = ["no-restricted-imports", "no-restricted-syntax"];
-
-async function lintProbe(relativePath: string, source: string) {
-  const [result] = await eslint.lintText(source, {
-    filePath: join(repoRoot, relativePath),
-  });
-  if (result === undefined) {
-    throw new Error(`ESLint returned no result for ${relativePath}`);
-  }
-  return result.messages;
-}
-
-function ruleIds(messages: { ruleId: string | null }[]): (string | null)[] {
-  return messages.map((message) => message.ruleId);
-}
-
-function wallHits(messages: { ruleId: string | null }[]): (string | null)[] {
-  return ruleIds(messages).filter(
-    (ruleId) => ruleId !== null && WALL_RULES.includes(ruleId),
-  );
-}
 
 const FREE_PATH = "apps/web/src/free-play/eslint-probe.ts";
 
@@ -54,11 +13,11 @@ const DAILY_PATH = "apps/web/src/binairo/eslint-probe.ts";
 describe("the free-play import wall (#28, ADR-0046)", () => {
   it("T-LINT-S9: the sync/record/lifecycle modules are banned from free play, clean from a daily path", async () => {
     const doors = [
-      "../play/sync",
-      "../play/play-record",
-      "../play/use-play-lifecycle",
-      "../play/day-state",
-      "../play/use-record-snapshot",
+      "@miolos/play/play/sync",
+      "@miolos/play/play/play-record",
+      "@miolos/play/play/use-play-lifecycle",
+      "@miolos/play/play/day-state",
+      "@miolos/play/play/use-record-snapshot",
     ];
     for (const door of doors) {
       const source = [
@@ -80,7 +39,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
   it("T-LINT-S10: termo/guess-client and both session-bootstrap shapes are banned from free play, clean from a daily path", async () => {
     const doors = [
       "../termo/guess-client",
-      "../session/bootstrap",
+      "@miolos/play/session/bootstrap",
       "../components/session-bootstrap",
     ];
     for (const door of doors) {
@@ -195,7 +154,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S13: the app/modo-livre glob carries the same wall", async () => {
     const source = [
-      'import * as sync from "../../../src/play/sync";',
+      'import * as sync from "@miolos/play/play/sync";',
       "",
       "export default function Page() {",
       "  return <main data-probe={String(sync)} />;",
@@ -250,9 +209,9 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S16: dynamic-import evasions of the free-play bans red; a local dynamic import is clean", async () => {
     const doors = [
-      '  import("../play/sync");',
-      '  import("../play/play-record");',
-      '  import("../binairo/use-binairo-play");',
+      '  import("@miolos/play/play/sync");',
+      '  import("@miolos/play/play/play-record");',
+      '  import("@miolos/play/binairo/use-binairo-play");',
       '  import("@miolos/db");',
 
       '  import("../play/conclusion-lazy");',
@@ -272,7 +231,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -280,7 +239,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S17: the indirect doors — daily hooks, screen roots, the conclusion modules and the daily route envelope — red from free play, clean from a daily path", async () => {
     const doors = [
-      "../binairo/use-binairo-play",
+      "@miolos/play/binairo/use-binairo-play",
       "../sudoku/use-sudoku-play",
       "../nonogram/use-nonogram-play",
       "../binairo/binairo-screen",
@@ -384,8 +343,8 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S21: the streak modules — client, hook, hub island and the bare barrel form — red from free play, clean from a daily path", async () => {
     const doors = [
-      "../streak/streak-client",
-      "../streak/use-streak",
+      "@miolos/play/streak/streak-client",
+      "@miolos/play/streak/use-streak",
       "../../app/hub-streak",
       "../streak",
     ];
@@ -408,8 +367,8 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S22: dynamic-import evasions of the streak bans red, the bare barrel form included; a local dynamic import stays clean", async () => {
     const doors = [
-      '  import("../streak/streak-client");',
-      '  import("../streak/use-streak");',
+      '  import("@miolos/play/streak/streak-client");',
+      '  import("@miolos/play/streak/use-streak");',
       '  import("../../app/hub-streak");',
       '  import("../streak");',
     ];
@@ -422,7 +381,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -461,7 +420,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -506,7 +465,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -560,7 +519,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -601,7 +560,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -609,10 +568,10 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S31: the stats modules and the /estatisticas screen root — the bare barrel form included — red from free play, clean from a daily path", async () => {
     const doors = [
-      "../stats/stats-client",
-      "../stats/use-stats",
-      "../stats/use-stats-calendar",
-      "../stats/time-buckets",
+      "@miolos/play/stats/stats-client",
+      "@miolos/play/stats/use-stats",
+      "@miolos/play/stats/use-stats-calendar",
+      "@miolos/play/stats/time-buckets",
       "../stats",
       "../../app/estatisticas/page",
     ];
@@ -635,8 +594,8 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S32: dynamic-import evasions of the stats bans red, the bare barrel form included; a local dynamic import stays clean", async () => {
     const doors = [
-      '  import("../stats/stats-client");',
-      '  import("../stats/use-stats-calendar");',
+      '  import("@miolos/play/stats/stats-client");',
+      '  import("@miolos/play/stats/use-stats-calendar");',
       '  import("../stats");',
       '  import("../../app/estatisticas/page");',
     ];
@@ -649,7 +608,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -693,7 +652,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -742,7 +701,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -810,7 +769,11 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
   });
 
   it("T-LINT-S47: the day modules — client, store and the bare barrel form — red from free play, clean from a daily path", async () => {
-    const doors = ["../day/day-client", "../day/day-truth", "../day"];
+    const doors = [
+      "@miolos/play/day/day-client",
+      "@miolos/play/day/day-truth",
+      "../day",
+    ];
     for (const door of doors) {
       const source = [
         `import * as banned from "${door}";`,
@@ -827,7 +790,10 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
         .toEqual([]);
     }
 
-    for (const neighbour of ["../play/day-state", "../../app/hub-day-state"]) {
+    for (const neighbour of [
+      "@miolos/play/play/day-state",
+      "../../app/hub-day-state",
+    ]) {
       const source = [
         `import * as ok from "${neighbour}";`,
         "",
@@ -842,8 +808,8 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S48: dynamic-import evasions of the day bans red, the bare barrel form included; a local dynamic import stays clean", async () => {
     const doors = [
-      '  import("../day/day-client");',
-      '  import("../day/day-truth");',
+      '  import("@miolos/play/day/day-client");',
+      '  import("@miolos/play/day/day-truth");',
       '  import("../day");',
     ];
     for (const door of doors) {
@@ -855,14 +821,14 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
   });
 
   it("T-LINT-S52: the telemetry relay client — and the bare barrel form — red from free play through BOTH arms, static and dynamic; clean from a daily path", async () => {
-    const doors = ["../telemetry/client", "../telemetry"];
+    const doors = ["@miolos/play/telemetry/client", "../telemetry"];
     for (const door of doors) {
       const source = [
         `import * as banned from "${door}";`,
@@ -896,14 +862,18 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
   });
 
   it("T-LINT-S61: the shared authenticated mount fetch and API client — and the bare barrel form — red from free play through BOTH arms, static and dynamic; clean from a daily path", async () => {
-    const doors = ["../api/use-mount-fetch", "../api/client", "../api"];
+    const doors = [
+      "@miolos/play/api/use-mount-fetch",
+      "@miolos/play/api/client",
+      "../api",
+    ];
     for (const door of doors) {
       const source = [
         `import * as banned from "${door}";`,
@@ -937,7 +907,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./catalog");',
+      '  import("./choice");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -946,11 +916,11 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
   it("T-LINT-S18: the free-play directory's LEGAL surface lints clean — the wall is not a blanket ban", async () => {
     const clean = [
       'import { generateBinairo } from "@miolos/games/binairo";',
-      'import { nextHint } from "../play/grid-hint";',
-      'import { countFilled } from "../play/progress";',
+      'import { nextHint } from "@miolos/play/play/grid-hint";',
+      'import { countFilled } from "@miolos/play/play/progress";',
       'import { accentVars } from "../play/accent";',
-      'import { initPlayState } from "../binairo/state";',
-      'import { messages, routes } from "../i18n";',
+      'import { initPlayState } from "@miolos/play/binairo/state";',
+      'import { messages, routes } from "@miolos/play/i18n";',
       "",
       "export const legal = {",
       "  generateBinairo,",
@@ -1049,7 +1019,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
       ),
     ).toContain("no-restricted-syntax");
     for (const door of [
-      "../play/sync",
+      "@miolos/play/play/sync",
       "../termo/termo-screen",
       "@miolos/games/termo-answers",
     ]) {
@@ -1119,7 +1089,10 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
   it("both importers carry the free-play wall", async () => {
     for (const path of IMPORTERS) {
       expect
-        .soft(ruleIds(await lintProbe(path, 'import "../play/sync";\n')), path)
+        .soft(
+          ruleIds(await lintProbe(path, 'import "@miolos/play/play/sync";\n')),
+          path,
+        )
         .toContain("no-restricted-imports");
     }
   });

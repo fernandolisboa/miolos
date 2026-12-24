@@ -3,11 +3,11 @@ import {
   type DailyCrosswordResponse,
 } from "@miolos/core";
 import { collectKeys, FORBIDDEN_DAILY_KEYS } from "@miolos/core/testing";
+import { messages } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { messages } from "../src/i18n";
 import { hintedScreen } from "./hinted-screen";
 
 const DATE = "2026-08-01";

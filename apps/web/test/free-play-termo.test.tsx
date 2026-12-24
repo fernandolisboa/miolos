@@ -7,6 +7,8 @@ import {
   TERMO_VARIANTS,
 } from "@miolos/games/termo";
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
+import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import { formatLongDate, messages, routes } from "@miolos/play/i18n";
 import {
   act,
   fireEvent,
@@ -16,14 +18,12 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FREE_PLAY_DATE } from "../src/free-play/catalog";
 import { TermoFreeScreen } from "../src/free-play/termo-free-screen";
 import {
   judgeFreeGuess,
   useFreeTermoBoard,
 } from "../src/free-play/use-free-termo";
 import { useTermoVariant } from "../src/free-play/use-termo-variant";
-import { formatLongDate, messages, routes } from "../src/i18n";
 import { PlaySkeleton, PlayView } from "../src/termo/play-view";
 import { initTermoPlayState } from "../src/termo/state";
 import type { TermoJudgedRow } from "../src/termo/types";

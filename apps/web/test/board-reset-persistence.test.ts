@@ -5,23 +5,23 @@ import {
 } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import type { BoardEdits } from "../src/play/undo";
 import {
   playRecordKey,
   playRecordSchema,
   type PlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import type { BoardEdits } from "@miolos/play/play/undo";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

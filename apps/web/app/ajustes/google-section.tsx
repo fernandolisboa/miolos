@@ -5,6 +5,8 @@ import {
   type AccountGoogleResponse,
   type GoogleSignInOutcome,
 } from "@miolos/core";
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
 import {
@@ -12,9 +14,7 @@ import {
   googleStartUrl,
   unlinkGoogle,
 } from "../../src/account/google-client";
-import { useMountFetch } from "../../src/api/use-mount-fetch";
 import { ConfirmAction } from "../../src/components/confirm-action";
-import { messages } from "../../src/i18n";
 import styles from "./page.module.css";
 
 const copy = messages.settings.google;

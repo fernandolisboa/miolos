@@ -1,8 +1,8 @@
 import { dailyNonogramResponseSchema } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
+import type { Press } from "@miolos/play/play/brush";
 import { describe, expect, it } from "vitest";
 
-import type { Press } from "../src/play/brush";
 import {
   initNonogramPlayState,
   nonogramReducers,

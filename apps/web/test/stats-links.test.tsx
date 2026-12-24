@@ -1,13 +1,13 @@
+import { messages, routes } from "@miolos/play/i18n";
+import {
+  writePlayRecord,
+  type BinairoPlayRecord,
+} from "@miolos/play/play/play-record";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import HojePage from "../app/page";
-import { messages, routes } from "../src/i18n";
 import { ConclusionView } from "../src/play/conclusion-view";
-import {
-  writePlayRecord,
-  type BinairoPlayRecord,
-} from "../src/play/play-record";
 
 const DATE = "2026-07-31";
 
@@ -15,7 +15,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 function concludedBinairo(): BinairoPlayRecord {
   return {

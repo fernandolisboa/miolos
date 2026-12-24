@@ -8,10 +8,10 @@ import {
   type MinesweeperLevel,
   type MinesweeperState,
 } from "@miolos/games/minesweeper";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import { minesweeperMessages } from "../src/minesweeper/messages";
 import { Minefield } from "../src/minesweeper/minefield";
 import styles from "../src/minesweeper/minefield.module.css";

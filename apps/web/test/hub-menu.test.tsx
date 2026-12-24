@@ -1,9 +1,9 @@
+import { messages, routes } from "@miolos/play/i18n";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HubMenu } from "../app/hub-menu";
 import HojePage from "../app/page";
-import { messages, routes } from "../src/i18n";
 
 beforeEach(() => {
   window.localStorage.clear();

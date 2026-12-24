@@ -1,4 +1,10 @@
 import { listArchivedDays, listArchivedMonths } from "@miolos/db";
+import {
+  archiveMonthCardRoute,
+  archiveMonthRoute,
+  formatMonth,
+  messages,
+} from "@miolos/play/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -8,12 +14,6 @@ import {
   parseArchiveMonth,
 } from "../../../../src/archive/parse-params";
 import { getDb } from "../../../../src/db";
-import {
-  archiveMonthCardRoute,
-  archiveMonthRoute,
-  formatMonth,
-  messages,
-} from "../../../../src/i18n";
 import { ogCopy } from "../../../../src/og/copy";
 import { OG_DEFAULTS } from "../../../../src/og/defaults";
 import { cardImage } from "../../../../src/og/images";

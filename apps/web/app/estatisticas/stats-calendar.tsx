@@ -1,21 +1,21 @@
 "use client";
 
 import { DAY_MARKS, type CalendarDay, type DayMark } from "@miolos/core";
-
 import {
   formatDayNumber,
   formatLongDate,
   formatMonth,
   messages,
   todaySaoPauloDate,
-} from "../../src/i18n";
+} from "@miolos/play/i18n";
 import {
   calendarMonths,
   neutralMonth,
   type CalendarCell,
   type CalendarMonth,
-} from "../../src/stats/calendar-month";
-import { useStatsCalendar } from "../../src/stats/use-stats-calendar";
+} from "@miolos/play/stats/calendar-month";
+import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
+
 import pageStyles from "./page.module.css";
 import styles from "./stats-calendar.module.css";
 

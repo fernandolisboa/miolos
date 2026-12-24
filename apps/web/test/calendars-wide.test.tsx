@@ -1,4 +1,10 @@
 import type { StatsCalendarResponse } from "@miolos/core";
+import {
+  formatLongDate,
+  formatMonth,
+  messages,
+  todaySaoPauloDate,
+} from "@miolos/play/i18n";
 import { render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,12 +12,6 @@ import { ArchiveIndexView } from "../app/arquivo/index-view";
 import { ArchiveMonthView } from "../app/arquivo/month-view";
 import StatsPage from "../app/estatisticas/page";
 import { adjacentPeriods } from "../src/archive/calendar";
-import {
-  formatLongDate,
-  formatMonth,
-  messages,
-  todaySaoPauloDate,
-} from "../src/i18n";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const clients = vi.hoisted(() => ({
@@ -19,7 +19,7 @@ const clients = vi.hoisted(() => ({
   fetchStatsCalendar: vi.fn(),
   fetchFullDays: vi.fn(),
 }));
-vi.mock("../src/stats/stats-client", () => clients);
+vi.mock("@miolos/play/stats/stats-client", () => clients);
 
 const medalsClient = vi.hoisted(() => ({ fetchMedals: vi.fn() }));
 vi.mock("../src/medals/medals-client", () => medalsClient);

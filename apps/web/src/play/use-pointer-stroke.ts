@@ -1,3 +1,4 @@
+import { pressOf, type Press } from "@miolos/play/play/brush";
 import {
   useEffect,
   useRef,
@@ -5,7 +6,6 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-import { pressOf, type Press } from "./brush";
 import { capturePointer, cellIndexAt } from "./cell-index-at";
 import {
   cellsAfter,

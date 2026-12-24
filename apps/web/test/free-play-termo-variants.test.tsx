@@ -4,6 +4,7 @@ import {
   type KeyboardState,
 } from "@miolos/games/termo";
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
+import { messages } from "@miolos/play/i18n";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,7 +17,6 @@ import {
   type TermoVariantAction,
   type TermoVariantState,
 } from "../src/free-play/use-termo-variant";
-import { messages } from "../src/i18n";
 import boardStyles from "../src/termo/termo-board.module.css";
 import { bodyOf, decl, pixels, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";

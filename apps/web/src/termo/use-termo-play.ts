@@ -1,8 +1,11 @@
 import type { DailyTermoResponse } from "@miolos/core";
+import {
+  recordHeader,
+  type TermoPlayRecord,
+} from "@miolos/play/play/play-record";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 import { useEffect } from "react";
 
-import { recordHeader, type TermoPlayRecord } from "../play/play-record";
-import { usePlayLifecycle } from "../play/use-play-lifecycle";
 import { postGuesses } from "./guess-client";
 import { termoPlayReducer } from "./state";
 import type { TermoPlay, TermoPlayState, TermoVerdict } from "./types";

@@ -4,6 +4,8 @@ import {
   MINESWEEPER_LEVELS,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
+import { pickSeed } from "@miolos/play/free-play/catalog";
+import { elapsedMs } from "@miolos/play/play/timer";
 import { useCallback, useEffect, useReducer } from "react";
 
 import {
@@ -18,8 +20,6 @@ import {
   useMinesweeperMoves,
   type MinesweeperMoves,
 } from "../minesweeper/use-minesweeper";
-import { elapsedMs } from "../play/timer";
-import { pickSeed } from "./catalog";
 import {
   bestTimeAfter,
   type BestTime,

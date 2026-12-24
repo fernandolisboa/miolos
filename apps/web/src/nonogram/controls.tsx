@@ -1,6 +1,6 @@
+import { messages } from "@miolos/play/i18n";
 import type { ReactNode } from "react";
 
-import { messages } from "../i18n";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import styles from "./nonogram-board.module.css";
 import type { NonogramBrush } from "./state";

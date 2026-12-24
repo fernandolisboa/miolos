@@ -7,6 +7,7 @@ import {
   type AdminMember,
   type AdminMemberRole,
 } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
 import {
@@ -17,7 +18,6 @@ import {
   useAdminWrite,
   type AdminWriteProps,
 } from "../../src/admin/use-admin-write";
-import { messages } from "../../src/i18n";
 import settings from "../ajustes/page.module.css";
 import styles from "./admin.module.css";
 

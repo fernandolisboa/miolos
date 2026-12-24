@@ -1,11 +1,12 @@
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
 import {
   nextHint,
   nextLogicalHint,
   toRowColumn,
   type HintReason,
   type LogicalHint,
-} from "../play/grid-hint";
+} from "@miolos/play/play/grid-hint";
+
 import {
   activeEntry,
   entryAt,

@@ -3,12 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GAMES, type Game } from "@miolos/core";
-
-import { ArchiveDayView } from "../app/arquivo/day-view";
-import { archiveCardStatus } from "../src/archive/card-status";
-import { bodyOf, decl, pixels, stylesheet, token } from "./css-source";
-import { archiveGameRoute, formatLongDate, messages } from "../src/i18n";
-import { readDayState } from "../src/play/day-state";
+import { archiveGameRoute, formatLongDate, messages } from "@miolos/play/i18n";
+import { readDayState } from "@miolos/play/play/day-state";
 import {
   readPlayRecord,
   writePlayRecord,
@@ -20,7 +16,11 @@ import {
   type QueensPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+
+import { ArchiveDayView } from "../app/arquivo/day-view";
+import { archiveCardStatus } from "../src/archive/card-status";
+import { bodyOf, decl, pixels, stylesheet, token } from "./css-source";
 
 const DATE = "2026-08-01";
 const CROSSWORD_MS = 301_000;

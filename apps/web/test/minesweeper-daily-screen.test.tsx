@@ -4,16 +4,16 @@ import {
   type DayGameState,
 } from "@miolos/core";
 import { generateMinesweeperDaily } from "@miolos/games/minesweeper";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import type { MinesweeperPlayRecord } from "@miolos/play/play/play-record";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArchiveMinesweeperScreen } from "../src/archive/minesweeper-screen";
-import { formatElapsed, messages } from "../src/i18n";
 import { minesweeperMessages } from "../src/minesweeper/messages";
 import { MinesweeperConclusion } from "../src/minesweeper/minesweeper-conclusion";
 import { MinesweeperScreen } from "../src/minesweeper/minesweeper-screen";
 import { RemoteConclusionView } from "../src/play/remote-conclusion-view";
-import type { MinesweeperPlayRecord } from "../src/play/play-record";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
@@ -21,7 +21,7 @@ const sync = vi.hoisted(() => ({
     Promise.resolve(record),
   ),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

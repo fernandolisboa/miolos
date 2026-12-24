@@ -1,9 +1,6 @@
 import type { Game } from "@miolos/core";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { ConclusionView, PictureFigure } from "../src/play/conclusion-view";
+import { formatElapsed, messages, routes } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import {
   writePlayRecord,
   type BinairoPlayRecord,
@@ -13,26 +10,29 @@ import {
   type QueensPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
-import { DAY_GAMES } from "../src/play/day-games";
-import type { ConclusionPicture } from "../src/play/types";
-import { useRecordSnapshot } from "../src/play/use-record-snapshot";
+} from "@miolos/play/play/play-record";
+import type { ConclusionPicture } from "@miolos/play/play/types";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ConclusionView, PictureFigure } from "../src/play/conclusion-view";
 import { TermoConclusion } from "../src/termo/termo-conclusion";
-import { formatElapsed, messages, routes } from "../src/i18n";
 import { bodyOf, decl, pixels, stylesheet, token } from "./css-source";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 

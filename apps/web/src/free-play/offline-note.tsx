@@ -1,8 +1,8 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
 import { useSyncExternalStore } from "react";
 
-import { messages } from "../i18n";
 import styles from "./offline-note.module.css";
 
 export const OFFLINE_LANDING_PARAM = "sem-conexao";

@@ -1,6 +1,6 @@
+import { messages } from "@miolos/play/i18n";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 
-import { messages } from "../i18n";
 import { BoardCard } from "../play/board-card";
 import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeReadouts } from "../play/screen-chrome";

@@ -1,9 +1,9 @@
 import { CLASSIC_LAYOUT } from "@miolos/games/sudoku";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { NO_MISTAKES } from "../src/play/mistakes";
-import { readSettings, writeSettings } from "../src/settings/settings";
 import { Board } from "../src/sudoku/board";
 import { NO_NOTES, toggleNote } from "../src/sudoku/notes";
 import type { SudokuDigit } from "../src/sudoku/state";

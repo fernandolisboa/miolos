@@ -1,15 +1,15 @@
 "use client";
 
 import { MAX_GUESSES } from "@miolos/games/termo";
-
-import { messages } from "../i18n";
-import { ConclusionView } from "../play/conclusion-view";
+import { messages } from "@miolos/play/i18n";
 import type {
   ConclusionAnswer,
   ConclusionOutcome,
   ConclusionResult,
-} from "../play/types";
-import { useRecordSnapshot } from "../play/use-record-snapshot";
+} from "@miolos/play/play/types";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
+
+import { ConclusionView } from "../play/conclusion-view";
 
 const copy = messages.games.termo;
 

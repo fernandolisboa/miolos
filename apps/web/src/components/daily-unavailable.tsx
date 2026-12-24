@@ -1,6 +1,6 @@
+import { routes } from "@miolos/play/i18n";
 import Link from "next/link";
 
-import { routes } from "../i18n";
 import styles from "./daily-unavailable.module.css";
 
 export interface DailyUnavailableCopy {

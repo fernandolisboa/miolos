@@ -1,8 +1,7 @@
-import { useMemo } from "react";
-
-import { useSettings, type SettingsGame } from "../settings/settings";
 import { wrongCells } from "./grid-hint";
 import type { MistakeState } from "./mistakes";
+import { useSettings, type SettingsGame } from "../settings/settings";
+import { useMemo } from "react";
 
 const NONE: ReadonlySet<number> = new Set();
 

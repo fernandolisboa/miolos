@@ -1,9 +1,9 @@
 import { DAILY_MINESWEEPER_SIZE } from "@miolos/core";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
 import { useState } from "react";
 
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
-import type { ArchivePlayChrome } from "../play/types";
 import { minesweeperMessages } from "./messages";
 import { Minefield, MinefieldSkeleton, type TapMode } from "./minefield";
 import minefield from "./minefield.module.css";

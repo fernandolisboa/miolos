@@ -9,17 +9,20 @@ import {
   type BinairoStep,
   type BinairoSolvedGrid,
 } from "@miolos/games/binairo";
-import { describe, expect, it } from "vitest";
-
-import { mergeGrid } from "../src/binairo/engine";
-import { binairoHintExplanation, nextBinairoHint } from "../src/binairo/hint";
+import { mergeGrid } from "@miolos/play/binairo/engine";
+import {
+  binairoHintExplanation,
+  nextBinairoHint,
+} from "@miolos/play/binairo/hint";
 import {
   initPlayState,
   playReducer,
   type CellValue,
   type PlayAction,
   type PlayState,
-} from "../src/binairo/state";
+} from "@miolos/play/binairo/state";
+import { describe, expect, it } from "vitest";
+
 import { correctPartial, onEveryWeekday } from "./hint-boards";
 
 const PUZZLES: readonly BinairoPuzzle[] = onEveryWeekday(6, (seed, weekday) =>

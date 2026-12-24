@@ -1,6 +1,7 @@
 "use client";
 
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
+
 import styles from "./info-tip.module.css";
 import { useTip } from "./use-tip";
 

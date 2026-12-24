@@ -17,6 +17,7 @@ import {
 } from "@miolos/core";
 import { z } from "zod";
 
+import { platform, type KeyValueStore } from "../platform";
 import { MISTAKE_LIMIT } from "./mistakes";
 import { elapsedMs } from "./timer";
 import type { PlayCore } from "./types";
@@ -331,12 +332,9 @@ export function isPlayedRecord(record: PlayRecord): boolean {
   }
 }
 
-function storage(): Storage | undefined {
+function storage(): KeyValueStore | undefined {
   try {
-    if (typeof window === "undefined") {
-      return undefined;
-    }
-    return window.localStorage;
+    return platform().storage.open();
   } catch {
     return undefined;
   }
@@ -366,7 +364,7 @@ export function playRecordsWritable(): boolean {
   return true;
 }
 
-function playRecordKeys(store: Storage): string[] {
+function playRecordKeys(store: KeyValueStore): string[] {
   const keys: string[] = [];
   for (let index = 0; index < store.length; index += 1) {
     const key = store.key(index);
@@ -377,7 +375,7 @@ function playRecordKeys(store: Storage): string[] {
   return keys;
 }
 
-function parseAt(store: Storage, key: string): PlayRecord | undefined {
+function parseAt(store: KeyValueStore, key: string): PlayRecord | undefined {
   const raw = store.getItem(key);
   if (raw === null) {
     return undefined;

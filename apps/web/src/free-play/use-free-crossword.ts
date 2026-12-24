@@ -6,14 +6,13 @@ import {
   type DailyCrosswordResponse,
 } from "@miolos/core";
 import { generateCrossword } from "@miolos/games/crossword";
-
-import { FREE_PLAY_DATE } from "./catalog";
+import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreeGeneration,
   type FreeGenerationDeps,
-} from "./use-free-generation";
+} from "@miolos/play/free-play/use-free-generation";
 
 export interface FreeCrosswordPuzzle {
   readonly seed: number;

@@ -7,8 +7,8 @@ import { closureOf, routesReaching } from "./module-graph";
 import { withoutComments } from "./ts-source";
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..", "..");
-const DAY_STATE = "apps/web/src/play/day-state.ts";
-const PLAY_RECORD = "apps/web/src/play/play-record.ts";
+const DAY_STATE = "packages/play/src/play/day-state.ts";
+const PLAY_RECORD = "packages/play/src/play/play-record.ts";
 const ENGINE_PACKAGE = /["']@miolos\/games(?:\/[^"']*)?["']/;
 
 function importsEngine(module: string): boolean {

@@ -1,9 +1,8 @@
+import { messages } from "@miolos/play/i18n";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
-
-import { messages } from "../src/i18n";
 
 function archiveSources(): string[] {
   const found: string[] = [];

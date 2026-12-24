@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  archiveMonthRoute,
+  formatMonth,
+  formatMonthShort,
+  messages,
+} from "@miolos/play/i18n";
 import Link from "next/link";
 import {
   useEffect,
@@ -17,12 +23,6 @@ import {
   publishedYears,
   yearMonths,
 } from "../../src/archive/calendar";
-import {
-  archiveMonthRoute,
-  formatMonth,
-  formatMonthShort,
-  messages,
-} from "../../src/i18n";
 import styles from "./arquivo.module.css";
 
 type View = "days" | "months" | "years";

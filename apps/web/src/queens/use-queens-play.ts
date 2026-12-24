@@ -1,9 +1,12 @@
 import type { DailyQueensResponse } from "@miolos/core";
+import { mistakeRecord } from "@miolos/play/play/mistakes";
+import {
+  recordHeader,
+  type QueensPlayRecord,
+} from "@miolos/play/play/play-record";
+import { elapsedMs } from "@miolos/play/play/timer";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 
-import { mistakeRecord } from "../play/mistakes";
-import { recordHeader, type QueensPlayRecord } from "../play/play-record";
-import { elapsedMs } from "../play/timer";
-import { usePlayLifecycle } from "../play/use-play-lifecycle";
 import { queensGrid, queensPlayReducer, type QueensPlayState } from "./state";
 import { useQueensBoard, type QueensBoardState } from "./use-queens-board";
 

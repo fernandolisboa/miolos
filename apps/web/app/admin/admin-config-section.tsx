@@ -8,6 +8,8 @@ import {
   type RemoteConfig,
   type RemoteConfigKey,
 } from "@miolos/core";
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -19,9 +21,7 @@ import {
   useAdminWrite,
   type AdminWriteProps,
 } from "../../src/admin/use-admin-write";
-import { useMountFetch } from "../../src/api/use-mount-fetch";
 import { Switch } from "../../src/components/switch";
-import { messages, routes } from "../../src/i18n";
 import settings from "../ajustes/page.module.css";
 import styles from "./admin.module.css";
 import { AdminMembersCard } from "./admin-members-section";

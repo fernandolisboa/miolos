@@ -1,5 +1,7 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import type { CSSProperties, ReactNode } from "react";
 
 import {
@@ -13,9 +15,7 @@ import {
   useHydrating,
   useSettledTuck,
 } from "../src/hub/use-tucked";
-import { messages } from "../src/i18n";
 import { accentVars } from "../src/play/accent";
-import { DAY_GAMES } from "../src/play/day-games";
 import { DoneRow } from "./hub-day-state";
 import styles from "./page.module.css";
 

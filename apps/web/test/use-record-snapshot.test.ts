@@ -1,8 +1,10 @@
+import {
+  writePlayRecord,
+  type TermoPlayRecord,
+} from "@miolos/play/play/play-record";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-
-import { writePlayRecord, type TermoPlayRecord } from "../src/play/play-record";
-import { useRecordSnapshot } from "../src/play/use-record-snapshot";
 
 type Tiles = TermoPlayRecord["guesses"][number]["tiles"];
 const MISS: Tiles = ["absent", "present", "absent", "absent", "present"];

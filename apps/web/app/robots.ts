@@ -1,6 +1,6 @@
+import { routes } from "@miolos/play/i18n";
 import type { MetadataRoute } from "next";
 
-import { routes } from "../src/i18n";
 import { absoluteUrl } from "../src/site-origin";
 
 export const dynamic = "force-dynamic";

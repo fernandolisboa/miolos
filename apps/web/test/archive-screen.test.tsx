@@ -1,9 +1,9 @@
+import { messages } from "@miolos/play/i18n";
+import type { PlayCore } from "@miolos/play/play/types";
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArchiveScreen } from "../src/archive/archive-screen";
-import { messages } from "../src/i18n";
-import type { PlayCore } from "../src/play/types";
 
 const stubs = vi.hoisted(() => ({
   usePriorConclusion: vi.fn((): boolean => false),
