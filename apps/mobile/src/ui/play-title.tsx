@@ -66,7 +66,9 @@ export function PlayTitle({
           borderRadius: RING / 2,
         }}
       >
-        <Text style={[type.tip, { color }]}>i</Text>
+        {/* Out of the flow: Yoga adds text in here to the row's baseline height,
+            3.5 dp too much on the first layout, so the board jumped (#524). */}
+        <Text style={[type.tip, { position: "absolute", color }]}>i</Text>
       </Pressable>
       {children}
       {typeof rules === "string" ? (

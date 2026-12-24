@@ -43,8 +43,10 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-PLAY` | `S1112`   | `S1111`        | never used            |
 | `T-WEB`  | `S1882`   | `S1881`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
-| `T-MOB`  | `S735`    | `S734`         | never used            |
+| `T-MOB`  | `S961`    | `S960`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#524 (the board jumped on the first move in the app) spent **`T-MOB-S960`** (`primitives.test.tsx`: the (i) of the play title stays out of the row's baseline height). It starts past the frontier because other threads were allocating at the same time; the ids skipped are not free.
 
 #484 (Rainhas in the app) spent **`T-PLAY-S1110`** and **`S1111`** (`queens-cell-view.test.ts`: which edges a cell draws, and its spoken label) and **`T-MOB-S720…S734`** (`queens.test.tsx`: the tap cycle, the stroke, conflicts, shading, the automatic X, the hint, the third mistake, accessibility actions, what a stroke re-renders, both themes, the caret, the win, the sizes, the wait and the cells the device flows name). They start past the frontier because another thread was allocating at the same time; the ids skipped are not free. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `S690` and `T-WEB-S1540`.
 
