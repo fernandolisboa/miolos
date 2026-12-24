@@ -45,7 +45,7 @@ describe("the platform before anything installs one", () => {
     await flushPendingCompletions(record);
     expect(errors.mock.calls).toEqual([
       [
-        "NEXT_PUBLIC_API_URL is unset: the completion sync cannot run, results stay queued on this device",
+        "the API URL is unset: the completion sync cannot run, results stay queued on this device",
       ],
     ]);
     errors.mockRestore();

@@ -23,7 +23,7 @@ run() {
 }
 
 status=0
-for flow in galeria motor; do
+for flow in galeria motor atualizar; do
   run "$flow" && continue
   # The emulator drops its adb link now and then and Maestro does not reconnect.
   # Only that failure earns a second try.
@@ -35,8 +35,8 @@ for flow in galeria motor; do
   status=1
 done
 shots="$(find "$out" -name '*.png' | wc -l)"
-if [ "$shots" -lt 8 ]; then
-  echo "expected 8 screenshots, found $shots" >&2
+if [ "$shots" -lt 9 ]; then
+  echo "expected 9 screenshots, found $shots" >&2
   status=1
 fi
 exit "$status"

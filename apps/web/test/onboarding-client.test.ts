@@ -31,8 +31,8 @@ describe("onboarding-client (T-WEB-S362)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledTimes(2);
     expect(errorSpy.mock.calls.map((call) => String(call[0]))).toEqual([
-      "NEXT_PUBLIC_API_URL is unset: onboarding calls skipped, the card stays absent",
-      "NEXT_PUBLIC_API_URL is unset: onboarding calls skipped, the card stays absent",
+      "the API URL is unset: onboarding calls skipped, the card stays absent",
+      "the API URL is unset: onboarding calls skipped, the card stays absent",
     ]);
   });
 

@@ -92,6 +92,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@miolos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@miolos/games':
         specifier: workspace:*
         version: link:../../packages/games
