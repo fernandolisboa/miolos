@@ -1,13 +1,27 @@
 import { APP_HEADER, formatAppHeader, type AppPlatform } from "@miolos/core";
-import { platform, type Platform } from "@miolos/play/platform";
+import type { LifecycleEvent, Platform } from "@miolos/play/platform";
 import Constants from "expo-constants";
-import { AppState, Platform as Device } from "react-native";
+import {
+  AppState,
+  Platform as Device,
+  type AppStateStatus,
+} from "react-native";
+
+import { openStorage } from "./storage";
 
 export const appPlatform = (): AppPlatform =>
   Device.OS === "ios" ? "ios" : "android";
 
+const reports: Partial<
+  Record<LifecycleEvent, (state: AppStateStatus) => boolean>
+> = {
+  visibility: () => true,
+  hide: (state) => state === "background",
+  show: (state) => state === "active",
+};
+
 export const nativePlatform: Platform = {
-  ...platform(),
+  storage: { open: openStorage, onExternalChange: () => () => {} },
   http: {
     // Expo inlines only this literal expression.
     baseUrl: () => process.env.EXPO_PUBLIC_API_URL as string | undefined,
@@ -28,13 +42,21 @@ export const nativePlatform: Platform = {
   lifecycle: {
     isVisible: () => AppState.currentState === "active",
     listen: (event, listener) => {
-      if (event !== "visibility") {
+      const wanted = reports[event];
+      if (wanted === undefined) {
         return () => {};
       }
-      const subscription = AppState.addEventListener("change", listener);
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (wanted(state)) {
+          listener();
+        }
+      });
       return () => {
         subscription.remove();
       };
     },
+  },
+  runtime: {
+    randomSeed: () => (Math.random() * 2 ** 32) >>> 0,
   },
 };

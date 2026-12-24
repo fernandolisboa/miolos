@@ -66,4 +66,38 @@ describe("the native platform", () => {
     lifecycle.listen("online", () => {})();
     expect(subscribe).toHaveBeenCalledTimes(1);
   });
+
+  it("T-MOB-S266 draws uint32 seeds that differ", () => {
+    const seeds = Array.from({ length: 50 }, () =>
+      nativePlatform.runtime.randomSeed(),
+    );
+
+    for (const seed of seeds) {
+      expect(seed).toBe(seed >>> 0);
+    }
+    expect(new Set(seeds).size).toBe(seeds.length);
+
+    jest.spyOn(Math, "random").mockReturnValue(1 - 2 ** -53);
+    expect(nativePlatform.runtime.randomSeed()).toBe(0xffffffff);
+  });
+
+  it("T-MOB-S267 hides on background and shows on the return to active", () => {
+    controlAppState();
+    const { lifecycle } = nativePlatform;
+    const seen: string[] = [];
+    const stops = (["hide", "show"] as const).map((event) =>
+      lifecycle.listen(event, () => seen.push(event)),
+    );
+
+    changeAppState("inactive");
+    expect(seen).toEqual([]);
+    changeAppState("background");
+    changeAppState("active");
+    expect(seen).toEqual(["hide", "show"]);
+
+    stops.forEach((stop) => stop());
+    changeAppState("background");
+    changeAppState("active");
+    expect(seen).toEqual(["hide", "show"]);
+  });
 });
