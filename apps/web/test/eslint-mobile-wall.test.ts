@@ -64,6 +64,18 @@ describe("T-LINT-S134: what apps/mobile may not import", () => {
     expect(await wallHits(source)).toEqual(["no-restricted-syntax"]);
   });
 
+  it("lets only Babel's and Metro's configs call require", async () => {
+    const source = 'module.exports = require("expo/metro-config");';
+    for (const file of ["babel.config.js", "metro.config.js"]) {
+      expect.soft(await wallHits(source, file), file).toEqual([]);
+    }
+    for (const file of ["other.config.js", "src/metro.config.js"]) {
+      expect
+        .soft(await wallHits(source, file), file)
+        .toEqual(["no-restricted-syntax"]);
+    }
+  });
+
   it.each(["lib/probe.ts", "src/probe.js", "src/probe.jsx"])(
     "covers %s, not only the source folder's TypeScript",
     async (file) => {

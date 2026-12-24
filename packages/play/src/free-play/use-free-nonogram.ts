@@ -25,8 +25,8 @@ export type FreeNonogramDeps = FreeGenerationDeps<typeof generateNonogram>;
 
 const FREE_NONOGRAM: FreeGame<typeof generateNonogram, FreeNonogramPuzzle> = {
   generate: generateNonogram,
-  build: (generate, draw, level) => {
-    const puzzle = generate(draw(), LEVEL_WEEKDAYS[level]);
+  build: async (generate, draw, level) => {
+    const puzzle = await generate(draw(), LEVEL_WEEKDAYS[level]);
     const daily = dailyNonogramResponseSchema.parse({
       game: "nonogram",
       date: FREE_PLAY_DATE,

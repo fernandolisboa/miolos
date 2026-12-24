@@ -27,8 +27,8 @@ const FREE_CROSSWORD: FreeGame<
   CrosswordSize
 > = {
   generate: generateCrossword,
-  build: (generate, draw, size) => {
-    const puzzle = generate(draw(), size);
+  build: async (generate, draw, size) => {
+    const puzzle = await generate(draw(), size);
 
     return {
       seed: puzzle.seed,

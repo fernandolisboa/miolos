@@ -24,8 +24,11 @@ export type FreeQueensDeps = FreeGenerationDeps<typeof generateQueens>;
 
 const FREE_QUEENS: FreeGame<typeof generateQueens, FreeQueensPuzzle> = {
   generate: generateQueens,
-  build: (generate, draw, level) => {
-    const puzzle = generate({ seed: draw(), weekday: LEVEL_WEEKDAYS[level] });
+  build: async (generate, draw, level) => {
+    const puzzle = await generate({
+      seed: draw(),
+      weekday: LEVEL_WEEKDAYS[level],
+    });
     const daily = dailyQueensResponseSchema.parse({
       game: "queens",
       date: FREE_PLAY_DATE,
