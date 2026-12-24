@@ -1,8 +1,9 @@
-import { inkOnAccent } from "@miolos/ui/ink-on-accent";
+import { inkOnAccent } from "@miolos/ui/accents";
 import { dark, light } from "@miolos/ui/tokens";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import {
   StyleSheet,
+  useColorScheme,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
@@ -32,6 +33,9 @@ const press = (target: ReturnType<typeof screen.getByRole>) =>
     nativeEvent: { timestamp: 0, touches: [], changedTouches: [] },
     currentTarget: { measure: () => undefined },
   });
+
+// The first render of a file loads React Native cold, slow beside the full gate.
+jest.setTimeout(60_000);
 
 describe("press travel", () => {
   it.each([
@@ -124,6 +128,23 @@ describe("Button", () => {
       alpha(light.accentNonogram, 0.25),
     );
     expect(alpha(dark.ink, 0.5)).toBe("#EAE3D580");
+  });
+});
+
+describe("dark theme", () => {
+  it("T-MOB-S23 draws the night palette when the phone is dark", async () => {
+    jest.mocked(useColorScheme).mockReturnValue("dark");
+    await render(
+      <Switch
+        checked
+        label="Ligado"
+        accessibilityLabel="Erros"
+        onToggle={() => undefined}
+      />,
+    );
+    expect(styleOf(screen.getByRole("switch"))?.backgroundColor).toBe(dark.ink);
+    expect(styleOf(screen.getByText("Ligado"))?.color).toBe(dark.paperCard);
+    jest.mocked(useColorScheme).mockReturnValue("light");
   });
 });
 

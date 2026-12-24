@@ -1,8 +1,9 @@
+import type { Accent } from "@miolos/ui/accents";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { useTheme, type Accent } from "../theme";
+import { useTheme } from "../theme";
 import { RulesSheet } from "./rules-sheet";
 import { type } from "./type";
 

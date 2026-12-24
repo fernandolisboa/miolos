@@ -3,7 +3,7 @@
 Design tokens and primitives for the "Ateliê" visual system (see root [`DESIGN.md`](../../DESIGN.md) and the winning references in [`docs/design/006-handoff-design-winner-atelie/`](../../docs/design/006-handoff-design-winner-atelie/)).
 
 - `src/tokens.ts`: the values, both themes. `pnpm --filter @miolos/ui generate:tokens` writes [`tokens.css`](./tokens.css) from them; never edit the CSS by hand.
-- `src/ink-on-accent.ts`: which paper each accent's label takes.
+- `src/accents.ts`: each accent's palette key, and which paper its label takes.
 - `src/brand-mark.ts`: the brand mark's outline and cells, drawn by both apps.
 
 Constraints that bind this package (CLAUDE.md invariants):

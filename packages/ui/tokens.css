@@ -9,7 +9,6 @@
   --ink-2: #6E6659;
   --line: #D8D0C2;
   --line-soft: #E4DCCB;
-
   --accent-app: #9E3B2F;
   --accent-termo: #8D6212;
   --accent-sudoku: #2E4E7E;
@@ -37,7 +36,6 @@
   --mine-8: #5B5448;
   --cell-cover: #FBF7EF;
   --cell-open: #E4DBC8;
-
   --tone-k: #2B2622;
   --tone-e: #8C857C;
   --tone-l: #D2CCC2;
@@ -52,7 +50,6 @@
   --tone-b: #2F5C9C;
   --tone-p: #7B4BA0;
   --tone-m: #E48BA6;
-
   --ink-on-tone-k: #FBF7EF;
   --ink-on-tone-e: #211D19;
   --ink-on-tone-l: #211D19;
@@ -67,7 +64,6 @@
   --ink-on-tone-b: #FBF7EF;
   --ink-on-tone-p: #FBF7EF;
   --ink-on-tone-m: #211D19;
-
   --accent-sudoku-text: var(--accent-sudoku);
   --accent-binairo-text: var(--accent-binairo);
 
@@ -122,7 +118,6 @@
     --ink-2: #A29A8A;
     --line: #3A352E;
     --line-soft: #2C2822;
-
     --accent-app: #CC6255;
     --accent-termo: #AC7816;
     --accent-sudoku: #5883C2;
@@ -150,7 +145,6 @@
     --mine-8: #A29A8A;
     --cell-cover: #3A332A;
     --cell-open: #0F0D0A;
-
     --tone-k: #5C544B;
     --tone-e: #9A938A;
     --tone-l: #CFC8BC;
@@ -165,7 +159,6 @@
     --tone-b: #4F7FC4;
     --tone-p: #9A6CC2;
     --tone-m: #E99AB2;
-
     --ink-on-tone-k: #EAE3D5;
     --ink-on-tone-e: #1D1914;
     --ink-on-tone-l: #1D1914;
@@ -180,7 +173,6 @@
     --ink-on-tone-b: #16130F;
     --ink-on-tone-p: #16130F;
     --ink-on-tone-m: #1D1914;
-
     --accent-sudoku-text: #5E87C4;
     --accent-binairo-text: #68906E;
 
@@ -198,7 +190,6 @@
   --ink-2: #A29A8A;
   --line: #3A352E;
   --line-soft: #2C2822;
-
   --accent-app: #CC6255;
   --accent-termo: #AC7816;
   --accent-sudoku: #5883C2;
@@ -226,7 +217,6 @@
   --mine-8: #A29A8A;
   --cell-cover: #3A332A;
   --cell-open: #0F0D0A;
-
   --tone-k: #5C544B;
   --tone-e: #9A938A;
   --tone-l: #CFC8BC;
@@ -241,7 +231,6 @@
   --tone-b: #4F7FC4;
   --tone-p: #9A6CC2;
   --tone-m: #E99AB2;
-
   --ink-on-tone-k: #EAE3D5;
   --ink-on-tone-e: #1D1914;
   --ink-on-tone-l: #1D1914;
@@ -256,7 +245,6 @@
   --ink-on-tone-b: #16130F;
   --ink-on-tone-p: #16130F;
   --ink-on-tone-m: #1D1914;
-
   --accent-sudoku-text: #5E87C4;
   --accent-binairo-text: #68906E;
 

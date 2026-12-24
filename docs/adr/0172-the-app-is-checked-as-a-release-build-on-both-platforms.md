@@ -2,6 +2,7 @@
 
 **Status:** Accepted — 2026-12-24 (issue #477)
 **Depends on:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md)
+**Amends:** [ADR-0019](./0019-per-game-subpath-exports-in-packages-games.md) (`./golden` is a subpath that is not a game: a check table that imports every engine, for tests and the app's check screen)
 
 ## Context
 
@@ -13,7 +14,8 @@
 2. **CI builds in release mode**, signed with the template's public debug key on Android and unsigned on iOS. A debug build loads its code from a development server and skips Hermes bytecode and R8, so it would check a different app from the one players get.
 3. **Maestro drives both platforms with the same flows** (`apps/mobile/.maestro`), pinned by version and digest in `scripts/maestro.sh`. It takes the screenshots an issue needs as evidence.
 4. **The engine check runs on the device.** `@miolos/games/golden` pins one result per generator and seed. The package's own tests and the app's *Motor* screen read the same table, and *Motor* adds the date formats our copy uses. One mismatch fails the job.
-5. ***Galeria* and *Motor* exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
+5. **The app's bundle is scanned for the Termo answer list** (`scripts/check-bundle.mjs`), because an import ban cannot see a leak through a package.
+6. ***Galeria* and *Motor* exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
 
 ## Consequences
 

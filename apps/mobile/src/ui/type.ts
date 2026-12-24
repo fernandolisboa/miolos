@@ -1,8 +1,8 @@
 import { typography } from "@miolos/ui/tokens";
-import { StyleSheet, type TextStyle } from "react-native";
+import { StyleSheet } from "react-native";
 
 // Each family is one embedded file that already carries its weight and slant.
-function face(family: string, size: number, lineHeight: number): TextStyle {
+function face(family: string, size: number, lineHeight: number) {
   return {
     fontFamily: family,
     fontSize: size,
@@ -29,7 +29,7 @@ export const type = StyleSheet.create({
   button: face("InstrumentSans-600", typography.button.size, TIGHT),
   screenTitle: face("Fraunces-550-34", 34, TIGHT),
   playTitle: face("Fraunces-550-28", 28, TIGHT),
-  cardTitle: face("Fraunces-550-20", 20, typography.cardTitle.lineHeight + 0.1),
+  cardTitle: face("Fraunces-550-20", 20, TIGHT),
   tip: face("Fraunces-600i-14", 14, TIGHT),
   wordmark: face("Fraunces-600i-24", 24, TIGHT),
   hubWordmark: face("Fraunces-600i-28", 28, TIGHT),

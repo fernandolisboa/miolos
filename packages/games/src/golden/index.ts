@@ -11,6 +11,7 @@ import { generateNonogram } from "../nonogram/index";
 import { generateQueens } from "../queens/index";
 import { generateDailySudoku } from "../sudoku/index";
 import { generateSudokuVariant } from "../sudoku-variants/index";
+import { drawFreeTermoWords } from "../termo-free/index";
 import { isValidGuess, normalizeWord } from "../termo/index";
 import { digest } from "./digest";
 
@@ -118,6 +119,9 @@ export const goldenChecks: readonly GoldenCheck[] = [
   ),
   check("minesweeper-free/expert/seed-297", "3fc3ffab9dc7b3ad", () =>
     freeMinesweeper("expert", 297),
+  ),
+  check("termo-free/seed-297/count-4", "e419aaa927178f7f", () =>
+    drawFreeTermoWords(297, 4),
   ),
   check("termo/normalise", "d62c2e438c15bc5d", () =>
     WORDS.map((word) => [normalizeWord(word), isValidGuess(word)]),

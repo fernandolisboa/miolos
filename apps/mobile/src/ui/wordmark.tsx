@@ -13,7 +13,7 @@ export function Wordmark({
 }) {
   const { palette } = useTheme();
   const text = detailed ? type.hubWordmark : type.wordmark;
-  const size = detailed ? 28 : 24;
+  const size = text.fontSize;
 
   return (
     <View

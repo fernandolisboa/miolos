@@ -1,7 +1,7 @@
+import type { Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
 import { View } from "react-native";
 
-import type { Accent } from "../theme";
 import { Chip } from "./chip";
 
 export function ChipGroup<K extends string>({

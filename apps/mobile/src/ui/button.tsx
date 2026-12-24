@@ -1,4 +1,4 @@
-import { inkOnAccent } from "@miolos/ui/ink-on-accent";
+import { accentKey, inkOnAccent, type Accent } from "@miolos/ui/accents";
 import {
   shadows,
   spacing,
@@ -7,7 +7,7 @@ import {
 } from "@miolos/ui/tokens";
 import { Pressable, Text, View, type ViewStyle } from "react-native";
 
-import { accentKey, alpha, useTheme, type Accent } from "../theme";
+import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
 
@@ -27,6 +27,7 @@ interface Look {
   readonly offset: number;
   readonly travel: number;
   readonly dimmed: number;
+  readonly label?: ViewStyle;
 }
 
 function lookOf(props: ButtonProps, palette: Palette): Look {
@@ -57,7 +58,7 @@ function lookOf(props: ButtonProps, palette: Palette): Look {
             ...raised,
             face: { ...frame, backgroundColor: fill, borderColor: fill },
             ink: palette[inkOnAccent[props.accent]],
-            shadow: alpha(fill, 0.25),
+            shadow: accentTint(palette, props.accent, 0.25),
           };
     }
     case "ink":
@@ -96,13 +97,18 @@ function lookOf(props: ButtonProps, palette: Palette): Look {
         ink: palette.ink,
         shadow: palette.line,
         dimmed: 0.6,
+        label: {
+          borderBottomWidth: 2,
+          borderBottomColor: palette.line,
+          paddingBottom: 2,
+        },
       };
   }
 }
 
 export function Button(props: ButtonProps) {
   const { palette } = useTheme();
-  const { label, disabled = false, onPress, variant } = props;
+  const { label, disabled = false, onPress } = props;
   const look = lookOf(props, palette);
 
   return (
@@ -118,7 +124,7 @@ export function Button(props: ButtonProps) {
             shadowColor={look.shadow}
             travel={look.travel}
             pressed={pressed}
-            style={[
+            faceStyle={[
               {
                 minHeight: touchTargetMin,
                 alignItems: "center",
@@ -127,17 +133,7 @@ export function Button(props: ButtonProps) {
               look.face,
             ]}
           >
-            <View
-              style={
-                variant === "quiet"
-                  ? {
-                      borderBottomWidth: 2,
-                      borderBottomColor: palette.line,
-                      paddingBottom: 2,
-                    }
-                  : undefined
-              }
-            >
+            <View style={look.label}>
               <Text style={[type.button, { color: look.ink }]}>{label}</Text>
             </View>
           </Raised>

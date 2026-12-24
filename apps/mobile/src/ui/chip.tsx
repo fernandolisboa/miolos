@@ -1,7 +1,8 @@
+import type { Accent } from "@miolos/ui/accents";
 import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { Pressable, Text } from "react-native";
 
-import { accentKey, alpha, useTheme, type Accent } from "../theme";
+import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
 
@@ -30,8 +31,8 @@ export function Chip({
     >
       <Raised
         offset={selected ? shadows.sm : 0}
-        shadowColor={alpha(palette[accentKey[accent]], 0.25)}
-        style={{
+        shadowColor={accentTint(palette, accent, 0.25)}
+        faceStyle={{
           minHeight: touchTargetMin,
           minWidth: touchTargetMin,
           alignItems: "center",

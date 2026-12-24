@@ -1,5 +1,6 @@
 import { mkdir } from "node:fs/promises";
 
+import { accentKey } from "@miolos/ui/accents";
 import { BRAIN, BRAIN_LOBES, brandMarkCut } from "@miolos/ui/brand-mark";
 import { dark, light } from "@miolos/ui/tokens";
 import sharp from "sharp";
@@ -25,8 +26,7 @@ function colours(palette) {
     paper: palette.paperCard,
     line: palette.line,
     ink: palette.ink,
-    lobe: (name) =>
-      palette[`accent${name.charAt(0).toUpperCase()}${name.slice(1)}`],
+    lobe: (name) => palette[accentKey[name]],
   };
 }
 

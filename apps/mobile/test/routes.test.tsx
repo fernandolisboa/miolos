@@ -1,5 +1,6 @@
 import { renderRouter, screen } from "expo-router/testing-library";
 
+import NotFound from "../src/app/+not-found";
 import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
@@ -8,11 +9,14 @@ import { flags } from "../src/dev/flags";
 
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
 
+jest.setTimeout(60_000);
+
 const routes = {
   _layout: Layout,
   index: Home,
   galeria: Gallery,
   motor: Engine,
+  "+not-found": NotFound,
 };
 
 describe("dev screens", () => {
@@ -22,6 +26,11 @@ describe("dev screens", () => {
     expect(screen).not.toHavePathname("/galeria");
     expect(screen.queryByText("Galeria")).toBeNull();
     expect(screen.queryByTestId("gallery-button")).toBeNull();
+  });
+
+  it("T-MOB-S21 sends an unknown link to the hub", async () => {
+    await renderRouter(routes, { initialUrl: "/nada" });
+    expect(screen).toHavePathname("/");
   });
 
   it("T-MOB-S16 are linked from the hub with the flag", async () => {

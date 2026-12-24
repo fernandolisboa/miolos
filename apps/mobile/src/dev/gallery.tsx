@@ -1,15 +1,14 @@
+import type { Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { copy } from "../copy";
 import {
-  accentKey,
-  alpha,
+  accentTint,
   getThemeChoice,
   setThemeChoice,
   useTheme,
-  type Accent,
   type ThemeChoice,
 } from "../theme";
 import { BrandMark } from "../ui/brand-mark";
@@ -97,8 +96,8 @@ export function Gallery() {
         <Section name="raised">
           <Raised
             offset={6}
-            shadowColor={alpha(palette[accentKey[accent]], 0.2)}
-            style={{
+            shadowColor={accentTint(palette, accent, 0.2)}
+            faceStyle={{
               padding: spacing[4],
               backgroundColor: palette.paperCard,
               borderWidth: 1,

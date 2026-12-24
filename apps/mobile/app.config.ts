@@ -48,7 +48,7 @@ const config: ExpoConfig = {
     },
   },
   plugins: [
-    "expo-router",
+    ["expo-router", { sitemap: false }],
     ["expo-font", { fonts }],
     [
       "expo-splash-screen",

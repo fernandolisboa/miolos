@@ -8,8 +8,8 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./accents": "./src/accents.ts",
     "./brand-mark": "./src/brand-mark.ts",
-    "./ink-on-accent": "./src/ink-on-accent.ts",
     "./tokens": "./src/tokens.ts",
     "./tokens.css": "./tokens.css"
   },

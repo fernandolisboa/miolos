@@ -1,23 +1,10 @@
-import type { inkOnAccent } from "@miolos/ui/ink-on-accent";
+import { accentKey, type Accent } from "@miolos/ui/accents";
 import { dark, dotTexture, light, type Palette } from "@miolos/ui/tokens";
 import { Appearance, useColorScheme } from "react-native";
-
-export type Accent = keyof typeof inkOnAccent;
-
-export const accentKey = {
-  termo: "accentTermo",
-  sudoku: "accentSudoku",
-  nonogram: "accentNonogram",
-  binairo: "accentBinairo",
-  crossword: "accentCrossword",
-  queens: "accentQueens",
-  minesweeper: "accentMinesweeper",
-} as const satisfies Record<Accent, keyof Palette>;
 
 export function useTheme() {
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   return {
-    scheme,
     palette: scheme === "dark" ? dark : light,
     dot: dotTexture.color[scheme],
   } as const;
@@ -26,6 +13,14 @@ export function useTheme() {
 export function alpha(hex: string, opacity: number): string {
   const byte = Math.round(opacity * 255);
   return `${hex}${byte.toString(16).padStart(2, "0").toUpperCase()}`;
+}
+
+export function accentTint(
+  palette: Palette,
+  accent: Accent,
+  opacity: number,
+): string {
+  return alpha(palette[accentKey[accent]], opacity);
 }
 
 export type ThemeChoice = "system" | "light" | "dark";

@@ -1,8 +1,9 @@
+import type { Accent } from "@miolos/ui/accents";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { accentKey, alpha, useTheme, type Accent } from "../theme";
+import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 
 export function TapedCard({
@@ -17,14 +18,13 @@ export function TapedCard({
   readonly children: ReactNode;
 }) {
   const { palette } = useTheme();
-  const fill = palette[accentKey[accent]];
 
   return (
     <View style={{ transform: [{ rotate: `${tilt}deg` }] }}>
       <Raised
         offset={shadows.md}
-        shadowColor={alpha(fill, 0.22)}
-        style={{
+        shadowColor={accentTint(palette, accent, 0.22)}
+        faceStyle={{
           alignItems: "center",
           gap: 10,
           paddingTop: spacing[6],
@@ -47,7 +47,7 @@ export function TapedCard({
           width: 56,
           height: 20,
           borderRadius: radii.tape,
-          backgroundColor: alpha(fill, 0.34),
+          backgroundColor: accentTint(palette, accent, 0.34),
           transform: [{ rotate: `${tapeTilt}deg` }],
         }}
       />

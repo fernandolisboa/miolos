@@ -11,6 +11,7 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - "tsconfig.base.json"
+      - ".nvmrc"
       - ".github/workflows/mobile.yml"
 
 concurrency:
@@ -41,18 +42,30 @@ jobs:
           pnpm exec expo prebuild --platform android --no-install
           cd android
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Check that the bundle holds no Termo answer
+        working-directory: apps/mobile
+        run: |
+          pnpm exec expo export --platform android --no-bytecode --no-minify --output-dir "$RUNNER_TEMP/js"
+          node scripts/check-bundle.mjs "$RUNNER_TEMP/js"
       - name: Boot an emulator
+        timeout-minutes: 15
         env:
           IMAGE: system-images;android-36;google_apis;x86_64
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$tools/sdkmanager" --install emulator "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_7
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb="$ANDROID_HOME/platform-tools/adb"
+          until [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ]; do
+            kill -0 $! || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+            sleep 2
+          done
       - name: Run the flows
         working-directory: apps/mobile
         run: |
@@ -67,7 +80,7 @@ jobs:
             ${{ runner.temp }}/emulator.log
 
   ios:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

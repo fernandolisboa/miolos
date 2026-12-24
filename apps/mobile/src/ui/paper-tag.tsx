@@ -1,4 +1,4 @@
-import { radii, touchTargetMin } from "@miolos/ui/tokens";
+import { touchTargetMin } from "@miolos/ui/tokens";
 import { Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
@@ -50,14 +50,13 @@ export function PaperTag({
             shadowColor={alpha(palette.ink, 0.22)}
             travel={2}
             pressed={pressed}
-            style={{
+            faceStyle={{
               width: 34,
               height: 34,
               alignItems: "center",
               justifyContent: "center",
               borderWidth: 1,
               borderColor: palette.line,
-              borderRadius: radii.base,
               backgroundColor: disabled ? "transparent" : palette.paperCard,
             }}
           >

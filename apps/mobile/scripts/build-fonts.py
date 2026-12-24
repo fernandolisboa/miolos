@@ -1,7 +1,8 @@
 """Cuts the app's static fonts out of the Google Fonts variable files.
 
-React Native cannot set a variable axis, so each {weight, opsz} pair is a file
-(ADR-0002). iOS finds a font by PostScript name and Android by file name, so
+React Native sets font axes only from Android 8, so each {weight, opsz} pair is
+a file
+(ADR-0165). iOS finds a font by PostScript name and Android by file name, so
 both are the family string that src/ui/type.ts uses.
 
     pip install fonttools==4.63.0

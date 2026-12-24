@@ -23,9 +23,9 @@ const eslint = new ESLint({
 
 vi.setConfig({ testTimeout: 40_000 });
 
-async function wallHits(source: string) {
+async function wallHits(source: string, file = "src/ui/eslint-probe.tsx") {
   const [result] = await eslint.lintText(source, {
-    filePath: join(repoRoot, "apps/mobile/src/ui/eslint-probe.tsx"),
+    filePath: join(repoRoot, "apps/mobile", file),
   });
   return result!.messages
     .map((message) => message.ruleId)
@@ -64,6 +64,15 @@ describe("T-LINT-S134: what apps/mobile may not import", () => {
     expect(await wallHits(source)).toEqual(["no-restricted-syntax"]);
   });
 
+  it.each(["lib/probe.ts", "src/probe.js", "src/probe.jsx"])(
+    "covers %s, not only the source folder's TypeScript",
+    async (file) => {
+      expect(
+        await wallHits('export * from "@miolos/games/termo-answers";', file),
+      ).toEqual(["no-restricted-imports"]);
+    },
+  );
+
   it("lets the engines and the tokens in", async () => {
     expect(
       await wallHits(
@@ -82,4 +91,17 @@ describe("T-LINT-S135: apps/mobile holds no colour literal", () => {
       ]);
     },
   );
+
+  it.each([
+    'export const x = { backgroundColor: "white" };',
+    "export const x = (a: number) => `rgba(0, 0, 0, ${a})`;",
+  ])("bans %s", async (source) => {
+    expect(await wallHits(source)).toEqual(["no-restricted-syntax"]);
+  });
+
+  it("lets a transparent fill in", async () => {
+    expect(
+      await wallHits('export const x = { backgroundColor: "transparent" };'),
+    ).toEqual([]);
+  });
 });

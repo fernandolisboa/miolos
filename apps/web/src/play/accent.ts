@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import type { Game } from "@miolos/core";
-import { inkOnAccent } from "@miolos/ui/ink-on-accent";
+import { inkOnAccent } from "@miolos/ui/accents";
 
 export const ACCENTS: Readonly<Record<Game, string>> = {
   termo: "var(--accent-termo)",

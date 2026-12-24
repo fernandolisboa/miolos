@@ -433,10 +433,14 @@ const mobileDynamicImport = {
     "apps/mobile imports statically: a dynamic import or require walks past every ban on a specifier.",
 };
 
-const mobileColorLiteral = {
-  selector: "Literal[value=/^(#[0-9a-f]{3,8}$|(rgb|hsl)a?\\()/i]",
+const mobileColorLiterals = [
+  "Literal[value=/^(#[0-9a-f]{3,8}$|(rgb|hsl)a?\\()/i]",
+  "TemplateElement[value.raw=/(#[0-9a-f]{3,8}\\b|(rgb|hsl)a?\\()/i]",
+  "Property[key.name=/colou?r$/i] > Literal[value!='transparent']",
+].map((selector) => ({
+  selector,
   message: "Colours come from @miolos/ui/tokens through useTheme.",
-};
+}));
 
 const reactHooks = nextCoreWebVitals.find(
   (config) => config.plugins?.["react-hooks"],
@@ -531,7 +535,8 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/mobile/src/**/*.{ts,tsx}"],
+    files: [`apps/mobile/**/*.${webWallExtensions}`],
+    ignores: ["apps/mobile/{scripts,test}/**"],
     plugins: { "react-hooks": reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
@@ -547,7 +552,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         mobileDynamicImport,
-        mobileColorLiteral,
+        ...mobileColorLiterals,
       ],
     },
   },

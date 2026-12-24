@@ -1,5 +1,7 @@
 import { engineChecks, runCheck } from "../src/dev/engine-check";
 
+jest.setTimeout(30_000);
+
 describe("engine check", () => {
   it("T-MOB-S12 passes every check on Node", () => {
     const failed = engineChecks.map(runCheck).filter((result) => !result.ok);

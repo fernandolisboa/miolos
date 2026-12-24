@@ -1,8 +1,9 @@
+import { accentKey } from "@miolos/ui/accents";
 import { BRAIN, BRAIN_LOBES, brandMarkCut } from "@miolos/ui/brand-mark";
 import { View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 
-import { accentKey, useTheme } from "../theme";
+import { useTheme } from "../theme";
 
 // `size` is the web's 1em: the mark is 1.12em wide and 1em tall.
 export function BrandMark({

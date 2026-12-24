@@ -18,14 +18,14 @@ export function Raised({
   shadowColor,
   travel = 0,
   pressed = false,
-  style,
+  faceStyle,
   children,
 }: {
   readonly offset: number;
   readonly shadowColor: string;
   readonly travel?: number;
   readonly pressed?: boolean;
-  readonly style?: StyleProp<ViewStyle>;
+  readonly faceStyle?: StyleProp<ViewStyle>;
   readonly children: ReactNode;
 }) {
   const reduced = useReducedMotion();
@@ -51,7 +51,7 @@ export function Raised({
         testID="raised-face"
         style={[
           { borderRadius: radii.base },
-          style,
+          faceStyle,
           { transform: [{ translateX: move }, { translateY: move }] },
           reduced ? null : settle,
         ]}

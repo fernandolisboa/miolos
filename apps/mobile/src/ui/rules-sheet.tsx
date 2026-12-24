@@ -1,8 +1,9 @@
+import type { Accent } from "@miolos/ui/accents";
 import { shadows, spacing } from "@miolos/ui/tokens";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { accentKey, alpha, useTheme, type Accent } from "../theme";
+import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
 
@@ -50,8 +51,8 @@ export function RulesSheet({
       >
         <Raised
           offset={shadows.md}
-          shadowColor={alpha(palette[accentKey[accent]], 0.22)}
-          style={{
+          shadowColor={accentTint(palette, accent, 0.22)}
+          faceStyle={{
             padding: spacing[4],
             backgroundColor: palette.paperCard,
             borderWidth: 1,
