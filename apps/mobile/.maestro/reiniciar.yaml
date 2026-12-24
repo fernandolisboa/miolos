@@ -1,0 +1,35 @@
+# Mostrar erros is turned on, the app is closed, and a wrong digit is still marked.
+appId: app.miolos
+---
+- runFlow: partida.yaml
+- tapOn: "Ajustes"
+- assertVisible: "Ajustes do jogo"
+- scrollUntilVisible:
+    element: "Primeiro valor"
+    direction: DOWN
+# The first match is the row's name, the second its switch.
+- tapOn:
+    text: "Mostrar erros"
+    index: 1
+- runFlow: ajustes-fim.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Partida"
+    direction: DOWN
+- tapOn: "Partida"
+- extendedWaitUntil:
+    visible:
+      id: "cell-2"
+    timeout: 60000
+# This cell holds 0, and a first tap writes 1.
+- tapOn:
+    id: "cell-2"
+- assertVisible:
+    id: "cell-2"
+    text: "linha 1, coluna 3: 1.*não bate com a solução"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-reiniciar-erro-marcado

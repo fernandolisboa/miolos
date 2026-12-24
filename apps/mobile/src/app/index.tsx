@@ -91,6 +91,13 @@ export default function Home() {
                 router.push("/atualizar");
               }}
             />
+            <Button
+              variant="paper"
+              label={devCopy.game}
+              onPress={() => {
+                router.push("/partida");
+              }}
+            />
           </View>
         ) : null}
       </View>

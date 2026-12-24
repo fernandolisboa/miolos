@@ -1,0 +1,30 @@
+# ADR-0173 — Native free play generates on a worker runtime
+
+**Status:** Accepted — 2026-12-24 (issue #479)
+**Depends on:** [ADR-0011](./0011-free-play-is-generated-on-the-client.md), [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md)
+
+## Context
+
+The engines are synchronous. On Hermes release bytecode on a server, Sudoku difícil takes 1.5 s at the median and 5 s at p95; a slow phone is assumed 4 times slower (a guess). Single seeds on the CI devices: Sudoku weekday 7 263-818 ms, Diagonal 1.2-1.3 s, Formas 1.1-1.3 s, Binairo weekday 7 224-272 ms. On the JS thread the screen is frozen all that time.
+
+## Decision
+
+1. **Puzzles are generated on a worklet runtime**, one for the app, in `apps/mobile/src/free-play/off-thread.ts`, with one function per game. It uses worklets' **Bundle Mode**, so the worker imports the engine itself; `packages/games` does not change. Each game is one line in `importForwarding.moduleNames` in `babel.config.js` (`T-MOB-S286`).
+2. **`packages/play` never imports worklets.** A game's `build` is async and takes `generate` through `deps`. The web keeps generating on its main thread (ADR-0111) and only gains the `await`.
+3. **Only plain data crosses.** A typed error loses its class on the way, so code that catches one runs inside the worker (`generateFreeSudoku`).
+4. **A patch to worklets 0.13.3** (`patches/react-native-worklets@0.13.3.patch`). `@babel/traverse` 7.29.20 no longer marks an import binding as constant, so the plugin forwarded no import and a release build failed with "Tried to synchronously call a Remote Function". The line is backported from worklets 0.15.0; it goes when Expo's SDK moves to a fixed version.
+
+## Consequences
+
+- *Motor* fails the `Mobile` workflow if the JS thread stops for more than 100 ms while 50 Binairo difícil puzzles are generated.
+- **The worker removes the freeze, not the wait.** A running job cannot be cancelled, so a new level queues behind it. Small for Binairo; #482 (Sudoku) must solve both.
+- Expo's CLI still calls Bundle Mode unstable and not recommended for production. It changes how the whole app is bundled, so both release builds run every flow.
+- Babel writes the worker files into the worklets package's `.worklets` folder, so Metro's cache lives there too (`metro.config.js`). After a reinstall, `expo start --clear` if a worker file is missing.
+- Jest has no runtime: `react-native-worklets` is mocked to run the function on the same thread.
+
+## Rejected
+
+- **Generating on the JS thread** behind "Preparando o puzzle…": enough for Binairo, a freeze of seconds for Sudoku.
+- **Sending the engine's functions to a runtime without Bundle Mode:** every function in the engine would need to be a worklet, inside `packages/games`.
+- **A generator that yields in steps:** every engine rewritten, for both apps.
+- **A native thread module:** native code of our own on two platforms.

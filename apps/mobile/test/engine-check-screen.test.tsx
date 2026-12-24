@@ -10,6 +10,7 @@ jest.mock("@miolos/games/golden", () => ({
 }));
 
 jest.mock("../src/dev/intl-checks", () => ({ intlChecks: [] }));
+jest.mock("../src/dev/perf-checks", () => ({ PerfChecks: () => null }));
 
 jest.setTimeout(60_000);
 

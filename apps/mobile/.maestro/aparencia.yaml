@@ -1,0 +1,118 @@
+# One screenshot per state, for one screen size and theme.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-inicio
+- tapOn: "Modo livre"
+- extendedWaitUntil:
+    visible: ".*Binairo.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-modo-livre
+- tapOn: ".*Binairo.*"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-tabuleiro
+
+- runFlow: partida.yaml
+- tapOn: "pintar uns"
+- swipe:
+    from:
+      id: "cell-0"
+    direction: RIGHT
+    duration: 1000
+- assertVisible:
+    id: "cell-7"
+    text: "linha 1, coluna 8: 1.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-traco
+- tapOn: "Desfazer"
+- assertVisible:
+    id: "cell-7"
+    text: "linha 1, coluna 8: vazia"
+# Downwards too: the page under the board scrolls, and must not take the stroke.
+- swipe:
+    from:
+      id: "cell-0"
+    direction: DOWN
+    duration: 1000
+- assertVisible:
+    id: "cell-56"
+    text: "linha 8, coluna 1: 1.*"
+- tapOn: "Desfazer"
+- tapOn: "pintar uns"
+
+- tapOn: "Usar dica.*"
+- assertVisible: "Usar dica — 2 disponíveis"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-dica
+- tapOn: "Recomeçar"
+- assertVisible: "Recomeçar o puzzle.*"
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-confirmar
+- tapOn: "Cancelar"
+- tapOn: "Ajustes"
+- assertVisible: "Ajustes do jogo"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-ajustes
+- tapOn:
+    text: "Limite de 3 erros"
+    index: 1
+- runFlow: ajustes-fim.yaml
+
+# Three cells that hold 0, painted with 1.
+- tapOn: "pintar uns"
+- tapOn:
+    id: "cell-2"
+- tapOn:
+    id: "cell-3"
+- tapOn:
+    id: "cell-5"
+- assertVisible: "Três erros.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-travado
+
+- runFlow: partida.yaml
+- tapOn: "pintar uns"
+- tapOn:
+    id: "cell-0"
+- tapOn:
+    id: "cell-1"
+- tapOn:
+    id: "cell-4"
+- tapOn:
+    id: "cell-7"
+- tapOn:
+    id: "cell-24"
+- tapOn:
+    id: "cell-32"
+- tapOn:
+    id: "cell-56"
+- tapOn: "pintar zeros"
+- tapOn:
+    id: "cell-2"
+- tapOn:
+    id: "cell-3"
+- tapOn:
+    id: "cell-5"
+- tapOn:
+    id: "cell-6"
+- tapOn:
+    id: "cell-8"
+- tapOn:
+    id: "cell-16"
+- tapOn:
+    id: "cell-40"
+- tapOn:
+    id: "cell-48"
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-fim

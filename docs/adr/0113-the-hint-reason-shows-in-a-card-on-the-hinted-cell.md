@@ -4,6 +4,7 @@
 **Depends on:** [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md), [ADR-0099](./0099-the-sudoku-hint-reveals-the-next-logical-step.md), [ADR-0101](./0101-the-grid-game-hints-reveal-the-next-logical-step.md), [ADR-0103](./0103-boards-size-from-the-space-they-have-not-from-fixed-cells.md)
 **Supersedes in part:** ADR-0103 decision 7 (the reserved slot is gone).
 **Amends:** ADR-0077 (the chrome gains a third stateful child, `HintCard`, which reads its children's `data-cell-index`) and ADR-0099 decisions 4 and 5 (where the reason is seen, and for how long), and ADR-0112 decision 3 (the `/modo-livre/cruzadinha` budget).
+**Amended by:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) (#479) — `play/hint-card-place.ts` and `play/hint-readout.ts` now live in `packages/play`, shared with the app.
 
 ## Context
 

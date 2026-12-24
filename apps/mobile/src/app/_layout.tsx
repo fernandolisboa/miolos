@@ -35,6 +35,7 @@ export default function Layout() {
               <Stack.Screen name="galeria" />
               <Stack.Screen name="motor" />
               <Stack.Screen name="atualizar" />
+              <Stack.Screen name="partida" />
             </Stack.Protected>
           </Stack>
         )}
