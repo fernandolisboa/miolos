@@ -17,8 +17,9 @@ The engines are synchronous. On Hermes release bytecode on a server, Sudoku dif�
 
 ## Consequences
 
-- *Motor* fails the `Mobile` workflow if the JS thread stops for more than 100 ms while 50 Binairo difícil puzzles are generated, the worker's own start included.
-- Measured: the longest stop was 51 ms on the Android emulator over 3.6 s of generation (`Mobile` run 51557889903) and 19 ms on the iOS simulator over 5.7 s (run 51549932503, before the check counted the worker's start).
+- *Motor* fails the `Mobile` workflow if the JS thread is blocked for more than 10% of the time it takes to generate 50 Binairo difícil puzzles, the worker's own start included. Only the part of a stop past 50 ms counts. Generated on the JS thread, the same puzzles would block it for about 16-20% on the fastest runner seen and more on the others (estimated from their timings). A single stop of about 0.3 to 0.7 s, such as a slow worker start, still passes: read the longest stop on the screen.
+- A limit on the longest stop does not work: it was 54 (before the start was counted), 51, 68 and 127 ms in four Android runs, most likely because Maestro and the emulator share the CPU. On the fast runner, generating on the JS thread would have peaked at about 125 ms (estimated).
+- Measured: the longest stop on the iOS simulator was 19 ms over 5.7 s of generation (`Mobile` run 51549932503, before the check counted the worker's start).
 - **The worker removes the freeze, not the wait.** A running job cannot be cancelled, so a new level queues behind it. Small for Binairo; #482 (Sudoku) must solve both.
 - Expo's CLI still calls Bundle Mode unstable and not recommended for production. It changes how the whole app is bundled, so both release builds run every flow but the offline one, which is Android only.
 - Babel writes the worker files into the worklets package's `.worklets` folder, so Metro's cache lives there too (`metro.config.js`). After a reinstall, `expo start --clear` if a worker file is missing.

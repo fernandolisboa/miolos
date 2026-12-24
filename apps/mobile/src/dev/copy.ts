@@ -1,3 +1,5 @@
+import type { Freeze } from "./perf";
+
 export const devCopy = {
   gallery: "Galeria",
   engine: "Motor",
@@ -9,8 +11,8 @@ export const devCopy = {
     `Motor: ${passed} de ${total} ok`,
   engineLine: (name: string, ok: boolean, ms: number) =>
     `${ok ? "ok" : "falhou (esperado / obtido)"} · ${name} · ${ms} ms`,
-  freeze: (maxGap: number, ms: number) =>
-    `Trava: maior intervalo da linha JS ${maxGap} ms · 50 Binairo difícil fora da linha em ${ms} ms`,
+  freeze: ({ maxGap, blocked, ms }: Freeze) =>
+    `Trava: linha JS presa ${blocked} ms no total, maior intervalo ${maxGap} ms · 50 Binairo difícil fora da linha em ${ms} ms`,
   freezePassed: "Sem travar",
   failedRun: (error: string) => `Medição falhou: ${error}`,
   summary: (

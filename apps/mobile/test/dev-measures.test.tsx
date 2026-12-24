@@ -8,15 +8,21 @@ import {
 } from "react-native-worklets";
 
 import { Partida, PARTIDA } from "../src/dev/partida";
-import { summarise, timeSeeds, watchFrames } from "../src/dev/perf";
+import {
+  judgeFreeze,
+  summarise,
+  timeSeeds,
+  watchFrames,
+} from "../src/dev/perf";
 import { PerfChecks } from "../src/dev/perf-checks";
 import { StrokeBench } from "../src/dev/stroke-bench";
 import { nativePlatform } from "../src/platform/native-platform";
 
-let mockMaxGap = 40;
+let mockPassed = true;
 jest.mock("../src/dev/perf", () => ({
   ...jest.requireActual<object>("../src/dev/perf"),
-  freezeCheck: () => Promise.resolve({ maxGap: mockMaxGap, ms: 1 }),
+  freezeCheck: () =>
+    Promise.resolve({ maxGap: 1, blocked: 1, ms: 1, passed: mockPassed }),
   waitingRows: [["Linha", () => undefined]],
 }));
 
@@ -59,7 +65,7 @@ test("T-MOB-S285c: a row stops at its seeds or its time, and counts a seed that 
   expect((await timeSeeds(() => undefined, 200, 0)).n).toBe(1);
 });
 
-test("T-MOB-S285g: starting the worker counts against the freeze limit", async () => {
+test("T-MOB-S285g: starting the worker counts as a freeze", async () => {
   const { freezeCheck } =
     jest.requireActual<typeof import("../src/dev/perf")>("../src/dev/perf");
   let late = 0;
@@ -76,12 +82,30 @@ test("T-MOB-S285g: starting the worker counts against the freeze limit", async (
 });
 
 test.each([
-  [100, 1],
-  [101, 0],
+  ["one hiccup", [16, 127, 17], 4_000, 77, true],
+  ["exactly a tenth", [16, 450], 4_000, 400, true],
+  ["just over a tenth", [16, 451], 4_000, 401, false],
+  ["every board on this thread", Array(50).fill(80), 4_000, 1_500, false],
+  ["one block", [4_000], 4_000, 3_950, false],
 ])(
-  "T-MOB-S285d: with a largest gap of %i ms the freeze mark shows %i time",
-  async (gap, marks) => {
-    mockMaxGap = gap;
+  "T-MOB-S285h: %s is judged by the time blocked past 50 ms a stop",
+  (_name, gaps: number[], ms, blocked, passed) => {
+    expect(judgeFreeze(gaps, ms)).toEqual({
+      maxGap: Math.max(...gaps),
+      blocked,
+      ms,
+      passed,
+    });
+  },
+);
+
+test.each([
+  [true, 1],
+  [false, 0],
+])(
+  "T-MOB-S285d: with passed %s the freeze mark shows %i time",
+  async (passed, marks) => {
+    mockPassed = passed;
     await render(<PerfChecks />);
 
     await screen.findByTestId("perf-done", {}, { timeout: 20_000 });

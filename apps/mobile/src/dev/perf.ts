@@ -8,7 +8,8 @@ import { generateSudokuVariant } from "@miolos/games/sudoku-variants";
 import { generateBinairoOffThread } from "../free-play/off-thread";
 import { openStorage } from "../platform/storage";
 
-export const FREEZE_LIMIT_MS = 100;
+const LONG_STOP_MS = 50;
+const BLOCKED_SHARE = 0.1;
 
 export function summarise(samples: readonly number[]) {
   const sorted = [...samples].sort((a, b) => a - b);
@@ -40,14 +41,28 @@ export function watchFrames(): () => number[] {
   };
 }
 
-export async function freezeCheck() {
+export function judgeFreeze(gaps: readonly number[], ms: number) {
+  const blocked = gaps.reduce(
+    (sum, gap) => sum + Math.max(0, gap - LONG_STOP_MS),
+    0,
+  );
+  return {
+    maxGap: Math.round(Math.max(...gaps)),
+    blocked: Math.round(blocked),
+    ms: Math.round(ms),
+    passed: blocked <= ms * BLOCKED_SHARE,
+  };
+}
+
+export type Freeze = ReturnType<typeof judgeFreeze>;
+
+export async function freezeCheck(): Promise<Freeze> {
   const stop = watchFrames();
   const start = performance.now();
   for (let seed = 1; seed <= 50; seed++) {
     await generateBinairoOffThread({ seed, weekday: 7 });
   }
-  const ms = Math.round(performance.now() - start);
-  return { maxGap: Math.round(Math.max(...stop())), ms };
+  return judgeFreeze(stop(), performance.now() - start);
 }
 
 export async function timeSeeds(

@@ -6,11 +6,11 @@ import { useTheme } from "../theme";
 import { type } from "../ui/type";
 import { devCopy } from "./copy";
 import {
-  FREEZE_LIMIT_MS,
   freezeCheck,
   timeSeeds,
   waitingRows,
   writeCost,
+  type Freeze,
   type Summary,
 } from "./perf";
 import { StrokeBench } from "./stroke-bench";
@@ -18,9 +18,7 @@ import { StrokeBench } from "./stroke-bench";
 // The order matters: nothing else may hold the thread while one of these runs.
 export function PerfChecks() {
   const { palette } = useTheme();
-  const [freeze, setFreeze] = useState<{ maxGap: number; ms: number } | null>(
-    null,
-  );
+  const [freeze, setFreeze] = useState<Freeze | null>(null);
   const [lines, setLines] = useState<readonly string[]>([]);
   const [stage, setStage] = useState<"timing" | "stroke" | "done">("timing");
 
@@ -70,9 +68,9 @@ export function PerfChecks() {
       {freeze === null ? null : (
         <View>
           <Text testID="freeze-result" style={[type.note, ink]}>
-            {devCopy.freeze(freeze.maxGap, freeze.ms)}
+            {devCopy.freeze(freeze)}
           </Text>
-          {freeze.maxGap <= FREEZE_LIMIT_MS ? (
+          {freeze.passed ? (
             <Text testID="freeze-passed" style={[type.body, ink]}>
               {devCopy.freezePassed}
             </Text>
