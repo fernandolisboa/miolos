@@ -13,6 +13,7 @@ import {
   consentEvents,
   hintGrants,
   medalGrants,
+  nativePushTokens,
   notificationSends,
   pushSubscriptions,
   sessions,
@@ -122,6 +123,17 @@ async function insertPushSubscription(
     .values({ endpoint, userId, p256dh: "p256dh-key", auth: "auth-key" });
 }
 
+async function insertNativeToken(
+  userId: string,
+  platform: "ios" | "android",
+  token: string,
+  createdAt?: Date,
+): Promise<void> {
+  await ctx.db
+    .insert(nativePushTokens)
+    .values({ token, userId, platform, createdAt });
+}
+
 async function insertSeenDay(userId: string, date: string): Promise<void> {
   await ctx.db.insert(userSeenDays).values({ userId, date });
 }
@@ -143,6 +155,7 @@ async function snapshotState(): Promise<{
   hintGrants: unknown[];
   medalGrants: unknown[];
   pushSubscriptions: unknown[];
+  nativePushTokens: unknown[];
   userSeenDays: unknown[];
   notificationSends: unknown[];
 }> {
@@ -172,6 +185,10 @@ async function snapshotState(): Promise<{
       .select()
       .from(pushSubscriptions)
       .orderBy(asc(pushSubscriptions.endpoint)),
+    nativePushTokens: await ctx.db
+      .select()
+      .from(nativePushTokens)
+      .orderBy(asc(nativePushTokens.token)),
 
     userSeenDays: await ctx.db
       .select()
@@ -402,7 +419,7 @@ describe("mergeAccounts — tombstone (ADR-0022, ADR-0049 decision 4)", () => {
 });
 
 describe("mergeAccounts — idempotence and the winner rule (ADR-0009, ADR-0049)", () => {
-  it("T-DB-S20: run it twice, get the same account — the full users+sessions+completions+hint_grants+medal_grants+push_subscriptions+user_seen_days+notification_sends state after run one deep-equals run two", async () => {
+  it("T-DB-S20: run it twice, get the same account — the full users+sessions+completions+hint_grants+medal_grants+push_subscriptions+native_push_tokens+user_seen_days+notification_sends state after run one deep-equals run two", async () => {
     const winner = await createUser(OLDER);
     const loser = await createUser(NEWER);
     await ctx.db
@@ -414,6 +431,8 @@ describe("mergeAccounts — idempotence and the winner rule (ADR-0009, ADR-0049)
 
     await insertPushSubscription(winner, "https://push.example.org/w1");
     await insertPushSubscription(loser, "https://push.example.org/l1");
+    await insertNativeToken(winner, "ios", "0a");
+    await insertNativeToken(loser, "android", "l:1");
 
     await insertSeenDay(winner, "2026-08-01");
     await insertSeenDay(winner, "2026-08-02");
@@ -1454,3 +1473,24 @@ function sqlText(query: unknown): string {
     )
     .join("");
 }
+
+describe("mergeAccounts — native push tokens (#480, ADR-0170)", () => {
+  it("T-DB-S245: the loser's tokens move to the winner with platform and created_at kept, the winner's own are untouched, and a re-run changes nothing", async () => {
+    const winner = await createUser(OLDER);
+    const loser = await createUser(NEWER);
+    await insertNativeToken(winner, "ios", "0a", OLDER);
+    await insertNativeToken(loser, "ios", "0b", NEWER);
+    await insertNativeToken(loser, "android", "l:1", NEWER);
+
+    await mergeAccounts(ctx.db, winner, loser);
+    const afterFirst = await snapshotState();
+    expect(afterFirst.nativePushTokens).toEqual([
+      { token: "0a", userId: winner, platform: "ios", createdAt: OLDER },
+      { token: "0b", userId: winner, platform: "ios", createdAt: NEWER },
+      { token: "l:1", userId: winner, platform: "android", createdAt: NEWER },
+    ]);
+
+    await mergeAccounts(ctx.db, winner, loser);
+    expect(await snapshotState()).toEqual(afterFirst);
+  });
+});

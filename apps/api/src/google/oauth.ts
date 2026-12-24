@@ -6,7 +6,7 @@ import {
 import { generateSessionToken } from "../session/token";
 
 const AUTHORIZE_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
-const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
+export const GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const EXCHANGE_TIMEOUT_MS = 10_000;
 
 export const FLOW_COOKIE_NAME = "__Host-miolos_google";
@@ -89,7 +89,7 @@ export async function exchangeCode(
   init: { code: string; redirectUri: string; verifier: string },
 ): Promise<string | undefined> {
   try {
-    const response = await fetch(TOKEN_ENDPOINT, {
+    const response = await fetch(GOOGLE_TOKEN_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
