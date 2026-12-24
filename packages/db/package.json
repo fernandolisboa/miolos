@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate-deployment": "node scripts/migrate-deployment.ts"
   },
   "dependencies": {
     "@miolos/core": "workspace:*",

@@ -1,5 +1,7 @@
 {
   "ignoreCommand": "npx turbo-ignore",
+  "buildCommand": "pnpm --filter @miolos/db db:migrate-deployment && turbo run build",
+  "git": { "deploymentEnabled": { "dependabot/**": false } },
   "crons": [
     { "path": "/cron/publish", "schedule": "0 6 * * *" },
     { "path": "/cron/notify", "schedule": "0 * * * *" }
