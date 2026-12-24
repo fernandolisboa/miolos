@@ -40,11 +40,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S570`    | `S565`         | `T-API-16`            |
-| `T-PLAY` | `S309`    | `S308`         | never used            |
+| `T-PLAY` | `S491`    | `S490`         | never used            |
 | `T-WEB`  | `S1300`   | `S1297`        | `T-WEB-23`            |
 | `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
 
-#478, the Rainhas PR (Rainhas joins `packages/play`) spent **`T-PLAY-S308`** (`queens-day.test.ts`, no DOM: two queens, their automatic ✕, a hand-made ✕ and a mistake, built by the hook's own `buildQueensRecord`, under the stored key and JSON, and read back). It started 180 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S68`, `S114` and `S118` follow the files under the same ids, and `T-WEB-S374` now also proves that every daily module it bans exists.
+#478, the Rainhas PR (Rainhas joins `packages/play`) spent **`T-PLAY-S308`** (`queens-day.test.ts`, no DOM: two queens, their automatic ✕, a hand-made ✕ and a mistake, built by the hook's own `buildQueensRecord`, under the stored key and JSON, and read back). It started 180 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S68`, `S114`, `S118` and `T-WEB-S374` follow the files under the same ids.
+
+#478, the Campo Minado PR spent **`T-PLAY-S489…S489a`** (`minesweeper-day.test.ts`, no DOM: an open day's cells, flag and `?`, and a lost day's hit, under the stored key and JSON, and read back) and **`T-PLAY-S490…S490a`** (`minesweeper-store.test.ts`: the best times and the custom size the same way, and defaults when there is no store or opening it throws). They start 200 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S73`, `S114`, `S118` and `T-WEB-S374`, `S1052` follow the files under the same ids; `S1052` also pins that `/campo-minado/concluido` ships no move code, `T-LINT-S73` that each path it probes exists, and `T-WEB-S364a` now knows the `minesweeper` folders.
 
 #478, the Nonogram PR (with Cores) spent **`T-PLAY-S288`** (`nonogram-day.test.ts`, no DOM: an open board's fill, ✕, auto-crossed line and mistake under the stored key and JSON, and read back) and **`T-LINT-S284`** (`eslint-free-play-wall.test.ts`: the picture tones reach `use-free-nonogram.ts` alone). Both start 160 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S17`, `S72`, `S114`, `S118` and `T-WEB-S375` follow the files under the same ids, and `S72` now covers the package.
 
@@ -263,7 +265,8 @@ path red, and `S64` pins the free-play Termo allow-list (below).
 
 - **`T-WEB-S374`** (`free-play-graph.test.ts`) — the value graph of every
   free-play file reaches no I/O module (beyond the storage port in
-  `packages/play/src/settings/settings.ts`, ADR-0102, ADR-0167) and nothing in `packages/db/src` or
+  `packages/play/src/settings/settings.ts` and
+  `packages/play/src/free-play/minesweeper-store.ts`, ADR-0102, ADR-0150, ADR-0167) and nothing in `packages/db/src` or
   `packages/games/src/termo-answers` (since #333; it reaches the free pool and
   none of the daily Termo modules); `termo-screen`'s graph lists exactly the five I/O
   modules, which pins the token list to the tree.

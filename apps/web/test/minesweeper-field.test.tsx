@@ -9,13 +9,13 @@ import {
   type MinesweeperState,
 } from "@miolos/games/minesweeper";
 import { messages } from "@miolos/play/i18n";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
+import { cellView } from "@miolos/play/minesweeper/view";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { minesweeperMessages } from "../src/minesweeper/messages";
 import { Minefield } from "../src/minesweeper/minefield";
 import styles from "../src/minesweeper/minefield.module.css";
-import { cellView } from "../src/minesweeper/view";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { installPointerStubs, stubElementFromPoint } from "./pointer";
 

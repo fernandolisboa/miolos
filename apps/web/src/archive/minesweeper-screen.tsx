@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailyMinesweeperResponse } from "@miolos/core";
+import { useMinesweeperPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
 
 import { PlaySkeleton, PlayView } from "../minesweeper/play-view";
-import { useMinesweeperPlay } from "../minesweeper/use-minesweeper-play";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 

@@ -1,14 +1,14 @@
 import { MINESWEEPER_LEVELS, layMines } from "@miolos/games/minesweeper";
 import type { MinesweeperSize } from "@miolos/games/minesweeper";
 import { messages } from "@miolos/play/i18n";
+import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MinesweeperFreeScreen } from "../src/free-play/minesweeper-free-screen";
-import { minesweeperFreeMessages } from "../src/minesweeper/free-messages";
-import { minesweeperMessages } from "../src/minesweeper/messages";
 import minefield from "../src/minesweeper/minefield.module.css";
 import { bodyOf, decl, stylesheet } from "./css-source";
 

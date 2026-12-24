@@ -1,18 +1,13 @@
 import type { DailyMinesweeperResponse } from "@miolos/core";
 import type { MinesweeperState } from "@miolos/games/minesweeper";
-import {
-  freshCore,
-  hydratedAt,
-  restoredFrom,
-  timed,
-} from "@miolos/play/play/play-core";
+
+import { freshCore, hydratedAt, restoredFrom, timed } from "../play/play-core";
 import {
   recordHeader,
   type MinesweeperPlayRecord,
   type PlayRecord,
-} from "@miolos/play/play/play-record";
-import type { LifecycleAction, PlayCore } from "@miolos/play/play/types";
-
+} from "../play/play-record";
+import type { LifecycleAction, PlayCore } from "../play/types";
 import { entriesOf, gameOfRecord, startedGame } from "./daily-record";
 import { moveMinesweeper, type MinesweeperMove } from "./state";
 

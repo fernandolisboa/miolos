@@ -7,7 +7,8 @@ import {
   type MinesweeperSize,
   type MinesweeperState,
 } from "@miolos/games/minesweeper";
-import { applyTimerAction, type TimerState } from "@miolos/play/play/timer";
+
+import { applyTimerAction, type TimerState } from "../play/timer";
 
 export type MinesweeperFreeLevel = MinesweeperLevel | "custom";
 
@@ -25,6 +26,16 @@ export interface MinesweeperPlay {
   readonly game: MinesweeperState;
   readonly timer: TimerState;
   readonly now: number;
+}
+
+export type TapMode = "open" | "flag";
+
+export function tapMove(
+  game: MinesweeperState,
+  index: number,
+  mode: TapMode,
+): "activate" | "mark" {
+  return mode === "flag" && !game.open[index] ? "mark" : "activate";
 }
 
 export type MinesweeperMove =

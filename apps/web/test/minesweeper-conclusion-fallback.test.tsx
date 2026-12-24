@@ -7,11 +7,10 @@ import {
   openMinesweeperCell,
 } from "@miolos/games/minesweeper";
 import { formatElapsed, messages } from "@miolos/play/i18n";
+import { startedGame } from "@miolos/play/minesweeper/daily-record";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-
-import { startedGame } from "../src/minesweeper/daily-record";
 
 const captured = vi.hoisted(() => ({
   fallbackOf: undefined as ((props: object) => ReactNode) | undefined,

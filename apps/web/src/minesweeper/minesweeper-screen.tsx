@@ -2,6 +2,7 @@
 
 import type { DailyMinesweeperResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
+import { useMinesweeperPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import {
@@ -10,7 +11,6 @@ import {
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
 import { PlaySkeleton, PlayView } from "./play-view";
-import { useMinesweeperPlay } from "./use-minesweeper-play";
 
 const {
   Conclusion: MinesweeperConclusion,

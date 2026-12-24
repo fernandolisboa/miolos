@@ -4,8 +4,10 @@ import {
   type MinesweeperLevel,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
-import { safely } from "@miolos/play/safely";
 import { z } from "zod";
+
+import { platform } from "../platform";
+import { safely } from "../safely";
 
 const STORAGE_KEY = "miolos-minesweeper";
 
@@ -32,7 +34,10 @@ const schema = base.catch({});
 type Stored = z.infer<typeof schema>;
 
 function read(): Stored {
-  const raw = safely(() => localStorage.getItem(STORAGE_KEY), null);
+  const raw = safely(
+    () => platform().storage.open()?.getItem(STORAGE_KEY) ?? null,
+    null,
+  );
   return schema.parse(
     raw === null ? {} : safely<unknown>(() => JSON.parse(raw), {}),
   );
@@ -40,7 +45,7 @@ function read(): Stored {
 
 function write(next: Stored): void {
   safely(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    platform().storage.open()?.setItem(STORAGE_KEY, JSON.stringify(next));
   }, undefined);
 }
 

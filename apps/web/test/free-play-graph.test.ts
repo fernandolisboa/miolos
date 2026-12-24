@@ -64,17 +64,14 @@ function union(closures: readonly ReadonlySet<string>[]): readonly string[] {
 }
 
 const SETTINGS_STORE = "packages/play/src/settings/settings.ts";
-const MINESWEEPER_STORE = "apps/web/src/free-play/minesweeper-store.ts";
-const STORE_READS: Readonly<Record<string, RegExp>> = {
-  [SETTINGS_STORE]: /\.storage\b/g,
-  [MINESWEEPER_STORE]: /localStorage/g,
-};
-const STORES = Object.keys(STORE_READS);
+const MINESWEEPER_STORE = "packages/play/src/free-play/minesweeper-store.ts";
+const STORES = [SETTINGS_STORE, MINESWEEPER_STORE];
 
 function sourceDoesIo(module: string, source: string): boolean {
-  const exempt = STORE_READS[module];
   const code = withoutComments(source);
-  const checked = exempt === undefined ? code : code.replaceAll(exempt, "");
+  const checked = STORES.includes(module)
+    ? code.replaceAll(/\.storage\b/g, "")
+    : code;
   return IO.test(checked) || PORT_IO.test(checked);
 }
 
@@ -135,9 +132,9 @@ const DAILY_LIFECYCLE = [
   "apps/web/src/crossword/crossword-screen.tsx",
   "packages/play/src/queens/use-queens-play.ts",
   "apps/web/src/queens/queens-screen.tsx",
-  "apps/web/src/minesweeper/daily-state.ts",
-  "apps/web/src/minesweeper/daily-record.ts",
-  "apps/web/src/minesweeper/use-minesweeper-play.ts",
+  "packages/play/src/minesweeper/daily-state.ts",
+  "packages/play/src/minesweeper/daily-record.ts",
+  "packages/play/src/minesweeper/use-minesweeper-play.ts",
   "apps/web/src/minesweeper/minesweeper-screen.tsx",
   "apps/web/src/minesweeper/minesweeper-conclusion.tsx",
   "apps/web/src/play/daily-screen.tsx",
@@ -149,8 +146,8 @@ vi.setConfig({ testTimeout: 40_000 });
 const entries = freePlayEntries();
 const valueGraph = union(entries.map(valueClosureOf));
 
-describe("free play's runtime graph reaches no I/O beyond the localStorage of the settings and Campo Minado stores, and no walled source (T-WEB-S374)", () => {
-  it("no module on it does network or storage I/O beyond those two stores' localStorage, or lives in packages/db/src or packages/games/src/termo-answers", () => {
+describe("free play's runtime graph reaches no I/O beyond the storage port of the settings and Campo Minado stores, and no walled source (T-WEB-S374)", () => {
+  it("no module on it does network or storage I/O beyond those two stores' storage port, or lives in packages/db/src or packages/games/src/termo-answers", () => {
     expect({
       io: valueGraph.filter(doesIo),
       reachesStores: STORES.map((store) => valueGraph.includes(store)),
@@ -205,7 +202,7 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
     });
   });
 
-  it("sees I/O through the platform's ports, and exempts the settings store for storage alone", () => {
+  it("sees I/O through the platform's ports, and exempts the two stores for storage alone", () => {
     const catalog = "packages/play/src/free-play/catalog.ts";
     const network = 'void platform().http.send("/x");';
     const store = "platform().storage.open()?.length;";
@@ -227,6 +224,7 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       ),
       settingsNetwork: sourceDoesIo(SETTINGS_STORE, network),
       settingsStore: sourceDoesIo(SETTINGS_STORE, store),
+      minesweeperNetwork: sourceDoesIo(MINESWEEPER_STORE, network),
       minesweeperStore: sourceDoesIo(MINESWEEPER_STORE, store),
       seed: sourceDoesIo(catalog, "platform().runtime.randomSeed();"),
     }).toEqual({
@@ -237,7 +235,8 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       renamed: true,
       settingsNetwork: true,
       settingsStore: false,
-      minesweeperStore: true,
+      minesweeperNetwork: true,
+      minesweeperStore: false,
       seed: false,
     });
   });

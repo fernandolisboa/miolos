@@ -7,7 +7,7 @@
 **Amended by:** [ADR-0102](./0102-player-settings-are-device-local-and-mostrar-erros-is-an-opt-in-assist.md) (#300) — decision 1: `T-WEB-S374` allows `localStorage` in `apps/web/src/settings/settings.ts` and every other I/O pattern stays forbidden there and everywhere else on the graph.
 **Amended by:** [ADR-0114](./0114-termo-free-play-draws-from-a-pool-that-is-never-a-daily-answer.md) (#333) — decision 1's walled source is `packages/games/src/termo-answers`, not `termo`; decision 2's directory ban becomes an allow-list of the reused `termo/` modules.
 **Amended by:** [ADR-0149](./0149-game-settings-follow-the-account-on-devices-that-opt-in.md) (#317) — decision 1 holds on free play's own graph; the sync module rides the root layout.
-**Amended by:** [ADR-0150](./0150-free-play-campo-minado-keeps-a-best-time-per-level-and-offers-a-custom-size.md) (#425) — decision 1: `T-WEB-S374` allows `localStorage` in a second named store, `apps/web/src/free-play/minesweeper-store.ts`.
+**Amended by:** [ADR-0150](./0150-free-play-campo-minado-keeps-a-best-time-per-level-and-offers-a-custom-size.md) (#425) — decision 1: `T-WEB-S374` exempts a second named store, `packages/play/src/free-play/minesweeper-store.ts`, for the platform's storage port alone.
 **Amended by:** [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) (#476) — decision 1: the graph starts from `packages/play/src/free-play` too; `T-WEB-S374` also counts a use of the platform's `http` or `storage` port as I/O, and the settings store it exempts is `packages/play/src/settings/settings.ts`, for the storage port alone; `T-WEB-S375` re-spells the package's relative specifiers as `@miolos/play/…`. Decision 3: normal form binds `packages/play/src` as well.
 
 ## Context

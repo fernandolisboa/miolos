@@ -1,7 +1,8 @@
-import { minesweeperMessages } from "./messages";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
+import type { TapMode } from "@miolos/play/minesweeper/state";
+
 import { FlagGlyph } from "./glyphs";
 import styles from "./minefield.module.css";
-import type { TapMode } from "./minefield";
 
 const copy = minesweeperMessages.tap;
 
