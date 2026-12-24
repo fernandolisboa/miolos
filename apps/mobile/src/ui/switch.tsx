@@ -25,6 +25,7 @@ export function Switch({
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
+      needsOffscreenAlphaCompositing={disabled}
       onPress={() => {
         onToggle(!checked);
       }}

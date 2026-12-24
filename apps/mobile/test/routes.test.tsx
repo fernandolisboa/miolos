@@ -1,4 +1,6 @@
 import { renderRouter, screen } from "expo-router/testing-library";
+import { StatusBar } from "expo-status-bar";
+import { useColorScheme } from "react-native";
 
 import config from "../app.config";
 import NotFound from "../src/app/+not-found";
@@ -9,6 +11,8 @@ import Engine from "../src/app/motor";
 import { flags } from "../src/dev/flags";
 
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
+
+jest.mock("expo-status-bar", () => ({ StatusBar: jest.fn(() => null) }));
 
 jest.setTimeout(60_000);
 
@@ -44,4 +48,20 @@ describe("dev screens", () => {
     expect(screen.getByRole("button", { name: "Galeria" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
   });
+});
+
+describe("status bar", () => {
+  it.each([
+    ["light", "dark"],
+    ["dark", "light"],
+  ] as const)(
+    "T-MOB-S24 on the %s theme draws %s icons",
+    async (scheme, icons) => {
+      jest.mocked(useColorScheme).mockReturnValue(scheme);
+      await renderRouter(routes);
+      expect(jest.mocked(StatusBar).mock.lastCall?.[0]).toEqual({
+        style: icons,
+      });
+    },
+  );
 });

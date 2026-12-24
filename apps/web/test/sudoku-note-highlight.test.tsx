@@ -5,8 +5,8 @@ import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { Board } from "../src/sudoku/board";
-import { NO_NOTES, toggleNote } from "../src/sudoku/notes";
-import type { SudokuDigit } from "../src/sudoku/state";
+import { NO_NOTES, toggleNote } from "@miolos/play/sudoku/notes";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
 import styles from "../src/sudoku/sudoku-board.module.css";
 
 const BLANK: readonly number[] = Array.from({ length: 81 }, () => 0);

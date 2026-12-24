@@ -17,7 +17,7 @@ import { webSources, withoutComments } from "./ts-source";
 const FREE_PLAY_PROBE = "apps/web/src/free-play/eslint-probe.ts";
 const CROSSWORD_IMPORTER = "apps/web/src/free-play/use-free-crossword.ts";
 const TONES_IMPORTER = "apps/web/src/free-play/use-free-nonogram.ts";
-const VARIANTS_IMPORTER = "apps/web/src/free-play/use-free-sudoku.ts";
+const VARIANTS_IMPORTER = "packages/play/src/free-play/use-free-sudoku.ts";
 const COLORED_IMPORTER = "apps/web/src/free-play/use-free-colored-nonogram.ts";
 
 const IO =
@@ -232,6 +232,7 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
 describe("every specifier free play's runtime graph writes passes the real wall (T-WEB-S375)", () => {
   it("at a free-play path, through both wall rules, the crossword engine, the picture tones, the coloured engine and the Sudoku variant engine only at their own importers", async () => {
     const specifiers = specifiersWrittenBy(valueGraph);
+    const variantsImporter = [...valueSpecifiersOf(VARIANTS_IMPORTER)];
 
     expect({
       banned: await wallVerdictOn(FREE_PLAY_PROBE, specifiers),
@@ -241,9 +242,12 @@ describe("every specifier free play's runtime graph writes passes the real wall 
         COLORED_IMPORTER,
         specifiers,
       ),
+      writtenAtVariantsImporter: variantsImporter.includes(
+        "@miolos/games/sudoku-variants",
+      ),
       bannedAtVariantsImporter: await wallVerdictOn(
         VARIANTS_IMPORTER,
-        specifiers,
+        variantsImporter,
       ),
       reachesStylesheet: specifiers.includes("../play/screen.module.css"),
       reachesCore: specifiers.includes("@miolos/core"),
@@ -275,11 +279,8 @@ describe("every specifier free play's runtime graph writes passes the real wall 
         "no-restricted-imports: @miolos/games/nonogram-colors",
         "no-restricted-imports: @miolos/games/sudoku-variants",
       ],
-      bannedAtVariantsImporter: [
-        "no-restricted-imports: @miolos/games/colored-nonogram",
-        "no-restricted-imports: @miolos/games/crossword",
-        "no-restricted-imports: @miolos/games/nonogram-colors",
-      ],
+      writtenAtVariantsImporter: true,
+      bannedAtVariantsImporter: [],
       reachesStylesheet: true,
       reachesCore: true,
       doorsAreCaught: [
@@ -315,7 +316,9 @@ describe("of every page and layout, only /modo-livre/sudoku reaches the Sudoku v
     expect([
       routesReaching("packages/games/src/sudoku-variants/index.ts"),
       routesReaching("apps/web/src/free-play/sudoku-layout.ts"),
+      routesReaching("packages/play/src/free-play/sudoku-layout.ts"),
     ]).toEqual([
+      ["apps/web/app/modo-livre/sudoku/page.tsx"],
       ["apps/web/app/modo-livre/sudoku/page.tsx"],
       ["apps/web/app/modo-livre/sudoku/page.tsx"],
     ]);

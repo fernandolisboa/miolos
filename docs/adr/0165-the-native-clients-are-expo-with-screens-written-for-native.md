@@ -21,6 +21,7 @@ The founding handoff promises iOS and Android after the web launch, and the app 
 - Every visual change after launch is done twice. That is the known price of decision 1.
 - React Native sets variable font axes only from Android 8 and the app installs from Android 7, so each `{weight, opsz}` pair is a static file cut by `apps/mobile/scripts/build-fonts.py`. A new text size at a display weight needs its own cut; asking for the wrong one fails in silence, so `T-MOB-S17…S20` check the files.
 - Hermes has no `Intl.ListFormat`. Shared code must not use it.
+- On iOS, Hermes builds `formatToParts` by splitting the text at every character that is not a letter or a digit, so a month or weekday name comes back under the wrong type. Shared code reads parts only from all-digit dates (`todaySaoPauloDate`); words come from `format`. *Motor* runs the shared date functions on both platforms.
 - A hard shadow is a second view that stays still under the face (`src/ui/raised.tsx`), because `boxShadow` needs Android 9 and the app installs from Android 7.
 - The reduced-motion setting is read when the app starts. Turning it on while the app is open keeps the 1–2px press transition until the next launch.
 - `expo-router` brings Reanimated, Worklets and Gesture Handler into the build, so they are pinned as direct dependencies at the SDK's versions.

@@ -7,8 +7,8 @@ import {
 import { nextHint } from "@miolos/play/play/grid-hint";
 import { describe, expect, it } from "vitest";
 
-import { playableGivens, solutionDigits } from "../src/sudoku/engine";
-import type { SudokuDigit } from "../src/sudoku/state";
+import { playableGivens, solutionDigits } from "@miolos/play/sudoku/engine";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 

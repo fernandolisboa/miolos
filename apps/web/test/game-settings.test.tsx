@@ -18,7 +18,7 @@ import { GamesSection } from "../app/ajustes/games-section";
 import { ArchiveSudokuScreen } from "../src/archive/sudoku-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import wrongMark from "../src/play/wrong-mark.module.css";
-import { solutionDigits } from "../src/sudoku/engine";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
 import { PlaySkeleton } from "../src/sudoku/play-view";
 import styles from "../src/sudoku/sudoku-board.module.css";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";

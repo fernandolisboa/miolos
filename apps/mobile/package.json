@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@miolos/games": "workspace:*",
+    "@miolos/play": "workspace:*",
     "@miolos/ui": "workspace:*",
     "expo": "58.1.4",
     "expo-constants": "58.0.16",

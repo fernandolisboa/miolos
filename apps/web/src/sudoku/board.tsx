@@ -2,23 +2,23 @@ import type { SudokuGrid, SudokuLayout } from "@miolos/games/sudoku";
 import { messages } from "@miolos/play/i18n";
 import { isShortcut, keyMove } from "@miolos/play/play/grid-selection";
 import type { MistakeState } from "@miolos/play/play/mistakes";
-import { useSettings } from "@miolos/play/settings/settings";
-import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
-
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
-import { WrongMark } from "../play/wrong-mark";
+import { useSettings } from "@miolos/play/settings/settings";
 import {
   DIGITS,
   mergedGrid,
   playableGivens,
   selectionHighlights,
   spotlightHighlights,
-  track,
   type CellHighlight,
-} from "./engine";
-import { noteDigits, noteFocus } from "./notes";
-import type { SudokuCellValue, SudokuDigit } from "./state";
+} from "@miolos/play/sudoku/engine";
+import { noteDigits, noteFocus } from "@miolos/play/sudoku/notes";
+import type { SudokuCellValue, SudokuDigit } from "@miolos/play/sudoku/state";
+import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
+
+import { WrongMark } from "../play/wrong-mark";
 import styles from "./sudoku-board.module.css";
+import { track } from "./track";
 
 const SIDE = 9;
 

@@ -37,14 +37,14 @@ import {
   type QueensPlayAction,
   type QueensPlayState,
 } from "../src/queens/state";
-import { solutionDigits } from "../src/sudoku/engine";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,
   type SudokuDigit,
   type SudokuPlayAction,
   type SudokuPlayState,
-} from "../src/sudoku/state";
+} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-15";
 const UNDO: UndoAction = { type: "undo" };

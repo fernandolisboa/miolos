@@ -95,6 +95,9 @@ importers:
       '@miolos/games':
         specifier: workspace:*
         version: link:../../packages/games
+      '@miolos/play':
+        specifier: workspace:*
+        version: link:../../packages/play
       '@miolos/ui':
         specifier: workspace:*
         version: link:../../packages/ui

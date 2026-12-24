@@ -27,7 +27,8 @@ export function EngineCheckScreen() {
     };
   }, [results]);
 
-  const passed = results.filter((result) => result.ok).length;
+  const failures = results.filter((result) => !result.ok);
+  const passes = results.filter((result) => result.ok);
   const finished = results.length === engineChecks.length;
   const ink = { color: palette.ink };
 
@@ -40,9 +41,9 @@ export function EngineCheckScreen() {
         {finished ? (
           <View>
             <Text testID="engine-result" style={[type.cardTitle, ink]}>
-              {devCopy.engineResult(passed, engineChecks.length)}
+              {devCopy.engineResult(passes.length, engineChecks.length)}
             </Text>
-            {passed === engineChecks.length ? (
+            {failures.length === 0 ? (
               <Text testID="engine-passed" style={[type.body, ink]}>
                 {devCopy.enginePassed}
               </Text>
@@ -51,7 +52,7 @@ export function EngineCheckScreen() {
         ) : (
           <Text style={[type.body, ink]}>{devCopy.engineRunning}</Text>
         )}
-        {results.map((result) => (
+        {[...failures, ...passes].map((result) => (
           <View key={result.name}>
             <Text style={[type.note, ink]}>
               {devCopy.engineLine(result.name, result.ok, result.ms)}

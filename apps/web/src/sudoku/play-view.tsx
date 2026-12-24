@@ -1,17 +1,17 @@
 import type { SudokuTier } from "@miolos/games/sudoku";
 import { messages } from "@miolos/play/i18n";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
+import { mergedGrid } from "@miolos/play/sudoku/engine";
+import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
+import type { SudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeStat } from "../play/screen-chrome";
 import { Board, BoardSkeleton } from "./board";
-import { mergedGrid } from "./engine";
-import { sudokuHintExplanation } from "./hint";
 import { Keypad, KeypadSkeleton } from "./keypad";
 import styles from "./sudoku-board.module.css";
-import type { SudokuPlay } from "./use-sudoku-play";
 
 const TOTAL_CELLS = 81;
 

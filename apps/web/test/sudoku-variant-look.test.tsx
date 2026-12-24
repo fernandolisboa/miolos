@@ -7,18 +7,19 @@ import {
   DIAGONAL_LAYOUT,
   generateSudokuVariant,
 } from "@miolos/games/sudoku-variants";
+import { namedHint } from "@miolos/play/free-play/sudoku-layout";
 import { messages } from "@miolos/play/i18n";
 import { NO_MISTAKES } from "@miolos/play/play/mistakes";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import lookStyles from "../src/free-play/sudoku-look.module.css";
-import { sudokuLook, namedHint } from "../src/free-play/sudoku-layout";
+import { sudokuLook } from "../src/free-play/sudoku-layout";
 import { Board, type BoardLook } from "../src/sudoku/board";
 import {
   sudokuHintExplanation,
   type SudokuHintReason,
-} from "../src/sudoku/hint";
+} from "@miolos/play/sudoku/hint";
 import boardStyles from "../src/sudoku/sudoku-board.module.css";
 
 const FORMAS = generateSudokuVariant({

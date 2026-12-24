@@ -240,7 +240,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
   it("T-LINT-S17: the indirect doors — daily hooks, screen roots, the conclusion modules and the daily route envelope — red from free play, clean from a daily path", async () => {
     const doors = [
       "@miolos/play/binairo/use-binairo-play",
-      "../sudoku/use-sudoku-play",
+      "@miolos/play/sudoku/use-sudoku-play",
       "../nonogram/use-nonogram-play",
       "../binairo/binairo-screen",
       "../sudoku/sudoku-screen",
@@ -1029,13 +1029,20 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
   });
 
-  it("T-LINT-S67a: use-free-sudoku.ts alone may import @miolos/games/sudoku-variants statically; any other free-play or daily path, and a dynamic import, stay red", async () => {
-    const exempt = "apps/web/src/free-play/use-free-sudoku.ts";
+  it("T-LINT-S67a: packages/play's use-free-sudoku.ts alone may import @miolos/games/sudoku-variants statically; any other free-play or daily path, a dynamic import, the record and daily modules and every other walled engine stay red", async () => {
+    const exempt = "packages/play/src/free-play/use-free-sudoku.ts";
     const source =
       'import { generateSudokuVariant } from "@miolos/games/sudoku-variants";\n\nexport const make = generateSudokuVariant;\n';
 
     expect(wallHits(await lintProbe(exempt, source))).toEqual([]);
-    for (const path of [FREE_PATH, ROUTE_PATH, DAILY_PATH]) {
+    for (const path of [
+      FREE_PATH,
+      ROUTE_PATH,
+      DAILY_PATH,
+      "apps/web/src/free-play/use-free-sudoku.ts",
+      "packages/play/src/free-play/eslint-probe.ts",
+      "packages/play/src/sudoku/eslint-probe.ts",
+    ]) {
       expect
         .soft(ruleIds(await lintProbe(path, source)), path)
         .toContain("no-restricted-imports");
@@ -1048,6 +1055,18 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
         ),
       ),
     ).toContain("no-restricted-syntax");
+    for (const door of [
+      "../play/sync",
+      "../sudoku/use-sudoku-play",
+      "@miolos/games/crossword",
+      "@miolos/games/nonogram-colors",
+      "@miolos/games/colored-nonogram",
+      "@miolos/games/termo-answers",
+    ]) {
+      expect
+        .soft(ruleIds(await lintProbe(exempt, `import "${door}";\n`)), door)
+        .toContain("no-restricted-imports");
+    }
   });
 });
 

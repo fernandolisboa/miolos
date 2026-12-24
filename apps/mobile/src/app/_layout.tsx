@@ -6,12 +6,12 @@ import { flags } from "../dev/flags";
 import { useTheme } from "../theme";
 
 export default function Layout() {
-  const { palette } = useTheme();
+  const { palette, scheme } = useTheme();
   const desk = { backgroundColor: palette.paperDesk };
 
   return (
     <SafeAreaView style={[{ flex: 1 }, desk]}>
-      <StatusBar style="auto" />
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: desk }}>
         <Stack.Screen name="index" />
         <Stack.Protected guard={flags.devScreens}>

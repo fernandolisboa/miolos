@@ -5,6 +5,7 @@ import { Appearance, useColorScheme } from "react-native";
 export function useTheme() {
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   return {
+    scheme,
     palette: scheme === "dark" ? dark : light,
     dot: dotTexture.color[scheme],
   } as const;

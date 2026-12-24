@@ -114,10 +114,17 @@ export function Button(props: ButtonProps) {
   return (
     <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}>
       {({ pressed }) => (
-        // Without this Android fades each layer alone and the shadow shows through.
+        // Android fades each layer alone without the offscreen pass, and that pass
+        // clips to this view, so its bounds take in the shadow.
         <View
           needsOffscreenAlphaCompositing={disabled}
-          style={{ opacity: disabled ? look.dimmed : 1 }}
+          style={{
+            opacity: disabled ? look.dimmed : 1,
+            paddingRight: look.offset,
+            paddingBottom: look.offset,
+            marginRight: -look.offset,
+            marginBottom: -look.offset,
+          }}
         >
           <Raised
             offset={look.offset}

@@ -1,6 +1,6 @@
-import { useSettings } from "@miolos/play/settings/settings";
 import { useCallback, useEffect, useRef, type Dispatch } from "react";
 
+import { useSettings } from "../settings/settings";
 import {
   shownAt,
   switchedLock,

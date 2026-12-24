@@ -12,14 +12,14 @@ import {
 import type { UndoAction } from "@miolos/play/play/undo";
 import { describe, expect, it } from "vitest";
 
-import { selectionHighlights } from "../src/sudoku/engine";
+import { selectionHighlights } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,
   type SudokuDigit,
   type SudokuPlayAction,
   type SudokuPlayState,
-} from "../src/sudoku/state";
+} from "@miolos/play/sudoku/state";
 
 const BLANK: readonly number[] = Array.from({ length: 81 }, () => 0);
 

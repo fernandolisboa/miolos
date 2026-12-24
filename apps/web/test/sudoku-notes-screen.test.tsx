@@ -18,10 +18,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GamesSection } from "../app/ajustes/games-section";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { asDigit, solutionDigits } from "../src/sudoku/engine";
+import { asDigit, solutionDigits } from "@miolos/play/sudoku/engine";
 import styles from "../src/sudoku/sudoku-board.module.css";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
-import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { flushGeneration } from "./free-generation";
 import { openTab } from "./open-tab";
 
