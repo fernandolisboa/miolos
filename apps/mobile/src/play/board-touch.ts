@@ -10,7 +10,7 @@ import {
   type PanGesture,
 } from "react-native-gesture-handler";
 
-// Less than any cell, so a line sampled at this step misses none it crosses.
+// Less than any cell, so a straight stroke skips none.
 const STEP = 8;
 
 function pointsTo(from: Point, to: Point): readonly Point[] {
@@ -61,6 +61,12 @@ export function useBoardTouch({
     };
     const followed = ({ changedTouches }: GestureTouchEvent) =>
       changedTouches.find(({ id }) => id === finger.current);
+    const follow = (touch: Point) => {
+      for (const point of pointsTo(lastAt.current, touch)) {
+        tracker.enter(cellAt(point.x, point.y), point, to);
+      }
+      lastAt.current = touch;
+    };
     const lift = () => {
       finger.current = null;
       setPressed(null);
@@ -83,15 +89,13 @@ export function useBoardTouch({
       onTouchesMove: (event: GestureTouchEvent) => {
         const touch = followed(event);
         if (touch !== undefined) {
-          for (const point of pointsTo(lastAt.current, touch)) {
-            tracker.enter(cellAt(point.x, point.y), point, to);
-          }
-          lastAt.current = touch;
+          follow(touch);
         }
       },
       onTouchesUp: (event: GestureTouchEvent) => {
         const touch = followed(event);
         if (touch !== undefined) {
+          follow(touch);
           lift();
           tracker.end(cellAt(touch.x, touch.y), to);
         }

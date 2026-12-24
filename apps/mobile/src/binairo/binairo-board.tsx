@@ -8,7 +8,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 
 import { CARD_EDGE } from "../play/board-well";
 import { SkeletonCells } from "../play/cell-parts";
-import { gridPoints, squareGrid } from "../play/square-grid";
+import { clamp, gridPoints, squareGrid } from "../play/square-grid";
 import { useStrokeCells } from "../play/use-stroke-cells";
 import { useWinWave } from "../play/win-wave";
 import { BinairoCell } from "./binairo-cell";
@@ -55,7 +55,7 @@ export function BinairoBoard({
     painted,
     selected: state.selected,
   });
-  const fontSize = Math.min(28, Math.max(14, (side + CARD_EDGE) * 0.055));
+  const fontSize = clamp(14, (side + CARD_EDGE) * 0.055, 28);
 
   return (
     <GestureDetector gesture={gesture}>

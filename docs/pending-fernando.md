@@ -128,7 +128,7 @@ Accumulated across handoffs 024, 026, 028, 034; none ever marked done. One sessi
   - **Do:** open *Modo livre*, then Cruzadinha. (1) Type a long word fast with two thumbs. (2) Open *Pistas*, then scroll with a finger that starts on the keyboard, once far and once just a little. Then flick the page and stop it with a finger on a key. No letter may appear. (3) Turn on TalkBack or VoiceOver and type a word: one double tap on a key must write one letter.
   - **Verify:** say what was lost, typed twice or silent on #486, or "tudo certo".
   - **Blocks:** nothing now. CI has no phone, so no finger has typed on it yet.
-- New 2026-12-24 (#484): **Rainhas in the app, on a real phone.** It waits for #494 too, so do it together with the other two.
+- New 2026-12-24 (#484): **Rainhas in the app, on a real phone.** It waits for #494 too, so do it together with the others.
   - **Do:** open *Modo livre*, then Rainhas. (1) Drag a finger across many cells, fast and slow. (2) Tap *Difícil* and put queens in its small cells: say if you hit the wrong cell. (3) In *Ajustes* turn on *Marcar ✕ automático* and put a queen. (4) Turn on TalkBack or VoiceOver and put a queen with a double tap, then with the cell's own actions.
   - **Verify:** say what felt slow or wrong on #484, or "tudo certo".
   - **Blocks:** nothing now. CI has no phone, so the smooth stroke and the screen readers are unproven.
