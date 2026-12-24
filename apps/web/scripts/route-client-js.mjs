@@ -8,6 +8,8 @@ const NEXT_DIR = ".next";
 const STATS = join(NEXT_DIR, "diagnostics", "route-bundle-stats.json");
 const CHUNKS = join(NEXT_DIR, "static", "chunks");
 
+const MAX_HOME_BYTES = 830 * 1024;
+
 const MAX_DELTA_BYTES = 48 * 1024;
 
 const PER_ROUTE_BUDGET = {
@@ -197,6 +199,18 @@ for (const entry of measured.sort((a, b) => a.route.localeCompare(b.route))) {
 }
 
 console.log("");
+if (home.raw > MAX_HOME_BYTES) {
+  fail(
+    `\`/\` loads ${(home.raw / 1024).toFixed(1)} KB, over its ` +
+      `${MAX_HOME_BYTES / 1024} KB budget.`,
+  );
+} else {
+  console.log(
+    `ok    \`/\` loads ${(home.raw / 1024).toFixed(1)} KB ` +
+      `(budget ${MAX_HOME_BYTES / 1024} KB)`,
+  );
+}
+
 for (const route of BUDGETED) {
   const entry = measured.find((current) => current.route === route);
   if (entry === undefined) {
