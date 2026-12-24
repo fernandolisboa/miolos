@@ -14,12 +14,14 @@ export function PlayTitle({
   rules,
   rulesLabel,
   accent,
+  onRules,
   children,
 }: {
   readonly title: string;
   readonly rules: string;
   readonly rulesLabel: string;
   readonly accent: Accent;
+  readonly onRules?: (() => void) | undefined;
   readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
@@ -41,9 +43,12 @@ export function PlayTitle({
         accessibilityLabel={rulesLabel}
         accessibilityState={{ expanded: open }}
         hitSlop={(touchTargetMin - RING) / 2}
-        onPress={() => {
-          setOpen(true);
-        }}
+        onPress={
+          onRules ??
+          (() => {
+            setOpen(true);
+          })
+        }
         style={{
           alignSelf: "center",
           marginRight: "auto",
@@ -59,14 +64,16 @@ export function PlayTitle({
         <Text style={[type.tip, { color }]}>i</Text>
       </Pressable>
       {children}
-      <RulesSheet
-        visible={open}
-        text={rules}
-        accent={accent}
-        onClose={() => {
-          setOpen(false);
-        }}
-      />
+      {onRules === undefined ? (
+        <RulesSheet
+          visible={open}
+          text={rules}
+          accent={accent}
+          onClose={() => {
+            setOpen(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }

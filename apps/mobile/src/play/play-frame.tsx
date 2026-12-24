@@ -59,14 +59,14 @@ export function PlayFrame({
   game,
   choices,
   picker,
-  rules,
+  onRules,
   state,
   children,
 }: {
   readonly game: PlayGame;
   readonly choices: readonly Choice[];
   readonly picker?: ReactNode;
-  readonly rules?: string;
+  readonly onRules?: (() => void) | undefined;
   readonly state:
     | { readonly kind: "playing"; readonly readouts: PlayReadouts }
     | { readonly kind: "generating" | "error" };
@@ -135,9 +135,10 @@ export function PlayFrame({
         <View style={{ marginTop: 13, marginBottom: 7 }}>
           <PlayTitle
             title={play.title}
-            rules={rules ?? play.rules}
+            rules={play.rules}
             rulesLabel={messages.play.rulesAria}
             accent={game}
+            onRules={onRules}
           >
             {mistakesLeft === null ? null : (
               <View style={{ alignSelf: "center" }}>

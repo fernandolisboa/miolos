@@ -25,14 +25,16 @@ jest.mock("react-native-reanimated/mock", () => mockReanimated());
 
 jest.mock("react-native-worklets", () => ({
   createWorkletRuntime: jest.fn(() => ({})),
-  runOnRuntimeAsync: <A extends unknown[], T>(
-    _runtime: unknown,
-    worklet: (...args: A) => T,
-    ...args: A
-  ) =>
-    new Promise<T>((resolve) => {
-      resolve(worklet(...args));
-    }),
+  runOnRuntimeAsync: jest.fn(
+    <A extends unknown[], T>(
+      _runtime: unknown,
+      worklet: (...args: A) => T,
+      ...args: A
+    ) =>
+      new Promise<T>((resolve) => {
+        resolve(worklet(...args));
+      }),
+  ),
 }));
 
 jest.mock(

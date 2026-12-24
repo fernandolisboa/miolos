@@ -4,10 +4,12 @@ import {
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
 import {
+  choiceLabel,
   levelChoice,
   variantChoice,
   type Choice,
 } from "@miolos/play/free-play/choice";
+import { isBoxLayout } from "@miolos/play/free-play/sudoku-layout";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import {
   useFreeSudoku,
@@ -17,20 +19,20 @@ import {
 import { useFreeSudokuBoard } from "@miolos/play/free-play/use-free-sudoku-board";
 import { messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { useBoardHaptics } from "../play/board-haptics";
 import { BoardWell } from "../play/board-well";
 import { EndingStage } from "../play/ending-stage";
-import { GeneratingNote } from "../play/generating-note";
 import { PlayFrame } from "../play/play-frame";
 import { cellBox } from "../sudoku/geometry";
 import { Keypad, KEYPAD_HEIGHT, KeypadSkeleton } from "../sudoku/keypad";
 import { SudokuBoard, SudokuSkeleton } from "../sudoku/sudoku-board";
-import { FreePlayErrorCard } from "./error-card";
-import { generateSudokuOffThread } from "./off-thread";
+import { RulesSheet } from "../ui/rules-sheet";
+import { generateSudokuOffThread, stopSudokuOffThread } from "./off-thread";
+import { PendingBoard } from "./pending-board";
 import { FreePlaySolvedCard } from "./solved-card";
-import { VariantPicker } from "./variant-picker";
+import { VariantSheet, VariantTrigger } from "./variant-picker";
 
 const OFF_THREAD: FreeSudokuDeps = { generate: generateSudokuOffThread };
 const BELOW = spacing[4] + KEYPAD_HEIGHT;
@@ -44,9 +46,12 @@ export function SudokuFreeScreen({
 }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);
   const [variant, setVariant] = useState<SudokuVariant>("classic");
+  const [sheet, setSheet] = useState<"variant" | "rules" | null>(null);
   const input = useMemo(() => ({ level, variant }), [level, variant]);
   const { phase, regenerate } = useFreeSudoku(input, deps);
-  const choices = [levelChoice(level, setLevel)];
+  useEffect(() => stopSudokuOffThread, []);
+
+  const choices = [levelChoice(level, setLevel)] as const;
   const variantPick = variantChoice(
     SUDOKU_VARIANTS,
     variantCopy,
@@ -54,75 +59,83 @@ export function SudokuFreeScreen({
     setVariant,
   );
   const rules = variantCopy.rules[variant];
-  const picker = (
-    <VariantPicker game="sudoku" choice={variantPick} rules={rules} />
-  );
   const plain = variant === "irregular";
-
-  if (phase.kind === "ready") {
-    return (
-      <SudokuFreeBoard
-        key={boardKey(phase)}
-        level={level}
-        choices={choices}
-        variantPick={variantPick}
-        picker={picker}
-        rules={rules}
-        plain={plain}
-        puzzle={phase.puzzle}
-        onNext={regenerate}
-      />
-    );
-  }
-
-  const failed = phase.kind === "failed";
+  const openRules = () => {
+    setSheet("rules");
+  };
+  const closeSheet = () => {
+    setSheet(null);
+  };
+  const picker = (
+    <VariantTrigger
+      name={choiceLabel(variantPick)}
+      open={sheet === "variant"}
+      onPress={() => {
+        setSheet("variant");
+      }}
+    />
+  );
 
   return (
-    <PlayFrame
-      game="sudoku"
-      choices={choices}
-      picker={picker}
-      rules={rules}
-      state={{ kind: failed ? "error" : "generating" }}
-    >
-      {failed ? (
-        <FreePlayErrorCard game="sudoku" onRetry={regenerate} />
+    <>
+      {phase.kind === "ready" ? (
+        <SudokuFreeBoard
+          key={boardKey(phase)}
+          choices={choices}
+          variantPick={variantPick}
+          picker={picker}
+          onRules={openRules}
+          puzzle={phase.puzzle}
+          onNext={regenerate}
+        />
       ) : (
-        <BoardWell
+        <PendingBoard
           game="sudoku"
+          choices={choices}
+          picker={picker}
+          onRules={openRules}
+          failed={phase.kind === "failed"}
+          onRetry={regenerate}
           below={<KeypadSkeleton />}
           belowHeight={BELOW}
           cellBox={cellBox(plain)}
-          overlay={<GeneratingNote />}
         >
           {(side) => <SudokuSkeleton side={side} plain={plain} />}
-        </BoardWell>
+        </PendingBoard>
       )}
-    </PlayFrame>
+      <VariantSheet
+        game="sudoku"
+        choice={variantPick}
+        rules={rules}
+        visible={sheet === "variant"}
+        onClose={closeSheet}
+      />
+      <RulesSheet
+        visible={sheet === "rules"}
+        text={rules}
+        accent="sudoku"
+        onClose={closeSheet}
+      />
+    </>
   );
 }
 
 function SudokuFreeBoard({
-  level,
   choices,
   variantPick,
   picker,
-  rules,
-  plain,
+  onRules,
   puzzle,
   onNext,
 }: {
-  readonly level: FreePlayLevel;
-  readonly choices: readonly Choice[];
+  readonly choices: readonly [level: Choice];
   readonly variantPick: Choice;
   readonly picker: ReactNode;
-  readonly rules: string;
-  readonly plain: boolean;
+  readonly onRules: () => void;
   readonly puzzle: FreeSudokuPuzzle;
   readonly onNext: () => void;
 }) {
-  const { state, input, writeDigit, eraseCell, hint, filled, total } =
-    useFreeSudokuBoard(puzzle);
+  const { state, input, hint, filled, total } = useFreeSudokuBoard(puzzle);
   useBoardHaptics(state);
 
   return (
@@ -142,12 +155,12 @@ function SudokuFreeBoard({
           game="sudoku"
           choices={choices}
           picker={picker}
-          rules={rules}
+          onRules={onRules}
           state={{
             kind: "playing",
             readouts: {
               progress: messages.games.sudoku.play.progressShort(
-                messages.freePlay.level[level],
+                choiceLabel(choices[0]),
                 filled,
                 total,
               ),
@@ -160,14 +173,12 @@ function SudokuFreeBoard({
             game="sudoku"
             below={<Keypad input={input} state={state} />}
             belowHeight={BELOW}
-            cellBox={cellBox(plain)}
+            cellBox={cellBox(!isBoxLayout(puzzle.layout))}
           >
             {(side) => (
               <SudokuBoard
                 state={state}
                 input={input}
-                writeDigit={writeDigit}
-                eraseCell={eraseCell}
                 side={side}
                 glowing={glowing}
                 solution={puzzle.solution}

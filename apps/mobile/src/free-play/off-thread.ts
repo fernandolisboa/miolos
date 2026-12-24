@@ -1,5 +1,6 @@
 import { generateBinairo } from "@miolos/games/binairo";
 import {
+  SUDOKU_MAX_GENERATION_ATTEMPTS,
   SudokuGenerationError,
   sudokuCriteriaForWeekday,
 } from "@miolos/games/sudoku";
@@ -13,7 +14,6 @@ import {
 
 const LANES = 3;
 const ATTEMPTS_PER_TURN = 8;
-const MAX_TURNS = 450;
 
 const runtimes: WorkletRuntime[] = [];
 
@@ -58,51 +58,70 @@ function sudokuTurn(
   );
 }
 
+type Turn = ReturnType<typeof sudokuTurn>;
+
+const running: Turn[] = [];
 let latestSudoku = 0;
 
-export function generateSudokuOffThread({
+export function stopSudokuOffThread(): void {
+  latestSudoku++;
+}
+
+// see ADR-0174
+export async function generateSudokuOffThread({
   seeds,
   weekday,
   variant,
 }: Parameters<typeof generateFreeSudoku>[0]) {
   const request = ++latestSudoku;
   const first = seeds[0]!;
-  let turns = 0;
-  let settled = false;
-
-  return new Promise<ReturnType<typeof generateFreeSudoku>>(
-    (resolve, reject) => {
-      const run = async (lane: number) => {
-        while (!settled && request === latestSudoku && turns < MAX_TURNS) {
-          const puzzle = await sudokuTurn(lane, {
-            seed: first + turns++,
-            weekday,
-            variant,
-            maxAttempts: ATTEMPTS_PER_TURN,
-          });
-          if (puzzle !== null) {
-            settled = true;
-            resolve(puzzle);
-          }
-        }
-      };
-      Promise.all(
-        Array.from({ length: LANES }, (_unused, lane) => run(lane)),
-      ).then(
-        () => {
-          reject(
-            new SudokuGenerationError(
-              first,
-              sudokuCriteriaForWeekday(weekday),
-              turns * ATTEMPTS_PER_TURN,
-            ),
-          );
-        },
-        (error: Error) => {
-          settled = true;
-          reject(error);
-        },
-      );
-    },
+  const maxTurns = Math.ceil(
+    (seeds.length * SUDOKU_MAX_GENERATION_ATTEMPTS) / ATTEMPTS_PER_TURN,
   );
+  let turns = 0;
+
+  const search = async (lane: number): Turn => {
+    await running[lane]?.catch(() => null);
+    while (request === latestSudoku && turns < maxTurns) {
+      running[lane] = sudokuTurn(lane, {
+        seed: first + turns++,
+        weekday,
+        variant,
+        maxAttempts: ATTEMPTS_PER_TURN,
+      });
+      const puzzle = await running[lane];
+      if (puzzle !== null) {
+        return puzzle;
+      }
+    }
+    return null;
+  };
+
+  const winner = new Promise<Awaited<Turn>>((resolve, reject) => {
+    const lanes = Array.from({ length: LANES }, async (_unused, lane) => {
+      const puzzle = await search(lane);
+      if (puzzle !== null) {
+        resolve(puzzle);
+      }
+    });
+    Promise.all(lanes).then(() => {
+      resolve(null);
+    }, reject);
+  });
+
+  try {
+    const puzzle = await winner;
+    if (puzzle === null) {
+      throw new SudokuGenerationError(
+        first,
+        sudokuCriteriaForWeekday(weekday),
+        turns * ATTEMPTS_PER_TURN,
+      );
+    }
+    return puzzle;
+  } finally {
+    if (request === latestSudoku) {
+      stopSudokuOffThread();
+    }
+  }
 }

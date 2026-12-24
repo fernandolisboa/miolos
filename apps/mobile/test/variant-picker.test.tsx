@@ -3,7 +3,7 @@ import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { useState } from "react";
 
-import { VariantPicker } from "../src/free-play/variant-picker";
+import { VariantSheet, VariantTrigger } from "../src/free-play/variant-picker";
 
 jest.setTimeout(60_000);
 
@@ -15,15 +15,29 @@ const onVariant = jest.fn();
 
 function Picker() {
   const [variant, setVariant] = useState<Variant>("classic");
+  const [open, setOpen] = useState(false);
   return (
-    <VariantPicker
-      game="sudoku"
-      choice={variantChoice(VARIANTS, names, variant, (next) => {
-        onVariant(next);
-        setVariant(next);
-      })}
-      rules={names.rules[variant]}
-    />
+    <>
+      <VariantTrigger
+        name={names[variant]}
+        open={open}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <VariantSheet
+        game="sudoku"
+        choice={variantChoice(VARIANTS, names, variant, (next) => {
+          onVariant(next);
+          setVariant(next);
+        })}
+        rules={names.rules[variant]}
+        visible={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
   );
 }
 

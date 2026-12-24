@@ -9,7 +9,7 @@ import { copy } from "../copy";
 import { cellAccess } from "../play/cell-access";
 import {
   CELL_BORDER,
-  cellSettle,
+  cellFace,
   CellTint,
   ViolatingEdge,
 } from "../play/cell-parts";
@@ -95,7 +95,6 @@ export const BinairoCell = memo(function BinairoCell({
   const tone = binairoTone({ given, value, invalid, hinted });
   const look = looks(palette)[tone];
   const shine = glowDelay === null ? null : glow(palette, "binairo", glowDelay);
-  const move = pressed ? 1 : 0;
   const fixed = given !== null;
 
   return (
@@ -116,22 +115,8 @@ export const BinairoCell = memo(function BinairoCell({
       })}
       accessibilityState={{ disabled: fixed }}
       style={[
-        {
-          position: "absolute",
-          left,
-          top,
-          width: size,
-          height: size,
-          alignItems: "center",
-          justifyContent: "center",
-          borderWidth: CELL_BORDER,
-          borderColor: look.edge,
-          borderRadius: radii.cell,
-          backgroundColor: look.face,
-          transform: [{ translateX: move }, { translateY: move }],
-        },
-        reduced ? null : cellSettle,
-        shine?.face,
+        { position: "absolute", left, top, width: size, height: size },
+        ...cellFace({ look, pressed, reduced, shine }),
       ]}
     >
       {tone === "hinted" ? (

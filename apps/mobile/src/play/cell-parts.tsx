@@ -3,14 +3,42 @@ import { StyleSheet, View } from "react-native";
 import { cubicBezier } from "react-native-reanimated";
 
 import { alpha, useTheme } from "../theme";
+import type { glow } from "./glow";
 
 export const CELL_BORDER = 1.5;
 
-export const cellSettle = {
+const cellSettle = {
   transitionProperty: "transform",
   transitionDuration: durations.fast,
   transitionTimingFunction: cubicBezier(...easeSettle),
 } as const;
+
+export function cellFace({
+  look,
+  pressed,
+  reduced,
+  shine,
+}: {
+  readonly look: { readonly face: string; readonly edge: string };
+  readonly pressed: boolean;
+  readonly reduced: boolean;
+  readonly shine: ReturnType<typeof glow> | null;
+}) {
+  const move = pressed ? 1 : 0;
+  return [
+    {
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: CELL_BORDER,
+      borderColor: look.edge,
+      borderRadius: radii.cell,
+      backgroundColor: look.face,
+      transform: [{ translateX: move }, { translateY: move }],
+    },
+    reduced ? null : cellSettle,
+    shine?.face,
+  ] as const;
+}
 
 export function CellTint({ color }: { readonly color: string }) {
   return (

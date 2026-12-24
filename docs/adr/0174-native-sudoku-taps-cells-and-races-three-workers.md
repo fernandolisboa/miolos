@@ -2,7 +2,7 @@
 
 **Status:** Accepted — 2026-12-24 (issue #482)
 **Depends on:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md), [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md), [ADR-0184](./0184-the-sudoku-carver-trusts-the-ladder-for-uniqueness.md)
-**Amends:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) decisions 2 and 5, and its rejected `Pressable` per cell (a board with no stroke uses one); [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) decision 1 (three runtimes, not one) and its open point on the wait; [ADR-0131](./0131-sudoku-free-play-offers-diagonal-and-formas.md) decision 1 (`off-thread.ts` imports the variant engine too) and who imports `sudoku/hint`; [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) decision 6 (*Partida de Sudoku* joins the development screens)
+**Amends:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) decisions 2 and 5, and its rejected `Pressable` per cell (a board with no stroke uses one); [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) decision 1 (three runtimes, not one), its open point on the wait and what *Motor* checks (Sudoku beside Binairo); [ADR-0131](./0131-sudoku-free-play-offers-diagonal-and-formas.md) decision 1 (`off-thread.ts` imports the variant engine too) and who imports `sudoku/hint`; [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) decision 3 (one step of a flow, the double tap, may be tried again) and decision 6 (*Partida de Sudoku* joins the development screens)
 
 ## Context
 
@@ -10,18 +10,19 @@ Difícil takes about 0.8 s at the median on both CI devices, but one puzzle in a
 
 ## Decision
 
-1. **A puzzle is built in turns of 8 attempts.** The engine tries again and again until a grid meets the level, and the attempts are independent, so a turn that finds nothing returns `null` and the next one takes the next seed. The total stays the site's 3 × 1200 attempts. A newer request stops an older one after its running turn.
-2. **Three runtimes race, each on its own seeds, and the first puzzle wins.** The losers finish their turn and stop. Binairo keeps using the first runtime.
+1. **A puzzle is built in turns of 8 attempts.** The engine tries again and again until a grid meets the level. A turn that finds nothing returns `null` and the next one takes the next seed; the total stays the site's 3 × 1200 attempts. For Clássico and Diagonal the attempts are independent. A Formas turn starts on a new map, so a turn is never shorter than the 8 failures the engine allows a map (`FAILURES_PER_MAP`).
+2. **Three runtimes race, each on its own seeds, and the first puzzle wins.** The losers finish their turn and stop, and so does a request the player no longer wants: a newer one, or leaving the screen, replaces it. A runtime never holds a second turn in its queue, so passing over several levels costs one turn, not one each. Binairo uses the first runtime.
 3. **A Sudoku cell is a `Pressable`,** with a hit slop of half the gap. The page scrolls from the board, and a screen reader's double tap needs no code of ours. The pan gesture of ADR-0171 stays for the games that paint.
-4. **Accessibility actions write and never toggle** (`writeDigit` and `eraseCell` in `use-free-sudoku-board.ts`): the digits *1* to *9*, as notes while *Rascunho* is on, and *apagar*. A fixed cell has none.
+4. **Accessibility actions write and never toggle** (`useCellWriters` in `packages/play/src/sudoku/`): the digits *1* to *9*, as notes while *Rascunho* is on, and *apagar*. A given has none.
 5. **The free-play board hook is shared.** `useFreeSudokuBoard` serves the site and the app and is the one free-play module that imports `sudoku/hint` as a value.
 
 ## Consequences
 
 - The engine and the site do not change: a turn is `generateSudokuVariant` with `maxAttempts: 8`. A free puzzle no longer comes from the first seed drawn, which nothing records.
-- On a server without a JIT a turn takes 0.13 to 0.2 s on average and 0.33 s at most. That is the longest a new level waits for an old one, so about 1.3 s on a phone four times slower.
+- On a server without a JIT a Difícil turn takes 0.14 to 0.24 s on average and 0.6 s at most (Formas). That is the longest a new level waits for an old one, so about 2.4 s on a phone four times slower. Three runtimes cut the wait itself to about a third.
 - Three workers use up to three cores for as long as a hard puzzle takes, and their runtimes are kept once made.
-- *Motor* checks that neither game freezes the screen, each on its own, and times the wait the player has beside the engine's own time.
+- *Motor* fails if either game blocks the JS thread for more than 10% of its own generation time (50 Binairo, 5 Sudoku difícil), and times the wait the player has beside the engine's own time.
+- The device flow for *Número fixo* may repeat its double tap up to three times: a slow emulator can put more than 300 ms between the taps, and a missed one leaves the cell as it was. Every other step still fails at once.
 - The cell looks, spoken labels, highlight rules and key labels are shared functions in `packages/play/src/sudoku/`. Widths, gaps and borders are written again for native in `apps/mobile/src/sudoku/geometry.ts`.
 - `/sudoku` grows by 0.3 KB (44.3 of 53) from the shared cell and key functions.
 

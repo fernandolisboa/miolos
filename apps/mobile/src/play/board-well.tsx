@@ -16,6 +16,15 @@ import { HintCard } from "./hint-card";
 import { HintContext } from "./hint-context";
 import type { PlayGame } from "./play-frame";
 
+const TILT: Readonly<Record<PlayGame, string>> = {
+  binairo: "0.4deg",
+  sudoku: "-0.4deg",
+  nonogram: "-0.7deg",
+  crossword: "0.6deg",
+  queens: "-0.5deg",
+  minesweeper: "0deg",
+};
+
 const FLOOR = 280;
 const MAX_SIDE = 560;
 const PADDING = 10;
@@ -93,8 +102,9 @@ export function BoardWell({
         <>
           <View>
             <View
+              testID="board-card"
               aria-hidden={waiting}
-              style={{ width: side, transform: [{ rotate: "0.4deg" }] }}
+              style={{ width: side, transform: [{ rotate: TILT[game] }] }}
             >
               <Raised
                 offset={5}

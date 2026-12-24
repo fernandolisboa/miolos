@@ -94,10 +94,13 @@ test("T-MOB-S285g: starting the worker counts as a freeze", async () => {
     return {} as WorkletRuntime;
   });
 
-  const [binairo, sudoku] = await freezeCheck();
-  expect(binairo!.maxGap).toBeGreaterThanOrEqual(5_000);
-  expect(sudoku!.name).toBe("5 Sudoku difícil");
-  performance.now = now;
+  try {
+    const [binairo, sudoku] = await freezeCheck();
+    expect(binairo!.maxGap).toBeGreaterThanOrEqual(5_000);
+    expect(sudoku!.name).toBe("5 Sudoku difícil");
+  } finally {
+    performance.now = now;
+  }
 });
 
 test.each([

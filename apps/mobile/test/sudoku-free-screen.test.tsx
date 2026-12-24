@@ -15,15 +15,30 @@ import { sudokuCellLabel } from "@miolos/play/sudoku/cell-view";
 import { nextSudokuHint } from "@miolos/play/sudoku/hint";
 import type { SudokuDigit } from "@miolos/play/sudoku/state";
 import { light } from "@miolos/ui/tokens";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
 import { StyleSheet, type ViewStyle } from "react-native";
-import { createWorkletRuntime } from "react-native-worklets";
+import { createWorkletRuntime, runOnRuntimeAsync } from "react-native-worklets";
 
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import { nativePlatform } from "../src/platform/native-platform";
 import { feel } from "../src/play/haptics";
 import { BackLink } from "../src/ui/back-link";
 import { Raised } from "../src/ui/raised";
+import {
+  digitKey,
+  hidden,
+  label,
+  press,
+  styleOf,
+  tap,
+  wrongDigit,
+} from "./sudoku-helpers";
 
 jest.mock("@miolos/play/sudoku/cell-view", () => {
   const actual = jest.requireActual<
@@ -90,20 +105,8 @@ const [first, second, third, fourth] = empty as [
   number,
 ];
 const right = (at: number) => puzzle.solution[at]!;
-const wrong = (at: number) => (right(at) % 9) + 1;
 
-const hidden = { includeHiddenElements: true };
-const cell = (at: number) => screen.getByTestId(`cell-${at}`);
-const label = (at: number) => cell(at).props.accessibilityLabel as string;
-const styleOf = (testID: string) =>
-  StyleSheet.flatten(
-    screen.getByTestId(testID, hidden).props.style as ViewStyle,
-  ) as Record<string, unknown>;
-const tap = (at: number) => fireEvent.press(cell(at));
-const press = (name: string | RegExp) =>
-  fireEvent.press(screen.getByLabelText(name));
-const key = (digit: number) =>
-  press(new RegExp(`^${play.keypad.digitAria(digit)}`));
+const key = (digit: number) => press(digitKey(digit));
 const write = async (at: number, digit: number) => {
   await tap(at);
   await key(digit);
@@ -233,7 +236,7 @@ describe("free Sudoku", () => {
   it("T-MOB-S694 freezes at the third mistake", async () => {
     await open({ mistakeLimit: true });
     for (const at of [first, second, third]) {
-      await write(at, wrong(at));
+      await write(at, wrongDigit(right(at)));
     }
     expect(feel).toHaveBeenLastCalledWith("wrong");
     expect(
@@ -344,5 +347,88 @@ describe("free Sudoku", () => {
     await layout();
     await screen.findByText(/^Médio · \d+ de 81$/, {}, { timeout: 30_000 });
     expect(createWorkletRuntime).toHaveBeenCalled();
+  });
+
+  it("T-MOB-S703 leaving the screen stops the worker after its running turns", async () => {
+    writeSettings(settingsFrom(null));
+    const turns: (() => void)[] = [];
+    const queued = jest.mocked(runOnRuntimeAsync);
+    for (let lane = 0; lane < 3; lane++) {
+      queued.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            turns.push(() => {
+              resolve(null);
+            });
+          }),
+      );
+    }
+    const { unmount } = await render(<SudokuFreeScreen />);
+    await waitFor(() => {
+      expect(turns).toHaveLength(3);
+    });
+
+    await unmount();
+    await act(async () => {
+      for (const finish of turns) {
+        finish();
+      }
+      await new Promise((resolve) => setImmediate(resolve));
+    });
+    expect(queued).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    [
+      "variant",
+      () => press(variants.triggerAria(sudokuVariant.classic)),
+      "variant-sheet",
+    ],
+    ["rules", () => press(messages.play.rulesAria), "rules-sheet"],
+  ])(
+    "T-MOB-S704 the %s sheet stays open when the puzzle comes",
+    async (_name, openSheet, sheet) => {
+      await start();
+      const { finish } = await job(1);
+      await openSheet();
+      expect(screen.getByTestId(sheet)).toBeOnTheScreen();
+
+      await finish();
+      await layout();
+      expect(screen.getByTestId(sheet)).toBeOnTheScreen();
+      expect(screen.getByText(sudokuVariant.rules.classic)).toBeOnTheScreen();
+      expect(screen.getByTestId("cell-0", hidden)).toBeOnTheScreen();
+    },
+  );
+
+  it("T-MOB-S705 tilts the card as the site does", async () => {
+    await start();
+    const card = screen.getByTestId("board-card", hidden);
+    expect(
+      (StyleSheet.flatten(card.props.style as ViewStyle) as ViewStyle)
+        .transform,
+    ).toEqual([{ rotate: "-0.4deg" }]);
+  });
+
+  it("T-MOB-S706 points the hint card at a Formas cell", async () => {
+    await start();
+    await job(1);
+    await pickVariant("classic", "irregular");
+    await (await job(2)).finish();
+    await layout();
+    await press(/^Usar dica/);
+    await fireEvent(screen.getByTestId("hint-card", hidden), "layout", {
+      nativeEvent: { layout: { width: 180, height: 76 } },
+    });
+    // Cell 27, first in row 4, is 312/9 wide in a grid that starts at (11, 73.25).
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("hint-card", hidden).parent!.props
+          .style as ViewStyle,
+      ),
+    ).toMatchObject({
+      left: expect.closeTo(11 + 312 / 9 / 2 - 16) as number,
+      top: expect.closeTo(73.25 + 3 * (312 / 9 + 3) - 8 - 76) as number,
+    });
   });
 });

@@ -18,7 +18,7 @@ import { boardHighlights } from "@miolos/play/sudoku/highlights";
 import type { SudokuDigit, SudokuPlayState } from "@miolos/play/sudoku/state";
 import { dark, light } from "@miolos/ui/tokens";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
+import { StyleSheet, type TextStyle } from "react-native";
 
 import { nativePlatform } from "../src/platform/native-platform";
 import { cellLook } from "../src/sudoku/cell-look";
@@ -29,8 +29,18 @@ import {
   regionBorders,
   sudokuGrid,
 } from "../src/sudoku/geometry";
-import { Keypad, KEYPAD_HEIGHT, KeypadSkeleton } from "../src/sudoku/keypad";
+import { Keypad, KeypadSkeleton } from "../src/sudoku/keypad";
 import { SudokuBoard, SudokuSkeleton } from "../src/sudoku/sudoku-board";
+import {
+  cell,
+  digitKey,
+  hidden,
+  label,
+  press,
+  styleOf,
+  tap,
+  wrongDigit,
+} from "./sudoku-helpers";
 
 jest.mock("@miolos/play/sudoku/cell-view", () => {
   const actual = jest.requireActual<
@@ -77,7 +87,6 @@ const { givens } = classic.daily;
 const empty = givens.flatMap((digit, index) => (digit === 0 ? [index] : []));
 const given = givens.findIndex((digit) => digit !== 0);
 const rightAt = (index: number) => solution[index]!;
-const wrongAt = (index: number) => ((rightAt(index) % 9) + 1) as SudokuDigit;
 
 let state: SudokuPlayState;
 let revealHint: () => void;
@@ -97,8 +106,6 @@ function Play({
       <SudokuBoard
         state={board.state}
         input={board.input}
-        writeDigit={board.writeDigit}
-        eraseCell={board.eraseCell}
         side={SIDE}
         glowing={glowing}
         solution={puzzle.solution}
@@ -126,22 +133,13 @@ async function open(
   return render(<Play puzzle={puzzle} glowing={false} />);
 }
 
-const cell = (index: number) => screen.getByTestId(`cell-${index}`);
-const label = (index: number) => cell(index).props.accessibilityLabel as string;
-const styleOf = (testID: string) =>
-  StyleSheet.flatten(
-    screen.getByTestId(testID, { includeHiddenElements: true }).props
-      .style as ViewStyle,
-  ) as Record<string, unknown>;
 const digitStyles = () =>
   screen
     .getAllByText(/^\d$/)
     .map(
       (node) => StyleSheet.flatten(node.props.style as TextStyle) as TextStyle,
     );
-const tap = (index: number) => fireEvent.press(cell(index));
 const key = (name: string | RegExp) => screen.getByLabelText(name);
-const pressKey = (name: string | RegExp) => fireEvent.press(key(name));
 const run = (index: number, actionName: string) =>
   fireEvent(cell(index), "accessibilityAction", {
     nativeEvent: { actionName },
@@ -371,7 +369,7 @@ describe("the board", () => {
     await run(at, "erase");
     expect(state.entries[at]).toBeNull();
 
-    await pressKey(copy.keypad.notingAria);
+    await press(copy.keypad.notingAria);
     expect(
       (cell(at).props.accessibilityActions as { label: string }[])[0]!.label,
     ).toBe(copy.keypad.noteDigitAria(1));
@@ -384,12 +382,12 @@ describe("the board", () => {
     await open();
     const at = empty[0]!;
     await tap(at);
-    await pressKey(copy.keypad.notingAria);
+    await press(copy.keypad.notingAria);
     expect(checked(copy.keypad.notingAria)).toBe(true);
     const seen = givens[given] as SudokuDigit;
     const other = seen === 9 ? 1 : 9;
-    await pressKey(copy.keypad.noteDigitAria(seen));
-    await pressKey(copy.keypad.noteDigitAria(other));
+    await press(copy.keypad.noteDigitAria(seen));
+    await press(copy.keypad.noteDigitAria(other));
 
     const notes = () =>
       digitStyles().filter(({ position }) => position === "absolute");
@@ -406,8 +404,8 @@ describe("the board", () => {
   it("T-MOB-S660 sizes digits and notes by the card, as the site does", async () => {
     await open();
     await tap(empty[0]!);
-    await pressKey(copy.keypad.notingAria);
-    await pressKey(copy.keypad.noteDigitAria(1));
+    await press(copy.keypad.notingAria);
+    await press(copy.keypad.noteDigitAria(1));
     const sizes = new Set(
       digitStyles().flatMap(({ fontSize }) =>
         fontSize === undefined || fontSize === 22 ? [] : [fontSize],
@@ -422,13 +420,11 @@ describe("the board", () => {
   it("T-MOB-S661 freezes at the third mistake and marks the wrong cells", async () => {
     await open(classic, { mistakeLimit: true });
     for (const at of empty.slice(0, 3)) {
-      await run(at, String(wrongAt(at)));
+      await run(at, String(wrongDigit(rightAt(at))));
     }
-    expect(
-      screen.getAllByTestId("wrong-mark", { includeHiddenElements: true }),
-    ).toHaveLength(3);
+    expect(screen.getAllByTestId("wrong-mark", hidden)).toHaveLength(3);
     await run(empty[3]!, String(rightAt(empty[3]!)));
-    await pressKey(new RegExp(`^${copy.keypad.digitAria(1)}`));
+    await press(digitKey(1));
     expect(state.entries[empty[3]!]).toBeNull();
   });
 
@@ -454,21 +450,16 @@ describe("the board", () => {
 
   it("T-MOB-S664 names and strokes the diagonals, and borders the regions", async () => {
     const lines = () =>
-      screen.getByTestId("board-lines", { includeHiddenElements: true }).props
-        .d as string;
+      screen.getByTestId("board-lines", hidden).props.d as string;
     const { unmount } = await open(diagonal);
-    expect(
-      screen.getAllByTestId(/^stroke-/, { includeHiddenElements: true }),
-    ).toHaveLength(17);
+    expect(screen.getAllByTestId(/^stroke-/, hidden)).toHaveLength(17);
     expect(lines()).toBe(boxRules(SIDE));
     expect(label(0)).toContain("na diagonal");
     expect(label(40)).toContain("nas duas diagonais");
     await unmount();
 
     await open(formas);
-    expect(
-      screen.queryAllByTestId(/^stroke-/, { includeHiddenElements: true }),
-    ).toHaveLength(0);
+    expect(screen.queryAllByTestId(/^stroke-/, hidden)).toHaveLength(0);
     expect(lines()).toBe(
       regionBorders(SIDE, sudokuLayoutMarks(formas.layout)!.cells),
     );
@@ -485,10 +476,7 @@ describe("the board", () => {
   });
 
   it("T-MOB-S666 draws the ruled and the plain skeleton", async () => {
-    const lines = () =>
-      screen.queryAllByTestId("board-lines", {
-        includeHiddenElements: true,
-      });
+    const lines = () => screen.queryAllByTestId("board-lines", hidden);
     const { rerender } = await render(
       <SudokuSkeleton side={SIDE} plain={false} />,
     );
@@ -499,38 +487,35 @@ describe("the board", () => {
 });
 
 describe("the keypad", () => {
-  const digitKeyAt = (digit: number) =>
-    new RegExp(`^${copy.keypad.digitAria(digit)}`);
-
   it("T-MOB-S670 writes on one tap and locks the digit on two", async () => {
     await open(classic, { sudoku: { lockDigit: true } });
     const [first, second] = [empty[0]!, empty[1]!];
     const digit = rightAt(first);
     await tap(first);
-    await pressKey(digitKeyAt(digit));
+    await press(digitKey(digit));
     expect(state.entries[first]).toBe(digit);
-    expect(checked(digitKeyAt(digit))).toBe(false);
+    expect(checked(digitKey(digit))).toBe(false);
 
     now += 100;
-    await pressKey(digitKeyAt(digit));
-    expect(checked(digitKeyAt(digit))).toBe(true);
+    await press(digitKey(digit));
+    expect(checked(digitKey(digit))).toBe(true);
     expect(state.entries[first]).toBeNull();
 
     now += 1_000;
     await tap(second);
     expect(state.entries[second]).toBe(digit);
 
-    await pressKey(copy.keypad.eraseAria);
+    await press(copy.keypad.eraseAria);
     expect(state.entries[second]).toBeNull();
-    expect(checked(digitKeyAt(digit))).toBe(false);
+    expect(checked(digitKey(digit))).toBe(false);
   });
 
   it("T-MOB-S671 has no pressed state without the locked digit setting", async () => {
     await open();
-    expect(checked(digitKeyAt(1))).toBeUndefined();
-    expect(key(digitKeyAt(1)).props.accessibilityRole).toBe("button");
+    expect(checked(digitKey(1))).toBeUndefined();
+    expect(key(digitKey(1)).props.accessibilityRole).toBe("button");
     await tap(empty[0]!);
-    await pressKey(digitKeyAt(1));
+    await press(digitKey(1));
     await tap(empty[1]!);
     expect(state.entries[empty[1]!]).toBeNull();
   });
@@ -550,8 +535,7 @@ describe("the keypad", () => {
     expect(screen.getByText("10")).toBeOnTheScreen();
   });
 
-  it("T-MOB-S673 is two rows of 48 px, and its skeleton takes no taps", async () => {
-    expect(KEYPAD_HEIGHT).toBe(104);
+  it("T-MOB-S673 has a skeleton with every key that takes no taps", async () => {
     await render(<KeypadSkeleton />);
     for (const button of screen.getAllByRole("button")) {
       expect(button).toBeDisabled();

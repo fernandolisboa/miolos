@@ -9,6 +9,7 @@ import {
 import { boardHighlights } from "@miolos/play/sudoku/highlights";
 import { noteDigits } from "@miolos/play/sudoku/notes";
 import type { SudokuDigit, SudokuPlayState } from "@miolos/play/sudoku/state";
+import { useCellWriters } from "@miolos/play/sudoku/use-cell-writers";
 import type { SudokuInput } from "@miolos/play/sudoku/use-sudoku-input";
 import { useCallback, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
@@ -32,16 +33,12 @@ const clamp = (low: number, size: number, high: number) =>
 export function SudokuBoard({
   state,
   input,
-  writeDigit,
-  eraseCell,
   side,
   glowing,
   solution,
 }: {
   readonly state: SudokuPlayState;
   readonly input: SudokuInput;
-  readonly writeDigit: (index: number, digit: SudokuDigit) => void;
-  readonly eraseCell: (index: number) => void;
   readonly side: number;
   readonly glowing: boolean;
   readonly solution: readonly SudokuDigit[];
@@ -51,6 +48,7 @@ export function SudokuBoard({
     selectCell,
     lock: { tapCell, locked },
   } = input;
+  const { writeDigit, eraseCell } = useCellWriters(state, input);
   const { highlightSelection } = useSettings().games.sudoku;
   const marks = useMemo(() => sudokuLayoutMarks(layout), [layout]);
   const plain = marks?.boxes === false;

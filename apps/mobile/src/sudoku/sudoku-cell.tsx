@@ -17,7 +17,7 @@ import Svg, { Path } from "react-native-svg";
 import { copy } from "../copy";
 import {
   CELL_BORDER,
-  cellSettle,
+  cellFace,
   CellTint,
   ViolatingEdge,
 } from "../play/cell-parts";
@@ -127,23 +127,7 @@ export const SudokuCell = memo(function SudokuCell({
       {({ pressed }) => (
         <Animated.View
           testID={`face-${index}`}
-          style={[
-            {
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              borderWidth: CELL_BORDER,
-              borderColor: look.edge,
-              borderRadius: radii.cell,
-              backgroundColor: look.face,
-              transform: [
-                { translateX: pressed ? 1 : 0 },
-                { translateY: pressed ? 1 : 0 },
-              ],
-            },
-            reduced ? null : cellSettle,
-            shine?.face,
-          ]}
+          style={[{ flex: 1 }, ...cellFace({ look, pressed, reduced, shine })]}
         >
           {look.tint === null ? null : <CellTint color={look.tint} />}
           {main || anti ? (

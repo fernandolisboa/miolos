@@ -70,7 +70,7 @@ function Frame({
   ...top
 }: { readonly state: FrameState } & Pick<
   Parameters<typeof PlayFrame>[0],
-  "picker" | "rules"
+  "picker" | "onRules"
 >) {
   return (
     <PlayFrame
@@ -187,18 +187,19 @@ describe("picker and rules", () => {
     expect(screen.getByText(play.rules)).toBeOnTheScreen();
   });
 
-  it("T-MOB-S632 shows the picker for the kicker and the rules it is given", async () => {
+  it("T-MOB-S632 shows the picker for the kicker, and leaves the rules to its owner", async () => {
+    const onRules = jest.fn();
     await render(
       <Frame
         state={{ kind: "generating" }}
         picker={<Text>picker</Text>}
-        rules="other rules"
+        onRules={onRules}
       />,
     );
     expect(screen.getByText("picker")).toBeOnTheScreen();
     expect(screen.queryByText(kicker)).toBeNull();
     await openRules();
-    expect(screen.getByText("other rules")).toBeOnTheScreen();
+    expect(onRules).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(play.rules)).toBeNull();
   });
 
