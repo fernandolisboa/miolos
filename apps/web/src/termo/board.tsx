@@ -1,6 +1,7 @@
 import { MAX_GUESSES, WORD_LENGTH, type TileState } from "@miolos/games/termo";
 import { messages } from "@miolos/play/i18n";
 import { isShortcut } from "@miolos/play/play/grid-selection";
+import type { TermoJudgedRow } from "@miolos/play/termo/types";
 import {
   memo,
   useLayoutEffect,
@@ -10,7 +11,6 @@ import {
 } from "react";
 
 import styles from "./termo-board.module.css";
-import type { TermoJudgedRow } from "./types";
 
 const copy = messages.games.termo.play;
 

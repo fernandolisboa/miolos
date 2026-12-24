@@ -27,6 +27,7 @@ export const nativePlatform: Platform = {
   },
   lifecycle: {
     isVisible: () => AppState.currentState === "active",
+    isOnline: () => true,
     listen: (event, listener) => {
       if (event !== "visibility") {
         return () => {};

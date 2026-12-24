@@ -22,11 +22,11 @@ import { TermoFreeScreen } from "../src/free-play/termo-free-screen";
 import {
   judgeFreeGuess,
   useFreeTermoBoard,
-} from "../src/free-play/use-free-termo";
-import { useTermoVariant } from "../src/free-play/use-termo-variant";
+} from "@miolos/play/free-play/use-free-termo";
+import { useTermoVariant } from "@miolos/play/free-play/use-termo-variant";
 import { PlaySkeleton, PlayView } from "../src/termo/play-view";
-import { initTermoPlayState } from "../src/termo/state";
-import type { TermoJudgedRow } from "../src/termo/types";
+import { initTermoPlayState } from "@miolos/play/termo/state";
+import type { TermoJudgedRow } from "@miolos/play/termo/types";
 import { flushGeneration } from "./free-generation";
 
 const SEED = 20_261_015;

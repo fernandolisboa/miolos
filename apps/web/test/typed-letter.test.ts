@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { typedLetter } from "../src/play/typed-letter";
+import { typedLetter } from "@miolos/play/play/typed-letter";
 
 describe("typedLetter is the one letter filter for Termo and the Cruzadinha (T-WEB-S442)", () => {
   it("lower-cases and strips a diacritic to its base letter", () => {

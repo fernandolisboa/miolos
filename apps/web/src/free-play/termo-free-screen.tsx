@@ -2,25 +2,24 @@
 
 import { type TermoVariant } from "@miolos/games/termo";
 import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import {
+  useFreeTermo,
+  useFreeTermoBoard,
+  type FreeTermoDeps,
+} from "@miolos/play/free-play/use-free-termo";
 import { messages } from "@miolos/play/i18n";
 import { useId, useState } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
 import { accentVars } from "../play/accent";
 import { FinishedBoard } from "../termo/board";
-import { PlaySkeleton, PlayView } from "../termo/play-view";
-import type { TermoChrome } from "../termo/types";
+import { PlaySkeleton, PlayView, type TermoChrome } from "../termo/play-view";
 import { EndingStage } from "../play/ending-stage";
 import { FREE_PLAY_BACK } from "./back";
 import { FreePlayErrorCard } from "./error-card";
 import styles from "./free-play.module.css";
 import { FreePlaySolvedCard } from "./solved-card";
 import { VariantTrigger } from "./variant-trigger";
-import {
-  useFreeTermo,
-  useFreeTermoBoard,
-  type FreeTermoDeps,
-} from "./use-free-termo";
 
 const useVariants = lazyChunk(() => import("./termo-variants"));
 

@@ -10,10 +10,10 @@ The native apps (#151) need the web's play logic: reducers, hooks, the play reco
 
 ## Decision
 
-1. **`@miolos/play` holds the shared play logic and each game's non-visual modules**, source-only like `packages/core`. Binairo is first; the other six games follow by the same seams (#478). JSX, styles, pointer and keyboard code stay in the app that draws them.
+1. **`@miolos/play` holds the shared play logic and each game's non-visual modules**, source-only like `packages/core`. Binairo is first; the other six games follow by the same seams (#478). JSX, styles, pointer and keyboard code stay in the app that draws them. Which key sits where on the on-screen keyboards (`play/qwerty.ts`) is shared data; focus, events and drawing are not.
 2. **The folders mirror the ones the files left**, and the specifier keeps them: `packages/play/src/play/sync.ts` is `@miolos/play/play/sync`. The doubled `play` is deliberate: the free-play bans match path tails (`**/play/sync`), so they hold without a rewrite. No root barrel (it would put every game on every route) and no re-export shims in `apps/web`.
 3. **`src/platform.ts` is the only door to the runtime**: `storage`, `http`, `lifecycle`, `runtime`. A port has only what the moved code calls. What both runtimes already have (timers, `requestAnimationFrame`, `performance.now`, `console`) is declared in `src/globals.d.ts`, not made a port.
-4. **One `installPlatform` per process, before the first render.** The web installs `src/platform/web-platform.ts` from `instrumentation-client.ts`, which Next runs before `hydrate`. Until then the platform is inert: no store, no server, visible. Server rendering runs on that default.
+4. **One `installPlatform` per process, before the first render.** The web installs `src/platform/web-platform.ts` from `instrumentation-client.ts`, which Next runs before `hydrate`. Until then the platform is inert: no store, no server, visible, online. Server rendering runs on that default.
 5. **The package's import wall is an allowlist**: its own `src`, `react`, `zod`, `@miolos/core`, `@miolos/games` and the subpath of each game that has moved (`playEngines` in `eslint.config.mjs`). `import()` and `require()` are banned, as the allowlist cannot see them. Browser and Node globals are banned too, and `lib: ["ES2023"]` keeps them from typechecking. `Intl` is limited to `Collator`, `DateTimeFormat` and `NumberFormat`, the three Hermes has. `src/free-play/**` carries free play's bans on top.
 6. **`react` is the exact version the Expo SDK pins** (19.3.0 for SDK 58), in every workspace. A second copy breaks hooks.
 
@@ -24,7 +24,7 @@ The native apps (#151) need the web's play logic: reducers, hooks, the play reco
 - The graph and source tests walk `packages/play/src` as well as `apps/web`. A new source walker must too.
 - `vi.resetModules()` would drop the install, so `apps/web/test/setup.ts` installs from a mock factory of the platform module.
 - A React bump waits for the Expo SDK, or moves with it.
-- A new game adds its engine's entry to the allowlist. A walled engine (`crossword`, `nonogram-colors`, `colored-nonogram`, `sudoku-variants`) is exempted for the one file that may import it (for Cores, its own folder and its free-play hook), never for the package.
+- A new game adds its engine's entry to the allowlist. A walled engine (`crossword`, `nonogram-colors`, `colored-nonogram`, `sudoku-variants`, `termo-free`) is exempted for the one file that may import it (for Cores, its own folder and its free-play hook), never for the package.
 
 ## Rejected
 

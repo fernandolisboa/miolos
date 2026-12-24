@@ -60,8 +60,8 @@ describe("the mint-first mount fetch has ONE owner (T-WEB-S351)", () => {
       `${PLAY_SRC}/play/sync.ts`,
       `${PLAY_SRC}/session/bootstrap.ts`,
       `${PLAY_SRC}/settings/account-sync.ts`,
+      `${PLAY_SRC}/termo/guess-client.ts`,
       "src/components/session-bootstrap.tsx",
-      "src/termo/guess-client.ts",
     ]);
   });
 });

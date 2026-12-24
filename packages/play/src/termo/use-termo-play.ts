@@ -1,11 +1,9 @@
 import type { DailyTermoResponse } from "@miolos/core";
-import {
-  recordHeader,
-  type TermoPlayRecord,
-} from "@miolos/play/play/play-record";
-import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 import { useEffect } from "react";
 
+import { recordHeader, type TermoPlayRecord } from "../play/play-record";
+import { usePlayLifecycle } from "../play/use-play-lifecycle";
+import { platform } from "../platform";
 import { postGuesses } from "./guess-client";
 import { termoPlayReducer } from "./state";
 import type { TermoPlay, TermoPlayState, TermoVerdict } from "./types";
@@ -27,21 +25,13 @@ export function useTermoPlay(
     state,
     reduce: termoPlayReducer,
     dispatch,
-    buildRecord,
+    buildRecord: buildTermoRecord,
     remotelyClaimed,
 
     persistDeps: [state.guesses],
   });
 
-  useEffect(() => {
-    const onOnline = () => {
-      retry();
-    };
-    window.addEventListener("online", onOnline);
-    return () => {
-      window.removeEventListener("online", onOnline);
-    };
-  }, [retry]);
+  useEffect(() => platform().lifecycle.listen("online", retry), [retry]);
 
   return play;
 }
@@ -79,7 +69,7 @@ async function judgeOnServer(
   }
 }
 
-function buildRecord(
+export function buildTermoRecord(
   state: TermoPlayState,
   now: number,
   closed: boolean,

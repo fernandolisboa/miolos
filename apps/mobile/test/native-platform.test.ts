@@ -47,9 +47,10 @@ describe("the native platform", () => {
     },
   );
 
-  it("T-MOB-S167 is visible only when active, and reports each change until unsubscribed", () => {
+  it("T-MOB-S167 counts as online, is visible only when active, and reports each change until unsubscribed", () => {
     const subscribe = controlAppState();
     const { lifecycle } = nativePlatform;
+    expect(lifecycle.isOnline()).toBe(true);
     const seen: boolean[] = [];
     const stop = lifecycle.listen("visibility", () => {
       seen.push(lifecycle.isVisible());

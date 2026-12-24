@@ -6,10 +6,11 @@ import {
   judgeBoards,
   type JudgedBoards,
   type KeyboardState,
+  type TileState,
 } from "@miolos/games/termo";
-import { messages } from "@miolos/play/i18n";
 import { useCallback, useEffect, useMemo, useReducer } from "react";
 
+import { messages } from "../i18n";
 import {
   editDraft,
   EMPTY_DRAFT,
@@ -127,6 +128,49 @@ function guessAria(
     .join(". ");
 }
 
+export interface VariantBoard {
+  readonly guesses: JudgedBoards["boards"][number]["rows"];
+  readonly activeRow: number | null;
+  readonly heldRow: number | null;
+  readonly editable: boolean;
+}
+
+export function variantBoards({
+  judged,
+  guesses,
+  pending,
+}: Pick<
+  TermoVariantState,
+  "judged" | "guesses" | "pending"
+>): readonly VariantBoard[] {
+  const firstOpen = judged.boards.findIndex(
+    (board) => board.status === "playing",
+  );
+  return judged.boards.map((board, index) => {
+    const nextRow = board.status === "playing" ? guesses.length : null;
+    return {
+      guesses: board.rows,
+      activeRow: nextRow,
+      heldRow: pending === null ? null : nextRow,
+      editable: index === firstOpen,
+    };
+  });
+}
+
+export type KeyMark = TileState | null | undefined;
+
+export function splitKey(
+  letter: string,
+  states: readonly (KeyboardState | null)[],
+): { readonly marks: readonly KeyMark[]; readonly struck: boolean } {
+  const marks = states.map((state) => (state === null ? null : state[letter]));
+  const open = marks.filter((mark) => mark !== null);
+  return {
+    marks,
+    struck: open.length > 0 && open.every((mark) => mark === "absent"),
+  };
+}
+
 export function useTermoVariant(
   answers: readonly string[],
   maxGuesses: number,
@@ -164,6 +208,7 @@ export function useTermoVariant(
   return {
     state,
     judged,
+    boards: variantBoards(state),
     keyboardStates,
     type,
     erase,
