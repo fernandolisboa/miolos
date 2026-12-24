@@ -61,7 +61,7 @@ export async function mergeAccounts(
   db: Db,
   a: string,
   b: string,
-  dropSessionsOf?: string,
+  dropDevicesOf?: string,
 ): Promise<{ winnerId: string; loserId: string }> {
   const candidates = await db
     .select({
@@ -91,9 +91,9 @@ export async function mergeAccounts(
   if (loser.identified) {
     throw new Error(`mergeAccounts: ${IDENTITY_CLASH_SIGNATURE}`);
   }
-  if (dropSessionsOf !== undefined && dropSessionsOf !== loser.id) {
+  if (dropDevicesOf !== undefined && dropDevicesOf !== loser.id) {
     throw new Error(
-      `mergeAccounts: ${dropSessionsOf} would win, so its sessions cannot be dropped`,
+      `mergeAccounts: ${dropDevicesOf} would win, so its devices cannot be dropped`,
     );
   }
   const winnerId = winner.id;
@@ -117,24 +117,14 @@ export async function mergeAccounts(
     }
   }
 
-  if (dropSessionsOf !== undefined) {
-    await db.delete(sessions).where(eq(sessions.userId, loserId));
-  } else {
-    await db
-      .update(sessions)
-      .set({ userId: winnerId })
-      .where(eq(sessions.userId, loserId));
+  for (const table of [sessions, pushSubscriptions, nativePushTokens]) {
+    const heldByLoser = eq(table.userId, loserId);
+    if (dropDevicesOf !== undefined) {
+      await db.delete(table).where(heldByLoser);
+    } else {
+      await db.update(table).set({ userId: winnerId }).where(heldByLoser);
+    }
   }
-
-  await db
-    .update(pushSubscriptions)
-    .set({ userId: winnerId })
-    .where(eq(pushSubscriptions.userId, loserId));
-
-  await db
-    .update(nativePushTokens)
-    .set({ userId: winnerId })
-    .where(eq(nativePushTokens.userId, loserId));
 
   await db.execute(sql`
     delete from completions w

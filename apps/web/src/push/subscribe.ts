@@ -33,6 +33,20 @@ export async function subscribeAndStore(
   } catch {
     return Notification.permission === "denied" ? "denied" : "retriable";
   }
+  return (await storeOrDrop(subscription)) ? "stored" : "retriable";
+}
+
+export async function restoreSubscription(): Promise<void> {
+  if (!browserSupportsPush()) {
+    return;
+  }
+  const subscription = await currentPushSubscription().catch(() => null);
+  if (subscription !== null) {
+    await storeOrDrop(subscription);
+  }
+}
+
+async function storeOrDrop(subscription: PushSubscription): Promise<boolean> {
   const json = subscription.toJSON();
   const p256dh = json.keys?.["p256dh"];
   const auth = json.keys?.["auth"];
@@ -46,9 +60,8 @@ export async function subscribeAndStore(
       : false;
   if (!stored) {
     await subscription.unsubscribe().catch(() => false);
-    return "retriable";
   }
-  return "stored";
+  return stored;
 }
 
 export type UnsubscribeOutcome = "forgotten" | "kept" | "stranded";

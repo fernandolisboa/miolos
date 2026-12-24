@@ -1446,6 +1446,35 @@ describe("identity handles across a merge (ADR-0089)", () => {
     expect(rows.every((row) => row.userId === winner)).toBe(true);
   });
 
+  it("T-DB-S550: the loser named to drop has its reminder devices deleted rather than moved, the winner's stay, and a re-run changes nothing", async () => {
+    const winner = await createUser(OLDER);
+    const loser = await createUser(NEWER);
+    await insertPushSubscription(winner, "https://push.example.org/w-phone");
+    await insertPushSubscription(loser, "https://push.example.org/l-phone");
+    await insertNativeToken(winner, "ios", "0a", OLDER);
+    await insertNativeToken(loser, "ios", "0b", NEWER);
+    await insertNativeToken(loser, "android", "l:1", NEWER);
+
+    await mergeAccounts(ctx.db, winner, loser, loser);
+    const afterFirst = await snapshotState();
+    expect(
+      await ctx.db
+        .select({
+          endpoint: pushSubscriptions.endpoint,
+          userId: pushSubscriptions.userId,
+        })
+        .from(pushSubscriptions),
+    ).toEqual([
+      { endpoint: "https://push.example.org/w-phone", userId: winner },
+    ]);
+    expect(afterFirst.nativePushTokens).toEqual([
+      { token: "0a", userId: winner, platform: "ios", createdAt: OLDER },
+    ]);
+
+    await mergeAccounts(ctx.db, winner, loser, loser);
+    expect(await snapshotState()).toEqual(afterFirst);
+  });
+
   it("T-DB-S124: naming the account that would win as the one to drop refuses before any write", async () => {
     const winner = await createUser(OLDER);
     const loser = await createUser(NEWER);

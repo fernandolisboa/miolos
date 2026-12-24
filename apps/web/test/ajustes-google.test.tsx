@@ -28,6 +28,9 @@ vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
   ensureSession: () => Promise.resolve(),
 }));
 
+const restoreMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock("../src/push/subscribe", () => ({ restoreSubscription: restoreMock }));
+
 function stubFetch(respond: (url: string) => Promise<Response>) {
   const fetchMock = vi.fn(respond);
   vi.stubGlobal("fetch", fetchMock);
@@ -245,6 +248,31 @@ describe("the sign-in outcome notice (T-WEB-S472)", () => {
       expect(window.location.search).toBe("");
     });
   });
+});
+
+describe("this browser's reminder follows a Google sign-in (T-WEB-S1863)", () => {
+  beforeEach(() => {
+    restoreMock.mockClear();
+  });
+
+  it.each([
+    ["ok", 1],
+    ["switched", 1],
+    ["failed", 0],
+    ["conflict", 0],
+    [null, 0],
+  ])(
+    "after %s, registers the subscription %i time(s)",
+    async (outcome, times) => {
+      stubGoogleState("linked");
+      if (outcome !== null) {
+        window.history.replaceState(null, "", `/ajustes?google=${outcome}`);
+      }
+      render(<GoogleSection />);
+      await screen.findByText(copy.linked);
+      expect(restoreMock).toHaveBeenCalledTimes(times);
+    },
+  );
 });
 
 describe("the policy names the Google identifier (T-WEB-S474)", () => {

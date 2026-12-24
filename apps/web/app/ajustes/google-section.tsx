@@ -15,6 +15,7 @@ import {
   unlinkGoogle,
 } from "../../src/account/google-client";
 import { ConfirmAction } from "../../src/components/confirm-action";
+import { restoreSubscription } from "../../src/push/subscribe";
 import styles from "./page.module.css";
 
 const copy = messages.settings.google;
@@ -49,6 +50,9 @@ export function GoogleSection() {
   useEffect(() => {
     if (card !== undefined) {
       stripCallbackOutcome();
+    }
+    if (card?.outcome === "ok" || card?.outcome === "switched") {
+      void restoreSubscription();
     }
   }, [card]);
   const [didUnlink, setDidUnlink] = useState(false);
