@@ -14,7 +14,7 @@ import {
   vi,
 } from "vitest";
 
-import { POST } from "../app/cron/notify/route";
+import { GET } from "../app/cron/notify/route";
 import type { ReminderSend } from "../src/email/transport";
 import { runNotifyTick } from "../src/notify/dispatcher";
 import type { NudgeSend, SendResult } from "../src/notify/transport";
@@ -62,7 +62,6 @@ function notifyRequest(authorization?: string): NextRequest {
     headers.set("authorization", authorization);
   }
   return new NextRequest("http://localhost:3001/cron/notify", {
-    method: "POST",
     headers,
   });
 }
@@ -156,20 +155,38 @@ describe("the cron gate compares in constant time (ADR-0022, ADR-0064 §8)", () 
   });
 });
 
-describe("POST /cron/notify — auth (plan 014 D15, the shared extraction)", () => {
+describe("the tick's scheduler (#32, ADR-0163)", () => {
+  it("T-API-S390: vercel.json calls the route every hour, on the GET Vercel cron sends", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const config: unknown = JSON.parse(
+      await readFile(new URL("../vercel.json", import.meta.url), "utf8"),
+    );
+    expect(config).toMatchObject({
+      crons: expect.arrayContaining([
+        { path: "/cron/notify", schedule: "0 * * * *" },
+      ]) as unknown,
+    });
+
+    const route = await import("../app/cron/notify/route");
+    expect(Object.keys(route).sort()).toEqual(["GET", "dynamic"]);
+    expect(route.dynamic).toBe("force-dynamic");
+  });
+});
+
+describe("GET /cron/notify — auth (plan 014 D15, the shared extraction)", () => {
   it("T-API-S142: unset CRON_SECRET → 401 even with a bearer; a missing and a mismatched bearer → 401 — and no tick runs", async () => {
     vi.stubEnv("CRON_SECRET", undefined);
-    expect((await POST(notifyRequest(`Bearer ${SECRET}`))).status).toBe(401);
+    expect((await GET(notifyRequest(`Bearer ${SECRET}`))).status).toBe(401);
 
     vi.stubEnv("CRON_SECRET", SECRET);
-    expect((await POST(notifyRequest())).status).toBe(401);
-    expect((await POST(notifyRequest("Bearer wrong"))).status).toBe(401);
+    expect((await GET(notifyRequest())).status).toBe(401);
+    expect((await GET(notifyRequest("Bearer wrong"))).status).toBe(401);
 
     expect(getDbCalls.count).toBe(0);
   });
 });
 
-describe("POST /cron/notify — dormancy (the isPushConfigured triple)", () => {
+describe("GET /cron/notify — dormancy (the isPushConfigured triple)", () => {
   it("T-API-S143: any VAPID var unset → 503 BEFORE any DB statement", async () => {
     for (const missing of [
       "VAPID_PUBLIC_KEY",
@@ -177,7 +194,7 @@ describe("POST /cron/notify — dormancy (the isPushConfigured triple)", () => {
       "VAPID_SUBJECT",
     ]) {
       vi.stubEnv(missing, undefined);
-      const response = await POST(notifyRequest(`Bearer ${SECRET}`));
+      const response = await GET(notifyRequest(`Bearer ${SECRET}`));
       expect(response.status, missing).toBe(503);
       vi.stubEnv(missing, "restored");
     }
@@ -187,11 +204,11 @@ describe("POST /cron/notify — dormancy (the isPushConfigured triple)", () => {
   });
 });
 
-describe("POST /cron/notify — the email arm is required too (#199, ADR-0083)", () => {
+describe("GET /cron/notify — the email arm is required too (#199, ADR-0083)", () => {
   it("T-API-S194: RESEND_API_KEY or WEB_ORIGIN unset → 503 BEFORE any DB statement, even with VAPID configured", async () => {
     for (const missing of ["RESEND_API_KEY", "WEB_ORIGIN"]) {
       vi.stubEnv(missing, undefined);
-      const response = await POST(notifyRequest(`Bearer ${SECRET}`));
+      const response = await GET(notifyRequest(`Bearer ${SECRET}`));
       expect(response.status, missing).toBe(503);
       vi.stubEnv(missing, "restored");
     }
@@ -201,7 +218,7 @@ describe("POST /cron/notify — the email arm is required too (#199, ADR-0083)",
   });
 });
 
-describe("POST /cron/notify — the route wires the real Resend transport (#199)", () => {
+describe("GET /cron/notify — the route wires the real Resend transport (#199)", () => {
   it("T-API-S195: an email candidate at the DB clock's hour gets one POST to Resend, and the body counts it", async () => {
     const inserted = await ctx.db
       .insert(users)
@@ -227,7 +244,7 @@ describe("POST /cron/notify — the route wires the real Resend transport (#199)
     });
     vi.spyOn(console, "log").mockImplementation(() => {});
 
-    const response = await POST(notifyRequest(`Bearer ${SECRET}`));
+    const response = await GET(notifyRequest(`Bearer ${SECRET}`));
     const body = cronNotifyResponseSchema.parse(await response.json());
 
     expect(body.email).toEqual({
@@ -446,10 +463,10 @@ describe("runNotifyTick — the tick seam (ADR-0064 decisions 6/7, ADR-0068)", (
   });
 });
 
-describe("POST /cron/notify — the response contract (ADR-0068 decision 4)", () => {
+describe("GET /cron/notify — the response contract (ADR-0068 decision 4)", () => {
   it("T-API-S149: the real route body strict-parses, its counters match the seeded scenario, and the per-line cron-notify log is emitted", async () => {
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    const response = await POST(notifyRequest(`Bearer ${SECRET}`));
+    const response = await GET(notifyRequest(`Bearer ${SECRET}`));
     expect(response.status).toBe(200);
     const body: unknown = await response.json();
     expect(cronNotifyResponseSchema.parse(body)).toEqual({

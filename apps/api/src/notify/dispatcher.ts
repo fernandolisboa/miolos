@@ -10,6 +10,7 @@ import {
   listCompletionsForStreak,
   listEmailNudgeCandidates,
   listPushNudgeCandidates,
+  releaseNudgeSend,
 } from "@miolos/db/user";
 
 import type { ReminderSend } from "../email/transport";
@@ -41,11 +42,8 @@ async function runPushArm(
 
   for (const userId of candidates) {
     try {
-      const owns = await claimNudgeSend(db, {
-        userId,
-        date: today,
-        channel: "push",
-      });
+      const claim = { userId, date: today, channel: "push" } as const;
+      const owns = await claimNudgeSend(db, claim);
       if (!owns) {
         continue;
       }
@@ -54,17 +52,24 @@ async function runPushArm(
       const streak = await streakOf(db, userId, today);
       const payload = pushNudgePayloadSchema.parse(nudgeCopy(streak));
 
+      let reachable = false;
       const subscriptions = await listSubscriptions(db, userId);
       for (const subscription of subscriptions) {
         const result = await send(subscription, payload);
         if (result.ok) {
           sent += 1;
+          reachable = true;
         } else if (result.statusCode === 404 || result.statusCode === 410) {
           await pruneSubscription(db, subscription.endpoint);
           pruned += 1;
         } else {
           failed += 1;
+          reachable = true;
         }
+      }
+      // A player with no live endpoint is the email arm's, in this same tick: see ADR-0163.
+      if (!reachable) {
+        await releaseNudgeSend(db, claim);
       }
     } catch (thrown) {
       console.error(`cron-notify: candidate ${userId} failed`, thrown);

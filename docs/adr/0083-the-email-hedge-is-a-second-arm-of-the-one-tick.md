@@ -1,6 +1,7 @@
 # ADR-0083 — The email hedge is a second arm of the one tick
 
 **Status:** Accepted — 2026-09-24 (issue #199)
+**Amended by:** [ADR-0163](./0163-the-reminder-tick-is-a-vercel-cron-and-a-missed-hour-is-caught-up.md) — decision 3: the push arm deletes the claim of a player with no live endpoint, because any ledger row now blocks both arms
 **Depends on:** [ADR-0012](./0012-minimal-lgpd-ships-with-email-attach.md), [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md), [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md)
 **Amends:** [ADR-0068](./0068-the-dispatchers-operating-decisions.md) decisions 4 and 5, and its consequence that the push reader stays untouched; [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md) decision 11, by discharging its revisit trigger
 

@@ -1,18 +1,15 @@
-# The hourly streak-at-risk tick (#146, ADR-0064 decision 8): Vercel Hobby
-# cannot tick hourly, so GitHub Actions curls the CRON_SECRET-guarded route.
-# Zero marketplace actions on purpose — nothing to SHA-pin (#41 satisfied by
-# construction); curl is preinstalled. -fsS: an HTTP error fails the job, and
-# a red scheduled run is itself the alert (503 = push or email misconfigured).
-# Send timing is decided by the ROUTE against the DB clock's SP hour, never
-# by this schedule's nominal fire time — Actions jitter is absorbed there.
-# A tick GitHub skips or delays past the hour loses that hour's cohort's
-# nudge for the day (ADR-0064 decision 8's priced granularity, restated in
-# ADR-0068); no catch-up pass exists, deliberately.
+# The backup and the alarm of the streak-at-risk tick (ADR-0163). The hourly
+# tick itself is a Vercel cron in apps/api/vercel.json. GitHub starts this
+# schedule only about five hours a day, but -fsS turns an HTTP error into a red
+# run, which is the alert Vercel's cron does not give (503 = push or email
+# misconfigured). A second tick in the same hour is harmless: the ledger allows
+# one reminder per player and day. Minute 17 avoids GitHub's top-of-hour load.
+# Zero marketplace actions on purpose: nothing to SHA-pin.
 name: Streak notify
 permissions: {}
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch: {}
 env:
   API_ORIGIN: https://api.miolos.app
@@ -24,5 +21,5 @@ jobs:
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          body="$(curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$API_ORIGIN/cron/notify")"
+          body="$(curl -fsS -H "Authorization: Bearer $CRON_SECRET" "$API_ORIGIN/cron/notify")"
           echo "cron-notify response: $body"

@@ -103,10 +103,11 @@ function fakePush(result: SendResult = { ok: true }): {
 function tick(
   sendPush: NudgeSend,
   sendEmail: ReminderSend,
+  hour = HOUR,
 ): ReturnType<typeof runNotifyTick> {
   return runNotifyTick(ctx.db, {
     today: TODAY,
-    hour: HOUR,
+    hour,
     sendPush,
     sendEmail,
   });
@@ -175,10 +176,51 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
     expect(result.push.pruned).toBe(1);
     expect(result.email.sent).toBe(1);
     expect(email.calls).toEqual([{ to: "ana@example.org", streak: 1 }]);
-    expect((await ledger()).map((row) => row.channel).sort()).toEqual([
-      "email",
-      "push",
-    ]);
+    expect(await ledger()).toEqual([{ userId, channel: "email" }]);
+  });
+
+  it("T-API-S391: a player whose channel changes after the reminder gets no second one that day, in the same hour or later", async () => {
+    const pushFirst = await createReminderUser("ana@example.org");
+    await subscribe(pushFirst);
+    const emailFirst = await createReminderUser("bia@example.org");
+    for (const userId of [pushFirst, emailFirst]) {
+      await insertCompletion(userId, daysBack(1));
+    }
+
+    const push = fakePush();
+    const email = fakeEmail();
+    const first = await tick(push.send, email.send);
+    expect([first.push.sent, first.email.sent]).toEqual([1, 1]);
+
+    await ctx.db.delete(pushSubscriptions);
+    await subscribe(emailFirst);
+    for (const hour of [HOUR, HOUR + 1]) {
+      const later = await tick(push.send, email.send, hour);
+      expect([later.push.candidates, later.email.candidates]).toEqual([0, 0]);
+    }
+    expect(push.calls).toHaveLength(1);
+    expect(email.calls).toHaveLength(1);
+  });
+
+  it("T-API-S392: one endpoint that merely failed keeps the push claim, so a dead sibling does not turn into an email", async () => {
+    const userId = await createReminderUser("ana@example.org");
+    await subscribe(userId);
+    await subscribe(userId);
+    await insertCompletion(userId, daysBack(1));
+
+    const results: SendResult[] = [
+      { ok: false, statusCode: 500 },
+      { ok: false, statusCode: 410 },
+    ];
+    const email = fakeEmail();
+    const result = await tick(
+      () => Promise.resolve(results.shift() ?? { ok: true }),
+      email.send,
+    );
+
+    expect([result.push.failed, result.push.pruned]).toEqual([1, 1]);
+    expect(email.calls).toHaveLength(0);
+    expect(await ledger()).toEqual([{ userId, channel: "push" }]);
   });
 
   it("T-API-S192: two ticks send one email; a failed send keeps its claim, counts `failed`, and is not retried", async () => {

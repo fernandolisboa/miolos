@@ -6,6 +6,7 @@ import {
   listEmailNudgeCandidates,
   listPushNudgeCandidates,
   readTickInstant,
+  releaseNudgeSend,
 } from "../src/notify";
 import { notificationSends, pushSubscriptions, users } from "../src/schema";
 import { createTestDb } from "../src/testing";
@@ -148,7 +149,7 @@ describe("claimNudgeSend (#146, ADR-0064 d7 — claim-first)", () => {
 });
 
 describe("listPushNudgeCandidates — the at-risk conjunction (#146, ADR-0064 d6)", () => {
-  it("T-DB-S79: yesterday won∧on-time + today empty ⇒ candidate; a counted today, a lost or late-only yesterday, no subscription, or a push ledger row each exclude — an email ledger row does not", async () => {
+  it("T-DB-S79: yesterday won∧on-time + today empty ⇒ candidate; a counted today, a lost or late-only yesterday, no subscription, or a ledger row on either channel each exclude", async () => {
     const candidate = await createUser();
     await subscribe(candidate);
     await insertCompletion({ userId: candidate, date: YESTERDAY, hour: 20 });
@@ -201,7 +202,7 @@ describe("listPushNudgeCandidates — the at-risk conjunction (#146, ADR-0064 d6
       today: TODAY,
       hour: 20,
     });
-    expect(found.sort()).toEqual([candidate, emailClaimed].sort());
+    expect(found).toEqual([candidate]);
 
     await insertCompletion({
       userId: candidate,
@@ -249,8 +250,13 @@ describe("listPushNudgeCandidates — the habitual hour (#146, ADR-0064 d1)", ()
       await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 9 }),
     ).toEqual([median]);
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 23 }),
+      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 8 }),
     ).toEqual([]);
+    await claimNudgeSend(ctx.db, {
+      userId: median,
+      date: TODAY,
+      channel: "push",
+    });
 
     const lateHabit = await createUser();
     await subscribe(lateHabit);
@@ -264,7 +270,7 @@ describe("listPushNudgeCandidates — the habitual hour (#146, ADR-0064 d1)", ()
       await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 21 }),
     ).toEqual([lateHabit]);
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 22 }),
+      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
     ).toEqual([]);
   });
 
@@ -282,11 +288,7 @@ describe("listPushNudgeCandidates — the habitual hour (#146, ADR-0064 d1)", ()
       await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 5 }),
     ).toEqual([boundary]);
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
-    ).toEqual([]);
-
-    expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 3 }),
+      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 4 }),
     ).toEqual([]);
   });
 });
@@ -311,7 +313,7 @@ async function createReminderUser(
 }
 
 describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => {
-  it("T-DB-S92: reminder consent + verified email + no subscription + at risk at the habitual hour ⇒ one {userId, email}; the wrong hour or a counted today excludes", async () => {
+  it("T-DB-S92: reminder consent + verified email + no subscription + at risk at the habitual hour ⇒ one {userId, email}; an earlier hour or a counted today excludes", async () => {
     const userId = await createReminderUser("ana@example.org");
     await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
 
@@ -323,7 +325,7 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
       await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
     ).toEqual([{ userId, email: "ana@example.org" }]);
     expect(
-      await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 21 }),
+      await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 19 }),
     ).toEqual([]);
   });
 
@@ -357,7 +359,7 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
     ).toEqual([]);
   });
 
-  it("T-DB-S95: an email ledger row blocks the email arm; a push ledger row does not", async () => {
+  it("T-DB-S95: a ledger row on either channel blocks the email arm", async () => {
     const emailed = await createReminderUser("a@example.org");
     const pushed = await createReminderUser("b@example.org");
     for (const userId of [emailed, pushed]) {
@@ -376,7 +378,71 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
 
     expect(
       await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
-    ).toEqual([{ userId: pushed, email: "b@example.org" }]);
+    ).toEqual([]);
+  });
+});
+
+describe("a missed habitual hour is caught up (#32, ADR-0163)", () => {
+  it("T-DB-S161: both arms find an unclaimed player at every later hour of the day, and at no earlier one", async () => {
+    const pushed = await createUser();
+    await subscribe(pushed);
+    await insertCompletion({ userId: pushed, date: YESTERDAY, hour: 20 });
+    const emailed = await createReminderUser("a@example.org");
+    await insertCompletion({ userId: emailed, date: YESTERDAY, hour: 20 });
+
+    const pushHours: number[] = [];
+    const emailHours: number[] = [];
+    for (let hour = 0; hour < 24; hour += 1) {
+      const args = { today: TODAY, hour };
+      if ((await listPushNudgeCandidates(ctx.db, args)).includes(pushed)) {
+        pushHours.push(hour);
+      }
+      if ((await listEmailNudgeCandidates(ctx.db, args)).length > 0) {
+        emailHours.push(hour);
+      }
+    }
+    expect(pushHours).toEqual([20, 21, 22, 23]);
+    expect(emailHours).toEqual([20, 21, 22, 23]);
+  });
+
+  it("T-DB-S162: a claim on either channel blocks both arms for the rest of the day, not the next one", async () => {
+    for (const channel of ["push", "email"] as const) {
+      const pushed = await createUser();
+      await subscribe(pushed);
+      const emailed = await createReminderUser(`${channel}@example.org`);
+      for (const userId of [pushed, emailed]) {
+        await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
+        await claimNudgeSend(ctx.db, { userId, date: YESTERDAY, channel });
+      }
+      const args = { today: TODAY, hour: 21 };
+      expect(await listPushNudgeCandidates(ctx.db, args)).toEqual([pushed]);
+      expect(await listEmailNudgeCandidates(ctx.db, args)).toHaveLength(1);
+
+      for (const userId of [pushed, emailed]) {
+        await claimNudgeSend(ctx.db, { userId, date: TODAY, channel });
+      }
+      expect(await listPushNudgeCandidates(ctx.db, args)).toEqual([]);
+      expect(await listEmailNudgeCandidates(ctx.db, args)).toEqual([]);
+    }
+  });
+
+  it("T-DB-S163: releasing a claim removes that one row and nothing beside it", async () => {
+    const userId = await createUser();
+    const other = await createUser();
+    const claims = [
+      { userId, date: TODAY, channel: "push" },
+      { userId, date: TODAY, channel: "email" },
+      { userId, date: YESTERDAY, channel: "push" },
+      { userId: other, date: TODAY, channel: "push" },
+    ] as const;
+    for (const claim of claims) {
+      await claimNudgeSend(ctx.db, claim);
+    }
+
+    await releaseNudgeSend(ctx.db, claims[0]);
+
+    expect(await ctx.db.select().from(notificationSends)).toHaveLength(3);
+    expect(await claimNudgeSend(ctx.db, claims[0])).toBe(true);
   });
 });
 

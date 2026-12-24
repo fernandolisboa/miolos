@@ -1,4 +1,4 @@
-import { sql, type SQL } from "drizzle-orm";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 
 import type { Db } from "./client";
 import { SAO_PAULO_TIME_ZONE } from "./published";
@@ -54,13 +54,8 @@ function habitualHours(today: string): SQL {
     )`;
 }
 
-function atRiskNow(
-  args: TickArgs,
-  userId: SQL,
-  channel: "push" | "email",
-): SQL {
-  const { today, hour } = args;
-  return sql`h.habitual_hour = ${hour}::int
+function atRiskNow({ today, hour }: TickArgs, userId: SQL): SQL {
+  return sql`h.habitual_hour <= ${hour}::int
       and exists (select 1 from completions y
                   where y.user_id = ${userId} and y.date = ${today}::date - 1
                     and y.outcome = 'won' and y.on_time)
@@ -68,8 +63,7 @@ function atRiskNow(
                   where t.user_id = ${userId} and t.date = ${today}::date
                     and t.outcome = 'won' and t.on_time)
       and not exists (select 1 from notification_sends n
-                  where n.user_id = ${userId} and n.date = ${today}::date
-                    and n.channel = ${channel})`;
+                  where n.user_id = ${userId} and n.date = ${today}::date)`;
 }
 
 export async function listPushNudgeCandidates(
@@ -81,7 +75,7 @@ export async function listPushNudgeCandidates(
     select distinct p.user_id
     from push_subscriptions p
     join habitual h on h.user_id = p.user_id
-    where ${atRiskNow(args, sql`p.user_id`, "push")}
+    where ${atRiskNow(args, sql`p.user_id`)}
   `);
   return result.rows.map((row) => {
     const userId: unknown = row["user_id"];
@@ -106,7 +100,7 @@ export async function listEmailNudgeCandidates(
     where u.reminder_consent_at is not null
       and u.email is not null and u.email_verified_at is not null
       and not exists (select 1 from push_subscriptions p where p.user_id = u.id)
-      and ${atRiskNow(args, sql`u.id`, "email")}
+      and ${atRiskNow(args, sql`u.id`)}
   `);
   return result.rows.map((row) => {
     const userId: unknown = row["user_id"];
@@ -120,9 +114,11 @@ export async function listEmailNudgeCandidates(
   });
 }
 
+type NudgeClaim = { userId: string; date: string; channel: "push" | "email" };
+
 export async function claimNudgeSend(
   db: Db,
-  args: { userId: string; date: string; channel: "push" | "email" },
+  args: NudgeClaim,
 ): Promise<boolean> {
   const inserted = await db
     .insert(notificationSends)
@@ -136,4 +132,19 @@ export async function claimNudgeSend(
     })
     .returning();
   return inserted.length > 0;
+}
+
+export async function releaseNudgeSend(
+  db: Db,
+  args: NudgeClaim,
+): Promise<void> {
+  await db
+    .delete(notificationSends)
+    .where(
+      and(
+        eq(notificationSends.userId, args.userId),
+        eq(notificationSends.date, args.date),
+        eq(notificationSends.channel, args.channel),
+      ),
+    );
 }
