@@ -1,9 +1,11 @@
+import type { HintReadout } from "@miolos/play/play/hint-readout";
 import { type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 
-import { FREE_HINTS_PER_PUZZLE, type Game } from "@miolos/core";
+import type { Game } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
+import { hintLabel, hintsLeft } from "@miolos/play/play/hint-allowance";
 import type { BoardEdits } from "@miolos/play/play/undo";
 import { useSettings } from "@miolos/play/settings/settings";
 
@@ -49,13 +51,12 @@ export interface PlayChromeReadouts {
   readonly onRedo?: BoardEdits["onRedo"];
   readonly mistakesLeft?: BoardEdits["mistakesLeft"];
   readonly resetCopy?: ResetCopy;
-  readonly hint: {
-    readonly ready: boolean;
-    readonly used: number;
-    readonly explain: string | null;
-    readonly cell: number | null;
-    readonly onReveal: () => void;
-  } | null;
+  readonly hint:
+    | (HintReadout & {
+        readonly ready: boolean;
+        readonly onReveal: () => void;
+      })
+    | null;
 }
 
 export type PlayChromeState =
@@ -78,12 +79,6 @@ function clockBar(clock: PlayChromeClock): ReactNode {
   return (
     <TimerReadout className={screen.timerBar} elapsedMs={clock.elapsedMs} />
   );
-}
-
-function hintLabel(left: number): string {
-  return left > 0
-    ? messages.play.hint.available(left)
-    : messages.play.hint.used;
 }
 
 function clockRow(clock: PlayChromeClock): ReactNode {
@@ -135,14 +130,14 @@ export function PlayScreenChrome({
   readonly rules?: string;
   readonly children: ReactNode;
 }): ReactElement {
-  const allowance = useFreeHintsPerPuzzle() ?? FREE_HINTS_PER_PUZZLE;
+  const allowance = useFreeHintsPerPuzzle();
   const clock = useSettings().showClock ? clockSetting : "none";
   const skeleton = state.kind === "skeleton";
   const readouts = state.kind === "playing" ? state.readouts : null;
   const hint = readouts?.hint ?? null;
   const reason = hint?.explain ?? null;
   const card = useHintCard();
-  const left = Math.max(allowance - (hint?.used ?? 0), 0);
+  const left = hintsLeft(allowance, hint?.used ?? 0);
   const label = hintLabel(left);
   const { kicker, play } = messages.games[game];
   const mistakesLeft = readouts?.mistakesLeft ?? null;

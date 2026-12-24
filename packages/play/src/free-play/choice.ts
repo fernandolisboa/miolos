@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+import { messages } from "../i18n";
+import { FREE_PLAY_LEVELS, type FreePlayLevel } from "./catalog";
+
 export interface Choice {
   readonly label: string;
   readonly options: readonly {
@@ -44,6 +47,21 @@ export function choice<T extends string | number>({
       if (option !== undefined) onSelect(option);
     },
   };
+}
+
+export function levelChoice(
+  level: FreePlayLevel,
+  onSelect: (level: FreePlayLevel) => void,
+): Choice {
+  const copy = messages.freePlay.level;
+  return choice({
+    label: copy.label,
+    options: FREE_PLAY_LEVELS,
+    selected: level,
+    optionLabel: (option) => copy[option],
+    optionAria: (option) => copy.aria(copy[option]),
+    onSelect,
+  });
 }
 
 export function choiceLabel({ options, selected }: Choice): string {

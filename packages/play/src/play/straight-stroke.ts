@@ -1,15 +1,12 @@
-export type StrokeAxis = "row" | "column";
+import type { Point } from "./point";
 
-export interface Travel {
-  readonly x: number;
-  readonly y: number;
-}
+export type StrokeAxis = "row" | "column";
 
 export function strokeAxis(
   size: number,
   start: number,
   entered: number,
-  travel: Travel,
+  travel: Point,
 ): StrokeAxis {
   if (rowOf(start, size) === rowOf(entered, size)) {
     return "row";

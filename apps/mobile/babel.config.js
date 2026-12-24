@@ -1,7 +1,5 @@
-module.exports = (api) => {
-  const jest = api.caller((caller) => caller?.name === "babel-jest");
-  api.cache.using(() => jest);
-  return jest
+module.exports = (api) =>
+  api.caller((caller) => caller?.name === "babel-jest")
     ? { presets: ["babel-preset-expo"] }
     : {
         presets: [
@@ -22,4 +20,3 @@ module.exports = (api) => {
           ],
         ],
       };
-};

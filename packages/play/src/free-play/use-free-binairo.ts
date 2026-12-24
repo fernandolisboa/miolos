@@ -23,8 +23,11 @@ export type FreeBinairoDeps = FreeGenerationDeps<typeof generateBinairo>;
 
 const FREE_BINAIRO: FreeGame<typeof generateBinairo, FreeBinairoPuzzle> = {
   generate: generateBinairo,
-  build: (generate, draw, level) => {
-    const puzzle = generate({ seed: draw(), weekday: LEVEL_WEEKDAYS[level] });
+  build: async (generate, draw, level) => {
+    const puzzle = await generate({
+      seed: draw(),
+      weekday: LEVEL_WEEKDAYS[level],
+    });
     const daily = dailyBinairoResponseSchema.parse({
       game: "binairo",
       date: FREE_PLAY_DATE,

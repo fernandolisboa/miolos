@@ -1,11 +1,11 @@
 "use client";
 
-import { useSettings } from "@miolos/play/settings/settings";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEndingGlow, waveDelays } from "@miolos/play/play/ending";
+import type { Point } from "@miolos/play/play/point";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import styles from "./ending-stage.module.css";
 
-const SPREAD_MS = 700;
 const SAFETY_MS = 3000;
 const CELLS = "[data-cell-index]:not([data-block])";
 
@@ -20,12 +20,11 @@ export function EndingStage({
   readonly ending: () => ReactNode;
   readonly children: ReactNode;
 }) {
-  const { endAnimation } = useSettings();
-  const [glowed, setGlowed] = useState(false);
-  if (glowed && !over) {
-    setGlowed(false);
-  }
-  const glowing = over && won && endAnimation && !glowed && motionAllowed();
+  const { glowing, finish } = useEndingGlow({
+    over,
+    won,
+    motion: over && motionAllowed(),
+  });
   const frameRef = useRef<HTMLDivElement>(null);
   const lastCell = useRef<string | null>(null);
 
@@ -34,9 +33,6 @@ export function EndingStage({
     if (!glowing || frame === null) {
       return;
     }
-    const finish = () => {
-      setGlowed(true);
-    };
     const farthest = spreadGlow(frame, lastCell.current);
     farthest?.addEventListener("animationend", finish);
     const timer = setTimeout(finish, farthest ? SAFETY_MS : 0);
@@ -44,7 +40,7 @@ export function EndingStage({
       clearTimeout(timer);
       farthest?.removeEventListener("animationend", finish);
     };
-  }, [glowing]);
+  }, [glowing, finish]);
 
   if (over && !glowing) {
     return ending();
@@ -91,37 +87,20 @@ function motionAllowed(): boolean {
 
 function spreadGlow(frame: Element, last: string | null): HTMLElement | null {
   const cells = Array.from(frame.querySelectorAll<HTMLElement>(CELLS));
-  const centres = cells.map(centreOf);
   const origin =
     frame.querySelector("[data-wave-origin]") ??
     (last === null ? null : frame.querySelector(`[data-cell-index="${last}"]`));
-  const [x, y] = origin ? centreOf(origin) : middleOf(centres);
-  const distances = centres.map(([cx, cy]) => Math.hypot(cx - x, cy - y));
-  const far = Math.max(0, ...distances);
-  let farthest: HTMLElement | null = null;
+  const delays = waveDelays(
+    cells.map(centreOf),
+    origin === null ? null : centreOf(origin),
+  );
   cells.forEach((cell, index) => {
-    const distance = distances[index] ?? 0;
-    const delay = far === 0 ? 0 : Math.round((distance / far) * SPREAD_MS);
-    cell.style.setProperty("--wave-delay", `${String(delay)}ms`);
-    if (distance === far) {
-      farthest = cell;
-    }
+    cell.style.setProperty("--wave-delay", `${String(delays[index])}ms`);
   });
-  return farthest;
+  return cells[delays.lastIndexOf(Math.max(...delays))] ?? null;
 }
 
-function centreOf(element: Element): readonly [number, number] {
+function centreOf(element: Element): Point {
   const box = element.getBoundingClientRect();
-  return [box.left + box.width / 2, box.top + box.height / 2];
-}
-
-function middleOf(
-  points: readonly (readonly [number, number])[],
-): readonly [number, number] {
-  const xs = points.map(([x]) => x);
-  const ys = points.map(([, y]) => y);
-  return [
-    (Math.min(...xs) + Math.max(...xs)) / 2,
-    (Math.min(...ys) + Math.max(...ys)) / 2,
-  ];
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }

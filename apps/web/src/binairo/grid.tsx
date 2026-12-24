@@ -1,4 +1,9 @@
 import { BINAIRO_SIZE, type BinairoGrid } from "@miolos/games/binairo";
+import {
+  binairoCellLabel,
+  binairoTone,
+  type BinairoTone,
+} from "@miolos/play/binairo/cell-view";
 import type { CellValue } from "@miolos/play/binairo/state";
 import { messages } from "@miolos/play/i18n";
 import type { BinaryMark } from "@miolos/play/play/binary-grid";
@@ -24,6 +29,14 @@ const KEYS: ReadonlyMap<string, BinaryMark | null> = new Map([
   ["Backspace", null],
   ["Delete", null],
 ]);
+
+const TONE_CLASS: Readonly<Record<BinairoTone, string>> = {
+  given: ` ${styles.cellGiven}`,
+  violating: ` ${styles.cellViolating}`,
+  hinted: ` ${styles.cellHinted}`,
+  entered: ` ${styles.cellEntered}`,
+  empty: "",
+};
 
 export function Grid({
   givens,
@@ -122,50 +135,19 @@ const Cell = memo(function Cell({
   readonly spotlit: boolean;
   readonly selected: boolean;
 } & CellWiring) {
-  const row = Math.floor(index / BINAIRO_SIZE) + 1;
-  const column = (index % BINAIRO_SIZE) + 1;
+  const tone = binairoTone({ given, value, invalid, hinted });
   const tint = spotlit ? ` ${spotlightStyles.spotlit}` : "";
   const caret = selected ? ` ${styles.cellSelected}` : "";
-  const handlers = cellProps({ index, tabbable, onCellFocus, onCellClick });
-  if (given !== null) {
-    return (
-      <button
-        type="button"
-        className={`${styles.cell} ${styles.cellGiven}${tint}${caret}`}
-        aria-disabled="true"
-        aria-label={copy.cellGivenAria(row, column, given)}
-        {...handlers}
-      >
-        {given}
-      </button>
-    );
-  }
-  const label = invalid
-    ? copy.cellInvalidAria(row, column, value)
-    : copy.cellAria(row, column, value);
   return (
     <button
       type="button"
-      className={`${cellClassName(value, invalid, hinted)}${tint}${caret}`}
-      aria-label={wrong ? messages.play.wrongCell(label) : label}
-      {...handlers}
+      className={`${styles.cell}${TONE_CLASS[tone]}${tint}${caret}`}
+      aria-disabled={given === null ? undefined : true}
+      aria-label={binairoCellLabel(index, { given, value, invalid, wrong })}
+      {...cellProps({ index, tabbable, onCellFocus, onCellClick })}
     >
-      {value}
+      {given ?? value}
       {wrong ? <WrongMark /> : null}
     </button>
   );
 });
-
-function cellClassName(
-  value: CellValue,
-  invalid: boolean,
-  hinted: boolean,
-): string {
-  if (invalid) {
-    return `${styles.cell} ${styles.cellViolating}`;
-  }
-  if (hinted) {
-    return `${styles.cell} ${styles.cellHinted}`;
-  }
-  return `${styles.cell}${value === null ? "" : ` ${styles.cellEntered}`}`;
-}

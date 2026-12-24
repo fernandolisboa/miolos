@@ -64,12 +64,33 @@ describe("T-LINT-S134: what apps/mobile may not import", () => {
     expect(await wallHits(source)).toEqual(["no-restricted-syntax"]);
   });
 
+  it("lets only Babel's and Metro's configs call require", async () => {
+    const source = 'module.exports = require("expo/metro-config");';
+    for (const file of ["babel.config.js", "metro.config.js"]) {
+      expect.soft(await wallHits(source, file), file).toEqual([]);
+    }
+    for (const file of ["other.config.js", "src/metro.config.js"]) {
+      expect
+        .soft(await wallHits(source, file), file)
+        .toEqual(["no-restricted-syntax"]);
+    }
+  });
+
   it.each(["lib/probe.ts", "src/probe.js", "src/probe.jsx"])(
     "covers %s, not only the source folder's TypeScript",
     async (file) => {
       expect(
         await wallHits('export * from "@miolos/games/termo-answers";', file),
       ).toEqual(["no-restricted-imports"]);
+    },
+  );
+
+  it.each(["../x/../play/sync", "../play//sync", "../play/sync?x"])(
+    "bans %s, a spelling the bans cannot read",
+    async (specifier) => {
+      expect(await wallHits(`export * from "${specifier}";`)).toContain(
+        "no-restricted-syntax",
+      );
     },
   );
 
@@ -107,5 +128,80 @@ describe("T-LINT-S135: apps/mobile holds no colour literal", () => {
     'export const x = <Path fill="none" />;',
   ])("lets an absent colour in: %s", async (source) => {
     expect(await wallHits(source)).toEqual([]);
+  });
+});
+
+describe("T-LINT-S525: what the app's free play may not import", () => {
+  const FREE_PLAY = [
+    "src/free-play/eslint-probe.tsx",
+    "src/app/modo-livre/eslint-probe.tsx",
+  ];
+
+  const reexport = (specifier: string) => `export * from "${specifier}";`;
+
+  it.each([
+    "@miolos/play/platform",
+    "../platform/storage",
+    "../../platform/native-platform",
+    "expo-sqlite",
+    "expo-sqlite/kv-store",
+    "expo-file-system",
+    "expo-file-system/legacy",
+    "expo/fetch",
+    "@miolos/play/play/sync",
+    "@miolos/play/play/play-record",
+    "@miolos/play/streak/use-streak",
+    "@miolos/play/stats/use-stats",
+    "@miolos/play/day/day-client",
+    "@miolos/play/session/bootstrap",
+    "@miolos/play/api/client",
+    "@miolos/play/telemetry/client",
+    "@miolos/play/binairo/use-binairo-play",
+    "@miolos/db",
+    "posthog-js",
+    "../../../../packages/play/src/platform",
+  ])("bans %s", async (specifier) => {
+    for (const file of FREE_PLAY) {
+      expect
+        .soft(await wallHits(reexport(specifier), file), file)
+        .toContain("no-restricted-imports");
+    }
+  });
+
+  it("keeps the app's other bans: dynamic imports and colour literals", async () => {
+    for (const file of FREE_PLAY) {
+      for (const source of [
+        'export const x = import("@miolos/play/platform");',
+        'export const x = "#fff";',
+      ]) {
+        expect
+          .soft(await wallHits(source, file), `${file}: ${source}`)
+          .toEqual(["no-restricted-syntax"]);
+      }
+    }
+  });
+
+  it.each([
+    "@miolos/play/free-play/use-free-binairo-board",
+    "@miolos/play/settings/settings",
+    "@miolos/games/binairo",
+    "../play/play-frame",
+    "../play/haptics",
+    "../ui/button",
+    "expo-router",
+  ])("lets %s in", async (specifier) => {
+    for (const file of FREE_PLAY) {
+      expect.soft(await wallHits(reexport(specifier), file), file).toEqual([]);
+    }
+  });
+
+  it("leaves the platform and storage open to the rest of the app", async () => {
+    for (const specifier of [
+      "@miolos/play/platform",
+      "expo-sqlite/kv-store",
+      "../platform/storage",
+    ]) {
+      expect.soft(await wallHits(reexport(specifier))).toEqual([]);
+    }
   });
 });

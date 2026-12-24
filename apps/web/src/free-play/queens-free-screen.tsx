@@ -7,6 +7,7 @@ import {
   LEVEL_WEEKDAYS,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import { levelChoice } from "@miolos/play/free-play/choice";
 import { useState } from "react";
 
 import {
@@ -17,7 +18,6 @@ import {
 import styles from "../queens/queens-board.module.css";
 import { useQueensBoard } from "../queens/use-queens-board";
 import { EndingStage } from "../play/ending-stage";
-import { levelChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";

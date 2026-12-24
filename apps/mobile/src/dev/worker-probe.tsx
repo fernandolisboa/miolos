@@ -36,7 +36,10 @@ async function timed(
 }
 
 async function probe(say: (line: string) => void) {
-  const runtime = createWorkletRuntime({ name: "miolos-generate" });
+  const runtime = createWorkletRuntime({
+    name: "miolos-generate",
+    enableEventLoop: false,
+  });
   const binairo = (seed: number) =>
     runOnRuntimeAsync(
       runtime,
