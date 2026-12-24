@@ -1,3 +1,4 @@
+import type { AutoCrosses } from "@miolos/play/play/auto-cross";
 import {
   binaryCellValue,
   settled,
@@ -13,7 +14,6 @@ import {
   type StrokeEffect,
 } from "@miolos/play/play/brush";
 
-import type { AutoCrosses } from "../play/auto-cross";
 import { isPictureComplete } from "./engine";
 
 export type PaintAction =

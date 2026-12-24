@@ -300,7 +300,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S68: the Rainhas daily hook and screen root red from free play, static and dynamic; clean from a daily path", async () => {
     for (const door of [
-      "../queens/use-queens-play",
+      "@miolos/play/queens/use-queens-play",
       "../queens/queens-screen",
     ]) {
       const source = `import * as banned from "${door}";\n\nexport const probe = banned;\n`;

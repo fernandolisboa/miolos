@@ -34,7 +34,7 @@ import {
   initQueensPlayState,
   queensPlayReducer,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 import { solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,

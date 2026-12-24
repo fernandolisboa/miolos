@@ -19,7 +19,10 @@ import {
   initCrosswordPlayState,
 } from "../src/crossword/state";
 import { initNonogramPlayState, nonogramReducers } from "../src/nonogram/state";
-import { initQueensPlayState, queensPlayReducer } from "../src/queens/state";
+import {
+  initQueensPlayState,
+  queensPlayReducer,
+} from "@miolos/play/queens/state";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,

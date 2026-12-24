@@ -22,7 +22,7 @@ import {
 import { nonogramHintExplanation } from "../src/nonogram/hint";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
-import { queensHintExplanation } from "../src/queens/hint";
+import { queensHintExplanation } from "@miolos/play/queens/hint";
 import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
 import sudokuBoardStyles from "../src/sudoku/sudoku-board.module.css";
 import { flushGeneration } from "./free-generation";

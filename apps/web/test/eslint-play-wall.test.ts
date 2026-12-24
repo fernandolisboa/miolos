@@ -60,6 +60,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
         "@miolos/games",
         "@miolos/games/binairo",
         "@miolos/games/sudoku",
+        "@miolos/games/queens",
         "../platform",
         "./catalog",
       ]) {
@@ -168,6 +169,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
       "session/bootstrap",
       "binairo/use-binairo-play",
       "sudoku/use-sudoku-play",
+      "queens/use-queens-play",
       "streak/streak-client",
       "stats/stats-client",
       "day/day-truth",

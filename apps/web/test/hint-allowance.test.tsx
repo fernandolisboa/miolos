@@ -30,7 +30,7 @@ import { FetchedFreeHints } from "../src/api/free-hints-provider";
 import { useCrosswordPlay } from "../src/crossword/use-crossword-play";
 import { solutionMarks } from "../src/nonogram/engine";
 import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import { useQueensPlay } from "../src/queens/use-queens-play";
+import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 import { solutionDigits } from "@miolos/play/sudoku/engine";
 import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { jsonResponse, stubFetch } from "./fetch-stub";

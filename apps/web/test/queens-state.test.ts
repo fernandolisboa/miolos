@@ -13,7 +13,7 @@ import {
   queensPlayReducer,
   type QueensPlayAction,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-12";
 

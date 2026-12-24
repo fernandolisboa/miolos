@@ -73,7 +73,7 @@ vi.mock("../src/nonogram/use-nonogram-play", () => ({
 vi.mock("../src/crossword/use-crossword-play", () => ({
   useCrosswordPlay: spies.hooks.crossword,
 }));
-vi.mock("../src/queens/use-queens-play", () => ({
+vi.mock("@miolos/play/queens/use-queens-play", () => ({
   useQueensPlay: spies.hooks.queens,
 }));
 vi.mock("../src/termo/use-termo-play", () => ({

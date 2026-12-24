@@ -1,13 +1,13 @@
 import { lineCells } from "@miolos/games/nonogram";
-import type { BinaryGridState } from "@miolos/play/play/binary-grid";
-import { useSettings, type LineCross } from "@miolos/play/settings/settings";
-
 import {
   claim,
   NO_AUTO_CROSSES,
   released,
   type AutoCrosses,
-} from "../play/auto-cross";
+} from "@miolos/play/play/auto-cross";
+import type { BinaryGridState } from "@miolos/play/play/binary-grid";
+import { useSettings, type LineCross } from "@miolos/play/settings/settings";
+
 import { pictureSettled } from "./paint";
 
 export interface LineClues<Run> {

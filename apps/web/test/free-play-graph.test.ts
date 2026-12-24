@@ -120,6 +120,24 @@ async function wallVerdictOn(
     );
 }
 
+const DAILY_LIFECYCLE = [
+  "apps/web/src/termo/use-termo-play.ts",
+  "apps/web/src/termo/termo-screen.tsx",
+  "apps/web/src/termo/guess-client.ts",
+  "apps/web/src/termo/termo-conclusion.tsx",
+  "apps/web/src/crossword/use-crossword-play.ts",
+  "apps/web/src/crossword/crossword-screen.tsx",
+  "packages/play/src/queens/use-queens-play.ts",
+  "apps/web/src/queens/queens-screen.tsx",
+  "apps/web/src/minesweeper/daily-state.ts",
+  "apps/web/src/minesweeper/daily-record.ts",
+  "apps/web/src/minesweeper/use-minesweeper-play.ts",
+  "apps/web/src/minesweeper/minesweeper-screen.tsx",
+  "apps/web/src/minesweeper/minesweeper-conclusion.tsx",
+  "apps/web/src/play/daily-screen.tsx",
+  "packages/play/src/play/use-play-lifecycle.ts",
+];
+
 vi.setConfig({ testTimeout: 40_000 });
 
 const entries = freePlayEntries();
@@ -144,23 +162,12 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       reachesFreePool: valueGraph.includes(
         "packages/games/src/termo-free/pool.generated.ts",
       ),
-      dailyLifecycle: [
-        "apps/web/src/termo/use-termo-play.ts",
-        "apps/web/src/termo/termo-screen.tsx",
-        "apps/web/src/termo/guess-client.ts",
-        "apps/web/src/termo/termo-conclusion.tsx",
-        "apps/web/src/crossword/use-crossword-play.ts",
-        "apps/web/src/crossword/crossword-screen.tsx",
-        "apps/web/src/queens/use-queens-play.ts",
-        "apps/web/src/queens/queens-screen.tsx",
-        "apps/web/src/minesweeper/daily-state.ts",
-        "apps/web/src/minesweeper/daily-record.ts",
-        "apps/web/src/minesweeper/use-minesweeper-play.ts",
-        "apps/web/src/minesweeper/minesweeper-screen.tsx",
-        "apps/web/src/minesweeper/minesweeper-conclusion.tsx",
-        "apps/web/src/play/daily-screen.tsx",
-        "packages/play/src/play/use-play-lifecycle.ts",
-      ].filter((module) => valueGraph.includes(module)),
+      dailyLifecycle: DAILY_LIFECYCLE.filter((module) =>
+        valueGraph.includes(module),
+      ),
+      movedAway: DAILY_LIFECYCLE.filter(
+        (module) => !existsSync(join(REPO_ROOT, module)),
+      ),
       typeEdgeIsFollowedByClosureOnly: [
         union(entries.map(closureOf)).includes(
           "packages/play/src/play/play-record.ts",
@@ -180,6 +187,7 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       reachesQueensEngine: true,
       reachesFreePool: true,
       dailyLifecycle: [],
+      movedAway: [],
       typeEdgeIsFollowedByClosureOnly: [true, false],
       termoScreenIo: [
         "apps/web/src/push/subscribe.ts",

@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailyQueensResponse } from "@miolos/core";
+import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 
 import { PlaySkeleton, PlayView } from "../queens/play-view";
-import { useQueensPlay } from "../queens/use-queens-play";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 

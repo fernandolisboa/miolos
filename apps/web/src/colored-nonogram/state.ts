@@ -3,6 +3,10 @@ import {
   type ColoredNonogramClues,
 } from "@miolos/games/colored-nonogram";
 import {
+  NO_AUTO_CROSSES,
+  type AutoCrosses,
+} from "@miolos/play/play/auto-cross";
+import {
   binaryGridReducer,
   type BinaryGridRules,
   type BinaryGridState,
@@ -29,7 +33,6 @@ import {
   type NonogramBrush,
   type NonogramPlayAction,
 } from "../nonogram/state";
-import { NO_AUTO_CROSSES, type AutoCrosses } from "../play/auto-cross";
 import { nextColoredHint, type ColoredHintReason } from "./hint";
 
 export interface ColoredNonogramState extends BinaryGridState<

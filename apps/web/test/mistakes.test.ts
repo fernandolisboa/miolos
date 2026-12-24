@@ -56,7 +56,7 @@ import {
   QUEENS_MISTAKES,
   queensPlayReducer,
   type QueensPlayAction,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 import { solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
