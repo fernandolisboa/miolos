@@ -38,13 +38,15 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | Area     | Next free | Highest in use | Bare series closed at |
 | -------- | --------- | -------------- | --------------------- |
 | `T-CORE` | `S390`    | `S389`         | never used            |
-| `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
-| `T-API`  | `S570`    | `S565`         | `T-API-16`            |
+| `T-DB`   | `S455`    | `S454`         | `T-DB-21`             |
+| `T-API`  | `S851`    | `S850`         | `T-API-16`            |
 | `T-PLAY` | `S755`    | `S754`         | never used            |
-| `T-WEB`  | `S1561`   | `S1560`        | `T-WEB-23`            |
+| `T-WEB`  | `S1844`   | `S1843`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S180`    | `S175`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#516 (migrations on deploy, ADR-0181) spent **`T-DB-S444`** (`migrations-journal.test.ts`: `idx` is contiguous and `when` strictly increases), **`S445…S453`** (`deploy-migrations.test.ts`: the target guard, the lock, the refusal of a file Drizzle would skip) and **`S454`** (`migrate-deployment-script.test.ts`: the script fails with a reason and never prints the password), **`T-API-S850`** (`vercel-config.test.ts`: both apps migrate before they build) and **`T-WEB-S1841…S1843`** (`db-preview-host.node.test.ts`: a preview reads its own host). It started 280 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 
 #478, the Termo PR (with Dueto and Quarteto) spent **`T-PLAY-S751…S751a`** (`termo-day.test.ts`, no DOM: an open day's judged rows without the word awaiting its verdict, and a lost day's answer and outcome, under the stored key and JSON, and read back), **`T-PLAY-S752`** (`termo-guess-client.test.ts`: a 5xx is held as offline or as the server's failure by the platform's `isOnline`), **`T-PLAY-S753`** and **`S754…S754a`** (`termo-variant.test.ts`: the split key's marks and strike; each board's own verdicts, which rows each board shows and which one is edited), **`T-WEB-S1560`** (`termo-play.test.ts`: a held turn is re-posted once when the connection returns, and not after unmount) and **`T-LINT-S545`** (the free pool reaches `use-free-termo.ts` alone, static and dynamic). They start 260 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S10`, `S64`, `S71`, `S72`, `S114`, `S118` and `T-WEB-S351`, `S354`, `S363`, `S374`, `S375` follow the files under the same ids, and `S10`, `S64` and `S71` now check that each real module they probe exists; `T-PLAY-S1` also pins `isOnline`.
 

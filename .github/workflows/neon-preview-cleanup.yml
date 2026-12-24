@@ -1,0 +1,83 @@
+# see ADR-0181
+name: Neon preview cleanup
+permissions:
+  pull-requests: read
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "15 8 * * *"
+  workflow_dispatch:
+defaults:
+  run:
+    shell: bash
+env:
+  NEON_PROJECT: https://console.neon.tech/api/v2/projects/blue-bread-01069226
+  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+jobs:
+  cleanup:
+    # Dependabot and fork runs get no secrets, and neither has a preview database.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require the Neon API key
+        run: |
+          if [ -z "$NEON_API_KEY" ]; then
+            echo "::error::The repository secret NEON_API_KEY is not set, so old preview databases are not deleted."
+            exit 1
+          fi
+      - name: Delete old preview databases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # The key goes through stdin, so it is never in the process list.
+          neon() { curl -sS --max-time 60 -H @- "$@" <<< "Authorization: Bearer $NEON_API_KEY"; }
+
+          branches="$(neon -f "$NEON_PROJECT/branches?limit=10000" |
+            jq -ce '[.branches[] | select((.default or .primary or .protected) | not)]')"
+          if [ "$EVENT" = pull_request ]; then
+            doomed="$(jq -r --arg name "preview/$HEAD_REF" \
+              '.[] | select(.name == $name) | [.id, .name] | @tsv' <<< "$branches")"
+          else
+            open="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+              --jq '.[] | "preview/" + .head.ref')"
+            doomed="$(jq -r --arg open "$open" '
+              ($open | split("\n")) as $open
+              | .[]
+              | select(.name | startswith("preview/"))
+              | ((now - (.created_at | fromdateiso8601)) / 86400) as $days
+              | .name as $name
+              | select($days > 5 or ($days > 1 and ($open | index($name) | not)))
+              | [.id, .name] | @tsv' <<< "$branches")"
+          fi
+
+          status=0
+          while IFS=$'\t' read -r id name; do
+            [ -n "$id" ] || continue
+            code="$(neon -o /dev/null -w '%{http_code}' -X DELETE "$NEON_PROJECT/branches/$id")" || code=none
+            case "$code" in
+              2?? | 404) echo "Deleted $name ($code)" ;;
+              *)
+                echo "::error::Neon answered $code to deleting $name"
+                status=1
+                ;;
+            esac
+          done <<< "$doomed"
+          exit "$status"
+      - name: Check the month's compute hours
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && env.NEON_API_KEY != '' }}
+        run: |
+          used="$(curl -fsS --max-time 60 -H @- "$NEON_PROJECT" <<< "Authorization: Bearer $NEON_API_KEY" |
+            jq -e '.project.compute_time_seconds | numbers | floor')"
+          echo "Neon compute this month: $((used / 3600)) of 100 CU-hours"
+          if [ "$used" -gt 306000 ]; then
+            echo "::error::Neon has used more than 85 of the free plan's 100 CU-hours this month, and at 100 production stops. Untick Preview on the Neon connection of miolos-api and miolos-web in Vercel to stop preview databases."
+            exit 1
+          fi
