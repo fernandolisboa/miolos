@@ -1,7 +1,7 @@
+import { choice } from "@miolos/play/free-play/choice";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { choice } from "../src/free-play/choice";
 import { ChoiceToggle } from "../src/free-play/choice-picker";
 import { bodyOf, decl, stylesheet } from "./css-source";
 

@@ -1,3 +1,4 @@
+import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
 import { messages } from "@miolos/play/i18n";
 import type { ReactElement, ReactNode } from "react";
 
@@ -10,7 +11,6 @@ import {
 } from "../play/screen-chrome";
 import screen from "../play/screen.module.css";
 import { FREE_PLAY_BACK } from "./back";
-import { choiceLabel, type Choice } from "./choice";
 import { ChoicePicker, ChoiceToggle } from "./choice-picker";
 import styles from "./free-play.module.css";
 

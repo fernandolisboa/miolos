@@ -534,7 +534,10 @@
               { "type": "string", "enum": ["correct", "present", "absent"] },
               { "type": "string", "enum": ["correct", "present", "absent"] },
               { "type": "string", "enum": ["correct", "present", "absent"] }
-            ]
+            ],
+            "items": false,
+            "minItems": 5,
+            "maxItems": 5
           }
         },
         "status": { "type": "string", "enum": ["playing", "won", "lost"] },
@@ -1356,7 +1359,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
             }
           },
           "required": [
@@ -1429,7 +1435,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
             }
           },
           "required": [
@@ -1502,7 +1511,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
             }
           },
           "required": [
@@ -1575,7 +1587,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
             }
           },
           "required": [
@@ -1648,7 +1663,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
             }
           },
           "required": [
@@ -1721,7 +1739,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 6,
+              "maxItems": 6
             }
           },
           "required": [
@@ -1774,7 +1795,10 @@
                   "maximum": 9007199254740991
                 },
                 { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
-              ]
+              ],
+              "items": false,
+              "minItems": 7,
+              "maxItems": 7
             }
           },
           "required": ["solved", "distribution"]
@@ -1867,7 +1891,7 @@
     "response": {
       "type": "object",
       "properties": {
-        "email": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "email": { "type": ["string", "null"] },
         "reminderConsent": { "type": "boolean" }
       },
       "required": ["email", "reminderConsent"]
@@ -2430,9 +2454,7 @@
       "type": "object",
       "properties": {
         "eligible": { "type": "boolean" },
-        "vapidPublicKey": {
-          "anyOf": [{ "type": "string" }, { "type": "null" }]
-        }
+        "vapidPublicKey": { "type": ["string", "null"] }
       },
       "required": ["eligible", "vapidPublicKey"]
     }

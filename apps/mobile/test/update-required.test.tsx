@@ -10,6 +10,7 @@ import Layout from "../src/app/_layout";
 import Home from "../src/app/index";
 import { changeAppState, controlAppState } from "./app-state";
 
+jest.unmock("expo-router");
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: true } }));
 jest.setTimeout(60_000);
 

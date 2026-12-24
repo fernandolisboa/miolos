@@ -22,7 +22,7 @@ const importSource =
 const webNormalForm = {
   selector: `${importSource}[value=/(^|\\/)(?!\\.\\.\\/)[^\\/]+\\/\\.\\.?(\\/|$)|\\/\\.(\\/|$)|\\/\\/|[?#]/]`,
   message:
-    "apps/web and packages/play write an import specifier in normal form: no `.` or empty segment, `..` only as a leading run, and no `?query` or `#fragment`. Every wall ban matches the specifier string, and `../x/../play/sync`, `../play//sync` or `../play/sync?x` walks past a ban written against `**/play/sync` (ADR-0078).",
+    "apps/web, apps/mobile and packages/play write an import specifier in normal form: no `.` or empty segment, `..` only as a leading run, and no `?query` or `#fragment`. Every wall ban matches the specifier string, and `../x/../play/sync`, `../play//sync` or `../play/sync?x` walks past a ban written against `**/play/sync` (ADR-0078).",
 };
 
 const webCodeExtension = {
@@ -131,7 +131,7 @@ const nonogramColorsGroup = {
 const sudokuVariantsGroup = {
   group: ["@miolos/games/sudoku-variants", "@miolos/games/sudoku-variants/*"],
   message:
-    "@miolos/games/sudoku-variants is free play's variant engine: only packages/play/src/free-play/use-free-sudoku.ts imports it, so the daily Sudoku never ships it (ADR-0131). Tests may import it.",
+    "@miolos/games/sudoku-variants is free play's variant engine: only use-free-sudoku.ts and generate-sudoku.ts of packages/play/src/free-play import it, so the daily Sudoku never ships it (ADR-0131). Tests may import it.",
 };
 
 const termoFreeGroup = {
@@ -503,6 +503,22 @@ const mobileBannedImportPatterns = [
   ...replayCapableClientGroups,
 ];
 
+const mobileImportPaths = webWallImportPaths.filter(
+  ({ name }) => name === "@miolos/core",
+);
+
+const mobileFreePlayPorts = {
+  group: [
+    "**/platform",
+    "**/platform/**",
+    "expo-sqlite*",
+    "expo-file-system*",
+    "**/expo/fetch",
+  ],
+  message:
+    "the app's free play records nothing and fetches nothing: storage and network stay behind the platform, which free play does not reach (ADR-0046, ADR-0078).",
+};
+
 const mobileDynamicImport = {
   selector: "ImportExpression, CallExpression[callee.name='require']",
   message:
@@ -644,15 +660,38 @@ export default tseslint.config(
         "error",
         {
           patterns: mobileBannedImportPatterns,
-          paths: webWallImportPaths.filter(
-            ({ name }) => name === "@miolos/core",
-          ),
+          paths: mobileImportPaths,
         },
       ],
       "no-restricted-syntax": [
         "error",
         mobileDynamicImport,
+        webNormalForm,
         ...mobileColorLiterals,
+      ],
+    },
+  },
+  {
+    files: ["apps/mobile/{babel,metro}.config.js"],
+    languageOptions: { globals: globals.node },
+    rules: { "no-restricted-syntax": "off" },
+  },
+  {
+    files: [
+      `apps/mobile/src/free-play/**/*.${webWallExtensions}`,
+      `apps/mobile/src/app/modo-livre/**/*.${webWallExtensions}`,
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            ...mobileBannedImportPatterns,
+            ...freePlayBannedModuleGroups,
+            mobileFreePlayPorts,
+          ],
+          paths: mobileImportPaths,
+        },
       ],
     },
   },
@@ -745,7 +784,10 @@ export default tseslint.config(
   ),
   walledPlayEngine(
     "sudoku-variants",
-    ["packages/play/src/free-play/use-free-sudoku.ts"],
+    [
+      "packages/play/src/free-play/use-free-sudoku.ts",
+      "packages/play/src/free-play/generate-sudoku.ts",
+    ],
     [coloredNonogramModulesGroup],
   ),
   walledPlayEngine(

@@ -1,33 +1,25 @@
 "use client";
 
-import { binairoHintExplanation } from "@miolos/play/binairo/hint";
-import {
-  BINAIRO_MISTAKES,
-  initPlayState,
-  playReducer,
-} from "@miolos/play/binairo/state";
-import { useBinairoControls } from "@miolos/play/binairo/use-binairo-controls";
 import {
   DEFAULT_FREE_PLAY_LEVEL,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import { levelChoice } from "@miolos/play/free-play/choice";
 import {
   useFreeBinairo,
   type FreeBinairoDeps,
   type FreeBinairoPuzzle,
 } from "@miolos/play/free-play/use-free-binairo";
+import { useFreeBinairoBoard } from "@miolos/play/free-play/use-free-binairo-board";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
-import { usePlayReducer } from "@miolos/play/play/mistakes";
-import { countFilled } from "@miolos/play/play/progress";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import boardStyles from "../binairo/binairo-screen.module.css";
 import { BoardPanel } from "../binairo/board-panel";
 import { ControlsSkeleton } from "../binairo/controls";
 import { EndingStage } from "../play/ending-stage";
 import { BoardCard } from "../play/board-card";
-import { hintReadout } from "../play/hint-readout";
-import { levelChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
@@ -48,7 +40,7 @@ export function BinairoFreeScreen({
   if (phase.kind === "ready") {
     return (
       <BinairoFreeBoard
-        key={`${String(phase.puzzle.seed)}:${level}:${String(phase.run)}`}
+        key={boardKey(phase)}
         level={level}
         onLevelChange={setLevel}
         puzzle={phase.puzzle}
@@ -84,20 +76,7 @@ function BinairoFreeBoard({
   readonly puzzle: FreeBinairoPuzzle;
   readonly onNext: () => void;
 }) {
-  const [state, dispatch] = usePlayReducer(
-    playReducer,
-    puzzle,
-    ({ daily, solution }) => initPlayState(daily, solution),
-    BINAIRO_MISTAKES,
-  );
-  const controls = useBinairoControls(state, dispatch);
-
-  useEffect(() => {
-    dispatch({ type: "restore", record: undefined, now: Date.now() });
-  }, [dispatch]);
-
-  const filled = countFilled(state.givens, state.entries);
-
+  const { state, controls, hint, filled, total } = useFreeBinairoBoard(puzzle);
   const choices = [levelChoice(level, onLevelChange)];
   return (
     <EndingStage
@@ -114,16 +93,9 @@ function BinairoFreeBoard({
         state={{
           kind: "playing",
           readouts: {
-            progressShort: copy.progressShort(filled, TOTAL_CELLS),
-            progressLong: copy.progressLong(filled, TOTAL_CELLS),
-            hint: {
-              ...hintReadout(
-                state.hint,
-                binairoHintExplanation(state.hint.reason),
-              ),
-              ready: controls.hintReady,
-              onReveal: controls.revealHint,
-            },
+            progressShort: copy.progressShort(filled, total),
+            progressLong: copy.progressLong(filled, total),
+            hint,
             ...controls.edits,
           },
         }}

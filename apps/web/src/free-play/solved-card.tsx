@@ -1,6 +1,7 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
 import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -8,7 +9,6 @@ import type { ReactNode } from "react";
 import { accentVars } from "../play/accent";
 import { EndingFlourish } from "../play/ending-flourish";
 import { JustEnded } from "../play/just-ended";
-import { choiceLabel, type Choice } from "./choice";
 import styles from "./free-play.module.css";
 
 export function FreePlaySolvedCard({

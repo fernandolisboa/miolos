@@ -11,6 +11,7 @@ import {
   NONOGRAM_LEVEL_SIZES,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import type { Choice } from "@miolos/play/free-play/choice";
 import {
   useFreeColoredNonogram,
   type FreeColoredNonogramPuzzle,
@@ -23,7 +24,6 @@ import { ColoredBoard } from "../colored-nonogram/board";
 import styles from "../colored-nonogram/colored-board.module.css";
 import { ColoredControls } from "../colored-nonogram/controls";
 import { nonogramPageModifier } from "../nonogram/page-class";
-import type { Choice } from "./choice";
 import { PictureFreeFrame, PictureFreeScreen } from "./picture-free-frame";
 
 const OVERHANG = {

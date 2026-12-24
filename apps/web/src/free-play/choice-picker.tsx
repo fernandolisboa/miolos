@@ -1,29 +1,10 @@
 "use client";
 
-import {
-  FREE_PLAY_LEVELS,
-  type FreePlayLevel,
-} from "@miolos/play/free-play/catalog";
+import { choice, type Choice } from "@miolos/play/free-play/choice";
 import { messages } from "@miolos/play/i18n";
 import { useLayoutEffect, useRef } from "react";
 
-import { choice, type Choice } from "./choice";
 import styles from "./free-play.module.css";
-
-export function levelChoice(
-  level: FreePlayLevel,
-  onSelect: (level: FreePlayLevel) => void,
-): Choice {
-  const copy = messages.freePlay.level;
-  return choice({
-    label: copy.label,
-    options: FREE_PLAY_LEVELS,
-    selected: level,
-    optionLabel: (option) => copy[option],
-    optionAria: (option) => copy.aria(copy[option]),
-    onSelect,
-  });
-}
 
 export function variantChoice<V extends string>(
   options: readonly V[],

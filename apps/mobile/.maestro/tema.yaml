@@ -7,12 +7,13 @@ appId: app.miolos
     element:
       id: "gallery-switch"
     direction: DOWN
+    timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${TEMA}-2
 - scrollUntilVisible:
-    element:
-      id: "gallery-play-title"
+    element: "Como jogar"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Como jogar"
 - assertVisible: "Preencha a grade.*"
 - waitForAnimationToEnd
@@ -23,3 +24,4 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Claro"
     direction: UP
+    timeout: 90000

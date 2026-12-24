@@ -1,0 +1,131 @@
+import { type Accent } from "@miolos/ui/accents";
+import { radii, shadows, spacing } from "@miolos/ui/tokens";
+import { router, type Href } from "expo-router";
+import type { ReactNode } from "react";
+import { Pressable, Text, View } from "react-native";
+
+import { accentTint, alpha, useTheme } from "../theme";
+import { Raised } from "./raised";
+import { type } from "./type";
+
+type PaperLinkProps = {
+  readonly href: Href;
+  readonly kicker: string;
+  readonly title: string;
+  readonly lead: string;
+  readonly tilt: number;
+  readonly tapeTilt: number;
+} & (
+  | { readonly variant: "game"; readonly accent: Accent }
+  | { readonly variant: "door"; readonly mark: ReactNode }
+);
+
+const MARK_WIDTH = 28;
+
+const LOOKS = {
+  game: {
+    face: { paddingVertical: spacing[4], paddingHorizontal: 18 },
+    tape: { top: -9, left: 26, width: 54, height: 18 },
+  },
+  door: {
+    face: {
+      minHeight: 168,
+      gap: 6,
+      paddingTop: 22,
+      paddingHorizontal: 14,
+      paddingBottom: 14,
+    },
+    tape: { top: -8, left: 18, width: 46, height: 16 },
+  },
+} as const;
+
+export function PaperLink(props: PaperLinkProps) {
+  const { palette } = useTheme();
+  const { variant, href, kicker, title, lead, tilt, tapeTilt } = props;
+  const door = props.variant === "door";
+  const look = LOOKS[variant];
+
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={door ? title : undefined}
+      accessibilityHint={door ? lead : undefined}
+      onPress={() => {
+        router.push(href);
+      }}
+      style={{ transform: [{ rotate: `${tilt}deg` }] }}
+    >
+      <Raised
+        offset={shadows.md}
+        shadowColor={
+          props.variant === "door"
+            ? alpha(palette.ink, 0.14)
+            : accentTint(palette, props.accent, 0.22)
+        }
+        faceStyle={[
+          {
+            backgroundColor: palette.paperCard,
+            borderWidth: 1,
+            borderColor: palette.line,
+          },
+          look.face,
+        ]}
+      >
+        {props.variant === "door" ? (
+          <View
+            aria-hidden
+            style={{
+              position: "absolute",
+              top: 6,
+              right: 14,
+              width: MARK_WIDTH,
+            }}
+          >
+            {props.mark}
+          </View>
+        ) : null}
+        <View>
+          <Text
+            style={[
+              type.kicker,
+              {
+                letterSpacing: type.kicker.fontSize * 0.14,
+                color: palette.ink2,
+                paddingRight: door ? MARK_WIDTH + 2 : 0,
+              },
+            ]}
+          >
+            {kicker}
+          </Text>
+          <Text
+            style={[type.dialogTitle, { marginTop: 2, color: palette.ink }]}
+          >
+            {title}
+          </Text>
+        </View>
+        <Text
+          style={[
+            type.note,
+            { marginTop: door ? 0 : spacing[1], color: palette.ink2 },
+            door && { lineHeight: 18 },
+          ]}
+        >
+          {lead}
+        </Text>
+      </Raised>
+      <View
+        aria-hidden
+        style={{
+          position: "absolute",
+          ...look.tape,
+          borderRadius: radii.tape,
+          backgroundColor:
+            props.variant === "door"
+              ? alpha(palette.ink, 0.16)
+              : accentTint(palette, props.accent, 0.32),
+          transform: [{ rotate: `${tapeTilt}deg` }],
+        }}
+      />
+    </Pressable>
+  );
+}

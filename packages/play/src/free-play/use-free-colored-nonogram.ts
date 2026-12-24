@@ -25,8 +25,8 @@ const FREE_COLORED_NONOGRAM: FreeGame<
   FreeColoredNonogramPuzzle
 > = {
   generate: generateColoredNonogram,
-  build: (generate, draw, level) => {
-    const puzzle = generate(draw(), NONOGRAM_LEVEL_SIZES[level]);
+  build: async (generate, draw, level) => {
+    const puzzle = await generate(draw(), NONOGRAM_LEVEL_SIZES[level]);
     return {
       seed: puzzle.seed,
       date: FREE_PLAY_DATE,

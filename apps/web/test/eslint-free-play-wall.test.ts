@@ -233,7 +233,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -384,7 +384,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -423,7 +423,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -468,7 +468,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -522,7 +522,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -563,7 +563,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -611,7 +611,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -655,7 +655,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -704,7 +704,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -824,7 +824,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -865,7 +865,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -910,7 +910,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -1053,12 +1053,17 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
   });
 
-  it("T-LINT-S67a: packages/play's use-free-sudoku.ts alone may import @miolos/games/sudoku-variants statically; any other free-play or daily path, a dynamic import, the record and daily modules and every other walled engine stay red", async () => {
+  it("T-LINT-S67a: packages/play's use-free-sudoku.ts and generate-sudoku.ts alone may import @miolos/games/sudoku-variants statically; any other free-play or daily path, a dynamic import, the record and daily modules and every other walled engine stay red", async () => {
     const exempt = "packages/play/src/free-play/use-free-sudoku.ts";
     const source =
       'import { generateSudokuVariant } from "@miolos/games/sudoku-variants";\n\nexport const make = generateSudokuVariant;\n';
 
-    expect(wallHits(await lintProbe(exempt, source))).toEqual([]);
+    for (const path of [
+      exempt,
+      "packages/play/src/free-play/generate-sudoku.ts",
+    ]) {
+      expect.soft(wallHits(await lintProbe(path, source)), path).toEqual([]);
+    }
     for (const path of [
       FREE_PATH,
       ROUTE_PATH,

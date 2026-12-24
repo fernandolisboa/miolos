@@ -2,6 +2,7 @@
 
 import { type TermoVariant } from "@miolos/games/termo";
 import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import {
   useFreeTermo,
   useFreeTermoBoard,
@@ -61,7 +62,7 @@ export function TermoFreeScreen({ deps }: { readonly deps?: FreeTermoDeps }) {
 
   switch (phase.kind) {
     case "ready": {
-      const key = `${String(phase.puzzle.seed)}:${variant}:${String(phase.run)}`;
+      const key = boardKey(phase);
       return variants !== null && variant !== "classico" ? (
         <variants.TermoVariants
           key={key}
