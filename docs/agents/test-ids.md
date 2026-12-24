@@ -10,7 +10,7 @@ Named tests carry an id in their `it(...)` title (or, for a whole-suite regressi
 T-<AREA>-[S]<n>[<letter>]
 ```
 
-- **`<AREA>`** — `CORE`, `DB`, `API`, `WEB`, `LINT`: `packages/core`, `packages/db`, `apps/api`, `apps/web`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
+- **`<AREA>`** — `CORE`, `DB`, `PLAY`, `API`, `WEB`, `LINT`: `packages/core`, `packages/db`, `packages/play`, `apps/api`, `apps/web`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
 - **`[S]`** — the series letter. Bare is the first series; `S` is the current one.
 - **`<n>`** — allocated by the plan that introduces the test. A plan reserves a contiguous per-area range up front and states it.
 - **`[<letter>]`** — a sibling of an id that already landed (`T-API-9b`, `T-DB-9a…9e`). Use it rather than a fresh number when the new assertion belongs to the same claim.
@@ -39,9 +39,12 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | -------- | --------- | -------------- | --------------------- |
 | `T-CORE` | `S220`    | `S217`         | never used            |
 | `T-DB`   | `S161`    | `S160`         | `T-DB-21`             |
+| `T-PLAY` | `S6`      | `S5`           | never used            |
 | `T-API`  | `S390`    | `S389`         | `T-API-16`            |
-| `T-WEB`  | `S1114`   | `S1113`        | `T-WEB-23`            |
-| `T-LINT` | `S74`     | `S73`          | `T-LINT-10`           |
+| `T-WEB`  | `S1155`   | `S1154`        | `T-WEB-23`            |
+| `T-LINT` | `S123`    | `S122`         | `T-LINT-10`           |
+
+#476 (the shared play logic moves to `packages/play`, ADR-0167) opened the area **`T-PLAY`** and spent **`T-PLAY-S1`**, **`S1a`** and **`S2`** (`platform.test.ts`: the inert default, what reads and writes do on it, the install), **`S3…S5`** (`binairo-day.test.ts`, no DOM: the stored key and JSON, one post and the settled record, the restore), **`T-LINT-S114…S122`** (`eslint-play-wall.test.ts`: the allowlist, the server-only names, `import()` and `require()`, the globals, free play's bans in the package, normal form, the React hooks rules, the deep path from `apps/web`, `instrumentation-client.ts`) and **`T-WEB-S1154`** (`web-platform.test.ts`: `instrumentation-client.ts` installs the web platform). Re-aimed in place: `T-WEB-S363`, `S374` and `S397` (the environment, the network and storage are read through the ports; `S374` gains a control), `S136` (the storage port is banned beside `localStorage`), and by path only `S214`, `S244`, `S351`, `S352`, `S354`, `S364a`, `S375`, `S405`, `S1052` and the tests that scan the moved files; `S322` also looks for the new manifest. The free-play and OG lint probes write `@miolos/play/…` for the modules that moved. `T-WEB-S1114…S1153` and `T-LINT-S74…S113` were left to the branches open in parallel.
 
 #461 (the archive calendar picks months and years in place, ADR-0159) spent **`T-WEB-S1109…S1112`** in `archive-picker.test.tsx`: `S1109` the periods (`archiveYears`, `publishedYears`, `yearMonths`, `formatMonthShort`), `S1110` the drill-down (title to months to years, year steps, only months and years with puzzles are interactive, the current month returns to its days), `S1111` Escape climbs one level with focus on the title, `S1112` the stacked views, the period cells' face, and the day columns shrinking below 390px. Re-aimed in place: `S167` and `S182` (the month grid replaces the month list; the href stays in the markup), `S792` (the month grid marks the month on screen; the current cell keeps its label on hover), `S793` (`adjacentPeriods`) and `S181` (the picker hints replace `months.heading`).
 

@@ -1,12 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { ESLint } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, expect, it, vi } from "vitest";
 
+import { lintProbe, WALL_RULES } from "./lint-probe";
 import {
   closureOf,
+  REPO_ROOT,
   resolveSpecifier,
   routesReaching,
   valueClosureOf,
@@ -14,13 +14,11 @@ import {
 } from "./module-graph";
 import { webSources, withoutComments } from "./ts-source";
 
-const REPO_ROOT = join(import.meta.dirname, "..", "..", "..");
 const FREE_PLAY_PROBE = "apps/web/src/free-play/eslint-probe.ts";
 const CROSSWORD_IMPORTER = "apps/web/src/free-play/use-free-crossword.ts";
 const TONES_IMPORTER = "apps/web/src/free-play/use-free-nonogram.ts";
 const VARIANTS_IMPORTER = "apps/web/src/free-play/use-free-sudoku.ts";
 const COLORED_IMPORTER = "apps/web/src/free-play/use-free-colored-nonogram.ts";
-const WALL_RULES = ["no-restricted-imports", "no-restricted-syntax"];
 
 const IO =
   /\bfetch\s*\(|\bsendBeacon\b|\b(?:EventSource|WebSocket|XMLHttpRequest)\b|\bserviceWorker\b|\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b|["']use server["']|\bcaches\.|\bcookieStore\b|\bnavigator\.storage\b/;
@@ -106,32 +104,12 @@ function specifiersWrittenBy(modules: readonly string[]): readonly string[] {
   return [...new Set(collected)].sort();
 }
 
-const eslint = new ESLint({
-  cwd: REPO_ROOT,
-  overrideConfigFile: join(REPO_ROOT, "eslint.config.mjs"),
-  overrideConfig: [
-    {
-      files: ["**/*.{ts,tsx}"],
-      ...tseslint.configs.disableTypeChecked,
-      languageOptions: {
-        parserOptions: { projectService: false, project: false },
-      },
-    },
-  ],
-});
-
 async function wallVerdictOn(
   path: string,
   specifiers: readonly string[],
 ): Promise<readonly string[]> {
   const source = specifiers.map((s) => `import "${s}";`).join("\n") + "\n";
-  const [result] = await eslint.lintText(source, {
-    filePath: join(REPO_ROOT, path),
-  });
-  if (result === undefined) {
-    throw new Error("ESLint returned no result for the free-play probe");
-  }
-  return result.messages
+  return (await lintProbe(path, source))
     .filter(
       (message) =>
         message.ruleId !== null && WALL_RULES.includes(message.ruleId),
@@ -262,7 +240,7 @@ describe("every specifier free play's runtime graph writes passes the real wall 
       doorsAreCaught: await wallVerdictOn(CROSSWORD_IMPORTER, [
         ...specifiers,
         "../termo/termo-screen",
-        "../streak/streak-client",
+        "@miolos/play/streak/streak-client",
         "daily_puzzles",
       ]),
     }).toEqual({
@@ -299,7 +277,7 @@ describe("every specifier free play's runtime graph writes passes the real wall 
         "no-restricted-imports: @miolos/games/nonogram-colors",
         "no-restricted-imports: @miolos/games/sudoku-variants",
         "no-restricted-imports: ../termo/termo-screen",
-        "no-restricted-imports: ../streak/streak-client",
+        "no-restricted-imports: @miolos/play/streak/streak-client",
         "no-restricted-syntax: daily_puzzles",
       ],
     });

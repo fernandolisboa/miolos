@@ -1,52 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-import { ESLint } from "eslint";
-import tseslint from "typescript-eslint";
 import { describe, expect, it, vi } from "vitest";
 
+import { lintProbe, ruleIds, wallHits } from "./lint-probe";
+import { REPO_ROOT } from "./module-graph";
 import { PLAY_SRC } from "./ts-source";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-
-const eslint = new ESLint({
-  cwd: repoRoot,
-  overrideConfigFile: join(repoRoot, "eslint.config.mjs"),
-  overrideConfig: [
-    {
-      files: ["**/*.{ts,tsx}"],
-      ...tseslint.configs.disableTypeChecked,
-      languageOptions: {
-        parserOptions: { projectService: false, project: false },
-      },
-    },
-  ],
-});
-
 vi.setConfig({ testTimeout: 40_000 });
-
-const WALL_RULES = ["no-restricted-imports", "no-restricted-syntax"];
-
-async function lintProbe(relativePath: string, source: string) {
-  const [result] = await eslint.lintText(source, {
-    filePath: join(repoRoot, relativePath),
-  });
-  if (result === undefined) {
-    throw new Error(`ESLint returned no result for ${relativePath}`);
-  }
-  return result.messages;
-}
-
-function ruleIds(messages: { ruleId: string | null }[]): (string | null)[] {
-  return messages.map((message) => message.ruleId);
-}
-
-function wallHits(messages: { ruleId: string | null }[]): (string | null)[] {
-  return ruleIds(messages).filter(
-    (ruleId) => ruleId !== null && WALL_RULES.includes(ruleId),
-  );
-}
 
 const SOURCE_PATH = "apps/web/src/eslint-probe.ts";
 const APP_PATH = "apps/web/app/eslint-probe.ts";
@@ -123,7 +84,7 @@ describe("apps/web db wall — import bans (ADR-0024 §5)", () => {
 
   it("T-LINT-S4: packages/core's client contracts never import the server-only ones", () => {
     const read = (relative: string) =>
-      readFileSync(join(repoRoot, relative), "utf8")
+      readFileSync(join(REPO_ROOT, relative), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/.*$/gm, "");
     const client = read("packages/core/src/contracts/daily.ts");
@@ -207,7 +168,7 @@ describe("apps/web db wall — import bans (ADR-0024 §5)", () => {
 
   it("T-LINT-S7: the banned name list IS the server-only module's value exports, derived not copied", () => {
     const content = readFileSync(
-      join(repoRoot, "packages/core/src/contracts/daily-content.ts"),
+      join(REPO_ROOT, "packages/core/src/contracts/daily-content.ts"),
       "utf8",
     );
     const exported = [
@@ -219,7 +180,7 @@ describe("apps/web db wall — import bans (ADR-0024 §5)", () => {
     expect(exported).toContain("stripDailyContent");
     expect(exported.length).toBeGreaterThanOrEqual(5);
 
-    const config = readFileSync(join(repoRoot, "eslint.config.mjs"), "utf8");
+    const config = readFileSync(join(REPO_ROOT, "eslint.config.mjs"), "utf8");
     const banned = config
       .slice(config.indexOf('name: "@miolos/core"'))
       .match(/importNames:\s*\[([^\]]*)\]/)?.[1];
@@ -234,7 +195,7 @@ describe("apps/web db wall — import bans (ADR-0024 §5)", () => {
     expect([...bannedNames].sort()).toEqual([...exported].sort());
 
     const barrel = readFileSync(
-      join(repoRoot, "packages/core/src/index.ts"),
+      join(REPO_ROOT, "packages/core/src/index.ts"),
       "utf8",
     );
     expect(barrel).toMatch(/from\s+["']\.\/contracts\/daily-content["']/);
@@ -843,7 +804,7 @@ describe("the no-session-replay wall (#33, ADR-0069 decision 1)", () => {
 
     for (const clean of [
       'import "./posthog-js-notes";',
-      'import "../telemetry/client";',
+      'import "@miolos/play/telemetry/client";',
     ]) {
       const messages = await lintProbe(
         "apps/web/src/eslint-probe.ts",
