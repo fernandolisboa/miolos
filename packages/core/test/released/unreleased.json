@@ -1,0 +1,2516 @@
+{
+  "GET /app/status": {
+    "response": {
+      "type": "object",
+      "properties": { "updateRequired": { "type": "boolean" } },
+      "required": ["updateRequired"]
+    }
+  },
+  "POST /session": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "created": { "type": "boolean" }
+      },
+      "required": ["userId", "created"]
+    }
+  },
+  "POST /session/native": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "created": { "type": "boolean" },
+        "sessionToken": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+      },
+      "required": ["userId", "created", "sessionToken"]
+    }
+  },
+  "GET /daily/binairo": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "binairo" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "size": { "type": "number", "const": 8 },
+        "givens": {
+          "minItems": 64,
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "number", "const": 0 },
+              { "type": "number", "const": 1 },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "required": ["game", "date", "size", "givens"]
+    }
+  },
+  "GET /daily/crossword": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "crossword" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "grid": {
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                { "type": "string", "pattern": "^[a-z]$" },
+                { "type": "null" }
+              ]
+            }
+          }
+        },
+        "clues": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "number": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "direction": { "type": "string", "enum": ["across", "down"] },
+              "row": { "type": "integer", "minimum": 0, "maximum": 6 },
+              "col": { "type": "integer", "minimum": 0, "maximum": 6 },
+              "length": { "type": "integer", "minimum": 1, "maximum": 7 },
+              "clue": { "type": "string", "minLength": 1 }
+            },
+            "required": ["number", "direction", "row", "col", "length", "clue"]
+          }
+        }
+      },
+      "required": ["game", "date", "grid", "clues"]
+    },
+    "refused": [
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [["a"]],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 1,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          ["a", "a"],
+          ["a", "a"]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 2,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          ["a", "a", "a"],
+          ["a", "a", "a"],
+          ["a", "a", "a"]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 3,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 4,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          ["a", "a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a", "a"]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 5,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"],
+          ["a", "a", "a", "a"]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 4,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          ["a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a"],
+          ["a", "a", "a", "a", "a"]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 1,
+            "length": 5,
+            "clue": "Dica"
+          }
+        ]
+      },
+      {
+        "game": "crossword",
+        "date": "2026-01-15",
+        "grid": [
+          [null, null, null, null, null],
+          [null, null, null, null, null],
+          [null, null, null, null, null],
+          [null, null, null, null, null],
+          [null, null, null, null, null]
+        ],
+        "clues": [
+          {
+            "number": 1,
+            "direction": "across",
+            "row": 0,
+            "col": 0,
+            "length": 5,
+            "clue": "Dica"
+          }
+        ]
+      }
+    ]
+  },
+  "GET /daily/minesweeper": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "minesweeper" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "rows": { "type": "number", "const": 16 },
+        "columns": { "type": "number", "const": 10 },
+        "mines": {
+          "minItems": 160,
+          "maxItems": 160,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "number", "const": 0 },
+              { "type": "number", "const": 1 }
+            ]
+          }
+        },
+        "start": { "type": "integer", "minimum": 0, "maximum": 159 }
+      },
+      "required": ["game", "date", "rows", "columns", "mines", "start"]
+    },
+    "refused": [
+      {
+        "game": "minesweeper",
+        "date": "2026-01-15",
+        "rows": 16,
+        "columns": 10,
+        "mines": [
+          0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ],
+        "start": 0
+      }
+    ]
+  },
+  "GET /daily/nonogram": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "nonogram" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "size": {
+          "anyOf": [
+            { "type": "number", "const": 5 },
+            { "type": "number", "const": 8 },
+            { "type": "number", "const": 10 },
+            { "type": "number", "const": 15 }
+          ]
+        },
+        "clues": {
+          "type": "object",
+          "properties": {
+            "size": {
+              "anyOf": [
+                { "type": "number", "const": 5 },
+                { "type": "number", "const": 8 },
+                { "type": "number", "const": 10 },
+                { "type": "number", "const": 15 }
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            },
+            "cols": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          },
+          "required": ["size", "rows", "cols"]
+        }
+      },
+      "required": ["game", "date", "size", "clues"]
+    },
+    "refused": [
+      {
+        "game": "nonogram",
+        "date": "2026-01-15",
+        "size": 5,
+        "clues": {
+          "size": 5,
+          "rows": [[1], [1], [1], [1]],
+          "cols": [[1], [1], [1], [1], [1]]
+        }
+      },
+      {
+        "game": "nonogram",
+        "date": "2026-01-15",
+        "size": 5,
+        "clues": {
+          "size": 5,
+          "rows": [[1], [1], [1], [1], [1]],
+          "cols": [[1], [1], [1], [1]]
+        }
+      },
+      {
+        "game": "nonogram",
+        "date": "2026-01-15",
+        "size": 5,
+        "clues": {
+          "size": 8,
+          "rows": [[1], [1], [1], [1], [1], [1], [1], [1]],
+          "cols": [[1], [1], [1], [1], [1], [1], [1], [1]]
+        }
+      }
+    ]
+  },
+  "GET /daily/queens": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "queens" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "size": {
+          "anyOf": [
+            { "type": "number", "const": 7 },
+            { "type": "number", "const": 8 },
+            { "type": "number", "const": 9 }
+          ]
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "required": ["game", "date", "size", "regions"]
+    },
+    "refused": [
+      {
+        "game": "queens",
+        "date": "2026-01-15",
+        "size": 7,
+        "regions": [
+          1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2,
+          3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4,
+          5, 6
+        ]
+      },
+      {
+        "game": "queens",
+        "date": "2026-01-15",
+        "size": 7,
+        "regions": [
+          1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2,
+          3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4,
+          5, 6, 7
+        ]
+      },
+      {
+        "game": "queens",
+        "date": "2026-01-15",
+        "size": 7,
+        "regions": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0
+        ]
+      }
+    ]
+  },
+  "GET /daily/sudoku": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "sudoku" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "givens": {
+          "minItems": 81,
+          "maxItems": 81,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "number", "const": 0 },
+              {
+                "anyOf": [
+                  { "type": "number", "const": 1 },
+                  { "type": "number", "const": 2 },
+                  { "type": "number", "const": 3 },
+                  { "type": "number", "const": 4 },
+                  { "type": "number", "const": 5 },
+                  { "type": "number", "const": 6 },
+                  { "type": "number", "const": 7 },
+                  { "type": "number", "const": 8 },
+                  { "type": "number", "const": 9 }
+                ]
+              }
+            ]
+          }
+        },
+        "tier": {
+          "anyOf": [
+            { "type": "number", "const": 1 },
+            { "type": "number", "const": 2 },
+            { "type": "number", "const": 3 },
+            { "type": "number", "const": 4 },
+            { "type": "number", "const": 5 }
+          ]
+        }
+      },
+      "required": ["game", "date", "givens", "tier"]
+    }
+  },
+  "GET /daily/termo": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "termo" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      },
+      "required": ["game", "date"]
+    }
+  },
+  "POST /termo/guess": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "termo" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "guesses": {
+          "minItems": 1,
+          "maxItems": 6,
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z]{5}$" }
+        }
+      },
+      "required": ["game", "date", "guesses"],
+      "additionalProperties": false
+    },
+    "requests": [
+      { "game": "termo", "date": "2026-01-15", "guesses": ["carta", "porta"] }
+    ],
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string", "const": "termo" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "tiles": {
+          "minItems": 1,
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "string", "enum": ["correct", "present", "absent"] },
+              { "type": "string", "enum": ["correct", "present", "absent"] },
+              { "type": "string", "enum": ["correct", "present", "absent"] },
+              { "type": "string", "enum": ["correct", "present", "absent"] },
+              { "type": "string", "enum": ["correct", "present", "absent"] }
+            ]
+          }
+        },
+        "status": { "type": "string", "enum": ["playing", "won", "lost"] },
+        "answer": { "type": "string" }
+      },
+      "required": ["game", "date", "tiles", "status"]
+    },
+    "refused": [
+      {
+        "game": "termo",
+        "date": "2026-01-15",
+        "tiles": [["correct", "correct", "correct", "correct", "correct"]],
+        "status": "playing",
+        "answer": "carta"
+      },
+      {
+        "game": "termo",
+        "date": "2026-01-15",
+        "tiles": [["correct", "correct", "correct", "correct", "correct"]],
+        "status": "won"
+      },
+      {
+        "game": "termo",
+        "date": "2026-01-15",
+        "tiles": [["correct", "correct", "correct", "correct", "correct"]],
+        "status": "lost"
+      }
+    ]
+  },
+  "POST /completions": {
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "binairo" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "grid": {
+              "minItems": 64,
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  { "type": "number", "const": 0 },
+                  { "type": "number", "const": 1 }
+                ]
+              }
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "grid", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "crossword" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "grid": {
+              "maxItems": 49,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  { "type": "string", "pattern": "^[a-z]$" },
+                  { "type": "null" }
+                ]
+              }
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "grid", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "minesweeper" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "hit": {
+              "anyOf": [
+                { "type": "integer", "minimum": 0, "maximum": 159 },
+                { "type": "null" }
+              ]
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "hit", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "nonogram" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "grid": {
+              "maxItems": 225,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  { "type": "number", "const": 0 },
+                  { "type": "number", "const": 1 }
+                ]
+              }
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "grid", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "queens" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "grid": {
+              "maxItems": 81,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  { "type": "number", "const": 0 },
+                  { "type": "number", "const": 1 }
+                ]
+              }
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "grid", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "sudoku" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "grid": {
+              "minItems": 81,
+              "maxItems": 81,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  { "type": "number", "const": 1 },
+                  { "type": "number", "const": 2 },
+                  { "type": "number", "const": 3 },
+                  { "type": "number", "const": 4 },
+                  { "type": "number", "const": 5 },
+                  { "type": "number", "const": 6 },
+                  { "type": "number", "const": 7 },
+                  { "type": "number", "const": 8 },
+                  { "type": "number", "const": 9 }
+                ]
+              }
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "grid", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "game": { "type": "string", "const": "termo" },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "guesses": {
+              "minItems": 1,
+              "maxItems": 6,
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[a-z]{5}$" }
+            },
+            "elapsedMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400000
+            },
+            "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 }
+          },
+          "required": ["game", "date", "guesses", "elapsedMs", "hintsUsed"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "requests": [
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "binairo",
+        "grid": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "sudoku",
+        "grid": [
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "termo",
+        "guesses": ["carta"]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "minesweeper",
+        "hit": null
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "minesweeper",
+        "hit": 0
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "nonogram",
+        "grid": [
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "nonogram",
+        "grid": [
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "nonogram",
+        "grid": [
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "nonogram",
+        "grid": [
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+          1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "queens",
+        "grid": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "queens",
+        "grid": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "queens",
+        "grid": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "crossword",
+        "grid": [
+          "a",
+          null,
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      },
+      {
+        "date": "2026-01-15",
+        "elapsedMs": 60000,
+        "hintsUsed": 0,
+        "game": "crossword",
+        "grid": [
+          "a",
+          null,
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a",
+          "a"
+        ]
+      }
+    ],
+    "response": {
+      "type": "object",
+      "properties": {
+        "game": { "type": "string" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "outcome": { "type": "string", "enum": ["won", "lost"] },
+        "onTime": { "type": "boolean" },
+        "recorded": { "type": "boolean" },
+        "elapsedMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "hintsUsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "game",
+        "date",
+        "outcome",
+        "onTime",
+        "recorded",
+        "elapsedMs",
+        "hintsUsed"
+      ]
+    }
+  },
+  "GET /hints": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "freeHintsPerPuzzle": { "type": "integer", "minimum": 1, "maximum": 9 }
+      },
+      "required": ["freeHintsPerPuzzle"]
+    }
+  },
+  "GET /day": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "games": {
+          "type": "object",
+          "properties": {
+            "binairo": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            },
+            "sudoku": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            },
+            "nonogram": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            },
+            "termo": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            },
+            "crossword": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            },
+            "queens": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            },
+            "minesweeper": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["pending", "completed", "played"]
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 86400000
+                },
+                "hintsUsed": { "type": "integer", "minimum": 0, "maximum": 9 },
+                "motifName": { "type": "string", "minLength": 1 },
+                "motifTones": {
+                  "type": "string",
+                  "pattern": "^[.kelntroygdsbpm]+$"
+                }
+              },
+              "required": ["status"]
+            }
+          },
+          "required": [
+            "binairo",
+            "sudoku",
+            "nonogram",
+            "termo",
+            "crossword",
+            "queens",
+            "minesweeper"
+          ]
+        }
+      },
+      "required": ["date", "games"]
+    },
+    "refused": [
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "pending", "elapsedMs": 60000 },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "played", "elapsedMs": 60000 },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "pending", "hintsUsed": 0 },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "played", "hintsUsed": 0 },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "pending", "motifName": "Gato" },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "played", "motifName": "Gato" },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "pending", "motifTones": "k" },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "games": {
+          "binairo": { "status": "pending" },
+          "sudoku": { "status": "pending" },
+          "nonogram": { "status": "played", "motifTones": "k" },
+          "termo": { "status": "pending" },
+          "crossword": { "status": "pending" },
+          "queens": { "status": "pending" },
+          "minesweeper": { "status": "pending" }
+        }
+      }
+    ]
+  },
+  "GET /streak": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "streak": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "todayCounts": { "type": "boolean" }
+      },
+      "required": ["date", "streak", "todayCounts"]
+    }
+  },
+  "GET /stats": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "binairo": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bestMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageSampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "histogram": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": [
+            "solved",
+            "bestMs",
+            "averageMs",
+            "averageSampleCount",
+            "histogram"
+          ]
+        },
+        "sudoku": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bestMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageSampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "histogram": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": [
+            "solved",
+            "bestMs",
+            "averageMs",
+            "averageSampleCount",
+            "histogram"
+          ]
+        },
+        "nonogram": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bestMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageSampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "histogram": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": [
+            "solved",
+            "bestMs",
+            "averageMs",
+            "averageSampleCount",
+            "histogram"
+          ]
+        },
+        "crossword": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bestMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageSampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "histogram": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": [
+            "solved",
+            "bestMs",
+            "averageMs",
+            "averageSampleCount",
+            "histogram"
+          ]
+        },
+        "queens": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bestMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageSampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "histogram": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": [
+            "solved",
+            "bestMs",
+            "averageMs",
+            "averageSampleCount",
+            "histogram"
+          ]
+        },
+        "minesweeper": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "bestMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "null" }
+              ]
+            },
+            "averageSampleCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "histogram": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": [
+            "solved",
+            "bestMs",
+            "averageMs",
+            "averageSampleCount",
+            "histogram"
+          ]
+        },
+        "termo": {
+          "type": "object",
+          "properties": {
+            "solved": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "distribution": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+              ]
+            }
+          },
+          "required": ["solved", "distribution"]
+        },
+        "perfectDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "todayTermoGuesses": {
+          "anyOf": [
+            { "type": "integer", "minimum": 1, "maximum": 6 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": [
+        "date",
+        "binairo",
+        "sudoku",
+        "nonogram",
+        "crossword",
+        "queens",
+        "minesweeper",
+        "termo",
+        "perfectDays",
+        "todayTermoGuesses"
+      ]
+    }
+  },
+  "GET /stats/calendar": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+              "state": {
+                "type": "string",
+                "enum": ["onTime", "late", "missed"]
+              },
+              "perfect": { "type": "boolean" }
+            },
+            "required": ["date", "state", "perfect"]
+          }
+        }
+      },
+      "required": ["days"]
+    },
+    "refused": [
+      { "days": [{ "date": "2026-02-30", "state": "onTime", "perfect": true }] }
+    ]
+  },
+  "GET /stats/full-days": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "dates": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      },
+      "required": ["dates"]
+    },
+    "refused": [{ "dates": ["2026-02-30"] }]
+  },
+  "GET /medals": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "medals": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        }
+      },
+      "required": ["medals"]
+    },
+    "refused": [{ "medals": ["primeira", "primeira"] }]
+  },
+  "GET /account/state": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "email": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "reminderConsent": { "type": "boolean" }
+      },
+      "required": ["email", "reminderConsent"]
+    }
+  },
+  "POST /account/delete": {
+    "request": {
+      "type": "object",
+      "properties": { "confirm": { "type": "boolean", "const": true } },
+      "required": ["confirm"],
+      "additionalProperties": false
+    },
+    "requests": [{ "confirm": true }],
+    "response": {
+      "type": "object",
+      "properties": { "deleted": { "type": "boolean", "const": true } },
+      "required": ["deleted"]
+    }
+  },
+  "POST /account/detach-email": {
+    "request": {
+      "type": "object",
+      "properties": { "confirm": { "type": "boolean", "const": true } },
+      "required": ["confirm"],
+      "additionalProperties": false
+    },
+    "requests": [{ "confirm": true }],
+    "response": {
+      "type": "object",
+      "properties": { "detached": { "type": "boolean", "const": true } },
+      "required": ["detached"]
+    }
+  },
+  "POST /account/reminder-consent": {
+    "request": {
+      "type": "object",
+      "properties": { "granted": { "type": "boolean" } },
+      "required": ["granted"],
+      "additionalProperties": false
+    },
+    "requests": [{ "granted": true }],
+    "response": {
+      "type": "object",
+      "properties": { "reminderConsent": { "type": "boolean" } },
+      "required": ["reminderConsent"]
+    }
+  },
+  "GET /account/game-settings/state": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$"
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      { "type": "boolean" },
+                      { "type": "number" },
+                      { "type": "string", "maxLength": 32 }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$"
+                    },
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "anyOf": [
+                            { "type": "boolean" },
+                            { "type": "number" },
+                            { "type": "string", "maxLength": 32 }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$"
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              { "type": "boolean" },
+                              { "type": "number" },
+                              { "type": "string", "maxLength": 32 }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["settings"]
+    },
+    "refused": [
+      {
+        "settings": {
+          "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k29": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k30": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k31": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k32": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k33": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k34": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k35": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k36": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k37": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k38": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k39": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k40": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k41": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k42": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k43": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k44": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k45": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k46": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k47": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k48": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k49": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "k50": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      },
+      {
+        "settings": {
+          "a": {
+            "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k29": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k30": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k31": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k32": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k33": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k34": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k35": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k36": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k37": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k38": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k39": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k40": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k41": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k42": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k43": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k44": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k45": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k46": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k47": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k48": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k49": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "b": {
+            "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k29": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k30": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k31": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k32": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k33": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k34": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k35": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k36": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k37": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k38": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k39": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k40": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k41": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k42": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k43": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k44": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k45": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k46": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k47": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k48": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k49": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "c": {
+            "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "d": { "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+        }
+      }
+    ]
+  },
+  "POST /account/game-settings": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "settings": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  { "type": "boolean" },
+                  { "type": "number" },
+                  { "type": "string", "maxLength": 32 }
+                ]
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "anyOf": [
+                        { "type": "boolean" },
+                        { "type": "number" },
+                        { "type": "string", "maxLength": 32 }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9]{0,31}$"
+                      },
+                      "additionalProperties": {
+                        "anyOf": [
+                          { "type": "boolean" },
+                          { "type": "number" },
+                          { "type": "string", "maxLength": 32 }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "required": ["settings"],
+      "additionalProperties": false
+    },
+    "requests": [
+      {
+        "settings": {
+          "a": {
+            "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k29": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k30": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k31": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k32": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k33": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k34": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k35": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k36": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k37": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k38": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k39": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k40": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k41": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k42": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k43": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k44": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k45": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k46": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k47": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k48": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k49": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "b": {
+            "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k29": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k30": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k31": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k32": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k33": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k34": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k35": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k36": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k37": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k38": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k39": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k40": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k41": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k42": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k43": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k44": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k45": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k46": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k47": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k48": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k49": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "c": {
+            "k10": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k11": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k12": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k13": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k14": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k15": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k16": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k17": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k18": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k19": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k20": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k21": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k22": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k23": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k24": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k25": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k26": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k27": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "k28": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        }
+      }
+    ],
+    "response": {
+      "type": "object",
+      "properties": { "saved": { "type": "boolean", "const": true } },
+      "required": ["saved"]
+    }
+  },
+  "GET /account/telemetry/state": {
+    "response": {
+      "type": "object",
+      "properties": { "sending": { "type": "boolean" } },
+      "required": ["sending"]
+    }
+  },
+  "POST /account/telemetry": {
+    "request": {
+      "type": "object",
+      "properties": { "sending": { "type": "boolean" } },
+      "required": ["sending"],
+      "additionalProperties": false
+    },
+    "requests": [{ "sending": false }],
+    "response": {
+      "type": "object",
+      "properties": { "sending": { "type": "boolean" } },
+      "required": ["sending"]
+    }
+  },
+  "GET /account/google": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "google": {
+          "type": "string",
+          "enum": ["unavailable", "unlinked", "linked"]
+        }
+      },
+      "required": ["google"]
+    }
+  },
+  "POST /account/unlink-google": {
+    "request": {
+      "type": "object",
+      "properties": { "confirm": { "type": "boolean", "const": true } },
+      "required": ["confirm"],
+      "additionalProperties": false
+    },
+    "requests": [{ "confirm": true }],
+    "response": {
+      "type": "object",
+      "properties": { "unlinked": { "type": "boolean", "const": true } },
+      "required": ["unlinked"]
+    }
+  },
+  "GET /attach/state": {
+    "response": {
+      "type": "object",
+      "properties": { "eligible": { "type": "boolean" } },
+      "required": ["eligible"]
+    }
+  },
+  "POST /attach/request": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 254 },
+        "recoveryConsent": { "type": "boolean", "const": true },
+        "reminderConsent": { "type": "boolean" }
+      },
+      "required": ["email", "recoveryConsent", "reminderConsent"],
+      "additionalProperties": false
+    },
+    "requests": [
+      {
+        "email": " Alguem@Exemplo.com ",
+        "recoveryConsent": true,
+        "reminderConsent": false
+      },
+      {
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+miolos@exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.gov.br",
+        "recoveryConsent": true,
+        "reminderConsent": true
+      }
+    ],
+    "response": {
+      "type": "object",
+      "properties": { "sent": { "type": "boolean", "const": true } },
+      "required": ["sent"]
+    }
+  },
+  "POST /attach/confirm": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+      },
+      "required": ["token"],
+      "additionalProperties": false
+    },
+    "requests": [{ "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+    "response": {
+      "type": "object",
+      "properties": {
+        "merged": { "type": "boolean" },
+        "sessionToken": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+      },
+      "required": ["merged", "sessionToken"]
+    }
+  },
+  "POST /attach/dismiss": {
+    "request": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "requests": [{}],
+    "response": {
+      "type": "object",
+      "properties": { "dismissed": { "type": "boolean", "const": true } },
+      "required": ["dismissed"]
+    }
+  },
+  "GET /notifications/state": {
+    "response": {
+      "type": "object",
+      "properties": {
+        "eligible": { "type": "boolean" },
+        "vapidPublicKey": {
+          "anyOf": [{ "type": "string" }, { "type": "null" }]
+        }
+      },
+      "required": ["eligible", "vapidPublicKey"]
+    }
+  },
+  "POST /notifications/dismiss": {
+    "request": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "requests": [{}],
+    "response": {
+      "type": "object",
+      "properties": { "dismissed": { "type": "boolean", "const": true } },
+      "required": ["dismissed"]
+    }
+  },
+  "GET /onboarding/state": {
+    "response": {
+      "type": "object",
+      "properties": { "show": { "type": "boolean" } },
+      "required": ["show"]
+    }
+  },
+  "POST /onboarding/seen": {
+    "request": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "requests": [{}],
+    "response": {
+      "type": "object",
+      "properties": { "seen": { "type": "boolean", "const": true } },
+      "required": ["seen"]
+    }
+  },
+  "POST /telemetry": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "event": { "type": "string", "const": "puzzle_started" },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string",
+              "enum": [
+                "binairo",
+                "sudoku",
+                "nonogram",
+                "termo",
+                "crossword",
+                "queens",
+                "minesweeper"
+              ]
+            },
+            "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          },
+          "required": ["game", "date"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["event", "properties"],
+      "additionalProperties": false
+    },
+    "requests": [
+      {
+        "event": "puzzle_started",
+        "properties": { "game": "termo", "date": "2026-01-15" }
+      }
+    ]
+  },
+  "every error": {
+    "response": {
+      "type": "object",
+      "properties": { "error": { "type": "string" } },
+      "required": ["error"]
+    }
+  }
+}

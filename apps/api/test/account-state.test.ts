@@ -1,4 +1,3 @@
-import { accountStateResponseSchema } from "@miolos/core";
 import { sessions, sql, users } from "@miolos/db";
 import { createTestDb } from "@miolos/db/testing";
 import { NextRequest } from "next/server";
@@ -87,7 +86,7 @@ describe("GET /account/state", () => {
     const response = await GET(stateRequest(token));
     expect(response.status).toBe(200);
     expectReadHeaders(response);
-    expect(accountStateResponseSchema.parse(await response.json())).toEqual({
+    expect(await response.json()).toEqual({
       email: null,
       reminderConsent: false,
     });
@@ -109,10 +108,8 @@ describe("GET /account/state", () => {
       .set({ email: "jogadora@example.com", emailVerifiedAt: sql`now()` })
       .where(sql`id = ${userId}`);
 
-    const read = async () =>
-      accountStateResponseSchema.parse(
-        await (await GET(stateRequest(token))).json(),
-      );
+    const read = async (): Promise<unknown> =>
+      await (await GET(stateRequest(token))).json();
     expect(await read()).toEqual({
       email: "jogadora@example.com",
       reminderConsent: false,

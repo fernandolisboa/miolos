@@ -1,4 +1,7 @@
-import { telemetryChoiceSchema } from "@miolos/core";
+import {
+  telemetryChoiceResponseSchema,
+  telemetryChoiceSchema,
+} from "@miolos/core";
 import type { NextRequest } from "next/server";
 
 import { setTelemetrySending } from "../../../src/account/service";
@@ -20,7 +23,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     }
     await setTelemetrySending(context.db, context.userId, context.body.sending);
     return Response.json(
-      telemetryChoiceSchema.parse({ sending: context.body.sending }),
+      telemetryChoiceResponseSchema.parse({ sending: context.body.sending }),
       { headers: corsHeaders({ credentials: true }) },
     );
   } catch {

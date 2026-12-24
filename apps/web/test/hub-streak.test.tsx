@@ -63,13 +63,12 @@ describe("HubStreak (T-WEB-S125)", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps the zero state on a body the strict contract refuses", async () => {
+  it("keeps the zero state on a body the contract refuses", async () => {
     const fetchMock = stubFetch(() =>
       jsonResponse(200, {
         date: "2026-07-31",
-        streak: 3,
+        streak: "3",
         todayCounts: false,
-        extra: true,
       }),
     );
 

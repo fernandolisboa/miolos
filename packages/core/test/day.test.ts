@@ -70,22 +70,10 @@ describe("dayResponseSchema — the wire contract (#83, ADR-0060 decision 1)", (
     },
   };
 
-  it("T-CORE-S86: strict on both ends — unknown keys, a missing game, an unknown status and a malformed date all fail", () => {
+  it("T-CORE-S86: a missing game, a missing or wrong-typed field, an unknown status and a malformed date all fail", () => {
     expect(dayResponseSchema.parse(valid)).toEqual(valid);
 
     const malformed: readonly unknown[] = [
-      { ...valid, streak: 3 },
-
-      { ...valid, games: { ...valid.games, xadrez: { status: "pending" } } },
-
-      {
-        ...valid,
-        games: {
-          ...valid.games,
-          sudoku: { status: "pending", onTime: true },
-        },
-      },
-
       {
         date: valid.date,
         games: {
@@ -98,6 +86,7 @@ describe("dayResponseSchema — the wire contract (#83, ADR-0060 decision 1)", (
       { ...valid, games: { ...valid.games, sudoku: { status: "late" } } },
 
       { ...valid, games: { ...valid.games, sudoku: "pending" } },
+      { ...valid, games: { ...valid.games, sudoku: {} } },
 
       { ...valid, date: "19/08/2026" },
       { ...valid, date: "2026-8-19" },

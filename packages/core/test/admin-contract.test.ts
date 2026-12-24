@@ -16,6 +16,8 @@ const CONFIG = {
   pushOptInStreakThreshold: 3,
   freeHintsPerPuzzle: 3,
   termoAcceptsProfanity: false,
+  minimumIosVersion: "0.0.0",
+  minimumAndroidVersion: "0.0.0",
 };
 
 const NUMBER_KEYS = [
@@ -24,6 +26,7 @@ const NUMBER_KEYS = [
   "pushOptInStreakThreshold",
   "freeHintsPerPuzzle",
 ] as const;
+const VERSION_KEYS = ["minimumIosVersion", "minimumAndroidVersion"] as const;
 
 function rejects(
   schema: { safeParse: (value: unknown) => { success: boolean } },
@@ -73,6 +76,20 @@ describe("the admin config write (ADR-0097)", () => {
       { key: "termoAcceptsProfanity" },
       { key: "termoAcceptsProfanity", value: true, extra: true },
     ]);
+    for (const key of VERSION_KEYS) {
+      expect(adminConfigWriteSchema.parse({ key, value: "1.4.0" })).toEqual({
+        key,
+        value: "1.4.0",
+      });
+      rejects(adminConfigWriteSchema, [
+        { key, value: "1.4" },
+        { key, value: "" },
+        { key, value: 1.4 },
+        { key, value: true },
+        { key },
+        { key, value: "1.4.0", extra: true },
+      ]);
+    }
     rejects(adminConfigWriteSchema, [
       { key: "someFutureTunable", value: 3 },
       { value: 3 },
@@ -84,6 +101,7 @@ describe("the admin config write (ADR-0097)", () => {
     expect(remoteConfigKeySchema.options).toEqual([
       ...NUMBER_KEYS,
       "termoAcceptsProfanity",
+      ...VERSION_KEYS,
     ]);
     expect(
       NUMBER_KEYS.map((key) => {

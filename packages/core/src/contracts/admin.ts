@@ -38,7 +38,7 @@ export type AdminStateResponse = z.infer<typeof adminStateResponseSchema>;
 export const adminConfigWriteSchema = z
   .strictObject({
     key: remoteConfigKeySchema,
-    value: z.union([z.number(), z.boolean()]),
+    value: z.union([z.number(), z.boolean(), z.string()]),
   })
   .refine(({ key, value }) => remoteConfigField(key).safeParse(value).success);
 export type AdminConfigWriteRequest = z.infer<typeof adminConfigWriteSchema>;

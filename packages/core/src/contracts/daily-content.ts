@@ -64,7 +64,7 @@ export const nonogramDailyContentSchema = z
     seed: z.number().int().nonnegative(),
     weekday: z.number().int().min(1).max(7),
     size: nonogramSizeSchema,
-    clues: nonogramCluesSchema,
+    clues: nonogramCluesSchema.strict(),
     reveal: nonogramRevealSchema,
   })
   .refine((c) => c.size === c.clues.size, {

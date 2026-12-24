@@ -21,7 +21,7 @@ afterEach(() => {
 describe("the account write calls parse their answers (T-WEB-S406)", () => {
   it("setReminderConsent posts {granted} and answers the server's boolean, or undefined on any failure", async () => {
     const fetchMock = stubFetch(() =>
-      Promise.resolve(jsonResponse(200, { reminderConsent: false })),
+      Promise.resolve(jsonResponse(200, { reminderConsent: false, extra: 1 })),
     );
     expect(await setReminderConsent(false)).toBe(false);
     expect(fetchMock).toHaveBeenCalledWith(
@@ -36,8 +36,6 @@ describe("the account write calls parse their answers (T-WEB-S406)", () => {
     for (const respond of [
       () => Promise.resolve(jsonResponse(409, { error: "no-email" })),
       () => Promise.resolve(jsonResponse(200, { reminderConsent: "yes" })),
-      () =>
-        Promise.resolve(jsonResponse(200, { reminderConsent: true, extra: 1 })),
       () => Promise.reject(new TypeError("offline")),
     ]) {
       stubFetch(respond);

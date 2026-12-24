@@ -1,7 +1,4 @@
-import {
-  FREE_HINTS_PER_PUZZLE,
-  hintAllowanceResponseSchema,
-} from "@miolos/core";
+import { FREE_HINTS_PER_PUZZLE } from "@miolos/core";
 import { sql } from "@miolos/db";
 import { remoteConfig } from "@miolos/db/publishing";
 import { createTestDb } from "@miolos/db/testing";
@@ -61,7 +58,7 @@ describe("GET /hints (ADR-0098)", () => {
 
     const fresh = await route.GET();
     expect(fresh.status).toBe(200);
-    expect(hintAllowanceResponseSchema.parse(await fresh.json())).toEqual({
+    expect(await fresh.json()).toEqual({
       freeHintsPerPuzzle: FREE_HINTS_PER_PUZZLE,
     });
     expectReadHeaders(fresh);

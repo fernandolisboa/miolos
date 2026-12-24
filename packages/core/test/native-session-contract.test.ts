@@ -13,7 +13,7 @@ const session = {
 };
 
 describe("the responses that carry a session token", () => {
-  it("T-CORE-S240: both native schemas require a well-formed token, and the web's confirm schema refuses one", () => {
+  it("T-CORE-S240: both native schemas require a well-formed token, and the web's confirm schema drops one", () => {
     expect(
       nativeSessionResponseSchema.parse({ ...session, sessionToken }),
     ).toEqual({ ...session, sessionToken });
@@ -41,8 +41,7 @@ describe("the responses that carry a session token", () => {
     }
 
     expect(
-      attachConfirmResponseSchema.safeParse({ merged: true, sessionToken })
-        .success,
-    ).toBe(false);
+      attachConfirmResponseSchema.parse({ merged: true, sessionToken }),
+    ).toStrictEqual({ merged: true });
   });
 });

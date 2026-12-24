@@ -14,8 +14,8 @@ import {
 
 const ENDPOINT = "https://push.example.org/send/abc123";
 
-describe("the notification schemas are strict on both ends (ADR-0048 decision 3)", () => {
-  it("T-CORE-S100: unknown keys are rejected on all four schemas, vapidPublicKey is nullable, the subscribe keys are non-empty and capped, and the endpoint must be an https URL of bounded length", () => {
+describe("the notification responses drop unknown keys, the requests refuse them", () => {
+  it("T-CORE-S100: unknown keys are refused in every request and absent from every parsed response, vapidPublicKey is nullable, the subscribe keys are non-empty and capped, and the endpoint must be an https URL of bounded length", () => {
     expect(
       notificationsStateResponseSchema.parse({
         eligible: true,
@@ -29,12 +29,12 @@ describe("the notification schemas are strict on both ends (ADR-0048 decision 3)
       }),
     ).toEqual({ eligible: false, vapidPublicKey: null });
     expect(
-      notificationsStateResponseSchema.safeParse({
+      notificationsStateResponseSchema.parse({
         eligible: true,
         vapidPublicKey: null,
         threshold: 3,
-      }).success,
-    ).toBe(false);
+      }),
+    ).toStrictEqual({ eligible: true, vapidPublicKey: null });
     expect(
       notificationsStateResponseSchema.safeParse({ eligible: true }).success,
     ).toBe(false);
@@ -120,9 +120,9 @@ describe("the notification schemas are strict on both ends (ADR-0048 decision 3)
         expirationTime: null,
       }).success,
     ).toBe(false);
-    expect(pushSubscribeResponseSchema.parse({ subscribed: true })).toEqual({
-      subscribed: true,
-    });
+    expect(
+      pushSubscribeResponseSchema.parse({ subscribed: true, id: 1 }),
+    ).toStrictEqual({ subscribed: true });
     expect(
       pushSubscribeResponseSchema.safeParse({ subscribed: false }).success,
     ).toBe(false);
@@ -137,9 +137,9 @@ describe("the notification schemas are strict on both ends (ADR-0048 decision 3)
       pushUnsubscribeSchema.safeParse({ endpoint: ENDPOINT, all: true })
         .success,
     ).toBe(false);
-    expect(pushUnsubscribeResponseSchema.parse({ removed: true })).toEqual({
-      removed: true,
-    });
+    expect(
+      pushUnsubscribeResponseSchema.parse({ removed: true, count: 1 }),
+    ).toStrictEqual({ removed: true });
 
     expect(notificationsDismissSchema.parse({})).toEqual({});
     expect(notificationsDismissSchema.safeParse({ anything: 1 }).success).toBe(
@@ -150,9 +150,8 @@ describe("the notification schemas are strict on both ends (ADR-0048 decision 3)
       notificationsDismissResponseSchema.parse({ dismissed: true }),
     ).toEqual({ dismissed: true });
     expect(
-      notificationsDismissResponseSchema.safeParse({ dismissed: true, at: 1 })
-        .success,
-    ).toBe(false);
+      notificationsDismissResponseSchema.parse({ dismissed: true, at: 1 }),
+    ).toStrictEqual({ dismissed: true });
   });
 });
 

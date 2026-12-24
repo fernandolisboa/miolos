@@ -95,7 +95,10 @@ async function readState(
   const response = await GET(stateRequest(token));
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  return notificationsStateResponseSchema.parse(await response.json());
+  const raw: unknown = await response.json();
+  const body = notificationsStateResponseSchema.parse(raw);
+  expect(raw).toEqual(body);
+  return body;
 }
 
 async function seedStreakOfThree(userId: string): Promise<void> {
