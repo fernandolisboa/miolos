@@ -6,8 +6,8 @@ import {
   onboardingStateResponseSchema,
 } from "../src/index";
 
-describe("the onboarding schemas are strict on both ends (ADR-0048 decision 3)", () => {
-  it("T-CORE-S98: an extra key fails every one of the three schemas; the state is one boolean, the seen body is the literal empty object, the seen response is the literal true", () => {
+describe("the onboarding responses drop unknown keys, the request refuses them", () => {
+  it("T-CORE-S98: an extra key fails the request and is absent from both parsed responses; the state is one boolean, the seen body is the literal empty object, the seen response is the literal true", () => {
     expect(onboardingStateResponseSchema.parse({ show: true })).toEqual({
       show: true,
     });
@@ -15,9 +15,8 @@ describe("the onboarding schemas are strict on both ends (ADR-0048 decision 3)",
       show: false,
     });
     expect(
-      onboardingStateResponseSchema.safeParse({ show: true, seenAt: "x" })
-        .success,
-    ).toBe(false);
+      onboardingStateResponseSchema.parse({ show: true, seenAt: "x" }),
+    ).toStrictEqual({ show: true });
 
     expect(onboardingStateResponseSchema.safeParse({ show: "true" }).success) //
       .toBe(false);
@@ -35,7 +34,7 @@ describe("the onboarding schemas are strict on both ends (ADR-0048 decision 3)",
     expect(onboardingSeenResponseSchema.safeParse({ seen: false }).success) //
       .toBe(false);
     expect(
-      onboardingSeenResponseSchema.safeParse({ seen: true, extra: 1 }).success,
-    ).toBe(false);
+      onboardingSeenResponseSchema.parse({ seen: true, extra: 1 }),
+    ).toStrictEqual({ seen: true });
   });
 });

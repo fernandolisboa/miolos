@@ -10,6 +10,7 @@ import {
   gameSettingsWriteSchema,
   reminderConsentResponseSchema,
   reminderConsentSchema,
+  telemetryChoiceResponseSchema,
   telemetryChoiceSchema,
 } from "../src/index";
 
@@ -23,7 +24,7 @@ function rejects(
 }
 
 describe("accountStateResponseSchema", () => {
-  it("T-CORE-S116: is strict, the email is nullable but never absent, and consent is a boolean", () => {
+  it("T-CORE-S116: drops an unknown key, the email is nullable but never absent, and consent is a boolean", () => {
     expect(
       accountStateResponseSchema.parse({
         email: "jogadora@example.com",
@@ -39,13 +40,19 @@ describe("accountStateResponseSchema", () => {
       { email: null },
       { email: null, reminderConsent: "yes" },
       { email: 1, reminderConsent: false },
-      { email: null, reminderConsent: false, userId: "x" },
     ]);
+    expect(
+      accountStateResponseSchema.parse({
+        email: null,
+        reminderConsent: false,
+        userId: "x",
+      }),
+    ).toStrictEqual({ email: null, reminderConsent: false });
   });
 });
 
 describe("the reminder-consent contract (ADR-0082 decision 3)", () => {
-  it("T-CORE-S117: the request is a strict {granted: boolean}, the response a strict {reminderConsent: boolean}", () => {
+  it("T-CORE-S117: the request is a strict {granted: boolean}, the response a {reminderConsent: boolean} that drops an unknown key", () => {
     expect(reminderConsentSchema.parse({ granted: true })).toEqual({
       granted: true,
     });
@@ -62,16 +69,18 @@ describe("the reminder-consent contract (ADR-0082 decision 3)", () => {
     expect(
       reminderConsentResponseSchema.parse({ reminderConsent: false }),
     ).toEqual({ reminderConsent: false });
-    rejects(reminderConsentResponseSchema, [
-      {},
-      { reminderConsent: "no" },
-      { reminderConsent: true, email: null },
-    ]);
+    rejects(reminderConsentResponseSchema, [{}, { reminderConsent: "no" }]);
+    expect(
+      reminderConsentResponseSchema.parse({
+        reminderConsent: true,
+        email: null,
+      }),
+    ).toStrictEqual({ reminderConsent: true });
   });
 });
 
 describe("the detach-email contract (ADR-0082 decision 4)", () => {
-  it("T-CORE-S118: only the literal {confirm: true} passes, and the response is the literal {detached: true}", () => {
+  it("T-CORE-S118: only the literal {confirm: true} passes, and the response is the literal {detached: true}, less any unknown key", () => {
     expect(accountDetachEmailSchema.parse({ confirm: true })).toEqual({
       confirm: true,
     });
@@ -85,28 +94,29 @@ describe("the detach-email contract (ADR-0082 decision 4)", () => {
     expect(accountDetachEmailResponseSchema.parse({ detached: true })).toEqual({
       detached: true,
     });
-    rejects(accountDetachEmailResponseSchema, [
-      { detached: false },
-      {},
-      { detached: true, extra: 1 },
-    ]);
+    rejects(accountDetachEmailResponseSchema, [{ detached: false }, {}]);
+    expect(
+      accountDetachEmailResponseSchema.parse({ detached: true, extra: 1 }),
+    ).toStrictEqual({ detached: true });
   });
 });
 
 describe("the telemetry choice contract (#37, ADR-0148)", () => {
-  it("T-CORE-S210: request and response are one strict {sending: boolean}", () => {
-    expect(telemetryChoiceSchema.parse({ sending: false })).toEqual({
-      sending: false,
-    });
-    expect(telemetryChoiceSchema.parse({ sending: true })).toEqual({
+  it("T-CORE-S210: request and response are one {sending: boolean}; the request refuses an unknown key, the response drops it", () => {
+    const extended = { sending: true, userId: "u" };
+    for (const schema of [
+      telemetryChoiceSchema,
+      telemetryChoiceResponseSchema,
+    ]) {
+      for (const sending of [true, false]) {
+        expect(schema.parse({ sending })).toEqual({ sending });
+      }
+      rejects(schema, [{}, { sending: "false" }, { sending: 0 }]);
+    }
+    rejects(telemetryChoiceSchema, [extended]);
+    expect(telemetryChoiceResponseSchema.parse(extended)).toStrictEqual({
       sending: true,
     });
-    rejects(telemetryChoiceSchema, [
-      {},
-      { sending: "false" },
-      { sending: 0 },
-      { sending: true, userId: "u" },
-    ]);
   });
 });
 
@@ -161,14 +171,17 @@ describe("the game-settings sync contract (#317, ADR-0149)", () => {
     rejects(gameSettingsPayloadSchema, [wide]);
   });
 
-  it("T-CORE-S213: the read is a strict {settings} that may be null, the write a strict {settings} answered by the literal {saved: true}", () => {
+  it("T-CORE-S213: the read is a {settings} that may be null, the write a strict {settings} answered by the literal {saved: true}; the answers drop an unknown key", () => {
     expect(gameSettingsStateResponseSchema.parse({ settings: null })).toEqual({
       settings: null,
     });
     expect(gameSettingsStateResponseSchema.parse({ settings })).toEqual({
       settings,
     });
-    rejects(gameSettingsStateResponseSchema, [{}, { settings, userId: "u" }]);
+    rejects(gameSettingsStateResponseSchema, [{}]);
+    expect(
+      gameSettingsStateResponseSchema.parse({ settings, userId: "u" }),
+    ).toStrictEqual({ settings });
     expect(gameSettingsWriteSchema.parse({ settings })).toEqual({ settings });
     rejects(gameSettingsWriteSchema, [
       {},
@@ -179,5 +192,8 @@ describe("the game-settings sync contract (#317, ADR-0149)", () => {
       saved: true,
     });
     rejects(gameSettingsWriteResponseSchema, [{ saved: false }, {}]);
+    expect(
+      gameSettingsWriteResponseSchema.parse({ saved: true, extra: 1 }),
+    ).toStrictEqual({ saved: true });
   });
 });

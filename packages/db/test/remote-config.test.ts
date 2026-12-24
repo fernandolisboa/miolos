@@ -38,6 +38,8 @@ describe("getRemoteConfig", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -49,6 +51,8 @@ describe("getRemoteConfig", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -62,6 +66,8 @@ describe("getRemoteConfig", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -75,6 +81,8 @@ describe("getRemoteConfig", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -88,6 +96,8 @@ describe("getRemoteConfig", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -107,6 +117,8 @@ describe("getRemoteConfig", () => {
         pushOptInStreakThreshold: 9,
         freeHintsPerPuzzle: 3,
         termoAcceptsProfanity: false,
+        minimumIosVersion: "0.0.0",
+        minimumAndroidVersion: "0.0.0",
       });
     }
     const logged = error.mock.calls.filter((call) =>
@@ -138,6 +150,8 @@ describe("setRemoteConfigValue", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 });
@@ -165,6 +179,8 @@ describe("termoAcceptsProfanity in remote_config (ADR-0154)", () => {
         pushOptInStreakThreshold: 3,
         freeHintsPerPuzzle: 3,
         termoAcceptsProfanity: false,
+        minimumIosVersion: "0.0.0",
+        minimumAndroidVersion: "0.0.0",
       });
     }
     const logged = error.mock.calls.filter((call) =>

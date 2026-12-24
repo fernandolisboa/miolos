@@ -555,9 +555,9 @@ describe("completionResponseSchema", () => {
     }
   });
 
-  it("rejects a payload smuggling the solution it was judged against", () => {
+  it("drops a smuggled solution it was judged against", () => {
     const smuggled = { ...response, solution: grid };
-    expect(completionResponseSchema.safeParse(smuggled).success).toBe(false);
+    expect(completionResponseSchema.parse(smuggled)).toStrictEqual(response);
   });
 
   it("rejects a negative statistic", () => {
@@ -814,14 +814,13 @@ describe("squareGridSchema array cap", () => {
 });
 
 describe("apiErrorResponseSchema", () => {
-  it("parses the minimal envelope and rejects anything larger", () => {
+  it("parses the minimal envelope and drops anything more", () => {
     expect(apiErrorResponseSchema.parse({ error: "no-session" })).toEqual({
       error: "no-session",
     });
     expect(
-      apiErrorResponseSchema.safeParse({ error: "no-session", detail: "why" })
-        .success,
-    ).toBe(false);
+      apiErrorResponseSchema.parse({ error: "no-session", detail: "why" }),
+    ).toStrictEqual({ error: "no-session" });
     expect(apiErrorResponseSchema.safeParse({}).success).toBe(false);
   });
 });

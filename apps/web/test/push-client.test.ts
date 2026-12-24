@@ -42,7 +42,7 @@ describe("push-client (T-WEB-S263)", () => {
     expect(errorSpy).toHaveBeenCalledTimes(3);
   });
 
-  it("parses a valid state body against the strict contract, credentialed, as a CORS simple request", async () => {
+  it("parses a valid state body against the contract, credentialed, as a CORS simple request", async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(
         jsonResponse(200, { eligible: true, vapidPublicKey: "BKey" }),
@@ -64,12 +64,30 @@ describe("push-client (T-WEB-S263)", () => {
     expect(init.headers).toBeUndefined();
   });
 
+  it("drops a field this build does not know (T-WEB-S1297)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse(200, {
+            eligible: true,
+            vapidPublicKey: null,
+            threshold: 3,
+          }),
+        ),
+      ),
+    );
+    expect(await fetchNotificationsState()).toStrictEqual({
+      eligible: true,
+      vapidPublicKey: null,
+    });
+  });
+
   it("every failure resolves undefined — malformed 200 bodies, non-200, network — never a throw into the UI", async () => {
     const malformed: readonly unknown[] = [
       {},
       { eligible: true },
       { eligible: "true", vapidPublicKey: null },
-      { eligible: true, vapidPublicKey: null, threshold: 3 },
       [],
       "eligible",
     ];

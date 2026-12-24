@@ -5,12 +5,12 @@ export const accountDeleteSchema = z.strictObject({
 });
 export type AccountDeleteRequest = z.infer<typeof accountDeleteSchema>;
 
-export const accountDeleteResponseSchema = z.strictObject({
+export const accountDeleteResponseSchema = z.object({
   deleted: z.literal(true),
 });
 export type AccountDeleteResponse = z.infer<typeof accountDeleteResponseSchema>;
 
-export const accountStateResponseSchema = z.strictObject({
+export const accountStateResponseSchema = z.object({
   email: z.string().nullable(),
   reminderConsent: z.boolean(),
 });
@@ -21,7 +21,7 @@ export const reminderConsentSchema = z.strictObject({
 });
 export type ReminderConsentRequest = z.infer<typeof reminderConsentSchema>;
 
-export const reminderConsentResponseSchema = z.strictObject({
+export const reminderConsentResponseSchema = z.object({
   reminderConsent: z.boolean(),
 });
 export type ReminderConsentResponse = z.infer<
@@ -35,7 +35,7 @@ export type AccountDetachEmailRequest = z.infer<
   typeof accountDetachEmailSchema
 >;
 
-export const accountDetachEmailResponseSchema = z.strictObject({
+export const accountDetachEmailResponseSchema = z.object({
   detached: z.literal(true),
 });
 export type AccountDetachEmailResponse = z.infer<
@@ -46,6 +46,8 @@ export const telemetryChoiceSchema = z.strictObject({
   sending: z.boolean(),
 });
 export type TelemetryChoice = z.infer<typeof telemetryChoiceSchema>;
+
+export const telemetryChoiceResponseSchema = telemetryChoiceSchema.strip();
 
 const GAME_SETTINGS_MAX_CHARS = 4096;
 const settingKey = z.string().regex(/^[A-Za-z][A-Za-z0-9]{0,31}$/);
@@ -65,7 +67,7 @@ export const gameSettingsPayloadSchema = settingGroup(
 );
 export type GameSettingsPayload = z.infer<typeof gameSettingsPayloadSchema>;
 
-export const gameSettingsStateResponseSchema = z.strictObject({
+export const gameSettingsStateResponseSchema = z.object({
   settings: gameSettingsPayloadSchema.nullable(),
 });
 export type GameSettingsStateResponse = z.infer<
@@ -77,6 +79,6 @@ export const gameSettingsWriteSchema = z.strictObject({
 });
 export type GameSettingsWriteRequest = z.infer<typeof gameSettingsWriteSchema>;
 
-export const gameSettingsWriteResponseSchema = z.strictObject({
+export const gameSettingsWriteResponseSchema = z.object({
   saved: z.literal(true),
 });

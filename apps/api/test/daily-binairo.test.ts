@@ -57,13 +57,15 @@ async function seedDate(date: string, seed = 7): Promise<void> {
 }
 
 describe("GET /daily/binairo", () => {
-  it("200 with today's puzzle; body strict-parses the response contract", async () => {
+  it("200 with today's puzzle; the body is exactly the response contract", async () => {
     const today = await todaySaoPaulo(ctx.db);
     await seedDate(today);
     const response = await GET();
     expect(response.status).toBe(200);
 
-    const body = dailyBinairoResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = dailyBinairoResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.game).toBe("binairo");
     expect(body.date).toBe(today);
     expect(body.size).toBe(8);

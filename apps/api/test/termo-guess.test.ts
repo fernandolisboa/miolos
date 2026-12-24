@@ -177,6 +177,7 @@ describe("POST /termo/guess", () => {
 
     expect("answer" in raw).toBe(false);
     const body = termoGuessResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.status).toBe("playing");
     expect(body.date).toBe(today);
     expect(body.tiles).toHaveLength(3);

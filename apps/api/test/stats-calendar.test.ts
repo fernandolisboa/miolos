@@ -156,6 +156,7 @@ describe("GET /stats/calendar — the #29 day enumeration (plan 033 §5, ADR-005
 
     expect(Object.keys(raw as Record<string, unknown>)).toEqual(["days"]);
     const body = statsCalendarResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.days).toEqual([
       { date: addDays(today, -3), state: "missed", perfect: false },
       { date: addDays(today, -2), state: "late", perfect: false },

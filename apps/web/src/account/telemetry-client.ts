@@ -1,4 +1,4 @@
-import { telemetryChoiceSchema } from "@miolos/core";
+import { telemetryChoiceResponseSchema } from "@miolos/core";
 import { apiGet, apiPostParsed } from "@miolos/play/api/client";
 
 const ABSENCE =
@@ -7,7 +7,7 @@ const ABSENCE =
 export async function fetchTelemetrySending(): Promise<boolean | undefined> {
   const choice = await apiGet(
     "/account/telemetry/state",
-    telemetryChoiceSchema,
+    telemetryChoiceResponseSchema,
     ABSENCE,
   );
   return choice?.sending;
@@ -19,7 +19,7 @@ export async function setTelemetrySending(
   const choice = await apiPostParsed(
     "/account/telemetry",
     { sending },
-    telemetryChoiceSchema,
+    telemetryChoiceResponseSchema,
     ABSENCE,
   );
   return choice?.sending;

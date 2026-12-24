@@ -34,6 +34,8 @@ const DEFAULTS = {
   pushOptInStreakThreshold: 3,
   freeHintsPerPuzzle: 3,
   termoAcceptsProfanity: false,
+  minimumIosVersion: "0.0.0",
+  minimumAndroidVersion: "0.0.0",
 };
 
 let ctx: Awaited<ReturnType<typeof createTestDb>>;
@@ -373,6 +375,38 @@ describe("POST /admin/config", () => {
     expect(await getRemoteConfig(ctx.db)).toEqual({
       ...DEFAULTS,
       termoAcceptsProfanity: true,
+    });
+  });
+
+  it("T-API-S563: an admin writes a minimum app version as n.n.n, and anything else for it is a 400 that writes nothing", async () => {
+    const admin = await createMember("admin");
+    for (const body of [
+      { key: "minimumIosVersion", value: "1.4" },
+      { key: "minimumIosVersion", value: "01.4.0" },
+      { key: "minimumIosVersion", value: 1.4 },
+      { key: "bufferDepth", value: "1.4.0" },
+    ]) {
+      const response = await writeConfig(
+        jsonHeaders(admin.token),
+        JSON.stringify(body),
+      );
+      expect(response.status, JSON.stringify(body)).toBe(400);
+    }
+    expect(await storedRows()).toEqual([]);
+
+    const raised = await writeConfig(
+      jsonHeaders(admin.token),
+      JSON.stringify({ key: "minimumIosVersion", value: "1.4.0" }),
+    );
+    expect(raised.status).toBe(200);
+    expect(adminStateResponseSchema.parse(await raised.json())).toEqual({
+      role: "admin",
+      email: admin.email,
+      config: { ...DEFAULTS, minimumIosVersion: "1.4.0" },
+    });
+    expect(await getRemoteConfig(ctx.db)).toEqual({
+      ...DEFAULTS,
+      minimumIosVersion: "1.4.0",
     });
   });
 

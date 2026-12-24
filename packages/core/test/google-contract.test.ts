@@ -17,7 +17,7 @@ function rejects(
 }
 
 describe("the Google contracts (ADR-0089)", () => {
-  it("T-CORE-S160: the account's Google state is a strict object holding one of three words, never the Google id", () => {
+  it("T-CORE-S160: the account's Google state is one of three words, and an id beside it is dropped", () => {
     for (const google of ["unavailable", "unlinked", "linked"]) {
       expect(accountGoogleResponseSchema.parse({ google })).toEqual({ google });
     }
@@ -26,11 +26,16 @@ describe("the Google contracts (ADR-0089)", () => {
       { google: true },
       { google: "108234567890" },
       { google: null },
-      { google: "linked", googleId: "108234567890" },
     ]);
+    expect(
+      accountGoogleResponseSchema.parse({
+        google: "linked",
+        googleId: "108234567890",
+      }),
+    ).toStrictEqual({ google: "linked" });
   });
 
-  it("T-CORE-S161: unlinking takes only the literal {confirm: true} and answers the literal {unlinked: true}", () => {
+  it("T-CORE-S161: unlinking takes only the literal {confirm: true} and answers the literal {unlinked: true}, less any unknown key", () => {
     expect(accountUnlinkGoogleSchema.parse({ confirm: true })).toEqual({
       confirm: true,
     });
@@ -43,11 +48,10 @@ describe("the Google contracts (ADR-0089)", () => {
     expect(accountUnlinkGoogleResponseSchema.parse({ unlinked: true })).toEqual(
       { unlinked: true },
     );
-    rejects(accountUnlinkGoogleResponseSchema, [
-      { unlinked: false },
-      {},
-      { unlinked: true, extra: 1 },
-    ]);
+    rejects(accountUnlinkGoogleResponseSchema, [{ unlinked: false }, {}]);
+    expect(
+      accountUnlinkGoogleResponseSchema.parse({ unlinked: true, extra: 1 }),
+    ).toStrictEqual({ unlinked: true });
   });
 
   it("T-CORE-S162: an ID token's claims need Google's issuer, an audience, a numeric expiry and a non-empty subject", () => {
