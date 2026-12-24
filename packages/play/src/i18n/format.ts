@@ -26,12 +26,6 @@ const dayAndMonthFormat = new Intl.DateTimeFormat(locale, {
   timeZone: "UTC",
 });
 
-const shortDateFormat = new Intl.DateTimeFormat(locale, {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-
 const dayNumberFormat = new Intl.DateTimeFormat(locale, {
   day: "numeric",
   timeZone: "UTC",
@@ -57,15 +51,12 @@ export function formatDayAndMonth(isoDate: string): string {
   return dayAndMonthFormat.format(utcNoon(isoDate));
 }
 
-export function formatShortDate(isoDate: string): string {
-  const parts = shortDateFormat.formatToParts(utcNoon(isoDate));
-  const day = parts.find((part) => part.type === "day")?.value ?? "";
-  const month = parts.find((part) => part.type === "month")?.value ?? "";
-  return `${day} ${withoutDot(month)}`.trim();
-}
-
 export function formatDayNumber(isoDate: string): string {
   return dayNumberFormat.format(utcNoon(isoDate));
+}
+
+export function formatShortDate(isoDate: string): string {
+  return `${formatDayNumber(isoDate)} ${formatMonthShort(isoDate)}`;
 }
 
 export function formatElapsed(totalMs: number): string {

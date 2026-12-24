@@ -1,0 +1,65 @@
+import { renderRouter, screen } from "expo-router/testing-library";
+import { useColorScheme } from "react-native";
+
+import config from "../app.config";
+import NotFound from "../src/app/+not-found";
+import Layout from "../src/app/_layout";
+import Gallery from "../src/app/galeria";
+import Home from "../src/app/index";
+import Engine from "../src/app/motor";
+import { flags } from "../src/dev/flags";
+
+jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
+
+jest.setTimeout(60_000);
+
+const routes = {
+  _layout: Layout,
+  index: Home,
+  galeria: Gallery,
+  motor: Engine,
+  "+not-found": NotFound,
+};
+
+describe("dev screens", () => {
+  it("T-MOB-S15 are unreachable and unlinked without the flag", async () => {
+    flags.devScreens = false;
+    await renderRouter(routes, { initialUrl: "/galeria" });
+    expect(screen).not.toHavePathname("/galeria");
+    expect(screen.queryByText("Galeria")).toBeNull();
+    expect(screen.queryByTestId("gallery-button")).toBeNull();
+  });
+
+  it("T-MOB-S21 sends an unknown link to the hub", async () => {
+    await renderRouter(routes, { initialUrl: "/nada" });
+    expect(screen).toHavePathname("/");
+  });
+
+  it("T-MOB-S21a leaves Expo's own sitemap screen out", () => {
+    expect(config.plugins).toContainEqual(["expo-router", { sitemap: false }]);
+  });
+
+  it("T-MOB-S16 are linked from the hub with the flag", async () => {
+    flags.devScreens = true;
+    await renderRouter(routes);
+    expect(screen.getByRole("button", { name: "Galeria" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
+  });
+});
+
+describe("status bar", () => {
+  it.each([
+    ["light", "dark"],
+    ["dark", "light"],
+  ] as const)(
+    "T-MOB-S24 on the %s theme draws %s icons",
+    async (scheme, icons) => {
+      jest.mocked(useColorScheme).mockReturnValue(scheme);
+      await renderRouter(routes);
+      const [top] = screen.container.queryAll(
+        (view) => "statusBarStyle" in view.props,
+      );
+      expect(top?.props.statusBarStyle).toBe(icons);
+    },
+  );
+});

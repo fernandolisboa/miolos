@@ -1,0 +1,14 @@
+appId: app.miolos
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Motor"
+    timeout: 60000
+- tapOn: "Motor"
+- extendedWaitUntil:
+    visible:
+      id: "engine-result"
+    timeout: 300000
+- takeScreenshot: ${PLATFORM}-motor
+- assertVisible:
+    id: "engine-passed"

@@ -2,6 +2,7 @@
 
 **Status:** Accepted — 2026-07-31
 **Amended by:** [ADR-0088](./0088-cruzadinha-free-play-ships-the-lexicon-on-its-own-route.md) (#279) — the root barrel's shared substrate gains `normalizeWord`, so the crossword board reaches no Termo module.
+**Amended by:** [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) (#477) — `./golden` is a subpath that is not a game: the check table, for tests and the app's check screen.
 **Superseded in part by:** [ADR-0114](./0114-termo-free-play-draws-from-a-pool-that-is-never-a-daily-answer.md) (#333) — Termo has three subpaths: `./termo` (engine and dictionary), `./termo-answers` (the answer list, server and tests only) and `./termo-free` (the free pool).
 
 ## Context
