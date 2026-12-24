@@ -1,8 +1,8 @@
 import type { Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 
-import { Chip } from "./chip";
+import { Chip, useRoomy } from "./chip";
 
 export function ChipGroup<K extends string>({
   label,
@@ -21,7 +21,7 @@ export function ChipGroup<K extends string>({
   readonly accent: Accent;
   readonly onSelect: (key: K) => void;
 }) {
-  const roomy = useWindowDimensions().width > 400;
+  const roomy = useRoomy();
 
   return (
     <View

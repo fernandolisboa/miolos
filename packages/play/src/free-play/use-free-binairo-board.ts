@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { binairoHintExplanation } from "../binairo/hint";
 import {
   BINAIRO_MISTAKES,
   initPlayState,
@@ -10,6 +11,7 @@ import {
   useBinairoControls,
   type BinairoControls,
 } from "../binairo/use-binairo-controls";
+import { hintReadout, type HintReadout } from "../play/hint-readout";
 import { usePlayReducer } from "../play/mistakes";
 import { countFilled } from "../play/progress";
 import type { FreeBinairoPuzzle } from "./use-free-binairo";
@@ -17,7 +19,12 @@ import type { FreeBinairoPuzzle } from "./use-free-binairo";
 export function useFreeBinairoBoard(puzzle: FreeBinairoPuzzle): {
   readonly state: PlayState;
   readonly controls: BinairoControls;
+  readonly hint: HintReadout & {
+    readonly ready: boolean;
+    readonly onReveal: () => void;
+  };
   readonly filled: number;
+  readonly total: number;
 } {
   const [state, dispatch] = usePlayReducer(
     playReducer,
@@ -31,5 +38,15 @@ export function useFreeBinairoBoard(puzzle: FreeBinairoPuzzle): {
     dispatch({ type: "restore", record: undefined, now: Date.now() });
   }, [dispatch]);
 
-  return { state, controls, filled: countFilled(state.givens, state.entries) };
+  return {
+    state,
+    controls,
+    hint: {
+      ...hintReadout(state.hint, binairoHintExplanation(state.hint.reason)),
+      ready: controls.hintReady,
+      onReveal: controls.revealHint,
+    },
+    filled: countFilled(state.givens, state.entries),
+    total: state.givens.length,
+  };
 }

@@ -12,6 +12,7 @@ import {
   type FreeSudokuDeps,
   type FreeSudokuPuzzle,
 } from "@miolos/play/free-play/use-free-sudoku";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { hintReadout } from "@miolos/play/play/hint-readout";
 import { usePlayReducer } from "@miolos/play/play/mistakes";
@@ -70,7 +71,7 @@ export function SudokuFreeScreen({ deps }: { readonly deps?: FreeSudokuDeps }) {
   if (phase.kind === "ready") {
     return (
       <SudokuFreeBoard
-        key={`${String(phase.puzzle.seed)}:${variant}:${level}:${String(phase.run)}`}
+        key={boardKey(phase)}
         level={level}
         choices={choices}
         variantPick={variantPick}

@@ -20,6 +20,7 @@ const FLOOR = 280;
 const MAX_SIDE = 560;
 const PADDING = 10;
 const INSET = PADDING + 1;
+export const CARD_EDGE = 2 * INSET;
 
 interface Size {
   readonly width: number;
@@ -71,7 +72,7 @@ export function BoardWell({
 
   const waiting = overlay !== undefined;
   const side = well === null ? 0 : boardSide(well, belowHeight);
-  const gridSide = side - 2 * INSET;
+  const gridSide = side - CARD_EDGE;
 
   return (
     <View

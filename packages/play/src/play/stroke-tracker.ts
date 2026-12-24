@@ -25,10 +25,7 @@ export interface StrokeStart {
 export interface StrokeTracker {
   readonly begin: (start: StrokeStart) => void;
   readonly enter: (index: number | null, at: Point, to: StrokeHandlers) => void;
-  readonly end: (
-    index: number | null,
-    to: StrokeHandlers,
-  ) => "tap" | "stroke" | null;
+  readonly end: (index: number | null, to: StrokeHandlers) => boolean;
   readonly cancel: () => void;
 }
 
@@ -99,7 +96,7 @@ export function createStrokeTracker(): StrokeTracker {
     },
     end: (index, to) => {
       if (stroke === null) {
-        return null;
+        return false;
       }
       const { press, size, start, last, dragged } = stroke;
       stroke = null;
@@ -111,7 +108,7 @@ export function createStrokeTracker(): StrokeTracker {
       if (settled !== null) {
         to.onStrokeEnd?.(settled);
       }
-      return tapped ? "tap" : dragged ? "stroke" : null;
+      return tapped || dragged;
     },
     cancel: () => {
       stroke = null;

@@ -7,6 +7,7 @@ import type { HintReadout } from "@miolos/play/play/hint-readout";
 import type { BoardEdits } from "@miolos/play/play/undo";
 import { durations, easeSettle, radii, spacing } from "@miolos/ui/tokens";
 import {
+  memo,
   useEffect,
   useMemo,
   useState,
@@ -71,16 +72,39 @@ export function PlayFrame({
   const reduced = useReducedMotion();
   const [closed, setClosed] = useState(0);
   const { kicker, play } = messages.games[game];
-  const readouts = state.kind === "playing" ? state.readouts : null;
-  const mistakesLeft = readouts?.mistakesLeft ?? null;
+  const playing = state.kind === "playing";
+  const readouts = playing ? state.readouts : null;
+  const { mistakesLeft, onUndo, onRedo, onReset } = readouts ?? NO_EDITS;
   const frozen = mistakesLeft === 0;
-  const { used, explain, cell } = readouts?.hint ?? NO_HINT;
+  const { used, explain, cell, ready, onReveal } = readouts?.hint ?? NO_HINT;
   const note = useMemo(
     () =>
       explain === null || cell === null || closed === used
         ? null
         : { text: explain, cell },
     [explain, cell, closed, used],
+  );
+
+  const controls = useMemo(
+    () => (
+      <ControlsRow
+        game={game}
+        edits={playing ? { onUndo, onRedo, onReset } : null}
+      >
+        {frozen ? (
+          <FrozenLine />
+        ) : (
+          <HintButton
+            game={game}
+            waiting={!playing}
+            used={used}
+            ready={ready}
+            onReveal={onReveal}
+          />
+        )}
+      </ControlsRow>
+    ),
+    [game, playing, onUndo, onRedo, onReset, frozen, used, ready, onReveal],
   );
 
   useAnnouncement(explain, used);
@@ -103,21 +127,7 @@ export function PlayFrame({
           paddingBottom: spacing[5],
         }}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: spacing[3],
-          }}
-        >
-          <BackLink
-            href={routes.freePlay}
-            label={messages.freePlay.back}
-            accessibilityLabel={messages.freePlay.backToIndexAria}
-          />
-          <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
-        </View>
+        <TopRow kicker={kicker} />
         <View style={{ marginTop: 13, marginBottom: 7 }}>
           <PlayTitle
             title={play.title}
@@ -156,69 +166,111 @@ export function PlayFrame({
             reduced ? null : fade,
           ]}
         >
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              justifyContent: "center",
-              columnGap: spacing[3],
-              marginBottom: spacing[2],
-            }}
-          >
-            {choices.map((choice) => (
-              <ChipGroup
-                key={choice.label}
-                label={choice.label}
-                accent={game}
-                selected={choice.selected}
-                options={choice.options.map(({ key, label, aria }) => ({
-                  key,
-                  label,
-                  accessibilityLabel: aria,
-                }))}
-                onSelect={choice.onSelect}
-              />
-            ))}
-          </View>
+          <Choices game={game} choices={choices} />
           <View style={{ flex: 1, justifyContent: "center" }}>
             <HintContext value={note}>{children}</HintContext>
           </View>
         </Animated.View>
-        <ControlsRow game={game} edits={readouts}>
-          {frozen ? (
-            <FrozenLine />
-          ) : (
-            <HintButton game={game} hint={readouts?.hint ?? null} />
-          )}
-        </ControlsRow>
+        {controls}
       </View>
     </Desk>
   );
 }
 
-const NO_HINT = { used: 0, explain: null, cell: null };
+const NO_EDITS: BoardEdits = {
+  mistakesLeft: null,
+  onUndo: null,
+  onRedo: null,
+  onReset: null,
+};
+
+const NO_HINT: PlayReadouts["hint"] = {
+  used: 0,
+  explain: null,
+  cell: null,
+  ready: false,
+  onReveal: () => undefined,
+};
+
+const TopRow = memo(function TopRow({ kicker }: { readonly kicker: string }) {
+  const { palette } = useTheme();
+
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: spacing[3],
+      }}
+    >
+      <BackLink
+        href={routes.freePlay}
+        label={messages.freePlay.back}
+        accessibilityLabel={messages.freePlay.backToIndexAria}
+      />
+      <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
+    </View>
+  );
+});
+
+const Choices = memo(function Choices({
+  game,
+  choices,
+}: {
+  readonly game: PlayGame;
+  readonly choices: readonly Choice[];
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        columnGap: spacing[3],
+        marginBottom: spacing[2],
+      }}
+    >
+      {choices.map((choice) => (
+        <ChipGroup
+          key={choice.label}
+          label={choice.label}
+          accent={game}
+          selected={choice.selected}
+          options={choice.options.map(({ key, label, aria }) => ({
+            key,
+            label,
+            accessibilityLabel: aria,
+          }))}
+          onSelect={choice.onSelect}
+        />
+      ))}
+    </View>
+  );
+});
 
 function HintButton({
   game,
-  hint,
-}: {
+  waiting,
+  used,
+  ready,
+  onReveal,
+}: Pick<PlayReadouts["hint"], "used" | "ready" | "onReveal"> & {
   readonly game: PlayGame;
-  readonly hint: PlayReadouts["hint"] | null;
+  readonly waiting: boolean;
 }) {
-  const left = hintsLeft(useFreeHintsPerPuzzle(), hint?.used ?? 0);
+  const left = hintsLeft(useFreeHintsPerPuzzle(), used);
 
   return (
-    <View aria-hidden={hint === null}>
+    <View aria-hidden={waiting}>
       <Button
         variant="accent"
         accent={game}
         label={messages.play.hint.short}
-        badge={hint === null ? "" : String(left)}
+        badge={waiting ? "" : String(left)}
         accessibilityLabel={hintLabel(left)}
-        disabled={hint?.ready !== true}
-        onPress={() => {
-          hint?.onReveal();
-        }}
+        disabled={!ready}
+        onPress={onReveal}
       />
     </View>
   );

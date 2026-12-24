@@ -10,6 +10,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import {
   AccessibilityInfo,
+  BackHandler,
   StyleSheet,
   Text,
   View,
@@ -26,20 +27,13 @@ import { squareGrid } from "../src/play/square-grid";
 import { Stamp } from "../src/play/stamp";
 import { SettingsSheet } from "../src/settings/settings-sheet";
 
-jest.mock("expo-router", () => ({ router: { dismissTo: jest.fn() } }));
-jest.mock("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
-
 jest.setTimeout(60_000);
 
 installPlatform(nativePlatform);
 
 const copy = messages.play;
 const REASON = "Na linha 1, dois 1 seguidos obrigam um 0 ao lado.";
-const announce = jest
-  .spyOn(AccessibilityInfo, "announceForAccessibility")
-  .mockImplementation(() => undefined);
+const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
 
 const readouts = (patch: Partial<PlayReadouts> = {}): PlayReadouts => ({
   progress: "28 de 64",
@@ -197,6 +191,43 @@ describe("reset", () => {
     await view.rerender(<Frame state={playing()} />);
     expect(screen.queryByText(copy.reset.question)).toBeNull();
     expect(button(copy.reset.label)).toBeDisabled();
+  });
+});
+
+describe("leaving the reset question", () => {
+  const ask = async () => {
+    const onReset = jest.fn();
+    await render(<Frame state={playing({ onReset })} />);
+    await fireEvent.press(button(copy.reset.label));
+    return onReset;
+  };
+
+  it("T-MOB-S274c Android's Back closes it, and only while it is open", async () => {
+    let back: (() => boolean | null | undefined) | null = null;
+    const listen = jest
+      .spyOn(BackHandler, "addEventListener")
+      .mockImplementation((_type, handler) => {
+        back = handler as typeof back;
+        return { remove: () => (back = null) };
+      });
+    const onReset = await ask();
+    let handled: boolean | null | undefined;
+    await act(() => {
+      handled = back?.();
+    });
+
+    expect(handled).toBe(true);
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
+    expect(back).toBeNull();
+    listen.mockRestore();
+  });
+
+  it("T-MOB-S274d VoiceOver's escape closes it", async () => {
+    const onReset = await ask();
+    await fireEvent(screen.getByTestId("reset-confirm"), "accessibilityEscape");
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
   });
 });
 

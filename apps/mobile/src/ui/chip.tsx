@@ -6,6 +6,8 @@ import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
 
+export const useRoomy = () => useWindowDimensions().width > 400;
+
 export function Chip({
   label,
   accessibilityLabel = label,
@@ -20,7 +22,7 @@ export function Chip({
   readonly onPress: () => void;
 }) {
   const { palette } = useTheme();
-  const roomy = useWindowDimensions().width > 400;
+  const roomy = useRoomy();
 
   return (
     <Pressable

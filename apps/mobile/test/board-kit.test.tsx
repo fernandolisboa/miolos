@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react-native";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
+import { renderHook } from "@testing-library/react-native";
 import { Platform } from "react-native";
 import type { AccessibilityActionEvent } from "react-native";
 
@@ -8,6 +9,7 @@ import { boardSide } from "../src/play/board-well";
 import { cellAccess } from "../src/play/cell-access";
 import { feel } from "../src/play/haptics";
 import { squareGrid } from "../src/play/square-grid";
+import { CANCEL, DOWN, MOVE, sendTouch, UP } from "./touch";
 
 jest.mock("../src/play/haptics", () => ({ feel: jest.fn() }));
 
@@ -56,11 +58,6 @@ describe("board side", () => {
   });
 });
 
-const DOWN = 1;
-const MOVE = 2;
-const UP = 3;
-const CANCEL = 4;
-
 async function board(painting: boolean) {
   const log: string[] = [];
   const grid = squareGrid(4, 0, 40);
@@ -74,21 +71,7 @@ async function board(painting: boolean) {
     useBoardTouch({ cellAt: grid.cellAt, painting, ...handlers }),
   );
   const touch = (eventType: number, id: number, x: number, y: number) =>
-    act(() => {
-      const { gesture } = result.current;
-      const at = { id, x, y, absoluteX: x, absoluteY: y };
-      gesture.detectorCallbacks.jsEventHandler?.({
-        nativeEvent: {
-          handlerTag: gesture.handlerTag,
-          eventType,
-          changedTouches: [at],
-          allTouches: [at],
-          numberOfTouches: 1,
-          state: 2,
-          pointerType: 0,
-        },
-      } as never);
-    });
+    sendTouch(result.current.gesture, eventType, { id, x, y });
   return { log, touch, pressed: () => result.current.pressed };
 }
 
@@ -196,7 +179,7 @@ describe("board haptics", () => {
   it("T-MOB-S268d feels one thing per change: the win, a counted mistake, or a tick", async () => {
     const first: Parameters<typeof useBoardHaptics>[0] = {
       entries: [null],
-      mistakes: 0,
+      mistakes: NO_MISTAKES,
       status: "playing",
     };
     const { rerender } = await renderHook(useBoardHaptics, {
@@ -206,7 +189,11 @@ describe("board haptics", () => {
     const second = { ...first, entries: [1] };
     await rerender(second);
     await rerender({ ...second });
-    const third = { ...second, entries: [0], mistakes: 1 };
+    const third = {
+      ...second,
+      entries: [0],
+      mistakes: { ...NO_MISTAKES, cells: [0] },
+    };
     await rerender(third);
     await rerender({ ...third, entries: [1], status: "solved" });
     expect(jest.mocked(feel).mock.calls.flat()).toEqual([

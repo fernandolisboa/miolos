@@ -1,4 +1,3 @@
-import { binairoHintExplanation } from "@miolos/play/binairo/hint";
 import {
   DEFAULT_FREE_PLAY_LEVEL,
   type FreePlayLevel,
@@ -10,8 +9,8 @@ import {
   type FreeBinairoPuzzle,
 } from "@miolos/play/free-play/use-free-binairo";
 import { useFreeBinairoBoard } from "@miolos/play/free-play/use-free-binairo-board";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
-import { hintReadout } from "@miolos/play/play/hint-readout";
 import { spacing } from "@miolos/ui/tokens";
 import { useState } from "react";
 
@@ -32,7 +31,6 @@ import { FreePlaySolvedCard } from "./solved-card";
 
 const OFF_THREAD: FreeBinairoDeps = { generate: generateBinairoOffThread };
 const BELOW = spacing[4] + DIGITS_HEIGHT;
-const TOTAL_CELLS = 64;
 
 export function BinairoFreeScreen({
   deps = OFF_THREAD,
@@ -46,7 +44,7 @@ export function BinairoFreeScreen({
   if (phase.kind === "ready") {
     return (
       <BinairoFreeBoard
-        key={`${String(phase.puzzle.seed)}:${level}:${String(phase.run)}`}
+        key={boardKey(phase)}
         choices={choices}
         puzzle={phase.puzzle}
         onNext={regenerate}
@@ -88,12 +86,8 @@ function BinairoFreeBoard({
   readonly puzzle: FreeBinairoPuzzle;
   readonly onNext: () => void;
 }) {
-  const { state, controls, filled } = useFreeBinairoBoard(puzzle);
-  useBoardHaptics({
-    entries: state.entries,
-    mistakes: state.mistakes.cells.length,
-    status: state.status,
-  });
+  const { state, controls, hint, filled, total } = useFreeBinairoBoard(puzzle);
+  useBoardHaptics(state);
 
   return (
     <EndingStage
@@ -112,16 +106,9 @@ function BinairoFreeBoard({
             readouts: {
               progress: messages.games.binairo.play.progressShort(
                 filled,
-                TOTAL_CELLS,
+                total,
               ),
-              hint: {
-                ...hintReadout(
-                  state.hint,
-                  binairoHintExplanation(state.hint.reason),
-                ),
-                ready: controls.hintReady,
-                onReveal: controls.revealHint,
-              },
+              hint,
               ...controls.edits,
             },
           }}

@@ -35,6 +35,16 @@ jest.mock("react-native-worklets", () => ({
     }),
 }));
 
+jest.mock(
+  "react-native-safe-area-context",
+  () =>
+    jest.requireActual<{ default: object }>(
+      "react-native-safe-area-context/jest/mock",
+    ).default,
+);
+
+jest.mock("expo-router", () => ({ router: { dismissTo: jest.fn() } }));
+
 jest.mock("expo-constants", () => ({
   __esModule: true,
   default: {

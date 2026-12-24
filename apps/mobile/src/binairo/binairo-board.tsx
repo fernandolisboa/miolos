@@ -2,7 +2,6 @@ import { BINAIRO_SIZE } from "@miolos/games/binairo";
 import type { CellValue, PlayState } from "@miolos/play/binairo/state";
 import type { BinairoControls } from "@miolos/play/binairo/use-binairo-controls";
 import type { Press } from "@miolos/play/play/brush";
-import { waveDelays } from "@miolos/play/play/ending";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { radii } from "@miolos/ui/tokens";
 import { useCallback, useMemo } from "react";
@@ -10,13 +9,13 @@ import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
 import { useBoardTouch } from "../play/board-touch";
+import { CARD_EDGE } from "../play/board-well";
 import { squareGrid } from "../play/square-grid";
+import { useWinWave } from "../play/win-wave";
 import { alpha, useTheme } from "../theme";
 import { BinairoCell } from "./binairo-cell";
 
 const GAP = 3;
-// The card's padding and border around the grid: the digits scale with the card.
-const CARD_EDGE = 22;
 
 const CELLS = Array.from({ length: BINAIRO_SIZE ** 2 }, (_unused, index) => ({
   x: index % BINAIRO_SIZE,
@@ -82,7 +81,7 @@ export function BinairoBoard({
     [selectCell, clearCell, enterValue],
   );
 
-  const { gesture, pressed } = useBoardTouch({
+  const { gesture, pressed, painted } = useBoardTouch({
     cellAt: grid.cellAt,
     painting: state.paint.kind !== "cycle",
     onTap: tap,
@@ -91,12 +90,12 @@ export function BinairoBoard({
     onStrokeEnd: selectCell,
   });
 
-  const delays = glowing
-    ? waveDelays(
-        CELLS,
-        state.selected === null ? null : (CELLS[state.selected] ?? null),
-      )
-    : null;
+  const delays = useWinWave({
+    glowing,
+    cells: CELLS,
+    painted,
+    selected: state.selected,
+  });
   const fontSize = Math.min(28, Math.max(14, (side + CARD_EDGE) * 0.055));
 
   return (

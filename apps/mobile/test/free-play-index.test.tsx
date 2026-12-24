@@ -8,6 +8,7 @@ import Home from "../src/app/index";
 import FreePlayIndex from "../src/app/modo-livre/index";
 import { flags } from "../src/dev/flags";
 
+jest.unmock("expo-router");
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
 
 jest.setTimeout(60_000);

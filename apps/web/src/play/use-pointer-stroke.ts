@@ -40,6 +40,7 @@ export function usePointerStroke(
   const [tracker] = useState(createStrokeTracker);
   const press = useRef<Press>("tap");
   const consumed = useRef(false);
+  const paints = useRef(false);
   const strokePointer = useRef<number | null>(null);
 
   const detachWindowEnd = useRef<(() => void) | null>(null);
@@ -80,6 +81,7 @@ export function usePointerStroke(
     }
     strokePointer.current = event.pointerId;
     consumed.current = false;
+    paints.current = painting;
     tracker.begin({
       index: cellIndexAt(event.clientX, event.clientY),
       at: { x: event.clientX, y: event.clientY },
@@ -94,7 +96,7 @@ export function usePointerStroke(
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerId !== strokePointer.current) {
+    if (!paints.current || event.pointerId !== strokePointer.current) {
       return;
     }
     tracker.enter(
@@ -131,9 +133,7 @@ export function usePointerStroke(
       return;
     }
     releasePointer();
-    if (
-      tracker.end(cellIndexAt(event.clientX, event.clientY), input) !== null
-    ) {
+    if (tracker.end(cellIndexAt(event.clientX, event.clientY), input)) {
       consumed.current = true;
     }
   };

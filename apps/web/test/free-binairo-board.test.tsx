@@ -48,4 +48,24 @@ describe("the free Binairo board outside any screen (T-PLAY-S736)", () => {
     expect(result.current.filled).toBe(solution.length);
     expect(result.current.state.status).toBe("solved");
   });
+
+  it("(T-PLAY-S736a) hands the screen its hint line and its cell total", () => {
+    const { result } = renderHook(() => useFreeBinairoBoard(PUZZLE));
+    expect(result.current.total).toBe(64);
+    expect(result.current.hint).toMatchObject({
+      used: 0,
+      explain: null,
+      cell: null,
+      ready: true,
+    });
+
+    act(() => {
+      result.current.hint.onReveal();
+    });
+
+    const { used, explain, cell } = result.current.hint;
+    expect(used).toBe(1);
+    expect(explain).not.toBeNull();
+    expect(cell).toBe(result.current.state.hint.lastIndex);
+  });
 });

@@ -13,6 +13,7 @@ import {
   type FreeQueensDeps,
   type FreeQueensPuzzle,
 } from "@miolos/play/free-play/use-free-queens";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { useQueensBoard } from "@miolos/play/queens/use-queens-board";
 import { useState } from "react";
 
@@ -35,7 +36,7 @@ export function QueensFreeScreen({ deps }: { readonly deps?: FreeQueensDeps }) {
   if (phase.kind === "ready") {
     return (
       <QueensFreeBoard
-        key={`${String(phase.puzzle.seed)}:${level}:${String(phase.run)}`}
+        key={boardKey(phase)}
         level={level}
         onLevelChange={setLevel}
         puzzle={phase.puzzle}

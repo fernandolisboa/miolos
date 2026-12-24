@@ -2,6 +2,7 @@
 
 **Status:** Accepted — 2026-12-24 (issue #476)
 **Amends:** [ADR-0029](./0029-shared-daily-play-layer-in-apps-web-src-play.md) decision 1: the non-visual half of the shared layer leaves `apps/web`; [ADR-0018](./0018-i18n-is-an-in-repo-typed-message-module.md): the messages move with it, just ahead of their second consumer (#477), because the logic they serve moves now; [ADR-0078](./0078-the-free-play-wall-is-proved-on-the-runtime-module-graph.md) decisions 1 and 3: the proof and the normal form cover the package
+**Amended by:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) (#479) — decision 1: the pointer code that stays in an app is its event wiring; the rules of a stroke are shared, in `play/stroke-tracker.ts`.
 **Depends on:** [ADR-0002](./0002-plain-react-web-ui-not-universal-rn-web.md), [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md)
 
 ## Context

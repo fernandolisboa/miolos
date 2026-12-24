@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Modal, Text, View } from "react-native";
 
+import { storageOpenMs } from "../platform/start-platform";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
 import { devCopy } from "./copy";
@@ -40,6 +41,7 @@ export function PerfChecks() {
         }
         say(devCopy.summary(name, await timeSeeds(generate)));
       }
+      say(devCopy.storageOpen(Math.round(storageOpenMs())));
       say(devCopy.summary(devCopy.writes, writeCost()));
       setStage("stroke");
     };

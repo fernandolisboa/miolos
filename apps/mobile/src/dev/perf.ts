@@ -19,8 +19,8 @@ export function summarise(samples: readonly number[]) {
 
 export type Summary = ReturnType<typeof summarise>;
 
-// Returns every gap between frames; the last one is still open when stopped,
-// so a thread blocked up to that moment is counted.
+// Returns every gap between frames on the JS thread, which is not what the screen
+// shows. The last one is still open when stopped, so a blocked thread is counted.
 export function watchFrames(): () => number[] {
   const gaps: number[] = [];
   let last = performance.now();
@@ -41,7 +41,6 @@ export function watchFrames(): () => number[] {
 }
 
 export async function freezeCheck() {
-  await generateBinairoOffThread({ seed: 0, weekday: 7 });
   const stop = watchFrames();
   const start = performance.now();
   for (let seed = 1; seed <= 50; seed++) {

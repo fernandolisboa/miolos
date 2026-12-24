@@ -9,6 +9,16 @@ export type FreePhase<TPuzzle> =
   | { readonly kind: "failed" }
   | { readonly kind: "ready"; readonly run: number; readonly puzzle: TPuzzle };
 
+export function boardKey({
+  puzzle,
+  run,
+}: {
+  readonly puzzle: { readonly seed: number };
+  readonly run: number;
+}): string {
+  return `${String(puzzle.seed)}:${String(run)}`;
+}
+
 type Engine = (...args: never[]) => unknown;
 
 export type OffThread<TEngine extends Engine> = (

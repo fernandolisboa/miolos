@@ -6,8 +6,6 @@ import { router } from "expo-router";
 import { FreePlayErrorCard } from "../src/free-play/error-card";
 import { FreePlaySolvedCard } from "../src/free-play/solved-card";
 
-jest.mock("expo-router", () => ({ router: { dismissTo: jest.fn() } }));
-
 jest.setTimeout(60_000);
 
 describe("free play cards", () => {

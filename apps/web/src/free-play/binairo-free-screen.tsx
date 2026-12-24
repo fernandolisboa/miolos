@@ -1,6 +1,5 @@
 "use client";
 
-import { binairoHintExplanation } from "@miolos/play/binairo/hint";
 import {
   DEFAULT_FREE_PLAY_LEVEL,
   type FreePlayLevel,
@@ -12,8 +11,8 @@ import {
   type FreeBinairoPuzzle,
 } from "@miolos/play/free-play/use-free-binairo";
 import { useFreeBinairoBoard } from "@miolos/play/free-play/use-free-binairo-board";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
-import { hintReadout } from "@miolos/play/play/hint-readout";
 import { useState } from "react";
 
 import boardStyles from "../binairo/binairo-screen.module.css";
@@ -41,7 +40,7 @@ export function BinairoFreeScreen({
   if (phase.kind === "ready") {
     return (
       <BinairoFreeBoard
-        key={`${String(phase.puzzle.seed)}:${level}:${String(phase.run)}`}
+        key={boardKey(phase)}
         level={level}
         onLevelChange={setLevel}
         puzzle={phase.puzzle}
@@ -77,7 +76,7 @@ function BinairoFreeBoard({
   readonly puzzle: FreeBinairoPuzzle;
   readonly onNext: () => void;
 }) {
-  const { state, controls, filled } = useFreeBinairoBoard(puzzle);
+  const { state, controls, hint, filled, total } = useFreeBinairoBoard(puzzle);
   const choices = [levelChoice(level, onLevelChange)];
   return (
     <EndingStage
@@ -94,16 +93,9 @@ function BinairoFreeBoard({
         state={{
           kind: "playing",
           readouts: {
-            progressShort: copy.progressShort(filled, TOTAL_CELLS),
-            progressLong: copy.progressLong(filled, TOTAL_CELLS),
-            hint: {
-              ...hintReadout(
-                state.hint,
-                binairoHintExplanation(state.hint.reason),
-              ),
-              ready: controls.hintReady,
-              onReveal: controls.revealHint,
-            },
+            progressShort: copy.progressShort(filled, total),
+            progressLong: copy.progressLong(filled, total),
+            hint,
             ...controls.edits,
           },
         }}

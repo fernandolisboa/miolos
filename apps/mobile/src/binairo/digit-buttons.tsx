@@ -1,22 +1,16 @@
+import { BINAIRO_DIGITS, isActiveDigit } from "@miolos/play/binairo/digits";
 import type { PaintMode } from "@miolos/play/binairo/state";
-import { messages } from "@miolos/play/i18n";
 import { shadows } from "@miolos/ui/tokens";
+import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 
-const copy = messages.games.binairo.play.controls;
-
-const DIGITS = [
-  { value: 0, label: copy.zero, aria: copy.zeroAria },
-  { value: 1, label: copy.one, aria: copy.oneAria },
-] as const;
-
 export const DIGITS_HEIGHT = 56;
 
-export function DigitButtons({
+export const DigitButtons = memo(function DigitButtons({
   paint,
   onToggle,
 }: {
@@ -27,8 +21,8 @@ export function DigitButtons({
 
   return (
     <View style={{ flexDirection: "row", gap: 10 }}>
-      {DIGITS.map(({ value, label, aria }) => {
-        const active = paint?.kind === "paint" && paint.value === value;
+      {BINAIRO_DIGITS.map(({ value, label, aria }) => {
+        const active = paint !== undefined && isActiveDigit(paint, value);
         return (
           <Pressable
             key={value}
@@ -75,4 +69,4 @@ export function DigitButtons({
       })}
     </View>
   );
-}
+});

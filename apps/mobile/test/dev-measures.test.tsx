@@ -1,8 +1,11 @@
 import { isValidBinairoSolution } from "@miolos/games/binairo";
 import { installPlatform } from "@miolos/play/platform";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import {
+  createWorkletRuntime,
+  type WorkletRuntime,
+} from "react-native-worklets";
 
 import { Partida, PARTIDA } from "../src/dev/partida";
 import { summarise, timeSeeds, watchFrames } from "../src/dev/perf";
@@ -16,15 +19,8 @@ jest.mock("../src/dev/perf", () => ({
   freezeCheck: () => Promise.resolve({ maxGap: mockMaxGap, ms: 1 }),
   waitingRows: [["Linha", () => undefined]],
 }));
-jest.mock("expo-router", () => ({ router: { dismissTo: jest.fn() } }));
-jest.mock("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
 
 jest.setTimeout(60_000);
-jest
-  .spyOn(AccessibilityInfo, "announceForAccessibility")
-  .mockImplementation(() => undefined);
 
 installPlatform(nativePlatform);
 
@@ -61,6 +57,22 @@ test("T-MOB-S285c: a row stops at its seeds or its time, and counts a seed that 
 
   expect((await timeSeeds(run, 3)).n).toBe(3);
   expect((await timeSeeds(() => undefined, 200, 0)).n).toBe(1);
+});
+
+test("T-MOB-S285g: starting the worker counts against the freeze limit", async () => {
+  const { freezeCheck } =
+    jest.requireActual<typeof import("../src/dev/perf")>("../src/dev/perf");
+  let late = 0;
+  const clock = jest
+    .spyOn(performance, "now")
+    .mockImplementation(() => Date.now() + late);
+  jest.mocked(createWorkletRuntime).mockImplementationOnce(() => {
+    late = 5_000;
+    return {} as WorkletRuntime;
+  });
+
+  expect((await freezeCheck()).maxGap).toBeGreaterThanOrEqual(5_000);
+  clock.mockRestore();
 });
 
 test.each([

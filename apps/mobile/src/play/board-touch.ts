@@ -22,19 +22,30 @@ export function useBoardTouch({
 } & StrokeHandlers): {
   readonly gesture: PanGesture;
   readonly pressed: number | null;
+  readonly painted: number | null;
 } {
   const [tracker] = useState(createStrokeTracker);
   const [pressed, setPressed] = useState<number | null>(null);
+  const [painted, setPainted] = useState<number | null>(null);
   const finger = useRef<number | null>(null);
 
   // One config for as long as its inputs hold: each new one crosses to native.
   const config = useMemo(() => {
-    const to = { onTap, onStrokeStart, onPaintOver, onStrokeEnd };
+    const to = {
+      onTap,
+      onStrokeStart,
+      onPaintOver: (index: number) => {
+        setPainted(index);
+        onPaintOver(index);
+      },
+      onStrokeEnd,
+    };
     const followed = ({ changedTouches }: GestureTouchEvent) =>
       changedTouches.find(({ id }) => id === finger.current);
     const lift = () => {
       finger.current = null;
       setPressed(null);
+      setPainted(null);
     };
 
     return {
@@ -77,5 +88,5 @@ export function useBoardTouch({
     onStrokeEnd,
   ]);
 
-  return { gesture: usePanGesture(config), pressed };
+  return { gesture: usePanGesture(config), pressed, painted };
 }

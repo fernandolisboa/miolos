@@ -30,7 +30,7 @@ describe("a stroke is followed without a DOM", () => {
     const tracker = pressed(4);
     tracker.enter(4, at(1), to);
 
-    expect(tracker.end(4, to)).toBe("tap");
+    expect(tracker.end(4, to)).toBe(true);
     expect(to.onTap.mock.calls).toEqual([[4, "tap"]]);
     expect(to.onStrokeStart).not.toHaveBeenCalled();
     expect(to.onStrokeEnd.mock.calls).toEqual([[4]]);
@@ -42,7 +42,7 @@ describe("a stroke is followed without a DOM", () => {
       tracker.enter(index, at(9), to);
     }
 
-    expect(tracker.end(5, to)).toBe("stroke");
+    expect(tracker.end(5, to)).toBe(true);
     expect(to.onStrokeStart.mock.calls).toEqual([[3, "tap"]]);
     expect(to.onPaintOver.mock.calls).toEqual([[4], [5]]);
     expect(to.onTap).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe("a stroke is followed without a DOM", () => {
     tracker.enter(3, at(1), to);
     tracker.enter(4, at(2), to);
 
-    expect(tracker.end(null, to)).toBe("stroke");
+    expect(tracker.end(null, to)).toBe(true);
     expect(to.onStrokeStart.mock.calls).toEqual([[3, "tap"]]);
     expect(to.onPaintOver.mock.calls).toEqual([[4]]);
     expect(to.onStrokeEnd).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe("a stroke is followed without a DOM", () => {
     const tracker = pressed(1, { painting: false });
     tracker.enter(2, at(1), to);
 
-    expect(tracker.end(2, to)).toBeNull();
+    expect(tracker.end(2, to)).toBe(false);
     expect(to.onTap).not.toHaveBeenCalled();
     expect(to.onStrokeStart).not.toHaveBeenCalled();
   });
@@ -75,7 +75,7 @@ describe("a stroke is followed without a DOM", () => {
     tracker.enter(24, at(60, 50), to);
     tracker.enter(0, at(-60, -50), to);
 
-    expect(tracker.end(0, to)).toBe("stroke");
+    expect(tracker.end(0, to)).toBe(true);
     expect(to.onPaintOver.mock.calls.flat()).toEqual([13, 14, 13, 12, 11, 10]);
     expect(to.onStrokeEnd.mock.calls).toEqual([[10]]);
   });
@@ -84,7 +84,7 @@ describe("a stroke is followed without a DOM", () => {
     const tracker = pressed(3);
     tracker.cancel();
     tracker.enter(4, at(1), to);
-    expect(tracker.end(3, to)).toBeNull();
+    expect(tracker.end(3, to)).toBe(false);
 
     tracker.begin({ index: 3, at: at(0), press: "right", painting: true });
     tracker.end(3, to);

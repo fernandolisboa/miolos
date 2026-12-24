@@ -7,7 +7,10 @@ import {
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
 import type { Choice } from "@miolos/play/free-play/choice";
-import type { FreeGeneration } from "@miolos/play/free-play/use-free-generation";
+import {
+  boardKey,
+  type FreeGeneration,
+} from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { hintReadout } from "@miolos/play/play/hint-readout";
 import type { HintState, LifecycleAction } from "@miolos/play/play/types";
@@ -51,11 +54,7 @@ export function PictureFreeScreen<P extends { readonly seed: number }>({
     );
   }
   return (
-    <Fragment
-      key={`${String(phase.puzzle.seed)}:${level}:${String(phase.run)}`}
-    >
-      {board(phase.puzzle, regenerate)}
-    </Fragment>
+    <Fragment key={boardKey(phase)}>{board(phase.puzzle, regenerate)}</Fragment>
   );
 }
 

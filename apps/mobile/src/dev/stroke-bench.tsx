@@ -1,11 +1,13 @@
 import { dailyBinairoResponseSchema } from "@miolos/core";
 import { generateBinairo } from "@miolos/games/binairo";
 import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import { levelChoice } from "@miolos/play/free-play/choice";
 import { useFreeBinairoBoard } from "@miolos/play/free-play/use-free-binairo-board";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { BinairoBoard, cellBox } from "../binairo/binairo-board";
 import { DIGITS_HEIGHT, DigitButtons } from "../binairo/digit-buttons";
+import { useBoardHaptics } from "../play/board-haptics";
 import { BoardWell } from "../play/board-well";
 import { PlayFrame } from "../play/play-frame";
 import { summarise, watchFrames, type Summary } from "./perf";
@@ -24,6 +26,8 @@ function emptyPuzzle() {
   return { seed, daily, solution };
 }
 
+const CHOICES = [levelChoice("dificil", () => undefined)];
+
 // The real frame and board, painting one cell each frame as a stroke does.
 export function StrokeBench({
   onDone,
@@ -34,7 +38,8 @@ export function StrokeBench({
   }) => void;
 }) {
   const [puzzle] = useState(emptyPuzzle);
-  const { state, controls } = useFreeBinairoBoard(puzzle);
+  const { state, controls, hint } = useFreeBinairoBoard(puzzle);
+  useBoardHaptics(state);
   const { toggleMode, strokeStart, paintOver } = controls;
   const sent = useRef<number | null>(null);
   const [commits] = useState<number[]>(() => []);
@@ -80,25 +85,19 @@ export function StrokeBench({
   return (
     <PlayFrame
       game="binairo"
-      choices={[]}
+      choices={CHOICES}
       state={{
         kind: "playing",
         readouts: {
           progress: "",
-          hint: {
-            used: 0,
-            explain: null,
-            cell: null,
-            ready: false,
-            onReveal: () => undefined,
-          },
+          hint,
           ...controls.edits,
         },
       }}
     >
       <BoardWell
         game="binairo"
-        below={<DigitButtons paint={state.paint} />}
+        below={<DigitButtons paint={state.paint} onToggle={toggleMode} />}
         belowHeight={DIGITS_HEIGHT}
         cellBox={cellBox}
       >

@@ -1,5 +1,6 @@
 import Storage from "expo-sqlite/kv-store";
 
+import { startPlatform, storageOpenMs } from "../src/platform/start-platform";
 import { nativePlatform } from "../src/platform/native-platform";
 
 const store = nativePlatform.storage.open()!;
@@ -43,6 +44,18 @@ describe("native storage", () => {
     expect(() => store.setItem("b", "lost")).toThrow("disk full");
     expect(() => store.removeItem("b")).toThrow("disk full");
     expect(store.getItem("b")).toBe("kept");
+  });
+
+  it("T-MOB-S265e starts with the default settings when the database cannot open", () => {
+    const read = jest
+      .spyOn(Storage, "getItemSync")
+      .mockImplementationOnce(() => {
+        throw new Error("cannot open");
+      });
+
+    expect(startPlatform).not.toThrow();
+    expect(read).toHaveBeenCalledWith("miolos-settings");
+    expect(storageOpenMs()).toBeGreaterThanOrEqual(0);
   });
 
   it("T-MOB-S265c throws while the database cannot open, and reads it once it can", () => {

@@ -4,6 +4,7 @@ import { shadows, spacing } from "@miolos/ui/tokens";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   AccessibilityInfo,
+  BackHandler,
   Text,
   useWindowDimensions,
   View,
@@ -27,7 +28,7 @@ export function ControlsRow({
   children,
 }: {
   readonly game: PlayGame;
-  readonly edits: BoardEdits | null;
+  readonly edits: Omit<BoardEdits, "mistakesLeft"> | null;
   readonly children: ReactNode;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -47,6 +48,16 @@ export function ControlsRow({
       AccessibilityInfo.sendAccessibilityEvent(target, "focus");
     }
     refocus.current = confirming;
+    if (!confirming) {
+      return;
+    }
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      setConfirming(false);
+      return true;
+    });
+    return () => {
+      back.remove();
+    };
   }, [confirming]);
 
   return (
@@ -149,6 +160,7 @@ function Ask({
   return (
     <View
       testID="reset-confirm"
+      onAccessibilityEscape={onCancel}
       style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}
     >
       <Raised

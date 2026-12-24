@@ -10,16 +10,17 @@ export const devCopy = {
   engineLine: (name: string, ok: boolean, ms: number) =>
     `${ok ? "ok" : "falhou (esperado / obtido)"} · ${name} · ${ms} ms`,
   freeze: (maxGap: number, ms: number) =>
-    `Trava: maior intervalo ${maxGap} ms · 50 Binairo difícil fora da linha em ${ms} ms`,
+    `Trava: maior intervalo da linha JS ${maxGap} ms · 50 Binairo difícil fora da linha em ${ms} ms`,
   freezePassed: "Sem travar",
   failedRun: (error: string) => `Medição falhou: ${error}`,
   summary: (
     name: string,
     { n, p50, p95, max }: Readonly<Record<"n" | "p50" | "p95" | "max", number>>,
   ) => `${name} · n ${n} · p50 ${p50} · p95 ${p95} · max ${max}`,
+  storageOpen: (ms: number) => `Abrir o banco no início: ${ms} ms`,
   writes: "Gravar 2 KB",
   commit: "Traço: envio até a tela",
-  frames: "Traço: intervalo entre quadros",
+  frames: "Traço: intervalo entre quadros da linha JS",
   perfDone: "Medições prontas",
   theme: { label: "Tema", system: "Sistema", light: "Claro", dark: "Escuro" },
   sections: {

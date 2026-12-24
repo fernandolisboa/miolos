@@ -1,0 +1,28 @@
+import { act } from "@testing-library/react-native";
+import type { PanGesture } from "react-native-gesture-handler";
+
+export const DOWN = 1;
+export const MOVE = 2;
+export const UP = 3;
+export const CANCEL = 4;
+
+export function sendTouch(
+  gesture: PanGesture,
+  eventType: number,
+  { id = 0, x, y }: { id?: number; x: number; y: number },
+) {
+  const at = { id, x, y, absoluteX: x, absoluteY: y };
+  return act(() => {
+    gesture.detectorCallbacks.jsEventHandler?.({
+      nativeEvent: {
+        handlerTag: gesture.handlerTag,
+        eventType,
+        changedTouches: [at],
+        allTouches: [at],
+        numberOfTouches: 1,
+        state: 2,
+        pointerType: 0,
+      },
+    } as never);
+  });
+}

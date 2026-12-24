@@ -8,15 +8,18 @@ import {
   writeSettings,
   type Settings,
 } from "@miolos/play/settings/settings";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import { AccessibilityInfo, StyleSheet, type ViewStyle } from "react-native";
+import { StyleSheet, type ViewStyle } from "react-native";
 import type { PanGesture } from "react-native-gesture-handler";
 
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
 import { nativePlatform } from "../src/platform/native-platform";
 import { feel } from "../src/play/haptics";
 import { squareGrid } from "../src/play/square-grid";
+import { BackLink } from "../src/ui/back-link";
+import { Raised } from "../src/ui/raised";
+import { DOWN, MOVE, sendTouch, UP } from "./touch";
 
 let mockGesture: PanGesture;
 jest.mock("react-native-gesture-handler", () => ({
@@ -32,16 +35,20 @@ jest.mock("@miolos/play/binairo/cell-view", () => {
   >("@miolos/play/binairo/cell-view");
   return { ...actual, binairoCellLabel: jest.fn(actual.binairoCellLabel) };
 });
+jest.mock("../src/ui/back-link", () => {
+  const actual = jest.requireActual<typeof import("../src/ui/back-link")>(
+    "../src/ui/back-link",
+  );
+  return { BackLink: jest.fn(actual.BackLink) };
+});
+jest.mock("../src/ui/raised", () => {
+  const actual =
+    jest.requireActual<typeof import("../src/ui/raised")>("../src/ui/raised");
+  return { Raised: jest.fn(actual.Raised) };
+});
 jest.mock("../src/play/haptics", () => ({ feel: jest.fn() }));
-jest.mock("expo-router", () => ({ router: { dismissTo: jest.fn() } }));
-jest.mock("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
 
 jest.setTimeout(60_000);
-jest
-  .spyOn(AccessibilityInfo, "announceForAccessibility")
-  .mockImplementation(() => undefined);
 
 installPlatform(nativePlatform);
 
@@ -56,26 +63,9 @@ const deps = { generate, pickSeed: () => SEED };
 // The side the board has in a 358 by 602.5 well: card 358, grid 336.
 const grid = squareGrid(8, 3, 336);
 
-const DOWN = 1;
-const MOVE = 2;
-const UP = 3;
-
 function touch(eventType: number, index: number) {
   const { left, top } = grid.boxOf(index);
-  const at = { id: 0, x: left + 5, y: top + 5, absoluteX: 0, absoluteY: 0 };
-  return act(() => {
-    mockGesture.detectorCallbacks.jsEventHandler?.({
-      nativeEvent: {
-        handlerTag: mockGesture.handlerTag,
-        eventType,
-        changedTouches: [at],
-        allTouches: [at],
-        numberOfTouches: 1,
-        state: 2,
-        pointerType: 0,
-      },
-    } as never);
-  });
+  return sendTouch(mockGesture, eventType, { x: left + 5, y: top + 5 });
 }
 
 async function tap(index: number) {
@@ -181,9 +171,9 @@ describe("free Binairo", () => {
     await open();
     const at = empty[0]!;
     await tap(at);
-    expect(feel).toHaveBeenLastCalledWith("tick");
     await press(messages.play.undo);
     expectValue(at, null);
+    expect(jest.mocked(feel).mock.calls).toEqual([["tick"], ["tick"]]);
     await press(messages.play.redo);
     expectValue(at, 1);
     await pressText(messages.play.reset.label);
@@ -199,6 +189,11 @@ describe("free Binairo", () => {
     for (let left = 3; left > 0; left -= 1) {
       await press(/^Usar dica/);
     }
+    expect(jest.mocked(feel).mock.calls).toEqual([
+      ["tick"],
+      ["tick"],
+      ["tick"],
+    ]);
     expect(screen.getByLabelText("Dicas usadas")).toBeDisabled();
     expect(
       screen.getByText(play.progressShort(filled() + 3, 64)),
@@ -249,6 +244,21 @@ describe("free Binairo", () => {
     expect(changed.length).toBeLessThan(10);
   });
 
+  it("T-MOB-S282a leaves the frame's fixed parts alone from the second cell on", async () => {
+    await open();
+    await digit(1);
+    await touch(DOWN, empty[0]!);
+    await touch(MOVE, empty[1]!);
+    jest.mocked(BackLink).mockClear();
+    jest.mocked(Raised).mockClear();
+
+    await touch(MOVE, empty[2]!);
+    expectValue(empty[2]!, 1);
+    expect(BackLink).not.toHaveBeenCalled();
+    // Every button, chip and digit draws one too; this is the board's card.
+    expect(Raised).toHaveBeenCalledTimes(1);
+  });
+
   it("T-MOB-S283 plays through labels and actions, without a gesture", async () => {
     await open();
     const at = empty[0]!;
@@ -269,6 +279,16 @@ describe("free Binairo", () => {
     expectValue(at, null);
     await fireEvent(cell(at), "accessibilityTap");
     expectValue(at, 1);
+
+    for (const [action, value] of [
+      ["0", 0],
+      ["1", 1],
+      ["erase", null],
+    ] as const) {
+      await run(action);
+      await run(action);
+      expectValue(at, value);
+    }
 
     expect(cell(given).props.accessibilityActions).toEqual([]);
     expect(cell(given)).toBeDisabled();
@@ -293,6 +313,31 @@ describe("free Binairo", () => {
     await pressText(messages.freePlay.solved.again.binairo);
     await screen.findByText(play.progressShort(filled(), 64));
     expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it("T-MOB-S284c glows from the last cell painted, and the lift does not restart it", async () => {
+    await open();
+    const ones = empty.filter((i) => puzzle.solution[i] === 1);
+    const stroke = ones.slice(0, 3);
+    for (const value of [0, 1] as const) {
+      await digit(value);
+      for (const at of empty) {
+        if (puzzle.solution[at] === value && !stroke.includes(at)) {
+          await tap(at);
+        }
+      }
+    }
+    await touch(DOWN, stroke[0]!);
+    await touch(MOVE, stroke[1]!);
+    await touch(MOVE, stroke[2]!);
+
+    const delays = () =>
+      [...Array(64).keys()].map((at) => styleOf(at).animationDelay);
+    const painted = delays();
+    expect(painted.indexOf(0)).toBe(stroke[2]);
+    expect(painted.lastIndexOf(0)).toBe(stroke[2]);
+    await touch(UP, stroke[2]!);
+    expect(delays()).toEqual(painted);
   });
 
   it("T-MOB-S284a shows the skeleton while generating and the error card after a failure", async () => {

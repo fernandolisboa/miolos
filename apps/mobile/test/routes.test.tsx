@@ -1,4 +1,5 @@
 import { renderRouter, screen } from "expo-router/testing-library";
+import Storage from "expo-sqlite/kv-store";
 import { useColorScheme } from "react-native";
 
 import config from "../app.config";
@@ -10,7 +11,9 @@ import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
 import Game from "../src/app/partida";
 import { flags } from "../src/dev/flags";
+import { nativePlatform } from "../src/platform/native-platform";
 
+jest.unmock("expo-router");
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
 
 jest.setTimeout(60_000);
@@ -65,6 +68,25 @@ describe("dev screens", () => {
     expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Atualizar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Partida" })).toBeOnTheScreen();
+  });
+});
+
+describe("leaving a screen", () => {
+  it("T-MOB-S24a swipes back from the edge alone, so a stray swipe keeps the game", async () => {
+    await renderRouter(routes);
+    const [top] = screen.container.queryAll(
+      (view) => "statusBarStyle" in view.props,
+    );
+    expect(top?.props.fullScreenSwipeEnabled).toBe("false");
+  });
+});
+
+describe("start", () => {
+  it("T-MOB-S265d has the settings in memory before the first render", () => {
+    const read = jest.spyOn(Storage, "getItemSync");
+    nativePlatform.storage.open()?.getItem("miolos-settings");
+    expect(read).not.toHaveBeenCalled();
+    read.mockRestore();
   });
 });
 

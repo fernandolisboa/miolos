@@ -2,6 +2,7 @@
 
 import { CROSSWORD_SIZES, type CrosswordSize } from "@miolos/core";
 import { choice, type Choice } from "@miolos/play/free-play/choice";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
@@ -48,7 +49,7 @@ export function CrosswordFreeScreen({
   if (phase.kind === "ready") {
     return (
       <CrosswordFreeBoard
-        key={`${String(phase.puzzle.seed)}:${String(size)}:${String(phase.run)}`}
+        key={boardKey(phase)}
         size={size}
         onSizeChange={setSize}
         puzzle={phase.puzzle}

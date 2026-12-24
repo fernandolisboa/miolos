@@ -1,17 +1,14 @@
-import type { PlayCore } from "@miolos/play/play/types";
+import type { Editable } from "@miolos/play/play/undo";
 import { useEffect, useRef } from "react";
 
 import { feel } from "./haptics";
 
 export function useBoardHaptics({
   entries,
-  mistakes,
+  mistakes: { cells },
   status,
-}: {
-  readonly entries: readonly unknown[];
-  readonly mistakes: number;
-  readonly status: PlayCore["status"];
-}): void {
+}: Pick<Editable, "entries" | "mistakes" | "status">): void {
+  const mistakes = cells.length;
   const felt = useRef({ entries, mistakes, status });
 
   useEffect(() => {

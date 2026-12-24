@@ -117,9 +117,9 @@ Accumulated across handoffs 024, 026, 028, 034; none ever marked done. One sessi
   - **Verify:** one notification arrives that day, and no second one. On an iPhone, Miolos must first be on the home screen.
   - **Blocks:** nothing. It is the last unproven link of #32.
 - New 2026-12-24 (#479): **Binairo in the app, on a real phone.** Not possible yet: it waits for #494, which gives the first build you can install.
-  - **Do:** open *Modo livre*, then Binairo. (1) Drag a finger across many cells, fast and slow. (2) Turn on TalkBack (Android) or VoiceOver (iPhone) and fill a few cells with only the screen reader; one double tap must write once. (3) Feel the vibration when you write, make a mistake and win. (4) If you can, repeat on an old or cheap Android phone, and tap *Difícil* a few times.
+  - **Do:** open *Modo livre*, then Binairo. (1) Drag a finger across many cells, fast and slow. (2) Turn on TalkBack (Android) or VoiceOver (iPhone) and fill a few cells with only the screen reader; one double tap must write once. (3) Feel the vibration when you write, make a mistake and win. (4) Win a game and look at the glow that crosses the board: all 64 cells animate at once, so say if it stutters. (5) If you can, repeat on an old or cheap Android phone, and tap *Difícil* a few times.
   - **Verify:** say what felt slow, silent or wrong on #479, or "tudo certo".
-  - **Blocks:** nothing now. CI has no phone, so it cannot check any of this.
+  - **Blocks:** nothing now. CI has no phone, so until this check three promises of #479 are unproven: a stroke at 60 frames per second, a slow Android phone, and TalkBack and VoiceOver.
 - New 2026-10-14 (#300): on a real iPhone and Android phone, in Ajustes turn on *Número fixo com toque duplo*, double-tap a Sudoku keypad digit: it stays pressed, the page does not zoom, and each tap on a cell writes it.
 - New 2026-10-16 (#373): on a real phone, play Campo Minado: a long press flags with no callout or zoom; Especialista scrolls sideways inside its board and turns 16×30; the *Abrir | Bandeira* toggle works. On a desktop mouse, both buttons together chord, and a middle click on the board chords and does not start autoscroll (Windows Chrome and Firefox).
 
