@@ -1,8 +1,6 @@
-import { readdir, readFile } from "node:fs/promises";
-
 import { describe, expect, it } from "vitest";
 
-const APP = new URL("../app/", import.meta.url);
+import { apiSources } from "./api-sources";
 
 const AUTHENTICATED_GETS: Record<string, () => Promise<object>> = {
   "account/game-settings/state/route.ts": () =>
@@ -27,12 +25,8 @@ const AUTHENTICATED_GETS: Record<string, () => Promise<object>> = {
 const AUTH_MARKERS = ["requireUserId", "authenticatedRead"];
 
 async function scanAuthenticatedGets(): Promise<Map<string, string>> {
-  const names = (await readdir(APP, { recursive: true }))
-    .filter((name) => name.endsWith("route.ts"))
-    .sort();
   const found = new Map<string, string>();
-  for (const name of names) {
-    const source = await readFile(new URL(name, APP), "utf8");
+  for (const [name, source] of await apiSources("app")) {
     if (
       source.includes("export function GET(") ||
       source.includes("export async function GET(")

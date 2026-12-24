@@ -17,7 +17,6 @@ import { createTestDb } from "@miolos/db/testing";
 import { attachTokens, completions } from "@miolos/db/user";
 import { isWeekday } from "@miolos/games";
 import { generateBinairo } from "@miolos/games/binairo";
-import { readdir, readFile } from "node:fs/promises";
 import { NextRequest } from "next/server";
 import {
   afterAll,
@@ -43,11 +42,12 @@ import { SESSION_COOKIE_NAME } from "../src/session/cookie";
 import { requireUserId } from "../src/session/service";
 import { generateSessionToken, hashSessionToken } from "../src/session/token";
 import { telemetrySettled } from "../src/telemetry/capture";
+import { apiSources } from "./api-sources";
 
 type Handler = (request: NextRequest) => Response | Promise<Response>;
 type Session = { token: string; userId: string };
 
-const API = new URL("../", import.meta.url);
+const APP = new URL("../app/", import.meta.url);
 const WEB = "https://miolos.app";
 const EMAIL = "jogadora@example.com";
 const CORS_GRANT = "access-control-allow-origin";
@@ -58,28 +58,15 @@ vi.mock("../src/db", () => ({
   getDb: () => ctx.db,
 }));
 
-async function sourcesUnder(dir: string): Promise<[string, string][]> {
-  const names = (await readdir(new URL(dir, API), { recursive: true }))
-    .filter((name) => name.endsWith(".ts"))
-    .map((name) => `${dir}${name}`)
-    .sort();
-  return Promise.all(
-    names.map(async (name): Promise<[string, string]> => [
-      name,
-      await readFile(new URL(name, API), "utf8"),
-    ]),
-  );
-}
-
 async function loadRoutes(): Promise<Map<string, Record<string, Handler>>> {
   const routes = new Map<string, Record<string, Handler>>();
-  for (const [name] of await sourcesUnder("app/")) {
-    const exported = (await import(new URL(name, API).href)) as Record<
+  for (const name of (await apiSources("app")).keys()) {
+    const exported = (await import(new URL(name, APP).href)) as Record<
       string,
       unknown
     >;
     routes.set(
-      name.slice("app".length, -"/route.ts".length),
+      `/${name}`.slice(0, -"/route.ts".length),
       Object.fromEntries(
         Object.entries(exported).filter(
           (entry): entry is [string, Handler] => typeof entry[1] === "function",
@@ -192,6 +179,9 @@ describe("a session carried as a bearer token (#475, ADR-0166)", () => {
     });
 
     const { token: bearer, userId } = await mintNative();
+    await expectNoSession(
+      await dayGet(request("/day", { bearer: generateSessionToken() })),
+    );
 
     const before = await dayGet(request("/day", { bearer }));
     expect(
@@ -275,7 +265,7 @@ describe("a session carried as a bearer token (#475, ADR-0166)", () => {
     expect(await ctx.db.select().from(sessions)).toHaveLength(2);
   });
 
-  it("T-API-S412: POST /session resolves a known bearer in any scheme case without a cookie, and refuses an unknown or malformed one without minting", async () => {
+  it("T-API-S412: POST /session resolves a known bearer in any scheme case without a cookie, and refuses an unknown or malformed one without minting, even beside a valid cookie", async () => {
     const { token, userId } = await createSession();
     for (const authorization of [`Bearer ${token}`, `bearer ${token}`]) {
       const known = await sessionPost(
@@ -294,11 +284,13 @@ describe("a session carried as a bearer token (#475, ADR-0166)", () => {
       "Bearer",
       "",
     ]) {
-      await expectNoSession(
-        await sessionPost(
-          request("/session", { method: "POST", authorization }),
-        ),
-      );
+      for (const cookie of [undefined, token]) {
+        await expectNoSession(
+          await sessionPost(
+            request("/session", { method: "POST", authorization, cookie }),
+          ),
+        );
+      }
     }
     expect(await ctx.db.select().from(users)).toHaveLength(1);
     expect(await ctx.db.select().from(sessions)).toHaveLength(1);
@@ -412,7 +404,7 @@ describe("a session carried as a bearer token (#475, ADR-0166)", () => {
       "DELETE /admin/members": { email: "nova@example.com" },
     };
     const endpoints = [...routes]
-      .filter(([path]) => path.startsWith("/admin/"))
+      .filter(([path]) => /^\/admin(\/|$)/.test(path))
       .flatMap(([path, route]) =>
         Object.entries(route)
           .filter(([method]) => method !== "OPTIONS")
@@ -493,9 +485,9 @@ describe("POST /attach/confirm with a bearer (#475, ADR-0166)", () => {
 describe("one reader of the session (#475, ADR-0166)", () => {
   it("T-API-S418: only the cookie module, presented.ts and the Google callback touch the session cookie or the request's cookies", async () => {
     const sources = [
-      ...(await sourcesUnder("app/")),
-      ...(await sourcesUnder("src/")),
-    ];
+      ...[...(await apiSources("app"))].map(([n, s]) => [`app/${n}`, s]),
+      ...[...(await apiSources("src"))].map(([n, s]) => [`src/${n}`, s]),
+    ] as [string, string][];
     const readers = sources
       .filter(([, source]) =>
         /SESSION_COOKIE_NAME|miolos_session|\.cookies\b|next\/headers|\.get\("cookie"\)/.test(

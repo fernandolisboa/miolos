@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 
 import { SESSION_COOKIE_NAME } from "./cookie";
 
-export type PresentedSession = {
+type PresentedSession = {
   carrier: "bearer" | "cookie";
   token: string | undefined;
 };
