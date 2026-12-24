@@ -1,34 +1,14 @@
 import type { QueensSize } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
-import { hintReadout } from "@miolos/play/play/hint-readout";
-import { queensHintExplanation } from "@miolos/play/queens/hint";
 import type { QueensBoardState } from "@miolos/play/queens/use-queens-board";
 import type { ReactNode } from "react";
 
 import { BoardCard } from "../play/board-card";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
-import type { PlayChromeReadouts } from "../play/screen-chrome";
 import { Board, BoardSkeleton } from "./board";
 import styles from "./queens-board.module.css";
 
 const copy = messages.games.queens.play;
-
-export function queensReadouts(board: QueensBoardState): PlayChromeReadouts {
-  const { state } = board;
-  return {
-    progressShort: copy.progressShort(state.size, board.placed, state.size),
-    progressLong: copy.progressLong(board.placed, state.size),
-    hint: {
-      ...hintReadout(
-        state.hint,
-        queensHintExplanation(state.size, state.hint.reason),
-      ),
-      ready: board.hintReady,
-      onReveal: board.revealHint,
-    },
-    ...board.edits,
-  };
-}
 
 export function BoardPanel({ board }: { readonly board: QueensBoardState }) {
   const { state } = board;

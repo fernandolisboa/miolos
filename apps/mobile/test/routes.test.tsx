@@ -10,6 +10,7 @@ import Home from "../src/app/index";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
 import Game from "../src/app/partida";
+import QueensGame from "../src/app/partida-rainhas";
 import SudokuGame from "../src/app/partida-sudoku";
 import CrosswordGame from "../src/app/partida-cruzadinha";
 import { flags } from "../src/dev/flags";
@@ -29,6 +30,7 @@ const routes = {
   partida: Game,
   "partida-sudoku": SudokuGame,
   "partida-cruzadinha": CrosswordGame,
+  "partida-rainhas": QueensGame,
   "+not-found": NotFound,
 };
 
@@ -45,16 +47,19 @@ describe("dev screens", () => {
     expect(screen.queryByTestId("gallery-button")).toBeNull();
   });
 
-  it.each(["/motor", "/partida", "/partida-sudoku", "/partida-cruzadinha"])(
-    "T-MOB-S285 keeps %s away without the flag",
-    async (route) => {
-      flags.devScreens = false;
-      await renderRouter(routes, { initialUrl: route });
-      expect(screen).not.toHavePathname(route);
-      expect(screen.queryByText(/^Partida/)).toBeNull();
-      expect(screen.queryByTestId("cell-0")).toBeNull();
-    },
-  );
+  it.each([
+    "/motor",
+    "/partida",
+    "/partida-sudoku",
+    "/partida-cruzadinha",
+    "/partida-rainhas",
+  ])("T-MOB-S285 keeps %s away without the flag", async (route) => {
+    flags.devScreens = false;
+    await renderRouter(routes, { initialUrl: route });
+    expect(screen).not.toHavePathname(route);
+    expect(screen.queryByText(/^Partida/)).toBeNull();
+    expect(screen.queryByTestId("cell-0")).toBeNull();
+  });
 
   it("T-MOB-S21 sends an unknown link to the hub", async () => {
     await renderRouter(routes, { initialUrl: "/nada" });
@@ -75,6 +80,7 @@ describe("dev screens", () => {
       "Partida",
       "Partida de Sudoku",
       "Partida de Cruzadinha",
+      "Partida de Rainhas",
     ]) {
       expect(screen.getByRole("button", { name })).toBeOnTheScreen();
     }

@@ -14,6 +14,7 @@ module.exports = (api) =>
                 moduleNames: [
                   "@miolos/games/binairo",
                   "@miolos/games/crossword",
+                  "@miolos/games/queens",
                   "@miolos/games/sudoku",
                   "@miolos/games/sudoku-variants",
                 ],

@@ -1,8 +1,8 @@
 "use client";
 
-import type { DailyQueensResponse } from "@miolos/core";
+import type { DailyQueensResponse, QueensSize } from "@miolos/core";
 import { dailyQueensResponseSchema } from "@miolos/core";
-import { generateQueens } from "@miolos/games/queens";
+import { generateQueens, QUEENS_WEEKDAY_CRITERIA } from "@miolos/games/queens";
 
 import { FREE_PLAY_DATE, LEVEL_WEEKDAYS, type FreePlayLevel } from "./catalog";
 import {
@@ -36,6 +36,10 @@ const FREE_QUEENS: FreeGame<typeof generateQueens, FreeQueensPuzzle> = {
     return { seed: puzzle.seed, daily };
   },
 };
+
+export function freeQueensSize(level: FreePlayLevel): QueensSize {
+  return QUEENS_WEEKDAY_CRITERIA[LEVEL_WEEKDAYS[level]].size;
+}
 
 export function useFreeQueens(
   level: FreePlayLevel,
