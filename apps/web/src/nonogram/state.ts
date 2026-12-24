@@ -1,8 +1,5 @@
 import type { DailyNonogramResponse, NonogramSize } from "@miolos/core";
 import { formsClue, type NonogramClues } from "@miolos/games/nonogram";
-
-import { NO_AUTO_CROSSES, type AutoCrosses } from "../play/auto-cross";
-import { pressedMark, type Press, type StrokeEffect } from "../play/brush";
 import {
   binaryGridReducer,
   restoreBinaryRecord,
@@ -11,11 +8,18 @@ import {
   type BinaryGridRules,
   type BinaryGridState,
   type BinaryMark,
-} from "../play/binary-grid";
-import { idleHint } from "../play/hint-state";
-import { freshCore } from "../play/play-core";
-import { NO_MISTAKES, type MistakeState } from "../play/mistakes";
-import { NO_HISTORY, undoable, type UndoHistory } from "../play/undo";
+} from "@miolos/play/play/binary-grid";
+import {
+  pressedMark,
+  type Press,
+  type StrokeEffect,
+} from "@miolos/play/play/brush";
+import { idleHint } from "@miolos/play/play/hint-state";
+import { NO_MISTAKES, type MistakeState } from "@miolos/play/play/mistakes";
+import { freshCore } from "@miolos/play/play/play-core";
+import { NO_HISTORY, undoable, type UndoHistory } from "@miolos/play/play/undo";
+
+import { NO_AUTO_CROSSES, type AutoCrosses } from "../play/auto-cross";
 import { cellStateOf, solutionMarks } from "./engine";
 import { nextNonogramHint, type NonogramHintReason } from "./hint";
 import { lineCrossing, lineCrossModes } from "./line-cross";

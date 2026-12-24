@@ -3,6 +3,7 @@ import {
   MINESWEEPER_LEVELS,
   type MinesweeperLevel,
 } from "@miolos/games/minesweeper";
+import { elapsedMs } from "@miolos/play/play/timer";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -11,7 +12,6 @@ import {
   minesweeperReducer,
   type MinesweeperPlay,
 } from "../src/minesweeper/state";
-import { elapsedMs } from "../src/play/timer";
 
 const SEED = 20_261_015;
 const T0 = 1_000_000;

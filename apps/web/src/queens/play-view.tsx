@@ -1,9 +1,9 @@
 import type { QueensSize } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
-import { messages } from "../i18n";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import type { PlayChromeStat } from "../play/screen-chrome";
-import type { ArchivePlayChrome } from "../play/types";
 import { BoardPanel, BoardPanelSkeleton, queensReadouts } from "./board-panel";
 import styles from "./queens-board.module.css";
 import type { QueensPlay } from "./use-queens-play";

@@ -1,17 +1,16 @@
+import type { PlayRecord } from "@miolos/play/play/play-record";
+import { applyTimerAction } from "@miolos/play/play/timer";
+import type { LifecycleAction, PlayCore } from "@miolos/play/play/types";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 import { act, render } from "@testing-library/react";
 import { useEffect, useReducer } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { applyTimerAction } from "../src/play/timer";
-import type { PlayRecord } from "../src/play/play-record";
-import { usePlayLifecycle } from "../src/play/use-play-lifecycle";
-import type { LifecycleAction, PlayCore } from "../src/play/types";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const DATE = "2026-07-30";
 

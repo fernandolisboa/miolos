@@ -1,4 +1,4 @@
-import { isPlayedRecord, type PlayRecord } from "../play/play-record";
+import { isPlayedRecord, type PlayRecord } from "@miolos/play/play/play-record";
 
 export type ArchiveCardStatus = "pending" | "completed" | "played";
 

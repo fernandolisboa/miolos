@@ -1,10 +1,10 @@
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DeleteAccount } from "../app/privacidade/delete-account";
 import PrivacyPage from "../app/privacidade/page";
-import { messages } from "../src/i18n";
 
 const deleteAccountMock = vi.hoisted(() => vi.fn(() => Promise.resolve(true)));
 vi.mock("../src/attach/attach-client", () => ({

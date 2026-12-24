@@ -1,9 +1,9 @@
 "use client";
 
+import { messages, playRoutes } from "@miolos/play/i18n";
 import { useState } from "react";
 
 import { HUB_CARDS_ID, HUB_DONE_ID } from "../src/hub/tuck";
-import { messages, playRoutes } from "../src/i18n";
 import { markOnboardingSeen } from "../src/onboarding/onboarding-client";
 import { useOnboardingState } from "../src/onboarding/use-onboarding-state";
 import styles from "./hub-onboarding.module.css";

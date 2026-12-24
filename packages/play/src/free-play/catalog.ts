@@ -1,6 +1,7 @@
 import type { NonogramSize } from "@miolos/core";
 import type { Weekday } from "@miolos/games";
-import { platform } from "@miolos/play/platform";
+
+import { platform } from "../platform";
 
 export const FREE_PLAY_LEVELS = ["leve", "medio", "dificil"] as const;
 export type FreePlayLevel = (typeof FREE_PLAY_LEVELS)[number];

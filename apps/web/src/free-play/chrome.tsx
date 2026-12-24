@@ -1,6 +1,6 @@
+import { messages } from "@miolos/play/i18n";
 import type { ReactElement, ReactNode } from "react";
 
-import { messages } from "../i18n";
 import {
   PlayScreenChrome,
   type PlayChromeClock,

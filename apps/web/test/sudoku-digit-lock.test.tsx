@@ -3,6 +3,9 @@ import {
   type DailySudokuResponse,
 } from "@miolos/core";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
+import { playRecordKey } from "@miolos/play/play/play-record";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import {
   act,
   fireEvent,
@@ -13,15 +16,12 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { messages } from "../src/i18n";
-import { playRecordKey } from "../src/play/play-record";
-import { readSettings, writeSettings } from "../src/settings/settings";
 import { solutionDigits } from "../src/sudoku/engine";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
 import { flushGeneration } from "./free-generation";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn((record?: unknown) => Promise.resolve(record)),
 }));

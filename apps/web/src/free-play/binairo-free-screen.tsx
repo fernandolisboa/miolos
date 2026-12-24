@@ -1,30 +1,37 @@
 "use client";
 
+import { binairoHintExplanation } from "@miolos/play/binairo/hint";
+import {
+  BINAIRO_MISTAKES,
+  initPlayState,
+  playReducer,
+} from "@miolos/play/binairo/state";
+import { useBinairoControls } from "@miolos/play/binairo/use-binairo-controls";
+import {
+  DEFAULT_FREE_PLAY_LEVEL,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
+import {
+  useFreeBinairo,
+  type FreeBinairoDeps,
+  type FreeBinairoPuzzle,
+} from "@miolos/play/free-play/use-free-binairo";
+import { messages } from "@miolos/play/i18n";
+import { usePlayReducer } from "@miolos/play/play/mistakes";
+import { countFilled } from "@miolos/play/play/progress";
 import { useEffect, useState } from "react";
 
 import boardStyles from "../binairo/binairo-screen.module.css";
 import { BoardPanel } from "../binairo/board-panel";
 import { ControlsSkeleton } from "../binairo/controls";
-import { binairoHintExplanation } from "../binairo/hint";
-import { BINAIRO_MISTAKES, initPlayState, playReducer } from "../binairo/state";
-import { useBinairoControls } from "../binairo/use-binairo-controls";
-import { messages } from "../i18n";
 import { EndingStage } from "../play/ending-stage";
 import { BoardCard } from "../play/board-card";
 import { hintReadout } from "../play/hint-readout";
-import { usePlayReducer } from "../play/mistakes";
-import { countFilled } from "../play/progress";
-import { DEFAULT_FREE_PLAY_LEVEL, type FreePlayLevel } from "./catalog";
 import { levelChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
 import { FreePlaySolvedCard } from "./solved-card";
-import {
-  useFreeBinairo,
-  type FreeBinairoDeps,
-  type FreeBinairoPuzzle,
-} from "./use-free-binairo";
 
 const TOTAL_CELLS = 64;
 

@@ -1,16 +1,16 @@
+import { messages } from "@miolos/play/i18n";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HubStreak } from "../app/hub-streak";
-import { messages } from "../src/i18n";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 

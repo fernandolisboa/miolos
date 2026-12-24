@@ -5,9 +5,9 @@ import {
   type DailyQueensResponse,
 } from "@miolos/core";
 import { generateQueens, type QueensPuzzle } from "@miolos/games/queens";
+import type { QueensPlayRecord } from "@miolos/play/play/play-record";
 import { describe, expect, it } from "vitest";
 
-import type { QueensPlayRecord } from "../src/play/play-record";
 import {
   initQueensPlayState,
   queensPlayReducer,

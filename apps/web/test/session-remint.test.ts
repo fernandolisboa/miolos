@@ -1,6 +1,6 @@
+import type { BinairoPlayRecord } from "@miolos/play/play/play-record";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BinairoPlayRecord } from "../src/play/play-record";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
@@ -76,8 +76,8 @@ describe("one page load mints one identity, however many callers ask (T-WEB-S105
     vi.stubGlobal("fetch", fetchMock);
 
     vi.resetModules();
-    const { writePlayRecord } = await import("../src/play/play-record");
-    const { flushPendingCompletions } = await import("../src/play/sync");
+    const { writePlayRecord } = await import("@miolos/play/play/play-record");
+    const { flushPendingCompletions } = await import("@miolos/play/play/sync");
     const { postGuesses } = await import("../src/termo/guess-client");
 
     writePlayRecord(pendingRecord());

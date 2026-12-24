@@ -1,7 +1,7 @@
 import type { QueensSize } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import type { ReactNode } from "react";
 
-import { messages } from "../i18n";
 import { BoardCard } from "../play/board-card";
 import { hintReadout } from "../play/hint-readout";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";

@@ -1,15 +1,15 @@
 "use client";
 
 import type { DailyTermoResponse } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { elapsedMs } from "@miolos/play/play/timer";
 
-import { messages } from "../i18n";
 import {
   ConclusionChunkFallback,
   resilientConclusion,
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
-import { useServerDayClaim } from "../play/day-state";
-import { elapsedMs } from "../play/timer";
 import { PlaySkeleton, PlayView } from "./play-view";
 import { useTermoPlay } from "./use-termo-play";
 

@@ -1,14 +1,14 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import type { PlayCore } from "@miolos/play/play/types";
+import { isClosedAndFrozen } from "@miolos/play/play/use-play-lifecycle";
 import type { ReactNode } from "react";
 
 import { DailyUnavailable } from "../components/daily-unavailable";
-import { messages } from "../i18n";
 import { EndingStage } from "../play/ending-stage";
 import { JustEnded, useSawPlay } from "../play/just-ended";
-import type { PlayCore } from "../play/types";
-import { isClosedAndFrozen } from "../play/use-play-lifecycle";
 import { LateResult } from "./late-result";
 import { usePriorConclusion } from "./use-prior-conclusion";
 

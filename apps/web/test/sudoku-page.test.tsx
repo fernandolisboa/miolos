@@ -4,11 +4,11 @@ import {
 } from "@miolos/core";
 import { collectKeys, FORBIDDEN_DAILY_KEYS } from "@miolos/core/testing";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { messages } from "../src/i18n";
 import { hintedScreen } from "./hinted-screen";
 
 const PUZZLE = generateDailySudoku({ seed: 20_260_801, weekday: 1 });

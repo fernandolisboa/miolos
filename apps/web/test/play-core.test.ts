@@ -1,12 +1,11 @@
-import { describe, expect, it } from "vitest";
-
-import { hintAllowed } from "../src/play/hint-allowance";
+import { hintAllowed } from "@miolos/play/play/hint-allowance";
 import {
   freshCore,
   hydratedAt,
   restoredFrom,
   timed,
-} from "../src/play/play-core";
+} from "@miolos/play/play/play-core";
+import { describe, expect, it } from "vitest";
 
 const RUNNING = {
   ...freshCore("2026-10-22"),

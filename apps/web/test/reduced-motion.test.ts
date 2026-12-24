@@ -8,12 +8,12 @@ import {
   stylesheet,
   uncoveredSelectors,
 } from "./reduced-motion";
-import { webCodeOf, webSources } from "./ts-source";
+import { PLAY_SRC, webCodeOf, webSources } from "./ts-source";
 
 const JS_MOTION =
   /requestAnimationFrame|\.animate\(|behavior:\s*["']smooth["']|scrollIntoView|framer-motion|from\s+["']motion["']/;
 
-const FRAME_SCHEDULER = "src/free-play/use-free-generation.ts";
+const FRAME_SCHEDULER = `${PLAY_SRC}/free-play/use-free-generation.ts`;
 
 describe("every CSS animation has a reduced-motion stand-down (T-WEB-S405)", () => {
   const sheets = cssFiles();

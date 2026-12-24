@@ -1,10 +1,7 @@
 import { apiErrorResponseSchema } from "@miolos/core";
-import {
-  platform,
-  type HttpRequest,
-  type HttpResponse,
-} from "@miolos/play/platform";
 import type { ZodType } from "zod";
+
+import { platform, type HttpRequest, type HttpResponse } from "../platform";
 
 export function apiBaseUrl(absence: string): string | undefined {
   const url = platform().http.baseUrl();

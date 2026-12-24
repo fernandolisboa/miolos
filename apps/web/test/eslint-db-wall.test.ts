@@ -6,6 +6,8 @@ import { ESLint } from "eslint";
 import tseslint from "typescript-eslint";
 import { describe, expect, it, vi } from "vitest";
 
+import { PLAY_SRC } from "./ts-source";
+
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const eslint = new ESLint({
@@ -879,7 +881,7 @@ describe("no parallel query path in apps/web", () => {
         }
       }
     };
-    for (const root of ["app", "src"]) {
+    for (const root of ["app", "src", PLAY_SRC]) {
       walk(join(import.meta.dirname, "..", root));
     }
     return found;

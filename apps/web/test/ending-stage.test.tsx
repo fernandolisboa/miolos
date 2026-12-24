@@ -1,6 +1,10 @@
 import { normalizeWord } from "@miolos/games";
 import { MAX_GUESSES, TERMO_VALIDATION_WORDS } from "@miolos/games/termo";
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
+import { messages } from "@miolos/play/i18n";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
+import type { PlayCore } from "@miolos/play/play/types";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { createRef, type ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,16 +12,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchiveScreen } from "../src/archive/archive-screen";
 import { Board as CrosswordBoard } from "../src/crossword/board";
 import { TermoFreeScreen } from "../src/free-play/termo-free-screen";
-import { messages } from "../src/i18n";
 import { DailyScreen } from "../src/play/daily-screen";
-import type { PlayCore } from "../src/play/types";
-import { readSettings, writeSettings } from "../src/settings/settings";
-import { NO_MISTAKES } from "../src/play/mistakes";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";
 import { parseCss, uncoveredSelectors } from "./reduced-motion";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));

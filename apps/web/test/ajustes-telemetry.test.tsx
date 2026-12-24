@@ -1,3 +1,4 @@
+import { messages, routes } from "@miolos/play/i18n";
 import {
   act,
   fireEvent,
@@ -15,14 +16,13 @@ import {
   fetchTelemetrySending,
   setTelemetrySending,
 } from "../src/account/telemetry-client";
-import { messages, routes } from "../src/i18n";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
 const copy = messages.settings.telemetry;
 
-vi.mock("../src/session/bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/session/bootstrap")>()),
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
   ensureSession: () => Promise.resolve(),
 }));
 

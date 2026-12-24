@@ -1,17 +1,19 @@
+import {
+  writePlayRecord,
+  type PlayRecord,
+} from "@miolos/play/play/play-record";
+import { startCompletionSync } from "@miolos/play/play/sync";
+import { applyTimerAction } from "@miolos/play/play/timer";
+import type { LifecycleAction, PlayCore } from "@miolos/play/play/types";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 import { render } from "@testing-library/react";
 import { useReducer } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { writePlayRecord, type PlayRecord } from "../src/play/play-record";
-import { startCompletionSync } from "../src/play/sync";
-import { applyTimerAction } from "../src/play/timer";
-import type { LifecycleAction, PlayCore } from "../src/play/types";
-import { usePlayLifecycle } from "../src/play/use-play-lifecycle";
-
 const telemetry = vi.hoisted(() => ({ postPuzzleStarted: vi.fn() }));
-vi.mock("../src/telemetry/client", () => telemetry);
+vi.mock("@miolos/play/telemetry/client", () => telemetry);
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));

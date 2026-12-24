@@ -1,11 +1,26 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { messages, playRoutes } from "@miolos/play/i18n";
+import {
+  refreshServerDay,
+  useDayState,
+  useServerDayClaim,
+  type DayEntry,
+} from "@miolos/play/play/day-state";
+import { startCompletionSync } from "@miolos/play/play/sync";
+import type {
+  ConclusionAnswer,
+  ConclusionCopy,
+  ConclusionOutcome,
+  ConclusionPicture,
+  ConclusionResult,
+} from "@miolos/play/play/types";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import nextDynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 
-import { messages, playRoutes } from "../i18n";
 import { accentVars } from "./accent";
 import {
   ConclusionAside,
@@ -18,25 +33,10 @@ import {
 } from "./conclusion-chrome";
 import { ConclusionStats } from "./conclusion-stats";
 import styles from "./conclusion-view.module.css";
-import {
-  refreshServerDay,
-  useDayState,
-  useServerDayClaim,
-  type DayEntry,
-} from "./day-state";
 import { EndingFlourish } from "./ending-flourish";
 import { PictureArt } from "./picture-art";
 import { RemoteConclusionView } from "./remote-conclusion-view";
 import { ShareButton } from "./share-button";
-import { startCompletionSync } from "./sync";
-import type {
-  ConclusionAnswer,
-  ConclusionCopy,
-  ConclusionOutcome,
-  ConclusionPicture,
-  ConclusionResult,
-} from "./types";
-import { useRecordSnapshot } from "./use-record-snapshot";
 
 const PushPromptCard = nextDynamic(
   () => import("./push-prompt-card").then((mod) => mod.PushPromptCard),

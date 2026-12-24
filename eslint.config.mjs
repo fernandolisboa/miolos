@@ -410,6 +410,16 @@ const nextConfigs = nextCoreWebVitals.map((config) =>
     : { ...config, files: appGlobs },
 );
 
+const nextReactConfig = nextCoreWebVitals.find(
+  (config) => config.plugins?.["react-hooks"],
+);
+
+const reactHooksRules = Object.fromEntries(
+  Object.entries(nextReactConfig.rules).filter(([name]) =>
+    name.startsWith("react-hooks/"),
+  ),
+);
+
 export default tseslint.config(
   {
     ignores: [
@@ -452,6 +462,11 @@ export default tseslint.config(
     },
   },
   ...nextConfigs,
+  {
+    files: ["packages/play/src/**/*.ts"],
+    plugins: { "react-hooks": nextReactConfig.plugins["react-hooks"] },
+    rules: reactHooksRules,
+  },
   {
     files: appGlobs,
     settings: {

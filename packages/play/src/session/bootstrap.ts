@@ -1,6 +1,6 @@
 import { sessionResponseSchema } from "@miolos/core";
-import { platform } from "@miolos/play/platform";
 
+import { platform } from "../platform";
 import { markSessionReady } from "../telemetry/client";
 
 import { apiBaseUrl } from "../api/client";

@@ -1,4 +1,4 @@
-import { safely } from "../safely";
+import { safely } from "@miolos/play/safely";
 
 export const THEME_CHOICES = ["system", "light", "dark"] as const;
 export type ThemeChoice = (typeof THEME_CHOICES)[number];

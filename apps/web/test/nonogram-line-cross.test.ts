@@ -7,6 +7,10 @@ import {
   type ColoredNonogramClues,
 } from "@miolos/games/colored-nonogram";
 import { deriveClues, lineCells } from "@miolos/games/nonogram";
+import { SOLUTION_MISTAKES, withMistakes } from "@miolos/play/play/mistakes";
+import type { NonogramPlayRecord } from "@miolos/play/play/play-record";
+import type { UndoAction } from "@miolos/play/play/undo";
+import type { LineCross } from "@miolos/play/settings/settings";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -23,10 +27,6 @@ import {
   type NonogramPlayAction,
   type NonogramPlayState,
 } from "../src/nonogram/state";
-import { SOLUTION_MISTAKES, withMistakes } from "../src/play/mistakes";
-import type { NonogramPlayRecord } from "../src/play/play-record";
-import type { UndoAction } from "../src/play/undo";
-import type { LineCross } from "../src/settings/settings";
 
 const PICTURE = [".###.", "##.##", "#####", "#...#", "##.##"];
 const AMBIGUOUS = [".###.", "#####", "..#..", ".#.#.", "#...#"];

@@ -1,4 +1,4 @@
-import { formatElapsed, messages } from "../i18n";
+import { formatElapsed, messages } from "@miolos/play/i18n";
 
 export function TimerReadout({
   elapsedMs,

@@ -1,8 +1,8 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
 import { useEffect, useRef } from "react";
 
-import { messages } from "../i18n";
 import styles from "./undo-control.module.css";
 
 type Command = (() => void) | null;

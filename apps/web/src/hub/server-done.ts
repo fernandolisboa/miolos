@@ -1,6 +1,5 @@
 import type { Game } from "@miolos/core";
-
-import { safely } from "../safely";
+import { safely } from "@miolos/play/safely";
 
 export const SERVER_DONE_KEY = "miolos:hub-server-done";
 

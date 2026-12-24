@@ -3,12 +3,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { GAMES } from "@miolos/core";
+import {
+  freePlayRoutes,
+  messages,
+  routes,
+  routeSlugs,
+} from "@miolos/play/i18n";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import HojePage from "../app/page";
 import FreePlayIndexPage from "../app/modo-livre/page";
-import { freePlayRoutes, messages, routes, routeSlugs } from "../src/i18n";
 
 describe("the free-play route literals (T-WEB-S111)", () => {
   it("composes every freePlay* entry from routeSlugs, never a literal", () => {

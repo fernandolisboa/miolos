@@ -12,6 +12,15 @@ import {
 import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { initPlayState } from "@miolos/play/binairo/state";
+import {
+  formatElapsed,
+  formatLongDate,
+  messages,
+  routes,
+} from "@miolos/play/i18n";
+import { FreeHintsContext } from "@miolos/play/play/free-hints";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
 import { fireEvent, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -21,11 +30,9 @@ import {
   PlaySkeleton as BinairoSkeleton,
   PlayView as BinairoView,
 } from "../src/binairo/play-view";
-import { initPlayState } from "../src/binairo/state";
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { formatElapsed, formatLongDate, messages, routes } from "../src/i18n";
 import {
   PlaySkeleton as NonogramSkeleton,
   PlayView as NonogramView,
@@ -33,7 +40,6 @@ import {
 import { initNonogramPlayState } from "../src/nonogram/state";
 import { accentVars } from "../src/play/accent";
 import { DailyPlayChrome } from "../src/play/daily-chrome";
-import { FreeHintsContext } from "../src/play/free-hints";
 import type { PlayTitleNote } from "../src/play/play-title";
 import {
   PlayScreenChrome,
@@ -45,7 +51,6 @@ import {
   type PlayChromeState,
 } from "../src/play/screen-chrome";
 import screen from "../src/play/screen.module.css";
-import type { ArchivePlayChrome } from "../src/play/types";
 import {
   PlaySkeleton as SudokuSkeleton,
   PlayView as SudokuView,

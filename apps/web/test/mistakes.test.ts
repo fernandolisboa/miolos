@@ -10,15 +10,32 @@ import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
-import { describe, expect, it } from "vitest";
-
 import {
   BINAIRO_MISTAKES,
   initPlayState,
   playReducer,
   type PlayAction,
   type PlayState,
-} from "../src/binairo/state";
+} from "@miolos/play/binairo/state";
+import { wrongWrite } from "@miolos/play/play/grid-hint";
+import {
+  mistakeRecord,
+  NO_MISTAKES,
+  SOLUTION_MISTAKES,
+  withMistakes,
+  type MistakeRules,
+} from "@miolos/play/play/mistakes";
+import {
+  binairoPlayRecordSchema,
+  crosswordPlayRecordSchema,
+  nonogramPlayRecordSchema,
+  queensPlayRecordSchema,
+  sudokuPlayRecordSchema,
+  type PlayRecord,
+} from "@miolos/play/play/play-record";
+import type { Editable, UndoAction } from "@miolos/play/play/undo";
+import { describe, expect, it } from "vitest";
+
 import {
   coloredNonogramReducers,
   initColoredNonogramState,
@@ -33,23 +50,6 @@ import {
   nonogramReducers,
   type NonogramPlayAction,
 } from "../src/nonogram/state";
-import { wrongWrite } from "../src/play/grid-hint";
-import {
-  mistakeRecord,
-  NO_MISTAKES,
-  SOLUTION_MISTAKES,
-  withMistakes,
-  type MistakeRules,
-} from "../src/play/mistakes";
-import {
-  binairoPlayRecordSchema,
-  crosswordPlayRecordSchema,
-  nonogramPlayRecordSchema,
-  queensPlayRecordSchema,
-  sudokuPlayRecordSchema,
-  type PlayRecord,
-} from "../src/play/play-record";
-import type { Editable, UndoAction } from "../src/play/undo";
 import {
   autoCrossingReducer,
   initQueensPlayState,

@@ -30,7 +30,11 @@ const WALLED_SOURCE = /^packages\/(?:db\/src|games\/src\/termo-answers)\//;
 
 function freePlayEntries(): readonly string[] {
   const found: string[] = [];
-  for (const dir of ["apps/web/src/free-play", "apps/web/app/modo-livre"]) {
+  for (const dir of [
+    "apps/web/src/free-play",
+    "apps/web/app/modo-livre",
+    "packages/play/src/free-play",
+  ]) {
     for (const entry of readdirSync(join(REPO_ROOT, dir), {
       recursive: true,
       withFileTypes: true,
@@ -55,7 +59,7 @@ function union(closures: readonly ReadonlySet<string>[]): readonly string[] {
   return [...new Set(closures.flatMap((closure) => [...closure]))].sort();
 }
 
-const SETTINGS_STORE = "apps/web/src/settings/settings.ts";
+const SETTINGS_STORE = "packages/play/src/settings/settings.ts";
 const MINESWEEPER_STORE = "apps/web/src/free-play/minesweeper-store.ts";
 const STORES = [SETTINGS_STORE, MINESWEEPER_STORE];
 const STORE_READS: Readonly<Record<string, RegExp>> = {
@@ -90,6 +94,12 @@ function specifiersWrittenBy(modules: readonly string[]): readonly string[] {
         collected.push(specifier);
       } else if (source.startsWith("apps/web/")) {
         collected.push(asProbeWouldSpellIt(join(dirname(source), specifier)));
+      } else if (source.startsWith("packages/play/")) {
+        collected.push(
+          join(dirname(source), specifier)
+            .replaceAll("\\", "/")
+            .replace("packages/play/src/", "@miolos/play/"),
+        );
       }
     }
   }
@@ -171,13 +181,13 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
         "apps/web/src/minesweeper/minesweeper-screen.tsx",
         "apps/web/src/minesweeper/minesweeper-conclusion.tsx",
         "apps/web/src/play/daily-screen.tsx",
-        "apps/web/src/play/use-play-lifecycle.ts",
+        "packages/play/src/play/use-play-lifecycle.ts",
       ].filter((module) => valueGraph.includes(module)),
       typeEdgeIsFollowedByClosureOnly: [
         union(entries.map(closureOf)).includes(
-          "apps/web/src/play/play-record.ts",
+          "packages/play/src/play/play-record.ts",
         ),
-        valueGraph.includes("apps/web/src/play/play-record.ts"),
+        valueGraph.includes("packages/play/src/play/play-record.ts"),
       ],
       termoScreenIo: [...valueClosureOf("apps/web/src/termo/termo-screen.tsx")]
         .filter(doesIo)
@@ -194,17 +204,17 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       dailyLifecycle: [],
       typeEdgeIsFollowedByClosureOnly: [true, false],
       termoScreenIo: [
-        "apps/web/src/api/client.ts",
-        "apps/web/src/play/play-record.ts",
         "apps/web/src/push/subscribe.ts",
-        "apps/web/src/session/bootstrap.ts",
-        "apps/web/src/telemetry/client.ts",
+        "packages/play/src/api/client.ts",
+        "packages/play/src/play/play-record.ts",
+        "packages/play/src/session/bootstrap.ts",
+        "packages/play/src/telemetry/client.ts",
       ],
     });
   });
 
   it("sees I/O through the platform's ports, and exempts the settings store for storage alone", () => {
-    const catalog = "apps/web/src/free-play/catalog.ts";
+    const catalog = "packages/play/src/free-play/catalog.ts";
     const network = 'void platform().http.send("/x");';
     const store = "platform().storage.open()?.length;";
 
@@ -362,7 +372,7 @@ describe("of every page and layout, only /modo-livre/termo reaches the free pool
 
 describe("resolveSpecifier lands on source or refuses (T-WEB-S377)", () => {
   it("follows the node_modules symlink, throws on a code extension, skips CSS", () => {
-    const from = "apps/web/src/free-play/catalog.ts";
+    const from = "packages/play/src/free-play/catalog.ts";
 
     expect(
       resolveSpecifier(from, "../../node_modules/@miolos/games/src/termo"),

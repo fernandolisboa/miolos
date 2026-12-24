@@ -1,4 +1,4 @@
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
 
 export const ogCopy = {
   altGame: (name: string) => `Cartão do ${messages.brand.wordmark} — ${name}`,

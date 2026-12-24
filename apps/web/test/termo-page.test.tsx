@@ -3,11 +3,10 @@ import {
   type DailyTermoResponse,
 } from "@miolos/core";
 import { collectKeys, FORBIDDEN_DAILY_KEYS } from "@miolos/core/testing";
+import { messages } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-
-import { messages } from "../src/i18n";
 
 const DAILY: DailyTermoResponse = dailyTermoResponseSchema.parse({
   game: "termo",

@@ -5,6 +5,7 @@ import { GAMES } from "@miolos/core";
 import { describe, expect, it, vi } from "vitest";
 
 import { ogCopy } from "../src/og/copy";
+import { PLAY_SRC } from "./ts-source";
 
 vi.mock("next/font/google", () => ({
   Fraunces: () => ({ variable: "--font-fraunces" }),
@@ -39,7 +40,8 @@ vi.mock("next/navigation", () => ({
   redirect: spies.redirect,
 }));
 
-const { formatMonth, locale, messages, ogLocale } = await import("../src/i18n");
+const { formatMonth, locale, messages, ogLocale } =
+  await import("@miolos/play/i18n");
 const { OG_DEFAULTS } = await import("../src/og/defaults");
 const { CARD_HEIGHT, CARD_WIDTH } = await import("../src/og/card");
 const layout = await import("../app/layout");
@@ -294,11 +296,11 @@ describe("the OG deck's archive copy and its home (T-WEB-S206a)", () => {
   it("the deck is OUT of `messages` and out of the i18n barrel, both directions", () => {
     expect(Object.keys(messages)).not.toContain("og");
     const barrel = readFileSync(
-      join(import.meta.dirname, "..", "src", "i18n", "index.ts"),
+      join(import.meta.dirname, "..", PLAY_SRC, "i18n", "index.ts"),
       "utf8",
     );
     const deckSource = readFileSync(
-      join(import.meta.dirname, "..", "src", "i18n", "messages.ts"),
+      join(import.meta.dirname, "..", PLAY_SRC, "i18n", "messages.ts"),
       "utf8",
     );
 

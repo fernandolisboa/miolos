@@ -3,6 +3,19 @@ import {
   type DailySudokuResponse,
 } from "@miolos/core";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
+import { NO_MISTAKES, type MistakeState } from "@miolos/play/play/mistakes";
+import {
+  playRecordKey,
+  playRecordSchema,
+  type PlayRecord,
+} from "@miolos/play/play/play-record";
+import {
+  NO_HISTORY,
+  useBoardEdits,
+  type Editable,
+} from "@miolos/play/play/undo";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import {
   act,
   fireEvent,
@@ -13,23 +26,14 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import marks from "../src/play/mistake-marks.module.css";
-import { NO_MISTAKES, type MistakeState } from "../src/play/mistakes";
-import {
-  playRecordKey,
-  playRecordSchema,
-  type PlayRecord,
-} from "../src/play/play-record";
 import {
   PlayScreenChrome,
   type PlayChromeReadouts,
 } from "../src/play/screen-chrome";
 import chrome from "../src/play/screen.module.css";
-import { NO_HISTORY, useBoardEdits, type Editable } from "../src/play/undo";
 import { useWrongCells } from "../src/play/use-wrong-cells";
 import { GameSettings } from "../src/settings/game-settings";
-import { readSettings, writeSettings } from "../src/settings/settings";
 import { solutionDigits } from "../src/sudoku/engine";
 import type { SudokuDigit } from "../src/sudoku/state";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
@@ -38,7 +42,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn((record?: unknown) => Promise.resolve(record)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const DATE = "2026-10-16";
 const copy = messages.play.mistakes;

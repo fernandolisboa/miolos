@@ -1,8 +1,8 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
-import { messages } from "../../src/i18n";
 import {
   browserSupportsPush,
   currentPushSubscription,

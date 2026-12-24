@@ -1,6 +1,6 @@
+import { fetchStreak } from "@miolos/play/streak/streak-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchStreak } from "../src/streak/streak-client";
 import { jsonResponse } from "./fetch-stub";
 
 beforeEach(() => {

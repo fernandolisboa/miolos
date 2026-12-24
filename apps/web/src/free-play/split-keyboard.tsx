@@ -1,8 +1,8 @@
 "use client";
 
 import type { KeyboardState, TileState } from "@miolos/games/termo";
+import { messages } from "@miolos/play/i18n";
 
-import { messages } from "../i18n";
 import { LetterKeyboard } from "../play/letter-keyboard";
 import {
   activateKey,

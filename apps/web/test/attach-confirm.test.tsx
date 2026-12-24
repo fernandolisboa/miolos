@@ -1,10 +1,10 @@
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttachConfirm } from "../app/vincular/attach-confirm";
 import AttachLandingPage from "../app/vincular/page";
-import { messages } from "../src/i18n";
 
 const confirmMock = vi.hoisted(() =>
   vi.fn<
@@ -30,7 +30,7 @@ const streakMock = vi.hoisted(() =>
     >
   >(),
 );
-vi.mock("../src/streak/streak-client", () => ({
+vi.mock("@miolos/play/streak/streak-client", () => ({
   fetchStreak: streakMock,
 }));
 

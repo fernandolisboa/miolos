@@ -1,8 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-
-import { describe, expect, it } from "vitest";
-
 import {
   archiveDayCardRoute,
   archiveDayRoute,
@@ -11,9 +6,15 @@ import {
   archiveMonthRoute,
   routes,
   routeSlugs,
-} from "../src/i18n";
+} from "@miolos/play/i18n";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
-const ROOTS = ["app", "src"] as const;
+import { describe, expect, it } from "vitest";
+
+import { PLAY_SRC } from "./ts-source";
+
+const ROOTS = ["app", "src", PLAY_SRC] as const;
 const SOURCE = /\.(?:tsx?|mts|cts|jsx?|mjs|cjs)$/;
 
 const ARCHIVE_LITERAL = /["'`]\/arquivo/;
@@ -114,7 +115,7 @@ describe("the archive's paths have one home (T-WEB-S166)", () => {
 
   it("the scan is not vacuous — routes.ts itself matches it, and comment-stripping does not hide code", () => {
     const routesSource = readFileSync(
-      join(import.meta.dirname, "..", "src", "i18n", "routes.ts"),
+      join(import.meta.dirname, "..", PLAY_SRC, "i18n", "routes.ts"),
       "utf8",
     );
 

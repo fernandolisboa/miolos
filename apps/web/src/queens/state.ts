@@ -7,10 +7,6 @@ import {
   type QueensBoard,
   type QueensGrid,
 } from "@miolos/games/queens";
-
-import { claim, released, type AutoCrosses } from "../play/auto-cross";
-import { cycled, toggled, type Press } from "../play/brush";
-import type { PlayRecord } from "../play/play-record";
 import {
   binaryCellValue,
   binaryGridReducer,
@@ -22,9 +18,9 @@ import {
   type BinaryGridRules,
   type BinaryGridState,
   type BinaryMark,
-} from "../play/binary-grid";
-import { idleHint } from "../play/hint-state";
-import { freshCore } from "../play/play-core";
+} from "@miolos/play/play/binary-grid";
+import { cycled, toggled, type Press } from "@miolos/play/play/brush";
+import { idleHint } from "@miolos/play/play/hint-state";
 import {
   NO_MISTAKES,
   SOLUTION_MISTAKES,
@@ -32,13 +28,17 @@ import {
   type CellPress,
   type MistakeRules,
   type MistakeState,
-} from "../play/mistakes";
+} from "@miolos/play/play/mistakes";
+import { freshCore } from "@miolos/play/play/play-core";
+import type { PlayRecord } from "@miolos/play/play/play-record";
 import {
   NO_HISTORY,
   undoable,
   type UndoAction,
   type UndoHistory,
-} from "../play/undo";
+} from "@miolos/play/play/undo";
+
+import { claim, released, type AutoCrosses } from "../play/auto-cross";
 import { nextQueensHint, type QueensHintReason } from "./hint";
 
 export type QueensMark = BinaryMark;

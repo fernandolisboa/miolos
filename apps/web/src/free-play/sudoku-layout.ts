@@ -1,6 +1,6 @@
 import { CLASSIC_LAYOUT, type SudokuLayout } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
 
-import { messages } from "../i18n";
 import type { BoardLook } from "../sudoku/board";
 import type {
   sudokuHintExplanation,

@@ -1,14 +1,14 @@
 import { dailyQueensResponseSchema, FREE_HINTS_PER_PUZZLE } from "@miolos/core";
 import { generateQueens, nextQueensStep } from "@miolos/games/queens";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { formatElapsed, messages } from "../src/i18n";
+import { formatElapsed, messages } from "@miolos/play/i18n";
 import {
   playRecordKey,
   queensPlayRecordSchema,
   type QueensPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import spotlightStyles from "../src/play/spotlight.module.css";
 import styles from "../src/queens/queens-board.module.css";
 import { queensHintExplanation } from "../src/queens/hint";
@@ -23,7 +23,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

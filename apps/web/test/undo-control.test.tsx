@@ -1,5 +1,17 @@
 import { dailySudokuResponseSchema } from "@miolos/core";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
+import {
+  playRecordKey,
+  playRecordSchema,
+  type PlayRecord,
+} from "@miolos/play/play/play-record";
+import {
+  NO_HISTORY,
+  useBoardEdits,
+  type Editable,
+} from "@miolos/play/play/undo";
 import {
   act,
   fireEvent,
@@ -15,16 +27,8 @@ import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { messages } from "../src/i18n";
-import {
-  playRecordKey,
-  playRecordSchema,
-  type PlayRecord,
-} from "../src/play/play-record";
-import { NO_HISTORY, useBoardEdits, type Editable } from "../src/play/undo";
 import { UndoControl } from "../src/play/undo-control";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
-import { NO_MISTAKES } from "../src/play/mistakes";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";
 
@@ -32,7 +36,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const LABEL = messages.play.undo;
 const REDO_LABEL = messages.play.redo;

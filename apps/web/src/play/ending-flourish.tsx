@@ -1,8 +1,8 @@
 "use client";
 
+import { useSettings } from "@miolos/play/settings/settings";
 import { useContext, type CSSProperties, type ReactNode } from "react";
 
-import { useSettings } from "../settings/settings";
 import styles from "./ending-flourish.module.css";
 import { JustEnded } from "./just-ended";
 

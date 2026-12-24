@@ -1,3 +1,4 @@
+import { messages } from "@miolos/play/i18n";
 import {
   act,
   fireEvent,
@@ -8,7 +9,6 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { lazyChunk } from "../src/components/lazy-chunk";
-import { messages } from "../src/i18n";
 import { GameSettingsButton } from "../src/settings/settings-dialog";
 
 const panel = vi.hoisted(() => {

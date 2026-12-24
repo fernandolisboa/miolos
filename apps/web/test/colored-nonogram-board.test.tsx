@@ -1,4 +1,5 @@
 import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
+import { messages } from "@miolos/play/i18n";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useReducer } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +12,6 @@ import {
   coloredNonogramReducers,
   initColoredNonogramState,
 } from "../src/colored-nonogram/state";
-import { messages } from "../src/i18n";
 import { Controls } from "../src/nonogram/controls";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import { useNonogramControls } from "../src/nonogram/use-nonogram-controls";

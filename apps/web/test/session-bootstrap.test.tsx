@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const telemetry = vi.hoisted(() => ({ markSessionReady: vi.fn() }));
-vi.mock("../src/telemetry/client", () => telemetry);
+vi.mock("@miolos/play/telemetry/client", () => telemetry);
 
 async function freshSessionBootstrap() {
   vi.resetModules();
@@ -126,7 +126,7 @@ describe("SessionBootstrap", () => {
       render(<SessionBootstrap />);
       // Awaiting the module's own promise rather than counting microtasks:
       // the effect has already called it, so this is a barrier, not a hope.
-      const { ensureSession } = await import("../src/session/bootstrap");
+      const { ensureSession } = await import("@miolos/play/session/bootstrap");
       await ensureSession();
 
       expect(telemetry.markSessionReady, label).toHaveBeenCalledTimes(1);
@@ -141,7 +141,7 @@ describe("SessionBootstrap", () => {
 
     const SessionBootstrap = await freshSessionBootstrap();
     render(<SessionBootstrap />);
-    const { ensureSession } = await import("../src/session/bootstrap");
+    const { ensureSession } = await import("@miolos/play/session/bootstrap");
     await ensureSession();
 
     expect(fetchMock).not.toHaveBeenCalled();

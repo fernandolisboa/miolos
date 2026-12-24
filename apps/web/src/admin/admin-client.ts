@@ -5,8 +5,11 @@ import {
   type RemoteConfig,
   type RemoteConfigKey,
 } from "@miolos/core";
-
-import { apiDeleteParsed, apiGet, apiPostParsed } from "../api/client";
+import {
+  apiDeleteParsed,
+  apiGet,
+  apiPostParsed,
+} from "@miolos/play/api/client";
 
 const ABSENCE = "admin calls skipped, the admin screen shows its fallback";
 

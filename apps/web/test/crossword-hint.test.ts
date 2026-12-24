@@ -1,4 +1,5 @@
 import { dailyCrosswordResponseSchema } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
@@ -19,7 +20,6 @@ import {
   type CrosswordPlayAction,
   type CrosswordPlayState,
 } from "../src/crossword/state";
-import { messages } from "../src/i18n";
 import { SEVEN_DAILY } from "./crossword-seven";
 
 const copy = messages.games.crossword.play;

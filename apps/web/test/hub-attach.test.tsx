@@ -1,3 +1,4 @@
+import { messages, routes } from "@miolos/play/i18n";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HubAttach } from "../app/hub-attach";
 import HojePage from "../app/page";
-import { messages, routes } from "../src/i18n";
+import { PLAY_SRC } from "./ts-source";
 
 const clientMock = vi.hoisted(() => ({
   fetchAttachState: vi.fn<() => Promise<{ eligible: boolean } | undefined>>(),
@@ -81,12 +82,12 @@ describe("HubAttach dismissal (T-WEB-S136)", () => {
       "src/push/use-push-state.ts",
       "src/play/push-prompt-card.tsx",
 
-      "src/api/client.ts",
-      "src/api/use-mount-fetch.ts",
-      "src/streak/use-streak.ts",
+      `${PLAY_SRC}/api/client.ts`,
+      `${PLAY_SRC}/api/use-mount-fetch.ts`,
+      `${PLAY_SRC}/streak/use-streak.ts`,
       "src/medals/use-medals.ts",
-      "src/stats/use-stats.ts",
-      "src/stats/use-stats-calendar.ts",
+      `${PLAY_SRC}/stats/use-stats.ts`,
+      `${PLAY_SRC}/stats/use-stats-calendar.ts`,
     ]) {
       expect(
         readFileSync(join(webRoot, sourcePath), "utf8"),

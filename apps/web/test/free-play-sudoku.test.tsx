@@ -4,13 +4,13 @@ import {
   SudokuGenerationError,
 } from "@miolos/games/sudoku";
 import { generateSudokuVariant } from "@miolos/games/sudoku-variants";
+import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LEVEL_WEEKDAYS } from "../src/free-play/catalog";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { messages } from "../src/i18n";
 import tipStyles from "../src/play/info-tip.module.css";
 import { flushGeneration } from "./free-generation";
 

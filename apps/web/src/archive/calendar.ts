@@ -1,7 +1,10 @@
 import { dateFromEpochDay, GAMES } from "@miolos/core";
 import type { ArchivedDay } from "@miolos/db";
+import {
+  buildMonthCells,
+  type MonthCells,
+} from "@miolos/play/calendar/month-grid";
 
-import { buildMonthCells, type MonthCells } from "../calendar/month-grid";
 import { monthOf } from "./parse-params";
 
 export const NEWEST_MONTH_ROW_WINDOW = 31 * GAMES.length;

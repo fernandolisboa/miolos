@@ -7,17 +7,17 @@ import {
   type ColoredNonogramClues,
 } from "@miolos/games/colored-nonogram";
 import { deriveClues, lineCells } from "@miolos/games/nonogram";
+import { messages } from "@miolos/play/i18n";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
+import type { LineCross } from "@miolos/play/settings/settings";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GamesSection } from "../app/ajustes/games-section";
 import { ColoredBoard } from "../src/colored-nonogram/board";
 import choiceStyles from "../src/components/choice.module.css";
-import { messages } from "../src/i18n";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
-import { NO_MISTAKES } from "../src/play/mistakes";
 import wrongMark from "../src/play/wrong-mark.module.css";
-import type { LineCross } from "../src/settings/settings";
 import { installPointerStubs } from "./pointer";
 import { openTab } from "./open-tab";
 
@@ -25,7 +25,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn((record?: unknown) => Promise.resolve(record)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

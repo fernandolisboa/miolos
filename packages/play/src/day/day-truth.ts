@@ -1,9 +1,9 @@
 "use client";
 
 import { GAMES, type DayResponse } from "@miolos/core";
-import { platform } from "@miolos/play/platform";
 import { useSyncExternalStore } from "react";
 
+import { platform } from "../platform";
 import { ensureSession } from "../session/bootstrap";
 import { fetchDayTruth } from "./day-client";
 

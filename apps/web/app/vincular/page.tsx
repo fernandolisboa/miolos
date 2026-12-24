@@ -1,6 +1,6 @@
+import { messages } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 
-import { messages } from "../../src/i18n";
 import { PageTopBar } from "../../src/components/page-top-bar";
 import { AttachConfirm } from "./attach-confirm";
 import styles from "./page.module.css";

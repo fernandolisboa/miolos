@@ -3,13 +3,13 @@ import {
   type DailySudokuResponse,
 } from "@miolos/core";
 import { generateDailySudoku, sudokuPeers } from "@miolos/games/sudoku";
-import { describe, expect, it } from "vitest";
-
 import {
   sudokuPlayRecordSchema,
   type SudokuPlayRecord,
-} from "../src/play/play-record";
-import type { UndoAction } from "../src/play/undo";
+} from "@miolos/play/play/play-record";
+import type { UndoAction } from "@miolos/play/play/undo";
+import { describe, expect, it } from "vitest";
+
 import { solutionDigits } from "../src/sudoku/engine";
 import { noteDigits } from "../src/sudoku/notes";
 import {

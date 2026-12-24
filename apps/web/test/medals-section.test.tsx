@@ -1,10 +1,10 @@
 import { TIMED_GAMES, type MedalsResponse } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import { act, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import StatsPage from "../app/estatisticas/page";
 import styles from "../src/medals/medals-section.module.css";
-import { messages } from "../src/i18n";
 import { medalCopy } from "../src/medals/copy";
 
 const clients = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ const clients = vi.hoisted(() => ({
   fetchStatsCalendar: vi.fn(),
   fetchFullDays: vi.fn(),
 }));
-vi.mock("../src/stats/stats-client", () => clients);
+vi.mock("@miolos/play/stats/stats-client", () => clients);
 
 const medalsClient = vi.hoisted(() => ({
   fetchMedals: vi.fn(),

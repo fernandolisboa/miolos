@@ -1,11 +1,11 @@
 import type { SudokuTier } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
-import { messages } from "../i18n";
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeStat } from "../play/screen-chrome";
-import type { ArchivePlayChrome } from "../play/types";
 import { Board, BoardSkeleton } from "./board";
 import { mergedGrid } from "./engine";
 import { sudokuHintExplanation } from "./hint";

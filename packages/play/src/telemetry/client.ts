@@ -1,5 +1,6 @@
 import type { Game } from "@miolos/core";
-import { platform } from "@miolos/play/platform";
+
+import { platform } from "../platform";
 
 let sessionReady = false;
 

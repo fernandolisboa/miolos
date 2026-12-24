@@ -1,4 +1,4 @@
-import { messages, ogLocale } from "../i18n";
+import { messages, ogLocale } from "@miolos/play/i18n";
 
 export const OG_DEFAULTS = {
   type: "website",

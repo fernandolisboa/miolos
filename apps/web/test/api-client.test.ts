@@ -1,8 +1,8 @@
 import { streakResponseSchema } from "@miolos/core";
+import { apiGet, apiPost, apiPostRaw } from "@miolos/play/api/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { apiGet, apiPost, apiPostRaw } from "../src/api/client";
-import { webCodeOf, webSources } from "./ts-source";
+import { PLAY_SRC, webCodeOf, webSources } from "./ts-source";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
@@ -12,7 +12,6 @@ const VALID_STREAK = { date: "2026-08-14", streak: 3, todayCounts: true };
 function modulesContaining(needle: string): string[] {
   return webSources()
     .filter((module) => webCodeOf(module).includes(needle))
-    .map((module) => module.replace(/^src\//, ""))
     .sort();
 }
 
@@ -28,46 +27,55 @@ afterEach(() => {
 
 const ABSENCE_SITES: readonly (readonly [string, string])[] = [
   [
-    "day/day-client.ts",
+    `${PLAY_SRC}/day/day-client.ts`,
     "day fetch skipped, the hub keeps this device's own day state",
   ],
   [
-    "streak/streak-client.ts",
+    `${PLAY_SRC}/streak/streak-client.ts`,
     "streak fetch skipped, the hub keeps the zero state",
   ],
   [
-    "medals/medals-client.ts",
+    "src/medals/medals-client.ts",
     "medals fetch skipped, the screen keeps the zero state",
   ],
   [
-    "stats/stats-client.ts",
+    `${PLAY_SRC}/stats/stats-client.ts`,
     "stats fetch skipped, the screen keeps the zero state",
   ],
   [
-    "stats/stats-client.ts",
+    `${PLAY_SRC}/stats/stats-client.ts`,
     "stats calendar fetch skipped, the screen keeps the zero state",
   ],
-  ["push/push-client.ts", "notification calls skipped, the card stays absent"],
   [
-    "onboarding/onboarding-client.ts",
+    "src/push/push-client.ts",
+    "notification calls skipped, the card stays absent",
+  ],
+  [
+    "src/onboarding/onboarding-client.ts",
     "onboarding calls skipped, the card stays absent",
   ],
-  ["attach/attach-client.ts", "attach calls skipped, the prompt stays absent"],
   [
-    "termo/guess-client.ts",
+    "src/attach/attach-client.ts",
+    "attach calls skipped, the prompt stays absent",
+  ],
+  [
+    "src/termo/guess-client.ts",
     "the termo guess cannot be judged, the turn is held",
   ],
   [
-    "play/sync.ts",
+    `${PLAY_SRC}/play/sync.ts`,
     "the completion sync cannot run, results stay queued on this device",
   ],
   [
-    "session/bootstrap.ts",
+    `${PLAY_SRC}/session/bootstrap.ts`,
     "session bootstrap skipped, no identity will be minted",
   ],
-  ["telemetry/client.ts", "puzzle_started not reported, telemetry stays blind"],
   [
-    "api/free-hints-provider.tsx",
+    `${PLAY_SRC}/telemetry/client.ts`,
+    "puzzle_started not reported, telemetry stays blind",
+  ],
+  [
+    "src/api/free-hints-provider.tsx",
     "hint allowance fetch skipped, every puzzle offers the default free hints",
   ],
 ];
@@ -75,37 +83,35 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
 describe("the one API client every credentialed request goes through (T-WEB-S363)", () => {
   it("all thirteen absence clauses survive the move, each still in the module it describes", () => {
     for (const [module, absence] of ABSENCE_SITES) {
-      expect(webCodeOf(`src/${module}`), `${module} — ${absence}`).toContain(
-        absence,
-      );
+      expect(webCodeOf(module), `${module} — ${absence}`).toContain(absence);
     }
 
     for (const [module, absence] of ABSENCE_SITES) {
       expect(
         webSources().filter((file) => webCodeOf(file).includes(absence)),
         `${absence} belongs to ${module} alone`,
-      ).toEqual([`src/${module}`]);
+      ).toEqual([module]);
     }
   });
 
   it("only the web platform reads the environment variable, and only the client and the telemetry relay read it through the port", () => {
     expect(modulesContaining("process.env.NEXT_PUBLIC_API_URL")).toEqual([
-      "platform/web-platform.ts",
+      "src/platform/web-platform.ts",
     ]);
     expect(modulesContaining("http.baseUrl()")).toEqual([
-      "api/client.ts",
-      "telemetry/client.ts",
+      `${PLAY_SRC}/api/client.ts`,
+      `${PLAY_SRC}/telemetry/client.ts`,
     ]);
   });
 
   it("three modules build a credentialed request: the client, the mint and the telemetry relay", () => {
     expect(modulesContaining('credentials: "include"')).toEqual([
-      "platform/web-platform.ts",
+      "src/platform/web-platform.ts",
     ]);
     expect(modulesContaining("http.send(")).toEqual([
-      "api/client.ts",
-      "session/bootstrap.ts",
-      "telemetry/client.ts",
+      `${PLAY_SRC}/api/client.ts`,
+      `${PLAY_SRC}/session/bootstrap.ts`,
+      `${PLAY_SRC}/telemetry/client.ts`,
     ]);
   });
 
@@ -214,7 +220,7 @@ describe("the one API client every credentialed request goes through (T-WEB-S363
   });
 
   it("the client reaches no session module — the mint ordering stays where ADR-0072 put it", () => {
-    const client = webCodeOf("src/api/client.ts");
+    const client = webCodeOf(`${PLAY_SRC}/api/client.ts`);
     expect(client).not.toContain("session/bootstrap");
     expect(client).not.toContain("ensureSession");
     expect(

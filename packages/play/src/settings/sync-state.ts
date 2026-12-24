@@ -1,6 +1,6 @@
-import { platform } from "@miolos/play/platform";
 import { useSyncExternalStore } from "react";
 
+import { platform } from "../platform";
 import { safely } from "../safely";
 
 const STORAGE_KEY = "miolos-settings-sync";

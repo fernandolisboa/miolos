@@ -1,20 +1,20 @@
 import { BINAIRO_SIZE, type BinairoGrid } from "@miolos/games/binairo";
+import type { CellValue } from "@miolos/play/binairo/state";
+import { messages } from "@miolos/play/i18n";
+import type { BinaryMark } from "@miolos/play/play/binary-grid";
+import type { Press } from "@miolos/play/play/brush";
+import type { MistakeState } from "@miolos/play/play/mistakes";
 import { memo } from "react";
 
-import { messages } from "../i18n";
-import type { BinaryMark } from "../play/binary-grid";
-import type { Press } from "../play/brush";
 import spotlightStyles from "../play/spotlight.module.css";
 import {
   cellProps,
   useBinaryBoard,
   type CellWiring,
 } from "../play/use-binary-board";
-import type { MistakeState } from "../play/mistakes";
 import { useWrongCells } from "../play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import styles from "./binairo-screen.module.css";
-import type { CellValue } from "./state";
 
 const copy = messages.games.binairo.play;
 

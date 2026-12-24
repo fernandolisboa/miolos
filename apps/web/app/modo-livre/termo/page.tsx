@@ -1,7 +1,7 @@
+import { routes } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 
 import { TermoFreeScreen } from "../../../src/free-play/termo-free-screen";
-import { routes } from "../../../src/i18n";
 
 export const metadata: Metadata = {
   alternates: { canonical: routes.freePlayTermo },

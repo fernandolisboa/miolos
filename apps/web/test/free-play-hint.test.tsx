@@ -3,11 +3,13 @@ import { generateBinairo, nextBinairoStep } from "@miolos/games/binairo";
 import { generateNonogram, nextNonogramStep } from "@miolos/games/nonogram";
 import { generateQueens, nextQueensStep } from "@miolos/games/queens";
 import { generateDailySudoku, nextSudokuStep } from "@miolos/games/sudoku";
+import { binairoHintExplanation } from "@miolos/play/binairo/hint";
+import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
-import { LEVEL_WEEKDAYS } from "../src/free-play/catalog";
 import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
@@ -17,8 +19,6 @@ import {
   crosswordHintExplanation,
   nextCrosswordHint,
 } from "../src/crossword/hint";
-import { binairoHintExplanation } from "../src/binairo/hint";
-import { messages } from "../src/i18n";
 import { nonogramHintExplanation } from "../src/nonogram/hint";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";

@@ -2395,7 +2395,7 @@ describe("POST /completions — the archive write window (#31, ADR-0053)", () =>
 
   it("T-API-S107a: 429 is NOT terminal in the web client's sync ladder — a capped archive completion survives to flush later", async () => {
     const sync = await readFile(
-      new URL("../../web/src/play/sync.ts", import.meta.url),
+      new URL("../../../packages/play/src/play/sync.ts", import.meta.url),
       "utf8",
     );
     const terminal =

@@ -9,9 +9,6 @@ import {
   queensCompletionRequestSchema,
   sudokuCompletionRequestSchema,
 } from "@miolos/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-
 import {
   queensPlayRecordSchema,
   readPlayRecord,
@@ -20,8 +17,12 @@ import {
   type NonogramPlayRecord,
   type QueensPlayRecord,
   type SudokuPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+
 import { jsonResponse, stubSessionFetch } from "./fetch-stub";
+import { PLAY_SRC } from "./ts-source";
 
 const API_URL = "https://api.example.test";
 const DATE = "2026-07-30";
@@ -154,7 +155,7 @@ function sessionCalls(fetchMock: ReturnType<typeof stubSessionFetch>) {
 
 async function freshSync() {
   vi.resetModules();
-  return await import("../src/play/sync");
+  return await import("@miolos/play/play/sync");
 }
 
 const RETRY_SPAN_MS = 120_000;
@@ -918,7 +919,7 @@ describe("the extension point #27 widens", () => {
       path.join(
         path.dirname(fileURLToPath(import.meta.url)),
         "..",
-        "src",
+        PLAY_SRC,
         "play",
         "sync.ts",
       ),

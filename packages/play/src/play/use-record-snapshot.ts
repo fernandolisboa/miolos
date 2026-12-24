@@ -1,7 +1,7 @@
 import type { Game } from "@miolos/core";
-import { platform } from "@miolos/play/platform";
 import { useCallback, useSyncExternalStore } from "react";
 
+import { platform } from "../platform";
 import { readPlayRecord, type PlayRecord } from "./play-record";
 
 export type RecordSnapshot =

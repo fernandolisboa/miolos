@@ -1,11 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
 import {
   DEFAULT_FREE_PLAY_LEVEL,
   FREE_PLAY_LEVELS,
   LEVEL_WEEKDAYS,
   pickSeed,
-} from "../src/free-play/catalog";
+} from "@miolos/play/free-play/catalog";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {
   vi.restoreAllMocks();

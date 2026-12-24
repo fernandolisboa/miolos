@@ -15,9 +15,9 @@ import {
   termoTilesSchema,
   type Game,
 } from "@miolos/core";
-import { platform, type KeyValueStore } from "@miolos/play/platform";
 import { z } from "zod";
 
+import { platform, type KeyValueStore } from "../platform";
 import { MISTAKE_LIMIT } from "./mistakes";
 import { elapsedMs } from "./timer";
 import type { PlayCore } from "./types";

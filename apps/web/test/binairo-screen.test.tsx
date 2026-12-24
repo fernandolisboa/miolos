@@ -1,5 +1,13 @@
 import { FREE_HINTS_PER_PUZZLE, type DailyBinairoResponse } from "@miolos/core";
 import { generateBinairo, nextBinairoStep } from "@miolos/games/binairo";
+import { binairoHintExplanation } from "@miolos/play/binairo/hint";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  playRecordKey,
+  readPlayRecord,
+  writePlayRecord,
+  type BinairoPlayRecord,
+} from "@miolos/play/play/play-record";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,17 +15,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GamesSection } from "../app/ajustes/games-section";
 import { BinairoScreen } from "../src/binairo/binairo-screen";
 import styles from "../src/binairo/binairo-screen.module.css";
-import { binairoHintExplanation } from "../src/binairo/hint";
 import tipStyles from "../src/play/info-tip.module.css";
 import sharedStyles from "../src/play/screen.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
-import {
-  playRecordKey,
-  readPlayRecord,
-  writePlayRecord,
-  type BinairoPlayRecord,
-} from "../src/play/play-record";
-import { formatElapsed, messages } from "../src/i18n";
 import {
   bodyOf,
   boardFloor,
@@ -38,7 +38,7 @@ const sync = vi.hoisted(() => ({
     Promise.resolve(record),
   ),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

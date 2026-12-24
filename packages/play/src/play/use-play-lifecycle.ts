@@ -1,7 +1,7 @@
 import type { Game } from "@miolos/core";
-import { platform } from "@miolos/play/platform";
 import { useEffect, useRef } from "react";
 
+import { platform } from "../platform";
 import { postPuzzleStarted } from "../telemetry/client";
 import {
   prunePlayRecords,

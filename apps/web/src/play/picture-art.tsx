@@ -1,12 +1,12 @@
 "use client";
 
+import type { ConclusionPicture } from "@miolos/play/play/types";
+import { useSettings } from "@miolos/play/settings/settings";
 import { useContext } from "react";
 
-import { useSettings } from "../settings/settings";
 import { JustEnded } from "./just-ended";
 import styles from "./picture-art.module.css";
 import { pictureOutline, picturePath } from "./picture-path";
-import type { ConclusionPicture } from "./types";
 
 export function PictureArt({
   picture,

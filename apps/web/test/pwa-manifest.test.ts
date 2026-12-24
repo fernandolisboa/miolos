@@ -1,8 +1,11 @@
+import { locale, messages } from "@miolos/play/i18n";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
+
+import { PLAY_SRC } from "./ts-source";
 
 vi.mock("next/font/google", () => ({
   Fraunces: () => ({ variable: "--font-fraunces" }),
@@ -11,7 +14,6 @@ vi.mock("next/font/google", () => ({
 
 import manifest from "../app/manifest";
 import { metadata, viewport } from "../app/layout";
-import { locale, messages } from "../src/i18n";
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tokensCss = readFileSync(
@@ -111,7 +113,7 @@ describe("the install metadata and the service-worker registration tripwire (T-W
 
   it("names the service worker in exactly two places: the push subscribe module and the layout's inline registration script (ADR-0151)", () => {
     const sources: { path: string; text: string }[] = [];
-    for (const dir of ["app", "src"]) {
+    for (const dir of ["app", "src", PLAY_SRC]) {
       for (const entry of readdirSync(join(webRoot, dir), {
         recursive: true,
         withFileTypes: true,

@@ -1,6 +1,7 @@
 "use client";
 
 import { CROSSWORD_SIZES, type CrosswordSize } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
 import {
@@ -10,7 +11,6 @@ import {
 } from "../crossword/board-view";
 import { pageClassName } from "../crossword/size-classes";
 import { useCrosswordBoard } from "../crossword/use-crossword-board";
-import { messages } from "../i18n";
 import { EndingStage } from "../play/ending-stage";
 import { choice, type Choice } from "./choice";
 import { FreePlayChrome } from "./chrome";

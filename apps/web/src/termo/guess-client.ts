@@ -4,14 +4,13 @@ import {
   termoGuessResponseSchema,
 } from "@miolos/core";
 import type { TermoBoardStatus, TileStates } from "@miolos/games/termo";
+import { apiBaseUrl, postJson } from "@miolos/play/api/client";
 import type { HttpResponse } from "@miolos/play/platform";
-
-import { apiBaseUrl, postJson } from "../api/client";
 import {
   confirmSession,
   ensureSession,
   remintSession,
-} from "../session/bootstrap";
+} from "@miolos/play/session/bootstrap";
 
 export type HeldReason = "offline" | "server";
 

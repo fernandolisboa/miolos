@@ -1,12 +1,12 @@
 import { PICTURE_TONES } from "@miolos/games/nonogram-colors";
+import type { ConclusionPicture } from "@miolos/play/play/types";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { JustEnded } from "../src/play/just-ended";
 import { PictureArt } from "../src/play/picture-art";
 import styles from "../src/play/picture-art.module.css";
-import type { ConclusionPicture } from "../src/play/types";
-import { readSettings, writeSettings } from "../src/settings/settings";
 import { contrast } from "./contrast";
 import { bodyOf, colorTokens, decl, stylesheet } from "./css-source";
 

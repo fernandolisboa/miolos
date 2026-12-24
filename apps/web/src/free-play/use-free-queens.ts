@@ -3,14 +3,17 @@
 import type { DailyQueensResponse } from "@miolos/core";
 import { dailyQueensResponseSchema } from "@miolos/core";
 import { generateQueens } from "@miolos/games/queens";
-
-import { FREE_PLAY_DATE, LEVEL_WEEKDAYS, type FreePlayLevel } from "./catalog";
+import {
+  FREE_PLAY_DATE,
+  LEVEL_WEEKDAYS,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreeGeneration,
   type FreeGenerationDeps,
-} from "./use-free-generation";
+} from "@miolos/play/free-play/use-free-generation";
 
 export interface FreeQueensPuzzle {
   readonly seed: number;

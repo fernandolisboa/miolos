@@ -4,9 +4,9 @@ import {
   MINESWEEPER_LEVELS,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
+import { formatElapsed, messages } from "@miolos/play/i18n";
 import { useState, type ReactNode } from "react";
 
-import { formatElapsed, messages } from "../i18n";
 import { minesweeperFreeMessages } from "../minesweeper/free-messages";
 import { minesweeperMessages } from "../minesweeper/messages";
 import { FinishedMinefield } from "../minesweeper/finished-minefield";

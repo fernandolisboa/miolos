@@ -1,3 +1,10 @@
+import {
+  messages,
+  playRoutes,
+  routes,
+  todaySaoPauloDate,
+} from "@miolos/play/i18n";
+import { playRecordKey } from "@miolos/play/play/play-record";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,8 +15,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HubOnboarding } from "../app/hub-onboarding";
 import HojePage from "../app/page";
-import { messages, playRoutes, routes, todaySaoPauloDate } from "../src/i18n";
-import { playRecordKey } from "../src/play/play-record";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const clientMock = vi.hoisted(() => ({
@@ -21,9 +26,9 @@ vi.mock("../src/onboarding/onboarding-client", () => clientMock);
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 

@@ -1,9 +1,12 @@
 import type { DailyCrosswordResponse } from "@miolos/core";
+import { mistakeRecord } from "@miolos/play/play/mistakes";
+import {
+  recordHeader,
+  type CrosswordPlayRecord,
+} from "@miolos/play/play/play-record";
+import { elapsedMs } from "@miolos/play/play/timer";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 
-import { mistakeRecord } from "../play/mistakes";
-import { recordHeader, type CrosswordPlayRecord } from "../play/play-record";
-import { elapsedMs } from "../play/timer";
-import { usePlayLifecycle } from "../play/use-play-lifecycle";
 import { crosswordPlayReducer, type CrosswordPlayState } from "./state";
 import { useCrosswordBoard, type CrosswordBoard } from "./use-crossword-board";
 

@@ -1,8 +1,8 @@
 "use client";
 
+import { useSettings } from "@miolos/play/settings/settings";
 import { useCallback, type Dispatch } from "react";
 
-import { useSettings } from "../settings/settings";
 import type { MinesweeperMove } from "./state";
 
 export interface MinesweeperMoves {

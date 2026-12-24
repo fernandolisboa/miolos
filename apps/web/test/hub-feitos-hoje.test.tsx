@@ -1,18 +1,18 @@
 import { GAMES, type DayResponse, type Game } from "@miolos/core";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
-import { hydrateRoot } from "react-dom/client";
-import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { formatElapsed, messages, playRoutes } from "../src/i18n";
-import { DAY_GAMES } from "../src/play/day-games";
+import { formatElapsed, messages, playRoutes } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import {
   playRecordKey,
   writePlayRecord,
   type BinairoPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { jsonResponse, urlOf } from "./fetch-stub";
 import { tileFor } from "./hub-tile";

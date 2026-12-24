@@ -1,6 +1,8 @@
 "use client";
 
 import type { AccountStateResponse } from "@miolos/core";
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
 import {
@@ -8,10 +10,8 @@ import {
   fetchAccountState,
   setReminderConsent,
 } from "../../src/account/account-client";
-import { useMountFetch } from "../../src/api/use-mount-fetch";
 import { AttachForm, ConsentCheckbox } from "../../src/attach/attach-form";
 import { ConfirmAction } from "../../src/components/confirm-action";
-import { messages } from "../../src/i18n";
 import styles from "./page.module.css";
 
 const copy = messages.settings.account;

@@ -5,18 +5,18 @@ import {
 } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { motifTones } from "@miolos/games/nonogram-colors";
+import { messages } from "@miolos/play/i18n";
+import {
+  playRecordKey,
+  type NonogramPlayRecord,
+} from "@miolos/play/play/play-record";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import { solutionMarks } from "../src/nonogram/engine";
-import {
-  playRecordKey,
-  type NonogramPlayRecord,
-} from "../src/play/play-record";
 import type { NonogramMark } from "../src/nonogram/state";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { withoutComments } from "./ts-source";
@@ -409,7 +409,7 @@ describe("the payoff-moment refresh (T-WEB-S329)", () => {
       fetchMock.mock.calls.filter((call) => urlOf(call[0]) === `${API_URL}/day`)
         .length;
 
-    const { writePlayRecord } = await import("../src/play/play-record");
+    const { writePlayRecord } = await import("@miolos/play/play/play-record");
     window.localStorage.setItem(
       playRecordKey("nonogram", DATE),
       JSON.stringify(concludedRecord({ syncOutcome: "pending" })),
@@ -446,7 +446,7 @@ describe("the payoff-moment refresh (T-WEB-S329)", () => {
       fetchMock.mock.calls.filter((call) => urlOf(call[0]) === `${API_URL}/day`)
         .length;
 
-    const { writePlayRecord } = await import("../src/play/play-record");
+    const { writePlayRecord } = await import("@miolos/play/play/play-record");
     window.localStorage.setItem(
       playRecordKey("nonogram", DATE),
       JSON.stringify(concludedRecord({ syncOutcome: "pending" })),

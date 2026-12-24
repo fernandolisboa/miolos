@@ -1,8 +1,8 @@
+import { messages, routes } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import TermsPage from "../app/termos/page";
-import { messages, routes } from "../src/i18n";
 
 describe("the terms-of-use page (T-WEB-S293)", () => {
   it("renders statically with its marker, every section's copy from the messages module, the mailto contact, and the link into the policy", () => {

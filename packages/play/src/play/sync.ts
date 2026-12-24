@@ -2,8 +2,8 @@ import {
   completionRequestSchema,
   completionResponseSchema,
 } from "@miolos/core";
-import { platform, type HttpResponse } from "@miolos/play/platform";
 
+import { platform, type HttpResponse } from "../platform";
 import {
   confirmSession,
   ensureSession,

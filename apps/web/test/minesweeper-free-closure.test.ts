@@ -30,6 +30,6 @@ describe("the best times, the size form and their copy reach the free-play route
 
     expect(daily.has("apps/web/src/minesweeper/use-minesweeper.ts")).toBe(true);
     expect(daily.has("apps/web/src/minesweeper/messages.ts")).toBe(true);
-    expect(daily.has("apps/web/src/free-play/catalog.ts")).toBe(false);
+    expect(daily.has("packages/play/src/free-play/catalog.ts")).toBe(false);
   });
 });

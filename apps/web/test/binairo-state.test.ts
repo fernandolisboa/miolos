@@ -4,19 +4,18 @@ import {
   type DailyBinairoResponse,
 } from "@miolos/core";
 import { generateBinairo } from "@miolos/games/binairo";
-import { describe, expect, it } from "vitest";
-
-import { canHint } from "../src/play/binary-grid";
-import type { Press } from "../src/play/brush";
-import type { BinairoPlayRecord } from "../src/play/play-record";
-import { elapsedMs } from "../src/play/timer";
 import {
   initPlayState,
   isSolvedGrid,
   mergedGrid,
   playReducer,
   type PlayState,
-} from "../src/binairo/state";
+} from "@miolos/play/binairo/state";
+import { canHint } from "@miolos/play/play/binary-grid";
+import type { Press } from "@miolos/play/play/brush";
+import type { BinairoPlayRecord } from "@miolos/play/play/play-record";
+import { elapsedMs } from "@miolos/play/play/timer";
+import { describe, expect, it } from "vitest";
 
 const EMPTY_GIVENS: DailyBinairoResponse["givens"] = Array.from(
   { length: 64 },

@@ -4,12 +4,12 @@ import {
   HINTS_PER_PUZZLE_CEILING,
   type DailyCrosswordResponse,
 } from "@miolos/core";
-import { describe, expect, it } from "vitest";
-
 import type {
   BinairoPlayRecord,
   CrosswordPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
+
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,

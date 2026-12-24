@@ -6,9 +6,11 @@ import {
   type Game,
   type StatsResponse,
 } from "@miolos/core";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import { useDayState } from "@miolos/play/play/day-state";
+import type { ConclusionCopy } from "@miolos/play/play/types";
+import { useStats } from "@miolos/play/stats/use-stats";
 
-import { formatElapsed, messages } from "../i18n";
-import { useStats } from "../stats/use-stats";
 import { accentVars } from "./accent";
 import {
   ConclusionAside,
@@ -21,8 +23,6 @@ import {
 } from "./conclusion-chrome";
 import { ConclusionStatsBody } from "./conclusion-stats";
 import styles from "./conclusion-view.module.css";
-import { useDayState } from "./day-state";
-import type { ConclusionCopy } from "./types";
 
 export function RemoteConclusionView({
   game,

@@ -1,7 +1,7 @@
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { messages } from "../src/i18n";
 import { InfoTip } from "../src/play/info-tip";
 import { bodyOf, decl, stylesheet } from "./css-source";
 

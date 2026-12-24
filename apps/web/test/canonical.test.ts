@@ -1,7 +1,6 @@
+import { routes } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 import { describe, expect, it, vi } from "vitest";
-
-import { routes } from "../src/i18n";
 
 vi.mock("../src/db", () => ({ getDb: () => ({}) }));
 vi.mock("@miolos/db", () => ({ listArchivedDays: () => Promise.resolve([]) }));

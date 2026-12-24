@@ -5,7 +5,7 @@ import { join, relative, sep } from "node:path";
 import { StrictMode, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { withoutComments } from "./ts-source";
+import { PLAY_SRC, withoutComments } from "./ts-source";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
@@ -28,7 +28,7 @@ function payload(overrides: Partial<DayResponse["games"]> = {}): DayResponse {
 }
 
 async function loadStore() {
-  return import("../src/day/day-truth");
+  return import("@miolos/play/day/day-truth");
 }
 
 const strict = ({ children }: { readonly children: ReactNode }) => (
@@ -291,7 +291,7 @@ describe("the day-truth store's triggers (T-WEB-S236)", () => {
   it("T-WEB-S246: a REJECTED fetch does not wedge the in-flight guard — the next trigger still fetches", async () => {
     const calls = vi.fn();
     let rejecting = true;
-    vi.doMock("../src/day/day-client", () => ({
+    vi.doMock("@miolos/play/day/day-client", () => ({
       fetchDayTruth: () => {
         calls();
         return rejecting
@@ -313,7 +313,7 @@ describe("the day-truth store's triggers (T-WEB-S236)", () => {
     expect(rendered.result.current?.games.sudoku.status).toBe("completed");
 
     rendered.unmount();
-    vi.doUnmock("../src/day/day-client");
+    vi.doUnmock("@miolos/play/day/day-client");
   });
 
   it("a hidden document does not refetch on visibilitychange", async () => {
@@ -449,7 +449,7 @@ describe("referential stability under N consumers (T-WEB-S242)", () => {
         stubFetch(() =>
           jsonResponse(200, payload({ nonogram: { status: "completed" } })),
         );
-        const { useDayState } = await import("../src/play/day-state");
+        const { useDayState } = await import("@miolos/play/play/day-state");
 
         let renders = 0;
         const rendered = renderHook(
@@ -500,6 +500,7 @@ describe("the day-truth seam is one function body wide (T-WEB-S244)", () => {
     const files = [
       ...sourceFiles(join(WEB_ROOT, "src")),
       ...sourceFiles(join(WEB_ROOT, "app")),
+      ...sourceFiles(join(WEB_ROOT, PLAY_SRC)),
     ].filter((path) => !path.includes(`${join("src", "day")}${sep}`));
 
     const importers = files
@@ -510,7 +511,7 @@ describe("the day-truth seam is one function body wide (T-WEB-S244)", () => {
       )
       .map((path) => relative(WEB_ROOT, path).replaceAll("\\", "/"));
 
-    expect(importers).toEqual(["src/play/day-state.ts"]);
+    expect(importers).toEqual([`${PLAY_SRC}/play/day-state.ts`]);
   });
 });
 
