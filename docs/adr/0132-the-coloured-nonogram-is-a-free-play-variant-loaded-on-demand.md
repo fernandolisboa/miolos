@@ -25,7 +25,7 @@ Fernando asked for a colour variant of the Nonogram (issue #372). The curated mo
 
 ## Consequences
 
-- In `apps/web/app`, `apps/web/src` and `packages/play/src` (since #478), the ESLint wall bans `@miolos/games/colored-nonogram` outside the two `src/colored-nonogram/**` folders and `use-free-colored-nonogram.ts`, static and dynamic. It bans the Cores modules outside `apps/web/src/free-play/**`, those folders, that hook and tests. Both folders carry the free-play I/O wall.
+- In `apps/web/app`, `apps/web/src` and `packages/play/src` (since #478), the ESLint wall bans `@miolos/games/colored-nonogram` outside the two `src/colored-nonogram/**` folders and `use-free-colored-nonogram.ts`, static and dynamic. It bans static imports of the Cores modules outside `apps/web/src/free-play/**`, those folders, that hook and tests. Both folders carry the free-play I/O wall.
 - A new motif joins a Cores pool only if it passes decision 4; a changed `PICTURE_TONES` value must re-run the pair test.
 - `/nonogram` keeps 0.2 KB of headroom; the `playRecordSchema` split stays the next relief (ADR-0112).
 

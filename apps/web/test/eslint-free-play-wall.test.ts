@@ -1210,25 +1210,33 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
     }
   });
 
-  it("inside the package they are red from every module but their own folder and hook", async () => {
-    const source =
-      'import * as cores from "../colored-nonogram/state";\n\nexport const probe = cores;\n';
-    for (const path of [
-      "packages/play/src/nonogram/eslint-probe.ts",
-      "packages/play/src/play/eslint-probe.ts",
-      "packages/play/src/free-play/eslint-probe.ts",
-      "packages/play/src/free-play/use-free-nonogram.ts",
-      "packages/play/src/free-play/use-free-sudoku.ts",
-    ]) {
-      expect
-        .soft(ruleIds(await lintProbe(path, source)), path)
-        .toContain("no-restricted-imports");
+  it("inside the package they are red from every module but their own folder and hook, a sibling import of the hook included", async () => {
+    const reaches = (door: string) =>
+      `import * as cores from "${door}";\n\nexport const probe = cores;\n`;
+    const state = "../colored-nonogram/state";
+    const hook = "../free-play/use-free-colored-nonogram";
+    const sibling = "./use-free-colored-nonogram";
+    for (const [path, doors] of [
+      ["packages/play/src/nonogram/eslint-probe.ts", [state, hook]],
+      ["packages/play/src/play/eslint-probe.ts", [state, hook]],
+      ["packages/play/src/free-play/eslint-probe.ts", [state, sibling]],
+      ["packages/play/src/free-play/use-free-nonogram.ts", [state, sibling]],
+      ["packages/play/src/free-play/use-free-sudoku.ts", [state, sibling]],
+    ] as const) {
+      for (const door of doors) {
+        expect
+          .soft(
+            ruleIds(await lintProbe(path, reaches(door))),
+            `${path} ${door}`,
+          )
+          .toContain("no-restricted-imports");
+      }
     }
     expect(
       wallHits(
         await lintProbe(
           "packages/play/src/free-play/use-free-colored-nonogram.ts",
-          source,
+          reaches(state),
         ),
       ),
     ).toEqual([]);

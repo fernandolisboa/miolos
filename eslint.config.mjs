@@ -137,7 +137,7 @@ const coloredNonogramModulesGroup = {
   group: [
     "**/colored-nonogram/*",
     "**/free-play/colored-nonogram-*",
-    "**/free-play/use-free-colored-nonogram",
+    "**/use-free-colored-nonogram",
   ],
   message:
     "The Cores modules load only inside the lazy chunk /modo-livre/nonogram fetches: only apps/web/src/free-play/**, apps/web/src/colored-nonogram/** and, in packages/play, their own folder and free-play hook import them (ADR-0132).",
