@@ -1,5 +1,6 @@
 import type { FreePlayLevel } from "@miolos/play/free-play/catalog";
 import {
+  boardKey,
   useFreeGeneration,
   type FreeGame,
   type FreeGenerationDeps,
@@ -329,5 +330,38 @@ describe("a build that answers later (T-PLAY-S737)", () => {
     await settle(() => jobs[0]!.resolve({ seed: 1, level: "leve" }));
 
     expect(result.current.phase).toEqual({ kind: "generating" });
+  });
+
+  const keyOf = (phase: FreePhase<StubPuzzle>) =>
+    phase.kind === "ready" ? boardKey(phase) : null;
+
+  it("gives a new board its own key after leaving the level and coming back before it answers", async () => {
+    const { jobs, result, rerender } = renderPending("leve");
+    await flushGeneration();
+    await settle(() => jobs[0]!.resolve({ seed: 1, level: "leve" }));
+    const first = keyOf(result.current.phase);
+
+    rerender({ level: "medio" });
+    rerender({ level: "leve" });
+    await flushGeneration();
+    await settle(() => jobs.at(-1)!.resolve({ seed: 2, level: "leve" }));
+
+    expect(result.current.phase).toMatchObject({ run: 0, puzzle: { seed: 2 } });
+    expect(first).not.toBeNull();
+    expect(keyOf(result.current.phase)).not.toBe(first);
+  });
+
+  it("gives the next run its own key even when it draws the same seed", async () => {
+    const { jobs, result } = renderPending();
+    await flushGeneration();
+    await settle(() => jobs[0]!.resolve({ seed: 1, level: "leve" }));
+    const first = keyOf(result.current.phase);
+
+    act(() => result.current.regenerate());
+    await flushGeneration();
+    await settle(() => jobs[1]!.resolve({ seed: 1, level: "leve" }));
+
+    expect(result.current.phase).toMatchObject({ run: 1, puzzle: { seed: 1 } });
+    expect(keyOf(result.current.phase)).not.toBe(first);
   });
 });

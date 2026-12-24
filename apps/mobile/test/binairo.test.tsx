@@ -315,29 +315,46 @@ describe("free Binairo", () => {
     expect(generate).toHaveBeenCalledTimes(2);
   });
 
-  it("T-MOB-S284c glows from the last cell painted, and the lift does not restart it", async () => {
-    await open();
-    const ones = empty.filter((i) => puzzle.solution[i] === 1);
-    const stroke = ones.slice(0, 3);
+  const lastOnes = empty.filter((i) => puzzle.solution[i] === 1).slice(0, 3);
+  const solveAllBut = async (left: readonly number[]) => {
     for (const value of [0, 1] as const) {
       await digit(value);
       for (const at of empty) {
-        if (puzzle.solution[at] === value && !stroke.includes(at)) {
+        if (puzzle.solution[at] === value && !left.includes(at)) {
           await tap(at);
         }
       }
     }
-    await touch(DOWN, stroke[0]!);
-    await touch(MOVE, stroke[1]!);
-    await touch(MOVE, stroke[2]!);
+  };
+  const delays = () =>
+    [...Array(64).keys()].map((at) => styleOf(at).animationDelay);
+  const expectGlowFrom = (at: number) => {
+    expect(delays().indexOf(0)).toBe(at);
+    expect(delays().lastIndexOf(0)).toBe(at);
+  };
 
-    const delays = () =>
-      [...Array(64).keys()].map((at) => styleOf(at).animationDelay);
+  it("T-MOB-S284c glows from the last cell painted, and the lift does not restart it", async () => {
+    await open();
+    await solveAllBut(lastOnes);
+    await touch(DOWN, lastOnes[0]!);
+    await touch(MOVE, lastOnes[1]!);
+    await touch(MOVE, lastOnes[2]!);
+
+    expectGlowFrom(lastOnes[2]!);
     const painted = delays();
-    expect(painted.indexOf(0)).toBe(stroke[2]);
-    expect(painted.lastIndexOf(0)).toBe(stroke[2]);
-    await touch(UP, stroke[2]!);
+    await touch(UP, lastOnes[2]!);
     expect(delays()).toEqual(painted);
+  });
+
+  it("T-MOB-S284d glows from the tapped cell when a tap wins after a stroke", async () => {
+    await open();
+    await solveAllBut(lastOnes);
+    await touch(DOWN, lastOnes[0]!);
+    await touch(MOVE, lastOnes[1]!);
+    await touch(UP, lastOnes[1]!);
+    await tap(lastOnes[2]!);
+
+    expectGlowFrom(lastOnes[2]!);
   });
 
   it("T-MOB-S284a shows the skeleton while generating and the error card after a failure", async () => {

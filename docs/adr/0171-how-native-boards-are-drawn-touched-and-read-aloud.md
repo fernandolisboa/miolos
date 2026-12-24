@@ -19,8 +19,8 @@ The app draws its own boards. Binairo is the first, and the six games after it c
 
 ## Consequences
 
-- Only the cells whose props change render again while a finger paints (`T-MOB-S282`); a cell takes primitive props and stable callbacks. The frame's fixed parts (back link, level chips, controls row, digit buttons) are memoised and stay still from the second cell on (`T-MOB-S282a`): 43 components render per cell, 167 before.
-- The win glow starts at the last cell painted or selected and is fixed when it starts (`useWinWave`).
+- Only the cells whose props change render again while a finger paints (`T-MOB-S282`); a cell takes primitive props and stable callbacks. The frame's fixed parts (back link, level chips, controls row, digit buttons) are memoised and stay still from the second cell on (`T-MOB-S282a`): 43 components render per cell, 167 before, counted on React's fiber tree in that test.
+- The win glow starts at the last cell the finger painted in the current stroke, else the selected one, and is fixed when it starts (`useWinWave`).
 - iOS goes back only from the screen's edge (`fullScreenGestureEnabled: false`): free play saves nothing, and iOS 26 would take a stray swipe anywhere as *back*.
 - `T-WEB-S1540` proves the app's free play has no network or storage I/O beyond the settings, as the web's proof does.
 - Cell digits scale from 14 to 28 px and all use the 20 px optical cut on purpose: a cut per size would add fonts for a difference nobody sees.
