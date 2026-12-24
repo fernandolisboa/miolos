@@ -171,29 +171,30 @@ export async function POST(request: NextRequest): Promise<Response> {
     return errorResponse(409, "sign-in-attached");
   }
 
+  // see ADR-0183
+  if (
+    !resolved.merged &&
+    requesterAccount?.email === null &&
+    requesterAccount.identified &&
+    (await requireUserId(db, presented)) !== claimed.userId
+  ) {
+    return errorResponse(409, "other-browser");
+  }
+
   if (resolved.merged) {
     await revokeSessionsForUser(db, resolved.winnerId);
   }
 
-  // Unreachable by construction, and kept: the concurrent-window backstop —
-  // see ADR-0050 decision 6. Deleting it as dead code leaves that window to
-  // the unique index, which answers `confirm-conflict`, a different error.
-  const winnerAccount = await getAttachAccountState(db, resolved.winnerId);
-  if (
-    winnerAccount &&
-    winnerAccount.email !== null &&
-    winnerAccount.email !== claimed.email
-  ) {
-    return errorResponse(409, "email-already-attached");
-  }
-
   try {
-    await attachEmailToUser(db, {
+    const attached = await attachEmailToUser(db, {
       userId: resolved.winnerId,
       email: claimed.email,
       reminderConsent: claimed.reminderConsent,
       tokenCreatedAt: claimed.createdAt,
     });
+    if (!attached) {
+      return errorResponse(409, "email-already-attached");
+    }
   } catch (error) {
     if (isVerifiedEmailUniqueViolation(error)) {
       return errorResponse(409, "confirm-conflict");

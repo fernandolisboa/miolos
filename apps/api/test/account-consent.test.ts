@@ -18,7 +18,7 @@ import {
 import * as detachRoute from "../app/account/detach-email/route";
 import * as reminderRoute from "../app/account/reminder-consent/route";
 import { attachEmailToUser } from "../src/attach/service";
-import { requireUserId } from "../src/session/service";
+import { createSessionForUser, requireUserId } from "../src/session/service";
 import { generateSessionToken, hashSessionToken } from "../src/session/token";
 import { jsonHeaders } from "./push-helpers";
 
@@ -349,7 +349,13 @@ describe("consent_events records every real transition, and no repeat (#36, ADR-
       "reminder:granted",
     ]);
 
-    await detach(ticked.token);
+    const signedIn = generateSessionToken();
+    await createSessionForUser(
+      ctx.db,
+      await hashSessionToken(signedIn),
+      ticked.userId,
+    );
+    await detach(signedIn);
     await attachEmailToUser(ctx.db, {
       tokenCreatedAt: mintedAfterEveryStamp(),
       userId: ticked.userId,

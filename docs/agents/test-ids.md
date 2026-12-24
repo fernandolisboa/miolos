@@ -39,12 +39,14 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | -------- | --------- | -------------- | --------------------- |
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S551`    | `S550`         | `T-DB-21`             |
-| `T-API`  | `S872`    | `S871`         | `T-API-16`            |
+| `T-API`  | `S898`    | `S897`         | `T-API-16`            |
 | `T-PLAY` | `S755`    | `S754`         | never used            |
-| `T-WEB`  | `S1864`   | `S1863`        | `T-WEB-23`            |
+| `T-WEB`  | `S1882`   | `S1881`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S287`    | `S286`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+An account's first email (ADR-0183) spent **`T-API-S890`** (`attach.test.ts`: the earlier sessions and reminder devices go, the fresh session and other accounts stay), **`S891`** (a refused attach drops nothing), **`S892`** (confirming the email the account already has signs nothing out), **`S893`** (a Google account takes its first email only from a browser signed in to it), **`S894`** (`native-session.test.ts`: the same through a bearer), **`S895`** (a request whose session ends before its body is in is 401), **`S896`** (a confirm never replaces another email), **`S897`** (`google.test.ts`: a sign-in whose session ended links nothing) and **`T-WEB-S1881`** (`attach-confirm.test.tsx`: the `other-browser` answer). They start 320 above `main`'s frontier because other threads were allocating at the same time; the ids skipped are not free.
 
 #503 (a merge drops the requester's reminder devices, ADR-0182) spent **`T-DB-S550`** (`merge.test.ts`: the dropped loser's subscriptions and tokens are deleted, the winner's stay), **`T-API-S870`** (`attach.test.ts`) and **`S871`** (`google.test.ts`: the same through each flow that merges), **`T-WEB-S1861`** (`push-subscribe.test.ts`: the browser registers the subscription it holds, or drops it), **`S1862`** (`attach-confirm.test.tsx`) and **`S1863`** (`ajustes-google.test.tsx`, with **`S1863a`**: when each page does it, even if the player leaves at once). They start 300 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 
