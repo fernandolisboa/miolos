@@ -1,4 +1,5 @@
 import { generateBinairo } from "@miolos/games/binairo";
+import { generateCrossword } from "@miolos/games/crossword";
 import {
   SUDOKU_MAX_GENERATION_ATTEMPTS,
   SudokuGenerationError,
@@ -34,6 +35,19 @@ export function generateBinairoOffThread(
       return generateBinairo(input);
     },
     options,
+  );
+}
+
+export function generateCrosswordOffThread(
+  ...args: Parameters<typeof generateCrossword>
+) {
+  return runOnRuntimeAsync(
+    worker(0),
+    (...input: typeof args) => {
+      "worklet";
+      return generateCrossword(...input);
+    },
+    ...args,
   );
 }
 

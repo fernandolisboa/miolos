@@ -4,6 +4,7 @@
 **Depends on:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md), [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md)
 **Amends:** [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md) decision 3 (where a native seed comes from); [ADR-0078](./0078-the-free-play-wall-is-proved-on-the-runtime-module-graph.md) decision 1 (the free-play proof covers the app); [ADR-0113](./0113-the-hint-reason-shows-in-a-card-on-the-hinted-cell.md) (`hint-card-place.ts` and `hint-readout.ts` move to `packages/play`); [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) decision 1 ("pointer code stays in the app" means the event wiring; the stroke rules are shared)
 **Amended by:** [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decisions 2 and 5: a board with no stroke uses a `Pressable` per cell, so its page scrolls from the board.
+**Amended by:** [ADR-0186](./0186-native-cruzadinha-types-with-its-own-keys.md) (#486) — decision 5: a block of the Cruzadinha is not a button; the cell type consequence: its letters reach 32 px.
 
 ## Context
 

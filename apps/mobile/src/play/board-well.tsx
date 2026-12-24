@@ -25,7 +25,7 @@ const TILT: Readonly<Record<PlayGame, string>> = {
   minesweeper: "0deg",
 };
 
-const FLOOR = 280;
+const FIT = { floor: 280, aspect: 1 };
 const MAX_SIDE = 560;
 const PADDING = 10;
 const INSET = PADDING + 1;
@@ -36,10 +36,14 @@ interface Size {
   readonly height: number;
 }
 
-export function boardSide(well: Size, belowHeight: number): number {
+export function boardSide(
+  well: Size,
+  belowHeight: number,
+  { floor, aspect }: typeof FIT = FIT,
+): number {
   return Math.min(
     well.width,
-    Math.max(well.height - belowHeight, FLOOR),
+    Math.max(well.height - belowHeight, floor) * aspect,
     MAX_SIDE,
   );
 }
@@ -47,14 +51,16 @@ export function boardSide(well: Size, belowHeight: number): number {
 export function BoardWell({
   game,
   below,
-  belowHeight,
+  belowHeight = 0,
+  fit = FIT,
   cellBox,
   overlay,
   children,
 }: {
   readonly game: PlayGame;
-  readonly below: ReactNode;
-  readonly belowHeight: number;
+  readonly below?: ReactNode;
+  readonly belowHeight?: number;
+  readonly fit?: typeof FIT;
   readonly cellBox: (index: number, gridSide: number) => Box;
   readonly overlay?: ReactNode;
   readonly children: (gridSide: number) => ReactNode;
@@ -80,7 +86,7 @@ export function BoardWell({
   }, []);
 
   const waiting = overlay !== undefined;
-  const side = well === null ? 0 : boardSide(well, belowHeight);
+  const side = well === null ? 0 : boardSide(well, belowHeight, fit);
   const gridSide = side - CARD_EDGE;
 
   return (
@@ -93,13 +99,18 @@ export function BoardWell({
       style={{
         flex: 1,
         alignSelf: "stretch",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: FLOOR + belowHeight,
+        minHeight: fit.floor + belowHeight,
+        zIndex: 1,
       }}
     >
       {well === null ? null : (
-        <>
+        // Out of the flow, or the card's own height would hold the well open.
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { alignItems: "center", justifyContent: "center" },
+          ]}
+        >
           <View>
             <View
               testID="board-card"
@@ -162,7 +173,7 @@ export function BoardWell({
               )}
             />
           )}
-        </>
+        </View>
       )}
     </View>
   );

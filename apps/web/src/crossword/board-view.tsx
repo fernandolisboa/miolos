@@ -1,8 +1,7 @@
 import type { CrosswordDirection } from "@miolos/play/crossword/grid";
-import { crosswordHintExplanation } from "@miolos/play/crossword/hint";
+import { crosswordHint } from "@miolos/play/crossword/hint";
 import type { CrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
 import { messages } from "@miolos/play/i18n";
-import { hintReadout } from "@miolos/play/play/hint-readout";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 
 import { BoardCard } from "../play/board-card";
@@ -18,14 +17,7 @@ export function crosswordReadouts(board: CrosswordBoard): PlayChromeReadouts {
   return {
     progressShort: copy.progressShort(board.filled, board.total),
     progressLong: copy.progressLong(board.filled, board.total),
-    hint: {
-      ...hintReadout(
-        board.state.hint,
-        crosswordHintExplanation(board.state.hint.reason, board.state.size),
-      ),
-      ready: board.hintReady,
-      onReveal: board.revealHint,
-    },
+    hint: crosswordHint(board),
     ...board.edits,
   };
 }

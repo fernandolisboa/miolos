@@ -13,6 +13,7 @@ module.exports = (api) =>
               importForwarding: {
                 moduleNames: [
                   "@miolos/games/binairo",
+                  "@miolos/games/crossword",
                   "@miolos/games/sudoku",
                   "@miolos/games/sudoku-variants",
                 ],

@@ -3,9 +3,13 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 
 import { generateBinairo } from "@miolos/games/binairo";
+import { generateCrossword } from "@miolos/games/crossword";
 import { createWorkletRuntime } from "react-native-worklets";
 
-import { generateBinairoOffThread } from "../src/free-play/off-thread";
+import {
+  generateBinairoOffThread,
+  generateCrosswordOffThread,
+} from "../src/free-play/off-thread";
 
 const { transformSync } = createRequire(require.resolve("babel-preset-expo"))(
   "@babel/core",
@@ -49,4 +53,10 @@ test("T-MOB-S286a: the worker answers with the engine's puzzle, and starts once"
   await generateBinairoOffThread(options);
 
   expect(createWorkletRuntime).toHaveBeenCalledTimes(1);
+});
+
+test("T-MOB-S814: a Cruzadinha comes from the worker with the same seed and size", async () => {
+  expect(await generateCrosswordOffThread(486, 7)).toEqual(
+    generateCrossword(486, 7),
+  );
 });

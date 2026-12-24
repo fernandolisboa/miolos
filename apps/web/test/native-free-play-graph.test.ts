@@ -41,6 +41,7 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       banned: graph.flatMap(bannedIn),
       walked: [
         "apps/mobile/src/binairo/binairo-board.tsx",
+        "apps/mobile/src/crossword/crossword-board.tsx",
         "apps/mobile/src/settings/settings-sheet.tsx",
         "apps/mobile/src/sudoku/sudoku-board.tsx",
         "packages/games/src/binairo/index.ts",
@@ -49,6 +50,16 @@ describe("native free play's runtime graph does no network or storage I/O beyond
         "packages/play/src/sudoku/hint.ts",
       ].filter((module) => !graph.includes(module)),
     }).toEqual({ io: [], banned: [], walked: [] });
+  });
+
+  it("keeps the lexicon off the hub and the index (T-WEB-S1902)", () => {
+    const reaches = (route: string) =>
+      valueClosureOf(`apps/mobile/src/app/${route}.tsx`).has(
+        "packages/games/src/crossword/lexicon.generated.ts",
+      );
+    expect(
+      ["index", "modo-livre/index", "modo-livre/cruzadinha"].map(reaches),
+    ).toEqual([false, false, true]);
   });
 
   it("sees each banned specifier", () => {

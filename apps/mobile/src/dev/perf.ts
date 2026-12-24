@@ -8,6 +8,7 @@ import { generateSudokuVariant } from "@miolos/games/sudoku-variants";
 
 import {
   generateBinairoOffThread,
+  generateCrosswordOffThread,
   generateSudokuOffThread,
 } from "../free-play/off-thread";
 import { openStorage } from "../platform/storage";
@@ -78,6 +79,7 @@ const watched: readonly (readonly [
     (seed) => generateBinairoOffThread({ seed, weekday: 7 }),
   ],
   ["5 Sudoku difícil", 5, sudokuOffThread("classic")],
+  ["20 Cruzadinha 7×7", 20, (seed) => generateCrosswordOffThread(seed, 7)],
 ];
 
 export async function freezeCheck(): Promise<readonly Freeze[]> {

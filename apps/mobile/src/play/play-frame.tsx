@@ -8,13 +8,12 @@ import type { BoardEdits } from "@miolos/play/play/undo";
 import { durations, easeSettle, radii, spacing } from "@miolos/ui/tokens";
 import {
   memo,
-  useEffect,
   useMemo,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { AccessibilityInfo, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -30,6 +29,7 @@ import { ChoiceChips } from "./choice-chips";
 import { ControlsRow } from "./controls-row";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
+import { useAnnouncement } from "./use-announcement";
 
 export type PlayGame = Exclude<Game, "termo">;
 
@@ -46,14 +46,6 @@ const fade = {
   transitionDuration: durations.base,
   transitionTimingFunction: cubicBezier(...easeSettle),
 } as const;
-
-function useAnnouncement(text: string | null, turn = 0): void {
-  useEffect(() => {
-    if (text !== null) {
-      AccessibilityInfo.announceForAccessibility(text);
-    }
-  }, [text, turn]);
-}
 
 export function PlayFrame({
   game,

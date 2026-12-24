@@ -1,15 +1,14 @@
 import {
   activeEntry,
   cellNumbers,
-  colOf,
   entryCells,
   firstPlayableIndex,
   isBlock,
-  rowOf,
   tapTurnsDirection,
   type CrosswordClue,
   type CrosswordDirection,
 } from "@miolos/play/crossword/grid";
+import { crosswordCellLabel } from "@miolos/play/crossword/cell-view";
 import { messages } from "@miolos/play/i18n";
 import { isShortcut, keyMove } from "@miolos/play/play/grid-selection";
 import type { MistakeState } from "@miolos/play/play/mistakes";
@@ -117,14 +116,9 @@ export function Board({
       onKeyDown={onKeyDown}
     >
       {solution.map((cell, index) => {
-        const row = rowOf(index, size);
-        const column = colOf(index, size);
         const blocked = isBlock(solution, index);
         const value = entries[index] ?? null;
         const number = numbers.get(index);
-        const label = blocked
-          ? copy.blockAria
-          : copy.cellAria(row + 1, column + 1, value);
 
         return (
           <button
@@ -140,9 +134,11 @@ export function Board({
             data-block={blocked || undefined}
             tabIndex={tabbable === index ? 0 : -1}
             aria-disabled={blocked}
-            aria-label={
-              wrong.has(index) ? messages.play.wrongCell(label) : label
-            }
+            aria-label={crosswordCellLabel(index, size, {
+              blocked,
+              value,
+              wrong: wrong.has(index),
+            })}
             onFocus={() => {
               onSelect(index);
             }}

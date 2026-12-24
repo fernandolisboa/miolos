@@ -1,3 +1,4 @@
+import { clueBarText } from "@miolos/play/crossword/cell-view";
 import {
   activeEntry,
   indexOf,
@@ -21,15 +22,10 @@ export function ClueBar({
   readonly direction: CrosswordDirection;
   readonly size: number;
 }) {
-  const clue = activeEntry(clues, selected, direction, size);
   return (
     <p role="status" className={styles.activeBar}>
       <span className={styles.activeText}>
-        {selected === null
-          ? copy.cluePrompt
-          : clue === undefined
-            ? "\u00a0"
-            : `${copy.clueLabel(clue.number, clue.direction)} · ${clue.clue}`}
+        {clueBarText(clues, selected, direction, size) ?? "\u00a0"}
       </span>
     </p>
   );

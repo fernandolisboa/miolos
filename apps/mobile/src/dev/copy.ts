@@ -6,6 +6,7 @@ export const devCopy = {
   update: "Atualizar",
   game: "Partida",
   sudokuGame: "Partida de Sudoku",
+  crosswordGame: "Partida de Cruzadinha",
   engineRunning: "Rodando…",
   enginePassed: "Tudo certo",
   engineResult: (passed: number, total: number) =>

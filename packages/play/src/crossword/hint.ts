@@ -6,6 +6,7 @@ import {
   type HintReason,
   type LogicalHint,
 } from "../play/grid-hint";
+import { hintReadout, type HintReadout } from "../play/hint-readout";
 
 import {
   activeEntry,
@@ -16,6 +17,7 @@ import {
   type CrosswordDirection,
 } from "./grid";
 import type { CrosswordCellValue } from "./state";
+import type { CrosswordBoard } from "./use-crossword-board";
 
 export interface CrosswordStep {
   readonly clue: CrosswordClue;
@@ -95,4 +97,22 @@ export function crosswordHintExplanation(
     row,
     column,
   );
+}
+
+export function crosswordHint({
+  state,
+  hintReady,
+  revealHint,
+}: CrosswordBoard): HintReadout & {
+  readonly ready: boolean;
+  readonly onReveal: () => void;
+} {
+  return {
+    ...hintReadout(
+      state.hint,
+      crosswordHintExplanation(state.hint.reason, state.size),
+    ),
+    ready: hintReady,
+    onReveal: revealHint,
+  };
 }
