@@ -1,7 +1,6 @@
 import { dailyQueensResponseSchema } from "@miolos/core";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { installPlatform, platform } from "../src/platform";
 import { withMistakes } from "../src/play/mistakes";
 import { readPlayRecord, writePlayRecord } from "../src/play/play-record";
 import {
@@ -10,7 +9,7 @@ import {
   QUEENS_MISTAKES,
 } from "../src/queens/state";
 import { buildQueensRecord } from "../src/queens/use-queens-play";
-import { memoryStore } from "./memory-store";
+import { installMemoryStorage, memoryStore } from "./memory-store";
 
 const DATE = "2026-12-24";
 const REGIONS = "0000122000222203000220000040000000050000000006000";
@@ -32,14 +31,10 @@ const AUTO_CROSSED = [
 
 const reduce = withMistakes(autoCrossingReducer, QUEENS_MISTAKES, true);
 
-const { entries, store } = memoryStore();
+const memory = memoryStore();
 
 beforeEach(() => {
-  entries.clear();
-  installPlatform({
-    ...platform(),
-    storage: { open: () => store, onExternalChange: () => () => {} },
-  });
+  installMemoryStorage(memory);
 });
 
 describe("an open Rainhas day on a platform with no DOM", () => {
@@ -57,7 +52,7 @@ describe("an open Rainhas day on a platform with no DOM", () => {
 
     writePlayRecord(buildQueensRecord(board, 63_000, false));
 
-    expect([...entries]).toEqual([
+    expect([...memory.entries]).toEqual([
       [
         "miolos:play:queens:2026-12-24",
         `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,"concluded":false,"pendingSync":false,"syncOutcome":"pending","game":"queens","size":7,"entries":${ENTRIES},"autoCrossed":[${AUTO_CROSSED}],"mistakes":[20]}`,
