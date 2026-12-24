@@ -115,13 +115,45 @@ function createLadder(
     }
   }
 
+  // homes[u][d] and `keep` are position masks (bit k = the unit's kth cell); `mask`
+  // is a digit mask (bit d = digit d + 1). A unit's homes are rebuilt only after one
+  // of its candidates changed: the generator spends its time here, see ADR-0184.
+  const homes = units.map(() => new Array<number>(9).fill(0));
+  const fresh = new Array<boolean>(units.length).fill(false);
+
+  const strike = (i: number, mask: number): boolean => {
+    if ((cand[i]! & mask) === 0) {
+      return false;
+    }
+    cand[i] = cand[i]! & ~mask;
+    for (const u of unitsOf[i]!) {
+      fresh[u] = false;
+    }
+    return true;
+  };
+
+  const homesOf = (u: number): readonly number[] => {
+    const own = homes[u]!;
+    if (!fresh[u]!) {
+      fresh[u] = true;
+      own.fill(0);
+      for (let k = 0; k < 9; k += 1) {
+        for (let m = cand[units[u]![k]!]!; m !== 0; m &= m - 1) {
+          const d = 31 - Math.clz32(m & -m);
+          own[d] = own[d]! | (1 << k);
+        }
+      }
+    }
+    return own;
+  };
+
   const place = (i: number, d: number): void => {
     const bit = 1 << (d - 1);
     val[i] = d;
-    cand[i] = 0;
+    strike(i, 0x1ff);
     empties -= 1;
     for (const p of peers[i]!) {
-      cand[p] = cand[p]! & ~bit;
+      strike(p, bit);
     }
   };
 
@@ -141,43 +173,19 @@ function createLadder(
 
   const hiddenSingle = (): LadderStep | null => {
     for (let u = 0; u < units.length; u += 1) {
-      const unit = units[u]!;
-      for (let d = 1; d <= 9; d += 1) {
-        const bit = 1 << (d - 1);
-        let count = 0;
-        let cell = -1;
-        for (const i of unit) {
-          if (val[i]! === 0 && (cand[i]! & bit) !== 0) {
-            count += 1;
-            cell = i;
-          }
-        }
-        if (count === 1) {
-          place(cell, d);
+      const at = homesOf(u);
+      for (let d = 0; d < 9; d += 1) {
+        if (POPCOUNT[at[d]!]! === 1) {
+          const index = units[u]![31 - Math.clz32(at[d]!)]!;
+          place(index, d + 1);
           return {
             technique: "hiddenSingle",
-            placed: { index: cell, digit: d, unit: u },
+            placed: { index, digit: d + 1, unit: u },
           };
         }
       }
     }
     return null;
-  };
-
-  const homes = new Array<number>(9).fill(0);
-  const lineHomes = new Array<number>(9).fill(0);
-
-  // homes[d] and `keep` are position masks (bit k = the unit's kth cell);
-  // `mask` in clearUnit is a digit mask (bit d = digit d + 1).
-  const fillHomes = (unit: readonly number[]): void => {
-    homes.fill(0);
-    for (let k = 0; k < 9; k += 1) {
-      const cell = unit[k]!;
-      for (let m = val[cell]! === 0 ? cand[cell]! : 0; m !== 0; m &= m - 1) {
-        const d = 31 - Math.clz32(m & -m);
-        homes[d] = homes[d]! | (1 << k);
-      }
-    }
   };
 
   const clearOutside = (
@@ -187,8 +195,7 @@ function createLadder(
   ): boolean => {
     let removed = false;
     for (const i of cells) {
-      if (!keep.includes(i) && val[i]! === 0 && (cand[i]! & bit) !== 0) {
-        cand[i] = cand[i]! & ~bit;
+      if (!keep.includes(i) && strike(i, bit)) {
         removed = true;
       }
     }
@@ -203,30 +210,45 @@ function createLadder(
     let removed = false;
     for (let k = 0; k < 9; k += 1) {
       const i = unit[k]!;
-      if ((keep & (1 << k)) === 0 && val[i]! === 0 && (cand[i]! & mask) !== 0) {
-        cand[i] = cand[i]! & ~mask;
+      if ((keep & (1 << k)) === 0 && strike(i, mask)) {
         removed = true;
       }
     }
     return removed;
   };
 
-  const claimRegion = (unit: readonly number[]): boolean => {
-    for (let d = 1; d <= 9; d += 1) {
-      const bit = 1 << (d - 1);
-      let count = 0;
-      let region = -1;
-      for (const i of unit) {
-        if (val[i]! === 0 && (cand[i]! & bit) !== 0) {
-          region = count === 0 || regionOf[i] === region ? regionOf[i]! : -1;
-          count += 1;
-        }
+  const lineOf = (
+    cells: readonly number[],
+    at: number,
+    line: (i: number) => number,
+  ): number => {
+    let common = -1;
+    for (let m = at; m !== 0; m &= m - 1) {
+      const next = line(cells[31 - Math.clz32(m & -m)]!);
+      if (m !== at && next !== common) {
+        return -1;
       }
-      if (
-        count >= 2 &&
-        region !== -1 &&
-        clearOutside(units[REGION_UNITS + region]!, bit, unit)
-      ) {
+      common = next;
+    }
+    return common;
+  };
+
+  const clearLine = (
+    kind: number,
+    line: number,
+    d: number,
+    keep: readonly number[],
+  ): boolean => line !== -1 && clearOutside(units[kind + line]!, 1 << d, keep);
+
+  const regionAt = (i: number): number => regionOf[i]!;
+
+  // The step order leaves no single by the time locked candidates run, so a digit
+  // has no home in a unit or at least two.
+  const claimRegion = (u: number): boolean => {
+    const unit = units[u]!;
+    for (let d = 0; d < 9; d += 1) {
+      const region = lineOf(unit, homesOf(u)[d]!, regionAt);
+      if (clearLine(REGION_UNITS, region, d, unit)) {
         return true;
       }
     }
@@ -234,78 +256,58 @@ function createLadder(
   };
 
   const lockedCandidates = (): LadderStep | null => {
-    for (let b = 0; b < 9; b += 1) {
-      const region = units[REGION_UNITS + b]!;
-      for (let d = 1; d <= 9; d += 1) {
-        const bit = 1 << (d - 1);
-        let count = 0;
-        let row = -1;
-        let col = -1;
-        for (const i of region) {
-          if (val[i]! === 0 && (cand[i]! & bit) !== 0) {
-            row = count === 0 || rowOf(i) === row ? rowOf(i) : -1;
-            col = count === 0 || colOf(i) === col ? colOf(i) : -1;
-            count += 1;
-          }
-        }
-        if (count < 2) {
-          continue;
-        }
-        if (row !== -1 && clearOutside(units[ROW_UNITS + row]!, bit, region)) {
-          return { technique: "pointing", placed: null };
-        }
+    for (let b = REGION_UNITS; b < EXTRA_UNITS; b += 1) {
+      const region = units[b]!;
+      for (let d = 0; d < 9; d += 1) {
+        const at = homesOf(b)[d]!;
         if (
-          col !== -1 &&
-          clearOutside(units[COLUMN_UNITS + col]!, bit, region)
+          clearLine(ROW_UNITS, lineOf(region, at, rowOf), d, region) ||
+          clearLine(COLUMN_UNITS, lineOf(region, at, colOf), d, region)
         ) {
           return { technique: "pointing", placed: null };
         }
       }
     }
     for (let li = 0; li < REGION_UNITS; li += 1) {
-      if (claimRegion(units[li]!)) {
+      if (claimRegion(li)) {
         return { technique: "claiming", placed: null };
       }
     }
     if (units.length === EXTRA_UNITS) {
       return null;
     }
-    for (let b = 0; b < 9; b += 1) {
-      const region = units[REGION_UNITS + b]!;
-      for (let d = 1; d <= 9; d += 1) {
-        const bit = 1 << (d - 1);
-        let count = 0;
-        let shared = -1;
-        for (const i of region) {
-          if (val[i]! === 0 && (cand[i]! & bit) !== 0) {
-            shared &= extraBits[i]!;
-            count += 1;
-          }
+    for (let b = REGION_UNITS; b < EXTRA_UNITS; b += 1) {
+      const region = units[b]!;
+      for (let d = 0; d < 9; d += 1) {
+        const at = homesOf(b)[d]!;
+        let shared = at === 0 ? 0 : -1;
+        for (let m = at; m !== 0; m &= m - 1) {
+          shared &= extraBits[region[31 - Math.clz32(m & -m)]!]!;
         }
-        for (let m = count < 2 ? 0 : shared; m !== 0; m &= m - 1) {
+        for (let m = shared; m !== 0; m &= m - 1) {
           const extra = units[EXTRA_UNITS + 31 - Math.clz32(m & -m)]!;
-          if (clearOutside(extra, bit, region)) {
+          if (clearOutside(extra, 1 << d, region)) {
             return { technique: "pointing", placed: null };
           }
         }
       }
     }
     for (let e = EXTRA_UNITS; e < units.length; e += 1) {
-      if (claimRegion(units[e]!)) {
+      if (claimRegion(e)) {
         return { technique: "claiming", placed: null };
       }
     }
     return null;
   };
 
-  const isPairCell = (i: number): boolean =>
-    val[i]! === 0 && POPCOUNT[cand[i]!]! === 2;
+  const isPairCell = (i: number): boolean => POPCOUNT[cand[i]!]! === 2;
 
   const isTripleCell = (i: number): boolean =>
-    val[i]! === 0 && POPCOUNT[cand[i]!]! >= 2 && POPCOUNT[cand[i]!]! <= 3;
+    isPairCell(i) || POPCOUNT[cand[i]!]! === 3;
 
   const pairs = (): LadderStep | null => {
-    for (const unit of units) {
+    for (let u = 0; u < units.length; u += 1) {
+      const unit = units[u]!;
       for (let a = 0; a < 9; a += 1) {
         const cellA = unit[a]!;
         if (!isPairCell(cellA)) {
@@ -322,22 +324,20 @@ function createLadder(
           }
         }
       }
-      fillHomes(unit);
+      const at = homesOf(u);
       for (let d1 = 0; d1 < 8; d1 += 1) {
-        const at = homes[d1]!;
-        if (POPCOUNT[at]! !== 2) {
+        const pair = at[d1]!;
+        if (POPCOUNT[pair]! !== 2) {
           continue;
         }
         for (let d2 = d1 + 1; d2 < 9; d2 += 1) {
-          if (homes[d2]! !== at) {
+          if (at[d2]! !== pair) {
             continue;
           }
           const mask = (1 << d1) | (1 << d2);
           let changed = false;
           for (let k = 0; k < 9; k += 1) {
-            const i = unit[k]!;
-            if ((at & (1 << k)) !== 0 && cand[i]! !== mask) {
-              cand[i] = mask;
+            if ((pair & (1 << k)) !== 0 && strike(unit[k]!, ~mask)) {
               changed = true;
             }
           }
@@ -351,7 +351,8 @@ function createLadder(
   };
 
   const triples = (): LadderStep | null => {
-    for (const unit of units) {
+    for (let u = 0; u < units.length; u += 1) {
+      const unit = units[u]!;
       for (let a = 0; a < 9; a += 1) {
         if (!isTripleCell(unit[a]!)) {
           continue;
@@ -375,23 +376,25 @@ function createLadder(
           }
         }
       }
-      fillHomes(unit);
+      const at = homesOf(u);
       for (let d1 = 0; d1 < 7; d1 += 1) {
+        if (at[d1]! === 0) {
+          continue;
+        }
         for (let d2 = d1 + 1; d2 < 8; d2 += 1) {
+          const two = at[d1]! | at[d2]!;
+          if (at[d2]! === 0 || POPCOUNT[two]! > 3) {
+            continue;
+          }
           for (let d3 = d2 + 1; d3 < 9; d3 += 1) {
-            const at1 = homes[d1]!;
-            const at2 = homes[d2]!;
-            const at3 = homes[d3]!;
-            const at = at1 | at2 | at3;
-            if (at1 === 0 || at2 === 0 || at3 === 0 || POPCOUNT[at]! !== 3) {
+            const three = two | at[d3]!;
+            if (at[d3]! === 0 || POPCOUNT[three]! !== 3) {
               continue;
             }
             const mask = (1 << d1) | (1 << d2) | (1 << d3);
             let changed = false;
             for (let k = 0; k < 9; k += 1) {
-              const i = unit[k]!;
-              if ((at & (1 << k)) !== 0 && (cand[i]! & ~mask) !== 0) {
-                cand[i] = cand[i]! & mask;
+              if ((three & (1 << k)) !== 0 && strike(unit[k]!, ~mask)) {
                 changed = true;
               }
             }
@@ -407,25 +410,13 @@ function createLadder(
 
   const xWing = (lines: number): LadderStep | null => {
     for (let d = 0; d < 9; d += 1) {
-      const bit = 1 << d;
-      for (let a = 0; a < 9; a += 1) {
-        const line = units[lines + a]!;
-        let at = 0;
-        for (let k = 0; k < 9; k += 1) {
-          const i = line[k]!;
-          if (val[i]! === 0 && (cand[i]! & bit) !== 0) {
-            at |= 1 << k;
-          }
-        }
-        lineHomes[a] = at;
-      }
       for (let x = 0; x < 9; x += 1) {
-        const at = lineHomes[x]!;
+        const at = homesOf(lines + x)[d]!;
         if (POPCOUNT[at]! !== 2) {
           continue;
         }
         for (let y = x + 1; y < 9; y += 1) {
-          if (lineHomes[y]! !== at) {
+          if (homesOf(lines + y)[d]! !== at) {
             continue;
           }
           let removed = false;
@@ -433,7 +424,7 @@ function createLadder(
             if (
               a !== x &&
               a !== y &&
-              clearUnit(units[lines + a]!, bit, ~at & 0x1ff)
+              clearUnit(units[lines + a]!, 1 << d, ~at)
             ) {
               removed = true;
             }
@@ -481,6 +472,26 @@ export function gradeInternal(
     grade = tier > grade ? tier : grade;
   }
   return { grade, solved: ladder.grid, techniques };
+}
+
+// Whether techniques up to `tier` write an emptied cell back. If they do, the grid is
+// again the one it was emptied from, so the rest need not be played, see ADR-0184.
+export function regains(
+  grid: readonly number[],
+  cell: number,
+  tier: SudokuTier,
+  geometry: SudokuGeometry,
+): boolean {
+  const ladder = createLadder(grid, geometry);
+  for (;;) {
+    const step = ladder.step();
+    if (step === null || TECHNIQUE_TIER[step.technique] > tier) {
+      return false;
+    }
+    if (step.placed?.index === cell) {
+      return true;
+    }
+  }
 }
 
 export function nextSudokuStep(
