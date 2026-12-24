@@ -37,7 +37,7 @@ test("T-MOB-S286: the worker imports every engine off-thread.ts names, instead o
   );
 
   expect(enginesIn(source)).not.toEqual([]);
-  expect(worklets.flatMap(enginesIn)).toEqual(enginesIn(source));
+  expect(worklets.flatMap(enginesIn).sort()).toEqual(enginesIn(source).sort());
 });
 
 test("T-MOB-S286a: the worker answers with the engine's puzzle, and starts once", async () => {

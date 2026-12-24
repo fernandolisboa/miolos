@@ -5,8 +5,8 @@ import { router } from "expo-router";
 import { View } from "react-native";
 
 import { copy } from "../copy";
-import { devCopy } from "../dev/copy";
 import { flags } from "../dev/flags";
+import { devScreens } from "../dev/screens";
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Desk } from "../ui/desk";
@@ -70,34 +70,16 @@ export default function Home() {
         </View>
         {flags.devScreens ? (
           <View style={{ alignSelf: "stretch", gap: spacing[3] }}>
-            <Button
-              variant="paper"
-              label={devCopy.gallery}
-              onPress={() => {
-                router.push("/galeria");
-              }}
-            />
-            <Button
-              variant="paper"
-              label={devCopy.engine}
-              onPress={() => {
-                router.push("/motor");
-              }}
-            />
-            <Button
-              variant="paper"
-              label={devCopy.update}
-              onPress={() => {
-                router.push("/atualizar");
-              }}
-            />
-            <Button
-              variant="paper"
-              label={devCopy.game}
-              onPress={() => {
-                router.push("/partida");
-              }}
-            />
+            {devScreens.map(({ name, label }) => (
+              <Button
+                key={name}
+                variant="paper"
+                label={label}
+                onPress={() => {
+                  router.push(`/${name}`);
+                }}
+              />
+            ))}
           </View>
         ) : null}
       </View>

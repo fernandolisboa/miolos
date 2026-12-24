@@ -1,27 +1,9 @@
 "use client";
 
-import { choice, type Choice } from "@miolos/play/free-play/choice";
-import { messages } from "@miolos/play/i18n";
+import type { Choice } from "@miolos/play/free-play/choice";
 import { useLayoutEffect, useRef } from "react";
 
 import styles from "./free-play.module.css";
-
-export function variantChoice<V extends string>(
-  options: readonly V[],
-  names: Readonly<Record<V, string>>,
-  variant: V,
-  onSelect: (variant: V) => void,
-): Choice {
-  const copy = messages.freePlay.variant;
-  return choice({
-    label: copy.label,
-    options,
-    selected: variant,
-    optionLabel: (option) => names[option],
-    optionAria: (option) => copy.aria(names[option]),
-    onSelect,
-  });
-}
 
 export function ChoicePicker({ label, options, selected, onSelect }: Choice) {
   const chipsRef = useRef<Map<string, HTMLButtonElement>>(new Map());

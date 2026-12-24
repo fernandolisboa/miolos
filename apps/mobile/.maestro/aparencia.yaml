@@ -21,7 +21,10 @@ appId: app.miolos
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-tabuleiro
 
-- runFlow: partida.yaml
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida
 - tapOn: "pintar uns"
 - swipe:
     from:
@@ -78,7 +81,10 @@ appId: app.miolos
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-binairo-travado
 
-- runFlow: partida.yaml
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida
 - tapOn: "pintar uns"
 - tapOn:
     id: "cell-0"

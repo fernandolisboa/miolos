@@ -1,33 +1,28 @@
 import { binairoCellLabel, binairoTone } from "@miolos/play/binairo/cell-view";
 import type { CellValue } from "@miolos/play/binairo/state";
-import { durations, easeSettle, radii, type Palette } from "@miolos/ui/tokens";
+import { radii, type Palette } from "@miolos/ui/tokens";
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
-import Animated, {
-  cubicBezier,
-  useReducedMotion,
-} from "react-native-reanimated";
+import { View } from "react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { copy } from "../copy";
 import { cellAccess } from "../play/cell-access";
+import {
+  CELL_BORDER,
+  cellFace,
+  CellTint,
+  ViolatingEdge,
+} from "../play/cell-parts";
 import { glow } from "../play/glow";
 import { WrongMark } from "../play/wrong-mark";
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
-
-const BORDER = 1.5;
 
 const ACTIONS = [
   { name: "0", label: "0" },
   { name: "1", label: "1" },
   { name: "erase", label: copy.erase },
 ];
-
-const settle = {
-  transitionProperty: "transform",
-  transitionDuration: durations.fast,
-  transitionTimingFunction: cubicBezier(...easeSettle),
-} as const;
 
 function looks(palette: Palette) {
   const desk = { face: palette.paperDesk, edge: palette.line };
@@ -100,7 +95,6 @@ export const BinairoCell = memo(function BinairoCell({
   const tone = binairoTone({ given, value, invalid, hinted });
   const look = looks(palette)[tone];
   const shine = glowDelay === null ? null : glow(palette, "binairo", glowDelay);
-  const move = pressed ? 1 : 0;
   const fixed = given !== null;
 
   return (
@@ -121,46 +115,23 @@ export const BinairoCell = memo(function BinairoCell({
       })}
       accessibilityState={{ disabled: fixed }}
       style={[
-        {
-          position: "absolute",
-          left,
-          top,
-          width: size,
-          height: size,
-          alignItems: "center",
-          justifyContent: "center",
-          borderWidth: BORDER,
-          borderColor: look.edge,
-          borderRadius: radii.cell,
-          backgroundColor: look.face,
-          transform: [{ translateX: move }, { translateY: move }],
-        },
-        reduced ? null : settle,
-        shine?.face,
+        { position: "absolute", left, top, width: size, height: size },
+        ...cellFace({ look, pressed, reduced, shine }),
       ]}
     >
       {tone === "hinted" ? (
-        <Tint color={accentTint(palette, "binairo", 0.1)} />
+        <CellTint color={accentTint(palette, "binairo", 0.1)} />
       ) : null}
-      {spotlit ? <Tint color={accentTint(palette, "binairo", 0.12)} /> : null}
-      {tone === "violating" ? (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderWidth: BORDER,
-              borderColor: palette.accentApp,
-              borderRadius: radii.cell - BORDER,
-            },
-          ]}
-        />
+      {spotlit ? (
+        <CellTint color={accentTint(palette, "binairo", 0.12)} />
       ) : null}
+      {tone === "violating" ? <ViolatingEdge /> : null}
       {selected ? (
         <View
           testID={`caret-${index}`}
           style={{
             position: "absolute",
-            inset: BORDER,
+            inset: CELL_BORDER,
             borderWidth: 2,
             borderColor: palette.ink,
             borderRadius: radii.cell - 3,
@@ -187,14 +158,3 @@ export const BinairoCell = memo(function BinairoCell({
     </Animated.View>
   );
 });
-
-function Tint({ color }: { readonly color: string }) {
-  return (
-    <View
-      style={[
-        StyleSheet.absoluteFill,
-        { borderRadius: radii.cell - BORDER, backgroundColor: color },
-      ]}
-    />
-  );
-}

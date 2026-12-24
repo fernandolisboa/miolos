@@ -5,14 +5,15 @@ export const devCopy = {
   engine: "Motor",
   update: "Atualizar",
   game: "Partida",
+  sudokuGame: "Partida de Sudoku",
   engineRunning: "Rodando…",
   enginePassed: "Tudo certo",
   engineResult: (passed: number, total: number) =>
     `Motor: ${passed} de ${total} ok`,
   engineLine: (name: string, ok: boolean, ms: number) =>
     `${ok ? "ok" : "falhou (esperado / obtido)"} · ${name} · ${ms} ms`,
-  freeze: ({ maxGap, blocked, ms }: Freeze) =>
-    `Trava: linha JS presa ${blocked} ms no total, maior intervalo ${maxGap} ms · 50 Binairo difícil fora da linha em ${ms} ms`,
+  freeze: ({ name, maxGap, blocked, ms }: Freeze) =>
+    `Trava: linha JS presa ${blocked} ms no total, maior intervalo ${maxGap} ms · ${name} fora da linha em ${ms} ms`,
   freezePassed: "Sem travar",
   failedRun: (error: string) => `Medição falhou: ${error}`,
   summary: (

@@ -2,6 +2,7 @@
 
 import { TERMO_VARIANTS, type TermoVariant } from "@miolos/games/termo";
 import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import { variantChoice } from "@miolos/play/free-play/choice";
 import { useTermoVariant } from "@miolos/play/free-play/use-termo-variant";
 import { messages } from "@miolos/play/i18n";
 import { useRef } from "react";
@@ -15,7 +16,6 @@ import {
   useTermoKeys,
   type TermoChrome,
 } from "../termo/play-view";
-import { variantChoice } from "./choice-picker";
 import { FreePlaySolvedCard } from "./solved-card";
 import { SplitKeyboard } from "./split-keyboard";
 import styles from "./termo-variants.module.css";

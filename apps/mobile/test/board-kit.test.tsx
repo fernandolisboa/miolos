@@ -176,6 +176,10 @@ describe("cell access", () => {
 });
 
 describe("board haptics", () => {
+  beforeEach(() => {
+    jest.mocked(feel).mockClear();
+  });
+
   it("T-MOB-S268d feels one thing per change: the win, a counted mistake, or a tick", async () => {
     const first: Parameters<typeof useBoardHaptics>[0] = {
       entries: [null],
@@ -201,5 +205,23 @@ describe("board haptics", () => {
       "wrong",
       "won",
     ]);
+  });
+
+  it("T-MOB-S634 a note alone ticks, and a digit that clears notes ticks once", async () => {
+    const first: Parameters<typeof useBoardHaptics>[0] = {
+      entries: [null],
+      notes: [0],
+      mistakes: NO_MISTAKES,
+      status: "playing",
+    };
+    const { rerender } = await renderHook(useBoardHaptics, {
+      initialProps: first,
+    });
+    const noted = { ...first, notes: [2] };
+    await rerender(noted);
+    expect(jest.mocked(feel).mock.calls).toEqual([["tick"]]);
+    await rerender({ ...noted });
+    await rerender({ ...noted, entries: [1], notes: [0] });
+    expect(jest.mocked(feel).mock.calls).toEqual([["tick"], ["tick"]]);
   });
 });

@@ -1,7 +1,10 @@
 # Mostrar erros is turned on, the app is closed, and a wrong digit is still marked.
 appId: app.miolos
 ---
-- runFlow: partida.yaml
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida
 - tapOn: "Ajustes"
 - assertVisible: "Ajustes do jogo"
 - scrollUntilVisible:

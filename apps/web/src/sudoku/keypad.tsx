@@ -1,12 +1,7 @@
 import type { SudokuGrid } from "@miolos/games/sudoku";
 import { messages } from "@miolos/play/i18n";
-import {
-  DIGITS,
-  digitTally,
-  placedCount,
-  type DigitTally,
-} from "@miolos/play/sudoku/engine";
-import type { SudokuDigit } from "@miolos/play/sudoku/state";
+import { DIGITS, type DigitTally } from "@miolos/play/sudoku/engine";
+import { digitKey } from "@miolos/play/sudoku/keypad-view";
 import type { DigitLock } from "@miolos/play/sudoku/use-digit-lock";
 
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
@@ -35,8 +30,7 @@ export function Keypad({
   return (
     <div className={styles.keypad}>
       {DIGITS.map((digit) => {
-        const count = placedCount(grid, digit);
-        const tally = digitTally(count);
+        const { tally, mark, label } = digitKey(grid, digit, noting);
         return (
           <button
             key={digit}
@@ -44,20 +38,16 @@ export function Keypad({
             className={[styles.keypadDigit, TALLY_CLASS[tally]]
               .filter((name) => name !== undefined)
               .join(" ")}
-            aria-label={
-              noting
-                ? copy.noteDigitAria(digit)
-                : digitAria(digit, tally, count)
-            }
+            aria-label={label}
             aria-pressed={lock.enabled ? lock.locked === digit : undefined}
             onClick={(event) => {
               lock.pressDigit(digit, event.detail > 0);
             }}
           >
             {digit}
-            {tally === "open" ? null : (
+            {mark === null ? null : (
               <span aria-hidden className={styles.keypadMark}>
-                {tally === "complete" ? "✓" : count}
+                {mark}
               </span>
             )}
           </button>
@@ -87,18 +77,6 @@ export function Keypad({
       </button>
     </div>
   );
-}
-
-function digitAria(digit: SudokuDigit, tally: DigitTally, count: number) {
-  const copy = messages.games.sudoku.play.keypad;
-  switch (tally) {
-    case "open":
-      return copy.digitAria(digit);
-    case "complete":
-      return copy.digitCompleteAria(digit);
-    case "over":
-      return copy.digitOverAria(digit, count);
-  }
 }
 
 export function KeypadSkeleton() {

@@ -26,6 +26,14 @@ import { PlayFrame, type PlayReadouts } from "../src/play/play-frame";
 import { squareGrid } from "../src/play/square-grid";
 import { Stamp } from "../src/play/stamp";
 import { SettingsSheet } from "../src/settings/settings-sheet";
+import { BackLink } from "../src/ui/back-link";
+
+jest.mock("../src/ui/back-link", () => {
+  const actual = jest.requireActual<typeof import("../src/ui/back-link")>(
+    "../src/ui/back-link",
+  );
+  return { BackLink: jest.fn(actual.BackLink) };
+});
 
 jest.setTimeout(60_000);
 
@@ -57,12 +65,19 @@ const playing = (patch?: Partial<PlayReadouts>): FrameState => ({
 
 const onLevel = jest.fn();
 
-function Frame({ state }: { readonly state: FrameState }) {
+function Frame({
+  state,
+  ...top
+}: { readonly state: FrameState } & Pick<
+  Parameters<typeof PlayFrame>[0],
+  "picker" | "rules"
+>) {
   return (
     <PlayFrame
       game="binairo"
       choices={[levelChoice("medio", onLevel)]}
       state={state}
+      {...top}
     >
       <BoardWell
         game="binairo"
@@ -158,6 +173,45 @@ describe("play frame", () => {
     expect(screen.getByText(copy.mistakes.frozenShort)).toBeOnTheScreen();
     expect(screen.queryByText(copy.hint.short)).toBeNull();
     expect(announce.mock.calls).toEqual([[copy.mistakes.frozen]]);
+  });
+});
+
+describe("picker and rules", () => {
+  const { kicker, play } = messages.games.binairo;
+  const openRules = () => fireEvent.press(button(copy.rulesAria));
+
+  it("T-MOB-S631 keeps the game's kicker and rules without them", async () => {
+    await render(<Frame state={playing()} />);
+    expect(screen.getByText(kicker)).toBeOnTheScreen();
+    await openRules();
+    expect(screen.getByText(play.rules)).toBeOnTheScreen();
+  });
+
+  it("T-MOB-S632 shows the picker for the kicker, and leaves the rules to its owner", async () => {
+    const onOpen = jest.fn();
+    await render(
+      <Frame
+        state={{ kind: "generating" }}
+        picker={<Text>picker</Text>}
+        rules={{ open: false, onOpen }}
+      />,
+    );
+    expect(screen.getByText("picker")).toBeOnTheScreen();
+    expect(screen.queryByText(kicker)).toBeNull();
+    await openRules();
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(play.rules)).toBeNull();
+  });
+
+  it("T-MOB-S633 a move leaves the top row alone while the picker is the same", async () => {
+    const picker = <Text>picker</Text>;
+    const view = await render(<Frame state={playing()} picker={picker} />);
+    jest.mocked(BackLink).mockClear();
+    await view.rerender(
+      <Frame state={playing({ progress: "29 de 64" })} picker={picker} />,
+    );
+    expect(screen.getByText("29 de 64")).toBeOnTheScreen();
+    expect(BackLink).not.toHaveBeenCalled();
   });
 });
 

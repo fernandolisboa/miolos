@@ -42,8 +42,11 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       walked: [
         "apps/mobile/src/binairo/binairo-board.tsx",
         "apps/mobile/src/settings/settings-sheet.tsx",
+        "apps/mobile/src/sudoku/sudoku-board.tsx",
         "packages/games/src/binairo/index.ts",
+        "packages/play/src/free-play/use-free-sudoku-board.ts",
         "packages/play/src/settings/settings.ts",
+        "packages/play/src/sudoku/hint.ts",
       ].filter((module) => !graph.includes(module)),
     }).toEqual({ io: [], banned: [], walked: [] });
   });
