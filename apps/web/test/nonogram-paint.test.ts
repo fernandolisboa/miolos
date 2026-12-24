@@ -1,15 +1,14 @@
 import { dailyNonogramResponseSchema } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
-import type { Press } from "@miolos/play/play/brush";
-import { describe, expect, it } from "vitest";
-
 import {
   initNonogramPlayState,
   nonogramReducers,
   type NonogramBrush,
   type NonogramCellValue,
   type NonogramPlayState,
-} from "../src/nonogram/state";
+} from "@miolos/play/nonogram/state";
+import type { Press } from "@miolos/play/play/brush";
+import { describe, expect, it } from "vitest";
 
 const PUZZLE = generateNonogram(20_260_801, 1);
 

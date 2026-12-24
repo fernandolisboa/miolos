@@ -1,7 +1,16 @@
+import { generateBinairo } from "@miolos/games/binairo";
+import { generateNonogram } from "@miolos/games/nonogram";
+import {
+  formatLongDate,
+  formatMonth,
+  messages,
+  playRoutes,
+} from "@miolos/play/i18n";
+import { solutionMarks } from "@miolos/play/nonogram/engine";
+import { playRecordKey, readPlayRecord } from "@miolos/play/play/play-record";
+import { render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-
-import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   afterEach,
@@ -13,17 +22,6 @@ import {
   type MockInstance,
 } from "vitest";
 
-import { generateBinairo } from "@miolos/games/binairo";
-import { generateNonogram } from "@miolos/games/nonogram";
-import {
-  formatLongDate,
-  formatMonth,
-  messages,
-  playRoutes,
-} from "@miolos/play/i18n";
-import { playRecordKey, readPlayRecord } from "@miolos/play/play/play-record";
-
-import { solutionMarks } from "../src/nonogram/engine";
 import { closureOf, REPO_ROOT, routeEntries } from "./module-graph";
 
 const spies = vi.hoisted(() => ({

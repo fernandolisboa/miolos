@@ -1,11 +1,11 @@
 import type { PictureTone } from "@miolos/games/colored-nonogram";
+import { coloredCopy, toneName } from "@miolos/play/colored-nonogram/copy";
 import { messages } from "@miolos/play/i18n";
+import type { NonogramBrush } from "@miolos/play/nonogram/state";
 
 import { BrushToggle, CrossIcon } from "../nonogram/controls";
-import type { NonogramBrush } from "../nonogram/state";
 import { toneStyle } from "./board";
 import styles from "./colored-board.module.css";
-import { coloredCopy, toneName } from "./copy";
 
 export function ColoredControls({
   palette,

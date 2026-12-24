@@ -1,19 +1,19 @@
 "use client";
 
 import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
+
+import type { ColoredNonogramBoard } from "../colored-nonogram/state";
 import {
   FREE_PLAY_DATE,
   NONOGRAM_LEVEL_SIZES,
   type FreePlayLevel,
-} from "@miolos/play/free-play/catalog";
+} from "./catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreeGeneration,
   type FreeGenerationDeps,
-} from "@miolos/play/free-play/use-free-generation";
-
-import type { ColoredNonogramBoard } from "../colored-nonogram/state";
+} from "./use-free-generation";
 
 export interface FreeColoredNonogramPuzzle extends ColoredNonogramBoard {
   readonly seed: number;

@@ -1,19 +1,16 @@
 import type { DailyNonogramResponse } from "@miolos/core";
+import { useMemo } from "react";
+
 import {
   mistakeRecord,
   SOLUTION_MISTAKES,
   usePlayReducer,
-} from "@miolos/play/play/mistakes";
-import {
-  recordHeader,
-  type NonogramPlayRecord,
-} from "@miolos/play/play/play-record";
-import { elapsedMs } from "@miolos/play/play/timer";
-import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
-import { useMemo } from "react";
-
-import { useLineCross } from "./line-cross";
+} from "../play/mistakes";
+import { recordHeader, type NonogramPlayRecord } from "../play/play-record";
+import { elapsedMs } from "../play/timer";
+import { usePlayLifecycle } from "../play/use-play-lifecycle";
 import { countFilledCells, filledTarget, submittedCells } from "./engine";
+import { useLineCross } from "./line-cross";
 import {
   initNonogramPlayState,
   nonogramReducers,
@@ -52,7 +49,7 @@ export function useNonogramPlay(
     state,
     reduce,
     dispatch,
-    buildRecord,
+    buildRecord: buildNonogramRecord,
     remotelyClaimed,
     persistDeps: [state.entries, state.hint.used, state.mistakes.cells],
   });
@@ -66,7 +63,7 @@ export function useNonogramPlay(
   };
 }
 
-function buildRecord(
+export function buildNonogramRecord(
   state: NonogramPlayState,
   now: number,
   closed: boolean,

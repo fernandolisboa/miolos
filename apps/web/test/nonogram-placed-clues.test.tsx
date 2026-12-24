@@ -1,12 +1,12 @@
 import { deriveClues } from "@miolos/games/nonogram";
 import { messages } from "@miolos/play/i18n";
+import type { NonogramCellValue } from "@miolos/play/nonogram/state";
 import { NO_MISTAKES } from "@miolos/play/play/mistakes";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Board } from "../src/nonogram/board";
 import styles from "../src/nonogram/nonogram-board.module.css";
-import type { NonogramCellValue } from "../src/nonogram/state";
 import { contrast } from "./contrast";
 import { bodyOf, colorTokens, decl, stylesheet } from "./css-source";
 

@@ -40,9 +40,11 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S570`    | `S565`         | `T-API-16`            |
-| `T-PLAY` | `S128`    | `S127`         | never used            |
+| `T-PLAY` | `S289`    | `S288`         | never used            |
 | `T-WEB`  | `S1300`   | `S1297`        | `T-WEB-23`            |
-| `T-LINT` | `S124`    | `S123`         | `T-LINT-10`           |
+| `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
+
+#478, the Nonogram PR (with Cores) spent **`T-PLAY-S288`** (`nonogram-day.test.ts`, no DOM: an open board's fill, ✕, auto-crossed line and mistake under the stored key and JSON, and read back) and **`T-LINT-S284`** (`eslint-free-play-wall.test.ts`: the picture tones reach `use-free-nonogram.ts` alone). Both start 160 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S17`, `S72`, `S114`, `S118` and `T-WEB-S375` follow the files under the same ids, and `S72` now covers the package.
 
 #481 (installed apps survive API changes, ADR-0168) reserved **`T-CORE-S381…S389`**, **`T-API-S560…S569`** and **`T-WEB-S1295…S1299`**, 140 above the frontier because #477, #478 and #480 run beside it. Spent: **`T-CORE-S381…S381a`** in `tolerant-responses.test.ts` (an eighth game and unknown fields are dropped), **`S382`** in `daily-contract.test.ts` (stored clues stay strict), **`S383`** in `app-contract.test.ts` (the header, the version, the numeric compare), **`S384`** in `remote-config.test.ts`, **`S385…S386b`** in `released-contract-accepts.test.ts` (the table of breaks), **`S387…S389b`** in `released-contract.test.ts` (the fixture is current, each release still works, the samples fail only by a refine, responses open and requests closed); **`T-API-S560…S562a`** in `app-status.test.ts`, **`S563`** in `admin.test.ts`, **`S564…S565`** in `app-contract.test.ts` (every route is for the app or listed as not); `T-API-S566…S569`, `T-WEB-S1298` and `S1299` are **burned**, unspent; **`T-WEB-S1295`** in `grown-api.test.tsx` (Hoje and the sync over a grown API), **`S1296`** in `admin.test.tsx`, **`S1297`** in the client tests (an unknown field is dropped). Re-aimed in place from *refused* to *dropped*: `T-CORE-S19`, `S21`, `S53`, `S69`, `S77`, `S86` (its unknown-key cases are `S381`'s), `S98`, `S100`, `S116…S118`, `S123`, `S133`, `S160`, `S161`, `S182`, `S197`, `S198`, `S210`, `S213`, `S240`, `T-WEB-S125`, `S361`, `S362`, `S406`, `S470`.
 

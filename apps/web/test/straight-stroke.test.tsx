@@ -1,10 +1,10 @@
 import { deriveClues } from "@miolos/games/nonogram";
+import type { NonogramCellValue } from "@miolos/play/nonogram/state";
 import { NO_MISTAKES } from "@miolos/play/play/mistakes";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Board } from "../src/nonogram/board";
-import type { NonogramCellValue } from "../src/nonogram/state";
 import {
   cellsAfter,
   projectOnLine,

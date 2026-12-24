@@ -1,12 +1,12 @@
 import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
 import { generateNonogram } from "@miolos/games/nonogram";
+import { coloredCopy, toneName } from "@miolos/play/colored-nonogram/copy";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import styles from "../src/colored-nonogram/colored-board.module.css";
-import { coloredCopy, toneName } from "../src/colored-nonogram/copy";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import pictureStyles from "../src/play/picture-art.module.css";
 import { flushGeneration } from "./free-generation";
