@@ -23,7 +23,7 @@ const COLORED_IMPORTER = "apps/web/src/free-play/use-free-colored-nonogram.ts";
 const IO =
   /\bfetch\s*\(|\bsendBeacon\b|\b(?:EventSource|WebSocket|XMLHttpRequest)\b|\bserviceWorker\b|\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b|["']use server["']|\bcaches\.|\bcookieStore\b|\bnavigator\.storage\b/;
 const PORT_IO =
-  /\.http\b|\.storage\b(?!\.onExternalChange)|\{[^{}]*\b(?:http|storage)\b[^{}]*\}\s*=\s*platform\(\)/;
+  /\.http\b|\.storage\b(?!\.onExternalChange)|\{[^{}]*\b(?:http|storage)\b[^{}]*\}\s*=\s*platform\(\)|\bhttp\.send\b|\bstorage\.open\b/;
 const WALLED_SOURCE = /^packages\/(?:db\/src|games\/src\/termo-answers)\//;
 
 function freePlayEntries(): readonly string[] {
@@ -203,6 +203,10 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
         catalog,
         'const { http } = platform();\nvoid http.send("/x");',
       ),
+      held: sourceDoesIo(
+        catalog,
+        'const held = platform();\nconst { http } = held;\nvoid http.send("/x");',
+      ),
       renamed: sourceDoesIo(
         catalog,
         "const { lifecycle, storage: disk } = platform();\ndisk.open();",
@@ -215,6 +219,7 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       network: true,
       store: true,
       destructured: true,
+      held: true,
       renamed: true,
       settingsNetwork: true,
       settingsStore: false,
