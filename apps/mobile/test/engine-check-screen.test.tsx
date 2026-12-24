@@ -9,6 +9,7 @@ jest.mock("@miolos/games/golden", () => ({
   ],
 }));
 
+jest.mock("../src/dev/worker-probe", () => ({ WorkerProbe: () => null }));
 jest.mock("../src/dev/intl-checks", () => ({ intlChecks: [] }));
 
 jest.setTimeout(60_000);

@@ -6,6 +6,7 @@ import { useTheme } from "../theme";
 import { Desk } from "../ui/desk";
 import { type } from "../ui/type";
 import { devCopy } from "./copy";
+import { WorkerProbe } from "./worker-probe";
 import { engineChecks, runCheck, type CheckResult } from "./engine-check";
 
 export function EngineCheckScreen() {
@@ -38,6 +39,7 @@ export function EngineCheckScreen() {
         <Text accessibilityRole="header" style={[type.screenTitle, ink]}>
           {devCopy.engine}
         </Text>
+        {finished ? <WorkerProbe /> : null}
         {finished ? (
           <View>
             <Text testID="engine-result" style={[type.cardTitle, ink]}>

@@ -12,3 +12,8 @@ appId: app.miolos
 - takeScreenshot: ${PLATFORM}-motor
 - assertVisible:
     id: "engine-passed"
+- extendedWaitUntil:
+    visible:
+      id: "probe-done"
+    timeout: 300000
+- takeScreenshot: ${PLATFORM}-probe
