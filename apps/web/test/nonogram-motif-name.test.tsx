@@ -6,6 +6,8 @@ import {
 import { generateNonogram } from "@miolos/games/nonogram";
 import { motifTones } from "@miolos/games/nonogram-colors";
 import { messages } from "@miolos/play/i18n";
+import { solutionMarks } from "@miolos/play/nonogram/engine";
+import type { NonogramMark } from "@miolos/play/nonogram/state";
 import {
   playRecordKey,
   type NonogramPlayRecord,
@@ -16,8 +18,6 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { solutionMarks } from "../src/nonogram/engine";
-import type { NonogramMark } from "../src/nonogram/state";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { withoutComments } from "./ts-source";
 import { jsonResponse, urlOf } from "./fetch-stub";

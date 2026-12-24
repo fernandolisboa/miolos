@@ -1,13 +1,12 @@
 import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
-import type { UndoAction } from "@miolos/play/play/undo";
-import { describe, expect, it } from "vitest";
-
 import {
   coloredNonogramReducers,
   initColoredNonogramState,
   type ColoredNonogramAction,
   type ColoredNonogramState,
-} from "../src/colored-nonogram/state";
+} from "@miolos/play/colored-nonogram/state";
+import type { UndoAction } from "@miolos/play/play/undo";
+import { describe, expect, it } from "vitest";
 
 const PUZZLE = generateColoredNonogram(20_260_801, 10);
 

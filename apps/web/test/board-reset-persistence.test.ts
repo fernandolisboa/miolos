@@ -5,17 +5,16 @@ import {
 } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import {
   playRecordKey,
   playRecordSchema,
   type PlayRecord,
 } from "@miolos/play/play/play-record";
 import type { BoardEdits } from "@miolos/play/play/undo";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),

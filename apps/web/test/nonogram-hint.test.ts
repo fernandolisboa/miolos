@@ -11,14 +11,11 @@ import {
   type NonogramStep,
   type Weekday,
 } from "@miolos/games/nonogram";
-import { nextBinaryHint, nextHint } from "@miolos/play/play/grid-hint";
-import { describe, expect, it } from "vitest";
-
-import { solutionMarks } from "../src/nonogram/engine";
+import { solutionMarks } from "@miolos/play/nonogram/engine";
 import {
   nextNonogramHint,
   nonogramHintExplanation,
-} from "../src/nonogram/hint";
+} from "@miolos/play/nonogram/hint";
 import {
   initNonogramPlayState,
   nonogramReducers,
@@ -26,7 +23,10 @@ import {
   type NonogramMark,
   type NonogramPlayAction,
   type NonogramPlayState,
-} from "../src/nonogram/state";
+} from "@miolos/play/nonogram/state";
+import { nextBinaryHint, nextHint } from "@miolos/play/play/grid-hint";
+import { describe, expect, it } from "vitest";
+
 import { correctPartial, onEveryWeekday } from "./hint-boards";
 
 const DATE = "2026-08-01";

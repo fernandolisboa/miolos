@@ -1,16 +1,16 @@
-import type { BinaryGridState } from "@miolos/play/play/binary-grid";
-import type { Press } from "@miolos/play/play/brush";
-import type { Editable, UndoAction } from "@miolos/play/play/undo";
+import { useCallback, type Dispatch } from "react";
+
+import type { BinaryGridState } from "../play/binary-grid";
+import type { Press } from "../play/brush";
+import type { Editable, UndoAction } from "../play/undo";
 import {
   useBinaryGridControls,
   type BinaryGridControls,
-} from "@miolos/play/play/use-binary-grid-controls";
+} from "../play/use-binary-grid-controls";
 import {
   useStrokeControls,
   type StrokeControls,
-} from "@miolos/play/play/use-stroke-controls";
-import { useCallback, type Dispatch } from "react";
-
+} from "../play/use-stroke-controls";
 import type { NonogramBrush, NonogramPlayAction } from "./state";
 
 export interface NonogramControls extends BinaryGridControls, StrokeControls {

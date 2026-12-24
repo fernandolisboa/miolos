@@ -4,7 +4,8 @@ import {
   type NonogramLine,
   type NonogramStep,
 } from "@miolos/games/nonogram";
-import { messages } from "@miolos/play/i18n";
+
+import { messages } from "../i18n";
 import {
   nextBinaryHint,
   nextHint,
@@ -12,8 +13,7 @@ import {
   toRowColumn,
   type HintReason,
   type Revealed,
-} from "@miolos/play/play/grid-hint";
-
+} from "../play/grid-hint";
 import { cellStateOf } from "./engine";
 import type { NonogramCellValue, NonogramMark } from "./state";
 

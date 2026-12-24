@@ -40,9 +40,11 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S241`    | `S240`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S420`    | `S418`         | `T-API-16`            |
-| `T-PLAY` | `S128`    | `S127`         | never used            |
+| `T-PLAY` | `S289`    | `S288`         | never used            |
 | `T-WEB`  | `S1155`   | `S1154`        | `T-WEB-23`            |
-| `T-LINT` | `S124`    | `S123`         | `T-LINT-10`           |
+| `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
+
+#478, the Nonogram PR (with Cores) spent **`T-PLAY-S288`** (`nonogram-day.test.ts`, no DOM: an open board's fill, ✕, auto-crossed line and mistake under the stored key and JSON, and read back) and **`T-LINT-S284`** (`eslint-free-play-wall.test.ts`: the picture tones reach `use-free-nonogram.ts` alone). Both start 160 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S17`, `S72`, `S114`, `S118` and `T-WEB-S375` follow the files under the same ids, and `S72` now covers the package.
 
 #478, first PR (Sudoku joins `packages/play`) spent **`T-PLAY-S127`** (`sudoku-day.test.ts`, no DOM: an open board's digits, notes and mistake under the stored key and JSON, and read back). It started 120 above the frontier because other threads were allocating at the same time; `T-PLAY-S7…S126` were never used and are not free. `T-LINT-S67a`, `S114`, `S117`, `S118` and `T-WEB-S375`, `S869` follow the files under the same ids.
 
