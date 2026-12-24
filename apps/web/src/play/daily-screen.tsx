@@ -1,10 +1,12 @@
 "use client";
 
 import type { DayGameState, Game } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import type { ConclusionResult, PlayCore } from "@miolos/play/play/types";
+import { isClosedAndFrozen } from "@miolos/play/play/use-play-lifecycle";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { DailyUnavailable } from "../components/daily-unavailable";
-import { messages } from "../i18n";
 import {
   ConclusionView,
   preloadConclusionView,
@@ -12,8 +14,6 @@ import {
 } from "./conclusion-lazy";
 import { EndingStage } from "./ending-stage";
 import { JustEnded, useSawPlay } from "./just-ended";
-import type { ConclusionResult, PlayCore } from "./types";
-import { isClosedAndFrozen } from "./use-play-lifecycle";
 
 type DailyScreenProps = {
   readonly game: Game;

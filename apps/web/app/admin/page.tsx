@@ -1,7 +1,7 @@
+import { messages } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 
 import { PageTopBar } from "../../src/components/page-top-bar";
-import { messages } from "../../src/i18n";
 import settings from "../ajustes/page.module.css";
 import { AdminConfigSection } from "./admin-config-section";
 import styles from "./admin.module.css";

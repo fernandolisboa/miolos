@@ -1,10 +1,10 @@
 "use client";
 
 import { attachRequestSchema } from "@miolos/core";
+import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
-import { messages, routes } from "../i18n";
 import { requestAttachLink } from "./attach-client";
 import styles from "./attach-form.module.css";
 

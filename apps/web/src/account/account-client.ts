@@ -4,8 +4,7 @@ import {
   reminderConsentResponseSchema,
   type AccountStateResponse,
 } from "@miolos/core";
-
-import { apiConfirm, apiGet, apiPostParsed } from "../api/client";
+import { apiConfirm, apiGet, apiPostParsed } from "@miolos/play/api/client";
 
 const ABSENCE =
   "account calls skipped, the settings screen shows its neutral fallback";

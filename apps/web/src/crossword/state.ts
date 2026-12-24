@@ -2,26 +2,35 @@ import {
   HINTS_PER_PUZZLE_CEILING,
   type DailyCrosswordResponse,
 } from "@miolos/core";
-
-import { movedSelection } from "../play/grid-selection";
-import { hintAllowed } from "../play/hint-allowance";
-import { idleHint, spentHint } from "../play/hint-state";
+import { movedSelection } from "@miolos/play/play/grid-selection";
+import { hintAllowed } from "@miolos/play/play/hint-allowance";
+import { idleHint, spentHint } from "@miolos/play/play/hint-state";
 import {
   judgedBySolution,
   NO_MISTAKES,
   type MistakeRules,
   type MistakeState,
-} from "../play/mistakes";
-import type { PlayRecord } from "../play/play-record";
-import { freshCore, hydratedAt, restoredFrom, timed } from "../play/play-core";
-import { resetBoard, type ResetAction } from "../play/reset-board";
-import type { HintState, LifecycleAction, PlayCore } from "../play/types";
+} from "@miolos/play/play/mistakes";
+import {
+  freshCore,
+  hydratedAt,
+  restoredFrom,
+  timed,
+} from "@miolos/play/play/play-core";
+import type { PlayRecord } from "@miolos/play/play/play-record";
+import { resetBoard, type ResetAction } from "@miolos/play/play/reset-board";
+import type {
+  HintState,
+  LifecycleAction,
+  PlayCore,
+} from "@miolos/play/play/types";
 import {
   NO_HISTORY,
   undoable,
   type UndoAction,
   type UndoHistory,
-} from "../play/undo";
+} from "@miolos/play/play/undo";
+
 import {
   entryAt,
   flattenGrid,

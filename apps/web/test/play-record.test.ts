@@ -1,6 +1,4 @@
 import { HINTS_PER_PUZZLE_CEILING } from "@miolos/core";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
   binairoPlayRecordSchema,
   crosswordPlayRecordSchema,
@@ -18,8 +16,9 @@ import {
   type BinairoPlayRecord,
   type NonogramPlayRecord,
   type SudokuPlayRecord,
-} from "../src/play/play-record";
-import type { PlayCore } from "../src/play/types";
+} from "@miolos/play/play/play-record";
+import type { PlayCore } from "@miolos/play/play/types";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const EMPTY_ENTRIES: BinairoPlayRecord["entries"] = Array.from(
   { length: 64 },

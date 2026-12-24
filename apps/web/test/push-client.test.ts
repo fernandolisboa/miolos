@@ -7,7 +7,7 @@ import {
   fetchNotificationsState,
   postPushSubscription,
 } from "../src/push/push-client";
-import { webCodeOf } from "./ts-source";
+import { PLAY_SRC, webCodeOf } from "./ts-source";
 import { jsonResponse } from "./fetch-stub";
 
 const ENDPOINT = "https://push.example.org/send/abc";
@@ -170,7 +170,9 @@ describe("turning push off asks the server to forget this endpoint (T-WEB-S397)"
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ endpoint: ENDPOINT }),
     });
-    expect(webCodeOf("src/api/client.ts").match(/fetch\(/g)).toHaveLength(2);
+    expect(
+      webCodeOf(`${PLAY_SRC}/api/client.ts`).match(/http\.send\(/g),
+    ).toHaveLength(2);
   });
 
   it("a non-ok status, a network failure and a missing URL all answer false", async () => {

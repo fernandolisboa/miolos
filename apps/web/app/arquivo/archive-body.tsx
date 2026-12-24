@@ -1,13 +1,13 @@
-import Link from "next/link";
-
-import { archiveCalendarMonth } from "../../src/archive/calendar";
-import { WEEK_LENGTH } from "../../src/calendar/month-grid";
+import { WEEK_LENGTH } from "@miolos/play/calendar/month-grid";
 import {
   archiveDayRoute,
   formatDayNumber,
   formatLongDate,
   messages,
-} from "../../src/i18n";
+} from "@miolos/play/i18n";
+import Link from "next/link";
+
+import { archiveCalendarMonth } from "../../src/archive/calendar";
 import styles from "./arquivo.module.css";
 import { CalendarPicker } from "./calendar-picker";
 

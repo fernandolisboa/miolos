@@ -5,10 +5,10 @@ import Link from "next/link";
 import { Component, type ComponentType, type ReactNode } from "react";
 
 import type { DayGameState } from "@miolos/core";
+import { formatElapsed, messages, routes } from "@miolos/play/i18n";
+import type { ConclusionCopy, ConclusionResult } from "@miolos/play/play/types";
 
-import { formatElapsed, messages, routes } from "../i18n";
 import styles from "./conclusion-lazy.module.css";
-import type { ConclusionCopy, ConclusionResult } from "./types";
 
 type ConclusionModule = typeof import("./conclusion-view");
 type RemoteConclusionModule = typeof import("./remote-conclusion-view");

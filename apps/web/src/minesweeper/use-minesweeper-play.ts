@@ -1,8 +1,8 @@
 import type { DailyMinesweeperResponse } from "@miolos/core";
+import { elapsedMs } from "@miolos/play/play/timer";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 import { useReducer } from "react";
 
-import { elapsedMs } from "../play/timer";
-import { usePlayLifecycle } from "../play/use-play-lifecycle";
 import {
   buildMinesweeperRecord,
   initMinesweeperDaily,

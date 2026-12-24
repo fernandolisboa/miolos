@@ -1,15 +1,15 @@
 import { GAMES } from "@miolos/core";
-import { describe, expect, it } from "vitest";
-
 import {
   archiveGameRoute,
   messages,
   playRoutes,
   routeSlugs,
-} from "../src/i18n";
+} from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { describe, expect, it } from "vitest";
+
 import { ACCENT_SHADOW, ACCENT_TAPE } from "../src/og/tokens";
 import { accentVars } from "../src/play/accent";
-import { DAY_GAMES } from "../src/play/day-games";
 import { colorTokens } from "./css-source";
 
 describe("DAY_GAMES is the hub's one ordering, a permutation of @miolos/core's GAMES (T-WEB-S417)", () => {

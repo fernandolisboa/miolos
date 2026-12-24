@@ -2,6 +2,15 @@
 
 import { SUDOKU_VARIANTS, type SudokuVariant } from "@miolos/games/sudoku";
 import {
+  DEFAULT_FREE_PLAY_LEVEL,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
+import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
+import { hintAllowed } from "@miolos/play/play/hint-allowance";
+import { usePlayReducer } from "@miolos/play/play/mistakes";
+import { countFilled } from "@miolos/play/play/progress";
+import {
   useCallback,
   useEffect,
   useId,
@@ -11,13 +20,8 @@ import {
   type ReactNode,
 } from "react";
 
-import { messages } from "../i18n";
 import { BoardCard } from "../play/board-card";
-import { useFreeHintsPerPuzzle } from "../play/free-hints";
-import { hintAllowed } from "../play/hint-allowance";
 import { hintReadout } from "../play/hint-readout";
-import { usePlayReducer } from "../play/mistakes";
-import { countFilled } from "../play/progress";
 import { Board, BoardSkeleton } from "../sudoku/board";
 import { mergedGrid, playableGivens } from "../sudoku/engine";
 import { sudokuHintExplanation } from "../sudoku/hint";
@@ -30,7 +34,6 @@ import {
 import boardStyles from "../sudoku/sudoku-board.module.css";
 import { useSudokuInput } from "../sudoku/use-sudoku-input";
 import { EndingStage } from "../play/ending-stage";
-import { DEFAULT_FREE_PLAY_LEVEL, type FreePlayLevel } from "./catalog";
 import type { Choice } from "./choice";
 import { levelChoice, variantChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";

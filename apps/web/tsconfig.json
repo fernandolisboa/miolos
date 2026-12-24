@@ -11,6 +11,7 @@
   "include": [
     "next-env.d.ts",
     "next.config.ts",
+    "instrumentation-client.ts",
     "vitest.config.ts",
     "app",
     "src",

@@ -4,12 +4,7 @@ import {
   TERMO_WORD_LENGTH,
   type Game,
 } from "@miolos/core";
-import { render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { LateResult } from "../src/archive/late-result";
-import { messages } from "../src/i18n";
-import { ConclusionView } from "../src/play/conclusion-view";
+import { messages } from "@miolos/play/i18n";
 import {
   ELAPSED_CAP_MS,
   playRecordKey,
@@ -18,14 +13,19 @@ import {
   readPlayRecord,
   WRITE_PROBE_BYTES,
   WRITE_PROBE_KEY,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../src/play/sync", () => ({
+import { LateResult } from "../src/archive/late-result";
+import { ConclusionView } from "../src/play/conclusion-view";
+
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: () => () => undefined,
   flushPendingCompletions: () => Promise.resolve(),
 }));
-vi.mock("../src/streak/use-streak", () => ({ useStreak: () => null }));
-vi.mock("../src/stats/use-stats", () => ({ useStats: () => null }));
+vi.mock("@miolos/play/streak/use-streak", () => ({ useStreak: () => null }));
+vi.mock("@miolos/play/stats/use-stats", () => ({ useStats: () => null }));
 
 const DATE = "2026-08-14";
 const GAMES: readonly Game[] = ["binairo", "sudoku", "nonogram", "termo"];

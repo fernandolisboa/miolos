@@ -1,8 +1,8 @@
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen as dom } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FreePlayChrome } from "../src/free-play/chrome";
-import { messages } from "../src/i18n";
 import { minesweeperMessages } from "../src/minesweeper/messages";
 import type { PlayChromeReadouts } from "../src/play/screen-chrome";
 import shared from "../src/play/screen.module.css";

@@ -3,14 +3,21 @@ import { join, relative } from "node:path";
 
 const webRoot = join(import.meta.dirname, "..");
 
+export const PLAY_SRC = "../../packages/play/src";
+export const SOURCE_ROOTS = ["app", "src", PLAY_SRC] as const;
+
 export function webSources(): readonly string[] {
   const found: string[] = [];
-  for (const root of ["src", "app"]) {
+  for (const root of SOURCE_ROOTS) {
     for (const entry of readdirSync(join(webRoot, root), {
       recursive: true,
       withFileTypes: true,
     })) {
-      if (entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name)) {
+      if (
+        entry.isFile() &&
+        /\.[cm]?[jt]sx?$/.test(entry.name) &&
+        !entry.name.endsWith(".d.ts")
+      ) {
         found.push(
           relative(webRoot, join(entry.parentPath, entry.name)).replaceAll(
             "\\",

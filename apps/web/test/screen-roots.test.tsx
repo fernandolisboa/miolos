@@ -35,7 +35,7 @@ const spies = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../src/play/day-state", async (original) => ({
+vi.mock("@miolos/play/play/day-state", async (original) => ({
   ...(await original<object>()),
   useServerDayClaim: spies.claim,
 }));
@@ -61,7 +61,7 @@ vi.mock("../src/archive/archive-screen", () => ({
     return null;
   },
 }));
-vi.mock("../src/binairo/use-binairo-play", () => ({
+vi.mock("@miolos/play/binairo/use-binairo-play", () => ({
   useBinairoPlay: spies.hooks.binairo,
 }));
 vi.mock("../src/sudoku/use-sudoku-play", () => ({

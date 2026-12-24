@@ -1,8 +1,8 @@
 "use client";
 
 import type { NotificationsStateResponse } from "@miolos/core";
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 
-import { useMountFetch } from "../api/use-mount-fetch";
 import { fetchNotificationsState } from "./push-client";
 
 export function usePushState(

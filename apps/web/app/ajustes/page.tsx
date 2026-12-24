@@ -1,8 +1,8 @@
+import { deleteAccountAnchor, messages, routes } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageTopBar } from "../../src/components/page-top-bar";
-import { deleteAccountAnchor, messages, routes } from "../../src/i18n";
 import { AccountSection } from "./account-section";
 import { GamesSection } from "./games-section";
 import { GoogleSection } from "./google-section";

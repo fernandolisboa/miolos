@@ -1,17 +1,17 @@
 import { archiveDateClass, listArchivedDays } from "@miolos/db";
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-
-import { groupArchivedDays } from "../../../src/archive/group-days";
-import { parseArchiveDate } from "../../../src/archive/parse-params";
-import { getDb } from "../../../src/db";
 import {
   archiveDayCardRoute,
   archiveDayRoute,
   formatLongDate,
   messages,
   routes,
-} from "../../../src/i18n";
+} from "@miolos/play/i18n";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+
+import { groupArchivedDays } from "../../../src/archive/group-days";
+import { parseArchiveDate } from "../../../src/archive/parse-params";
+import { getDb } from "../../../src/db";
 import { ogCopy } from "../../../src/og/copy";
 import { OG_DEFAULTS } from "../../../src/og/defaults";
 import { cardImage } from "../../../src/og/images";

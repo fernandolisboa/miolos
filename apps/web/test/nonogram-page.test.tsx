@@ -4,11 +4,11 @@ import {
 } from "@miolos/core";
 import { collectKeys, FORBIDDEN_DAILY_KEYS } from "@miolos/core/testing";
 import { generateNonogram } from "@miolos/games/nonogram";
+import { messages } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { messages } from "../src/i18n";
 import { hintedScreen } from "./hinted-screen";
 
 const PUZZLE = generateNonogram(20_260_801, 1);

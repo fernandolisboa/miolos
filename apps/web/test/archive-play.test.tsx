@@ -10,6 +10,8 @@ import {
 import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { formatLongDate, messages, routes } from "@miolos/play/i18n";
+import { playRecordKey } from "@miolos/play/play/play-record";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,9 +21,7 @@ import { archiveChrome } from "../src/archive/chrome";
 import { ArchiveNonogramScreen } from "../src/archive/nonogram-screen";
 import { ArchiveSudokuScreen } from "../src/archive/sudoku-screen";
 import { ArchiveTermoScreen } from "../src/archive/termo-screen";
-import { formatLongDate, messages, routes } from "../src/i18n";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
-import { playRecordKey } from "../src/play/play-record";
 import { PlaySkeleton } from "../src/sudoku/play-view";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
 import { TermoScreen } from "../src/termo/termo-screen";

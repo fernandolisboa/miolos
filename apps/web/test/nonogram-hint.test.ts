@@ -11,6 +11,7 @@ import {
   type NonogramStep,
   type Weekday,
 } from "@miolos/games/nonogram";
+import { nextBinaryHint, nextHint } from "@miolos/play/play/grid-hint";
 import { describe, expect, it } from "vitest";
 
 import { solutionMarks } from "../src/nonogram/engine";
@@ -18,7 +19,6 @@ import {
   nextNonogramHint,
   nonogramHintExplanation,
 } from "../src/nonogram/hint";
-import { nextBinaryHint, nextHint } from "../src/play/grid-hint";
 import {
   initNonogramPlayState,
   nonogramReducers,

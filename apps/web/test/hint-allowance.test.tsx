@@ -11,25 +11,25 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import {
+  FreeHintsContext,
+  useFreeHintsPerPuzzle,
+} from "@miolos/play/play/free-hints";
+import {
+  playRecordKey,
+  playRecordSchema,
+  type PlayRecord,
+} from "@miolos/play/play/play-record";
+import type { HintState } from "@miolos/play/play/types";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FetchedFreeHints } from "../src/api/free-hints-provider";
-import { useBinairoPlay } from "../src/binairo/use-binairo-play";
 import { useCrosswordPlay } from "../src/crossword/use-crossword-play";
 import { solutionMarks } from "../src/nonogram/engine";
 import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import {
-  FreeHintsContext,
-  useFreeHintsPerPuzzle,
-} from "../src/play/free-hints";
-import {
-  playRecordKey,
-  playRecordSchema,
-  type PlayRecord,
-} from "../src/play/play-record";
-import type { HintState } from "../src/play/types";
 import { useQueensPlay } from "../src/queens/use-queens-play";
 import { solutionDigits } from "../src/sudoku/engine";
 import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
@@ -39,15 +39,17 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
-vi.mock("../src/telemetry/client", () => ({ postPuzzleStarted: vi.fn() }));
+vi.mock("@miolos/play/telemetry/client", () => ({
+  postPuzzleStarted: vi.fn(),
+}));
 
 const bootstrap = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/session/bootstrap")>()),
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
   ensureSession: bootstrap.ensureSession,
 }));
 

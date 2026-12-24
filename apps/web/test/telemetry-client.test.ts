@@ -23,9 +23,11 @@ async function settle(): Promise<void> {
   }
 }
 
-async function loadClient(): Promise<typeof import("../src/telemetry/client")> {
+async function loadClient(): Promise<
+  typeof import("@miolos/play/telemetry/client")
+> {
   vi.resetModules();
-  return import("../src/telemetry/client");
+  return import("@miolos/play/telemetry/client");
 }
 
 beforeEach(() => {

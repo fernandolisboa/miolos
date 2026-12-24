@@ -1,8 +1,8 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { messages } from "../i18n";
 import styles from "./reset-control.module.css";
 
 export interface ResetCopy {

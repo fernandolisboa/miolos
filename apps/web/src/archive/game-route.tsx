@@ -1,16 +1,16 @@
 import type { DailyPuzzleResponse, ProjectedGame } from "@miolos/core";
 import { archiveDateClass, getArchivedDaily } from "@miolos/db";
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
-import type { ReactNode } from "react";
-
-import { getDb } from "../db";
 import {
   archiveGameRoute,
   formatLongDate,
   messages,
   playRoutes,
-} from "../i18n";
+} from "@miolos/play/i18n";
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { getDb } from "../db";
 import { OG_DEFAULTS } from "../og/defaults";
 import { parseArchiveDate } from "./parse-params";
 

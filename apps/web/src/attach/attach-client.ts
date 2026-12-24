@@ -8,14 +8,13 @@ import {
   type AttachRequest,
   type AttachStateResponse,
 } from "@miolos/core";
-
 import {
   apiGet,
   apiPost,
   apiPostParsed,
   apiPostRaw,
   parseJsonResponse,
-} from "../api/client";
+} from "@miolos/play/api/client";
 
 const ABSENCE = "attach calls skipped, the prompt stays absent";
 

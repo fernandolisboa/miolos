@@ -1,3 +1,4 @@
+import { messages, routes } from "@miolos/play/i18n";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,7 +7,6 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { PageTopBar } from "../src/components/page-top-bar";
-import { messages, routes } from "../src/i18n";
 
 const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 

@@ -1,6 +1,7 @@
 import type { Game } from "@miolos/core";
 import { useEffect, useRef } from "react";
 
+import { platform } from "../platform";
 import { postPuzzleStarted } from "../telemetry/client";
 import {
   prunePlayRecords,
@@ -75,10 +76,11 @@ export function usePlayLifecycle<S extends PlayCore>({
       return stopSync;
     }
 
+    const { lifecycle } = platform();
     const pause = () => dispatch({ type: "pause", now: Date.now() });
     const resume = () => dispatch({ type: "resume", now: Date.now() });
     const onVisibility = () => {
-      if (document.visibilityState === "visible") {
+      if (lifecycle.isVisible()) {
         resume();
       } else {
         pause();
@@ -100,24 +102,21 @@ export function usePlayLifecycle<S extends PlayCore>({
     };
 
     const onShow = () => {
-      if (
-        document.visibilityState === "visible" &&
-        stateRef.current.status === "playing"
-      ) {
+      if (lifecycle.isVisible() && stateRef.current.status === "playing") {
         resume();
       }
     };
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", onHide);
-    window.addEventListener("pageshow", onShow);
-    if (document.visibilityState === "visible") {
+    const stopVisibility = lifecycle.listen("visibility", onVisibility);
+    const stopHide = lifecycle.listen("hide", onHide);
+    const stopShow = lifecycle.listen("show", onShow);
+    if (lifecycle.isVisible()) {
       resume();
     }
 
     return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", onHide);
-      window.removeEventListener("pageshow", onShow);
+      stopVisibility();
+      stopHide();
+      stopShow();
       stopSync();
     };
   }, [game, date, dispatch]);

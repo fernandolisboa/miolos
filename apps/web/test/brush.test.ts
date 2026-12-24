@@ -1,5 +1,3 @@
-import { describe, expect, it } from "vitest";
-
 import {
   cycled,
   painted,
@@ -7,7 +5,8 @@ import {
   strokeEffect,
   toggled,
   type Press,
-} from "../src/play/brush";
+} from "@miolos/play/play/brush";
+import { describe, expect, it } from "vitest";
 
 describe("the mark a press writes (T-WEB-S492)", () => {
   const CASES: readonly (readonly [0 | 1, Press, 0 | 1])[] = [

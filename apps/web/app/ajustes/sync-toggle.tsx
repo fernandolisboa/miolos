@@ -1,9 +1,10 @@
 "use client";
 
-import { messages } from "../../src/i18n";
-import { turnSyncOff, turnSyncOn } from "../../src/settings/account-sync";
+import { messages } from "@miolos/play/i18n";
+import { turnSyncOff, turnSyncOn } from "@miolos/play/settings/account-sync";
+import { useSyncState } from "@miolos/play/settings/sync-state";
+
 import { SettingSwitch } from "../../src/settings/game-settings";
-import { useSyncState } from "../../src/settings/sync-state";
 
 export function SyncToggle() {
   const { on } = useSyncState();

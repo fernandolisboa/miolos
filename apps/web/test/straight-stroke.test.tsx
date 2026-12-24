@@ -1,4 +1,5 @@
 import { deriveClues } from "@miolos/games/nonogram";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -9,7 +10,6 @@ import {
   projectOnLine,
   strokeAxis,
 } from "../src/play/straight-stroke";
-import { NO_MISTAKES } from "../src/play/mistakes";
 import { installPointerStubs } from "./pointer";
 
 installPointerStubs();

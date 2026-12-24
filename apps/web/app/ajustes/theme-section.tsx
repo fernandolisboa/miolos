@@ -1,9 +1,9 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
 import { useState, useSyncExternalStore } from "react";
 
 import choiceStyles from "../../src/components/choice.module.css";
-import { messages } from "../../src/i18n";
 import {
   applyThemeChoice,
   readThemeChoice,

@@ -1,9 +1,12 @@
 "use client";
 
+import {
+  FREE_PLAY_LEVELS,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
 import { useLayoutEffect, useRef } from "react";
 
-import { messages } from "../i18n";
-import { FREE_PLAY_LEVELS, type FreePlayLevel } from "./catalog";
 import { choice, type Choice } from "./choice";
 import styles from "./free-play.module.css";
 

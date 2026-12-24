@@ -1,8 +1,8 @@
 "use client";
 
+import { useSettings } from "@miolos/play/settings/settings";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { useSettings } from "../settings/settings";
 import styles from "./ending-stage.module.css";
 
 const SPREAD_MS = 700;

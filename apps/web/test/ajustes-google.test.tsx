@@ -1,3 +1,4 @@
+import { messages } from "@miolos/play/i18n";
 import {
   act,
   fireEvent,
@@ -17,14 +18,13 @@ import {
   googleStartUrl,
   unlinkGoogle,
 } from "../src/account/google-client";
-import { messages } from "../src/i18n";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
 const copy = messages.settings.google;
 
-vi.mock("../src/session/bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/session/bootstrap")>()),
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
   ensureSession: () => Promise.resolve(),
 }));
 

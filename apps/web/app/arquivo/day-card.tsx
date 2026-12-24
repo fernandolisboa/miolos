@@ -1,11 +1,11 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import Link from "next/link";
 
 import { archiveCardStatus } from "../../src/archive/card-status";
 import { accentVars } from "../../src/play/accent";
-import { useRecordSnapshot } from "../../src/play/use-record-snapshot";
 import styles from "./arquivo.module.css";
 
 interface ArchiveDayCardProps {

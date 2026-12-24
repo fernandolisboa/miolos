@@ -1,11 +1,11 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
 import { dismissAttachPrompt } from "../src/attach/attach-client";
 import { AttachForm } from "../src/attach/attach-form";
 import { useAttachState } from "../src/attach/use-attach-state";
-import { messages } from "../src/i18n";
 import styles from "./hub-attach.module.css";
 
 export function HubAttach() {

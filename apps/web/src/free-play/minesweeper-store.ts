@@ -4,9 +4,8 @@ import {
   type MinesweeperLevel,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
+import { safely } from "@miolos/play/safely";
 import { z } from "zod";
-
-import { safely } from "../safely";
 
 const STORAGE_KEY = "miolos-minesweeper";
 

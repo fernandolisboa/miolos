@@ -1,6 +1,6 @@
 import type { PictureTone } from "@miolos/games/colored-nonogram";
+import { messages } from "@miolos/play/i18n";
 
-import { messages } from "../i18n";
 import { BrushToggle, CrossIcon } from "../nonogram/controls";
 import type { NonogramBrush } from "../nonogram/state";
 import { toneStyle } from "./board";

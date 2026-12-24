@@ -1,6 +1,6 @@
 import type { SudokuGrid } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
 
-import { messages } from "../i18n";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import { KeyGlyph } from "../play/key-glyph";
 import { DIGITS, digitTally, placedCount, type DigitTally } from "./engine";

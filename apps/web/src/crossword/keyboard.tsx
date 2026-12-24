@@ -1,6 +1,6 @@
+import { messages } from "@miolos/play/i18n";
 import { memo, type ReactNode, type RefObject } from "react";
 
-import { messages } from "../i18n";
 import { KeyGlyph } from "../play/key-glyph";
 import {
   LetterKeyboard,

@@ -1,7 +1,7 @@
 import type { Game } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import type { ReactElement } from "react";
 
-import { messages } from "../i18n";
 import { ogCopy } from "./copy";
 import {
   ACCENT_APP_SHADOW,

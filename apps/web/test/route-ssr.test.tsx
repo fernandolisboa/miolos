@@ -12,13 +12,13 @@ import {
 import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { routes } from "@miolos/play/i18n";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import boardStyles from "../src/crossword/crossword-board.module.css";
-import { routes } from "../src/i18n";
 import { SEVEN_DAILY } from "./crossword-seven";
 
 const DATE = "2026-08-01";

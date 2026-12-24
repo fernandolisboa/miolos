@@ -5,6 +5,7 @@
 **Amended by:** [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md) — decision 2 and consequence (b)
 **Amended by:** [ADR-0093](./0093-the-daily-and-archive-ladders-are-shared.md) (#289) — decision 2: the branch ladder inside each screen root is shared (`DailyScreen`, `ArchiveScreen`); the root stays per game and keeps its hooks and nodes. The shared chrome and shells look up a game's kicker, title, rules and unavailable copy in `messages.games[game]`; decision 7 holds, since no `PlayCopy` type is added.
 **Amended by:** [ADR-0103](./0103-boards-size-from-the-space-they-have-not-from-fixed-cells.md) (#303) — the `<PlayShell>` rejection holds; `BoardCard` is one narrow slot (`below`) in the page frame, not a prop list for the whole shell.
+**Amended by:** [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) (#476) — decision 1: the non-visual half of the shared layer, and Binairo's, live in `packages/play` behind platform ports. The conclusion, the chrome and the stylesheets stay in `apps/web/src/play/`; the other decisions hold at the new paths.
 
 ## Context
 

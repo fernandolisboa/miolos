@@ -1,6 +1,9 @@
+import {
+  fetchStats,
+  fetchStatsCalendar,
+} from "@miolos/play/stats/stats-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchStats, fetchStatsCalendar } from "../src/stats/stats-client";
 import { jsonResponse } from "./fetch-stub";
 
 function statsBody(): Record<string, unknown> {

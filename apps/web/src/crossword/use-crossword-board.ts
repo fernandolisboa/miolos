@@ -1,11 +1,11 @@
 import type { DailyCrosswordResponse } from "@miolos/core";
+import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
+import { hintAllowed } from "@miolos/play/play/hint-allowance";
+import { usePlayReducer } from "@miolos/play/play/mistakes";
+import { useBoardEdits, type BoardEdits } from "@miolos/play/play/undo";
+import { useSettings } from "@miolos/play/settings/settings";
 import { useCallback, useEffect, useMemo, useRef, type Dispatch } from "react";
 
-import { useFreeHintsPerPuzzle } from "../play/free-hints";
-import { hintAllowed } from "../play/hint-allowance";
-import { usePlayReducer } from "../play/mistakes";
-import { useBoardEdits, type BoardEdits } from "../play/undo";
-import { useSettings } from "../settings/settings";
 import { countAnswered } from "./grid";
 import {
   CROSSWORD_MISTAKES,

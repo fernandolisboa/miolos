@@ -1,9 +1,9 @@
 import type { Game } from "@miolos/core";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { playRecordKey } from "@miolos/play/play/play-record";
+import { safely } from "@miolos/play/safely";
 import { z } from "zod";
 
-import { DAY_GAMES } from "../play/day-games";
-import { playRecordKey } from "../play/play-record";
-import { safely } from "../safely";
 import { SERVER_DONE_KEY } from "./server-done";
 
 export const HUB_CARDS_ID = "hub-cards";

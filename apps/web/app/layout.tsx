@@ -3,10 +3,10 @@ import { Fraunces, Instrument_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "@miolos/ui/tokens.css";
+import { locale, messages } from "@miolos/play/i18n";
 import "./globals.css";
 
 import { SessionBootstrap } from "../src/components/session-bootstrap";
-import { locale, messages } from "../src/i18n";
 import { OG_DEFAULTS } from "../src/og/defaults";
 import { registerServiceWorkerScript } from "../src/offline/register-script";
 import { siteOrigin } from "../src/site-origin";

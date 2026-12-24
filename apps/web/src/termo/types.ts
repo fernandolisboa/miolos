@@ -3,14 +3,14 @@ import type {
   TermoBoardStatus,
   TileStates,
 } from "@miolos/games/termo";
-
-import type { ReactNode } from "react";
-
 import type {
   ArchivePlayChrome,
   LifecycleAction,
   PlayCore,
-} from "../play/types";
+} from "@miolos/play/play/types";
+
+import type { ReactNode } from "react";
+
 import type { HeldReason } from "./guess-client";
 
 export interface TermoJudgedRow {

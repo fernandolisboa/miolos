@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { GAMES, type Game } from "@miolos/core";
 import { evaluateGuess, isValidGuess } from "@miolos/games/termo";
 import { TERMO_ANSWERS } from "@miolos/games/termo-answers";
+import { messages } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -13,7 +14,6 @@ import {
   type CellKind,
   type ThumbnailCell,
 } from "../src/hub/thumbnails";
-import { messages } from "../src/i18n";
 import { accentVars } from "../src/play/accent";
 import { contrast, mixHex } from "./contrast";
 import { colorTokens, stylesheet } from "./css-source";
@@ -341,6 +341,7 @@ describe("a thumbnail is decorative static markup that reaches no client module 
     const clients = [
       ...sourceFiles("apps/web/src"),
       ...sourceFiles("apps/web/app"),
+      ...sourceFiles("packages/play/src"),
     ].filter((file) =>
       /^["']use client["']/m.test(readFileSync(join(REPO_ROOT, file), "utf8")),
     );

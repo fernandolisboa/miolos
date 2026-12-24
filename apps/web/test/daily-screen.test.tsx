@@ -1,11 +1,11 @@
 import type { DayGameState } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import type { PlayCore } from "@miolos/play/play/types";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import { DailyScreen } from "../src/play/daily-screen";
-import type { PlayCore } from "../src/play/types";
 
 const lazy = vi.hoisted(() => ({
   preloadConclusionView: vi.fn(),

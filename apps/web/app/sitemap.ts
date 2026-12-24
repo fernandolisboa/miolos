@@ -1,15 +1,15 @@
 import { listArchivedDays } from "@miolos/db";
-import type { MetadataRoute } from "next";
-
-import { groupArchivedDays } from "../src/archive/group-days";
-import { monthOf } from "../src/archive/parse-params";
-import { getDb } from "../src/db";
 import {
   archiveDayRoute,
   archiveGameRoute,
   archiveMonthRoute,
   routes,
-} from "../src/i18n";
+} from "@miolos/play/i18n";
+import type { MetadataRoute } from "next";
+
+import { groupArchivedDays } from "../src/archive/group-days";
+import { monthOf } from "../src/archive/parse-params";
+import { getDb } from "../src/db";
 import { absoluteUrl } from "../src/site-origin";
 
 export const dynamic = "force-dynamic";

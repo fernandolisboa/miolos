@@ -4,9 +4,9 @@ import {
   type SudokuPuzzle,
   type Weekday,
 } from "@miolos/games/sudoku";
+import { nextHint } from "@miolos/play/play/grid-hint";
 import { describe, expect, it } from "vitest";
 
-import { nextHint } from "../src/play/grid-hint";
 import { playableGivens, solutionDigits } from "../src/sudoku/engine";
 import type { SudokuDigit } from "../src/sudoku/state";
 

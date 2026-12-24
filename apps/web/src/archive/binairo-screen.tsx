@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailyBinairoResponse } from "@miolos/core";
+import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
 
 import { PlaySkeleton, PlayView } from "../binairo/play-view";
-import { useBinairoPlay } from "../binairo/use-binairo-play";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 

@@ -1,13 +1,13 @@
 import type { Game } from "@miolos/core";
-
-import { monthOf } from "../../src/archive/parse-params";
 import {
   archiveGameRoute,
   archiveMonthRoute,
   formatLongDate,
   formatMonth,
   messages,
-} from "../../src/i18n";
+} from "@miolos/play/i18n";
+
+import { monthOf } from "../../src/archive/parse-params";
 import { PageTopBar } from "../../src/components/page-top-bar";
 import { ArchiveDayCard } from "./day-card";
 import styles from "./arquivo.module.css";

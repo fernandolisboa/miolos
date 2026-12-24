@@ -1,5 +1,6 @@
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
+
 import { DailyPlayChrome } from "../play/daily-chrome";
-import type { ArchivePlayChrome } from "../play/types";
 import {
   CrosswordBoardView,
   CrosswordSkeletonBody,

@@ -6,9 +6,12 @@ import {
   type ColoredRun,
   type PictureTone,
 } from "@miolos/games/colored-nonogram";
+import { messages } from "@miolos/play/i18n";
+import type { Press } from "@miolos/play/play/brush";
+import type { MistakeState } from "@miolos/play/play/mistakes";
+import { useSettings } from "@miolos/play/settings/settings";
 import { Fragment, memo, useMemo, type CSSProperties } from "react";
 
-import { messages } from "../i18n";
 import {
   SIZE_CLASS,
   columnRailId,
@@ -17,7 +20,6 @@ import {
   sameStrikes,
 } from "../nonogram/board";
 import boardStyles from "../nonogram/nonogram-board.module.css";
-import type { Press } from "../play/brush";
 import spotlightStyles from "../play/spotlight.module.css";
 import {
   cellProps,
@@ -25,9 +27,7 @@ import {
   type CellWiring,
 } from "../play/use-binary-board";
 import { usePictureWrongCells } from "../nonogram/use-picture-wrong-cells";
-import type { MistakeState } from "../play/mistakes";
 import { WrongMark } from "../play/wrong-mark";
-import { useSettings } from "../settings/settings";
 import styles from "./colored-board.module.css";
 import { coloredCopy, runLabel, toneName } from "./copy";
 

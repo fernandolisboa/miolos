@@ -1,6 +1,11 @@
 "use client";
 
 import type { NonogramSize } from "@miolos/core";
+import {
+  NONOGRAM_LEVEL_SIZES,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
+import { SOLUTION_MISTAKES, usePlayReducer } from "@miolos/play/play/mistakes";
 import { useCallback } from "react";
 
 import { ColoredBoard } from "../colored-nonogram/board";
@@ -14,9 +19,7 @@ import {
 import { countFilledCells } from "../nonogram/engine";
 import { nonogramPageModifier } from "../nonogram/page-class";
 import { useNonogramControls } from "../nonogram/use-nonogram-controls";
-import { SOLUTION_MISTAKES, usePlayReducer } from "../play/mistakes";
 import { useLineCross } from "../nonogram/line-cross";
-import { NONOGRAM_LEVEL_SIZES, type FreePlayLevel } from "./catalog";
 import type { Choice } from "./choice";
 import { PictureFreeFrame, PictureFreeScreen } from "./picture-free-frame";
 import {

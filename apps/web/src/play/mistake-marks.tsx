@@ -1,6 +1,7 @@
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
+import { MISTAKE_LIMIT } from "@miolos/play/play/mistakes";
+
 import styles from "./mistake-marks.module.css";
-import { MISTAKE_LIMIT } from "./mistakes";
 
 export function MistakeMarks({
   left,

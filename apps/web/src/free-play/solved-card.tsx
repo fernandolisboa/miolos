@@ -1,10 +1,10 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { messages, routes } from "../i18n";
 import { accentVars } from "../play/accent";
 import { EndingFlourish } from "../play/ending-flourish";
 import { JustEnded } from "../play/just-ended";

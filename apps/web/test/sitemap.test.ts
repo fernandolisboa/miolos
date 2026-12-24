@@ -1,6 +1,5 @@
+import { routes } from "@miolos/play/i18n";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { routes } from "../src/i18n";
 
 const spies = vi.hoisted(() => ({
   stubDb: {},

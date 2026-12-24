@@ -1,8 +1,8 @@
 import { GAMES } from "@miolos/core";
+import { freePlayRoutes, messages, routes } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { freePlayRoutes, messages, routes } from "../../src/i18n";
 import { accentVars } from "../../src/play/accent";
 import { PageTopBar } from "../../src/components/page-top-bar";
 import { OfflineNote } from "../../src/free-play/offline-note";

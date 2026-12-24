@@ -32,6 +32,7 @@ pnpm + Turborepo monorepo:
 | `apps/web` | Next.js (React) — the launch client. Plain React, **not** react-native-web ([ADR-0002](./docs/adr/0002-plain-react-web-ui-not-universal-rn-web.md)). |
 | `apps/api` | Next.js — API plus the publishing cron. Deliberately separate from `apps/web` ([ADR-0007](./docs/adr/0007-separate-web-and-api-apps.md)). |
 | `packages/games` | Generator / solver / validator per game. **Pure TypeScript: zero React Native or Node dependencies.** Deterministic, seed → puzzle. |
+| `packages/play` | The play logic the site and the native apps share: hooks, records, sync, settings, copy. No DOM, React Native or Node; a platform comes in through ports ([ADR-0167](./docs/adr/0167-the-shared-play-logic-is-a-package-behind-platform-ports.md)). |
 | `packages/core` | Shared types, Zod contracts, streak and medal rules |
 | `packages/db` | Drizzle schema and migrations |
 | `packages/ui` | Design **tokens and primitives** — not components |

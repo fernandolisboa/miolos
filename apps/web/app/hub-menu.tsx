@@ -1,5 +1,6 @@
 "use client";
 
+import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 import {
   useId,
@@ -9,7 +10,6 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import { messages, routes } from "../src/i18n";
 import { closesOnEscape, useDismiss } from "../src/play/use-dismiss";
 import styles from "./hub-menu.module.css";
 

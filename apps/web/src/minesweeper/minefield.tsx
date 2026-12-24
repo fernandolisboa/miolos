@@ -1,5 +1,10 @@
 import { chordBlock, type MinesweeperState } from "@miolos/games/minesweeper";
 import {
+  isShortcut,
+  keyMove,
+  movedSelection,
+} from "@miolos/play/play/grid-selection";
+import {
   memo,
   useCallback,
   useMemo,
@@ -10,7 +15,6 @@ import {
 } from "react";
 
 import { minesweeperMessages } from "./messages";
-import { isShortcut, keyMove, movedSelection } from "../play/grid-selection";
 import { cellIndexOf } from "../play/cell-index-at";
 import { useCellPress } from "../play/use-cell-press";
 import { classOf, glyphOf } from "./finished-minefield";

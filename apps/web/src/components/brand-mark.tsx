@@ -1,4 +1,5 @@
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
+
 import styles from "./brand-mark.module.css";
 
 export const BRAIN =

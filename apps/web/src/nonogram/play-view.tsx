@@ -1,12 +1,12 @@
 import type { NonogramSize } from "@miolos/core";
 import type { NonogramClues } from "@miolos/games/nonogram";
+import { messages } from "@miolos/play/i18n";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
-import { messages } from "../i18n";
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeStat } from "../play/screen-chrome";
-import type { ArchivePlayChrome } from "../play/types";
 import { Board, BoardSkeleton } from "./board";
 import { Controls, ControlsSkeleton } from "./controls";
 import { nonogramHintExplanation } from "./hint";

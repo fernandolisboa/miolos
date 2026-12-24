@@ -1,18 +1,18 @@
 import { GAMES } from "@miolos/core";
+import { formatElapsed, messages, playRoutes, routes } from "@miolos/play/i18n";
+import {
+  writePlayRecord,
+  type NonogramPlayRecord,
+  type SudokuPlayRecord,
+  type TermoPlayRecord,
+} from "@miolos/play/play/play-record";
 import { render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HubStreak } from "../app/hub-streak";
 import HojePage from "../app/page";
-import { formatElapsed, messages, playRoutes, routes } from "../src/i18n";
 import { ogCopy } from "../src/og/copy";
-import {
-  writePlayRecord,
-  type NonogramPlayRecord,
-  type SudokuPlayRecord,
-  type TermoPlayRecord,
-} from "../src/play/play-record";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { shownCards, tileFor } from "./hub-tile";
 

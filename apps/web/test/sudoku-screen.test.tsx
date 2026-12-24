@@ -8,6 +8,11 @@ import {
   generateDailySudoku,
   nextSudokuStep,
 } from "@miolos/games/sudoku";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  playRecordKey,
+  type SudokuPlayRecord,
+} from "@miolos/play/play/play-record";
 import {
   act,
   createEvent,
@@ -19,8 +24,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DailyUnavailable } from "../src/components/daily-unavailable";
-import { formatElapsed, messages } from "../src/i18n";
-import { playRecordKey, type SudokuPlayRecord } from "../src/play/play-record";
 import sharedStyles from "../src/play/screen.module.css";
 import {
   mergedGrid,
@@ -50,7 +53,7 @@ const sync = vi.hoisted(() => ({
     Promise.resolve(record),
   ),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

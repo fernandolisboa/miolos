@@ -9,15 +9,15 @@ import {
   type StreakResponse,
 } from "@miolos/core";
 import { generateDailySudoku } from "@miolos/games/sudoku";
-import { act, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { formatElapsed, messages, playRoutes } from "../src/i18n";
+import { formatElapsed, messages, playRoutes } from "@miolos/play/i18n";
 import {
   playRecordKey,
   writePlayRecord,
   type SudokuPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { solutionDigits } from "../src/sudoku/engine";
 import type { SudokuDigit } from "../src/sudoku/state";
 import { jsonResponse, urlOf } from "./fetch-stub";

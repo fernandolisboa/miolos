@@ -1,5 +1,7 @@
 "use client";
 
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -7,10 +9,8 @@ import {
   fetchTelemetrySending,
   setTelemetrySending,
 } from "../../src/account/telemetry-client";
-import { useMountFetch } from "../../src/api/use-mount-fetch";
 import { Switch } from "../../src/components/switch";
 import switchStyles from "../../src/components/switch.module.css";
-import { messages, routes } from "../../src/i18n";
 import styles from "./page.module.css";
 
 const copy = messages.settings.telemetry;

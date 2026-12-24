@@ -1,9 +1,9 @@
+import { messages } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import HojePage from "../app/page";
-import { messages } from "../src/i18n";
-import { DAY_GAMES } from "../src/play/day-games";
 import { bodyOf, decl, ruleIndex, stylesheet } from "./css-source";
 
 const css = stylesheet("app/page.module.css");

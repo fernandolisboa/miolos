@@ -1,6 +1,6 @@
+import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
 
-import { messages, routes } from "../i18n";
 import { Wordmark } from "./brand-mark";
 import styles from "./page-top-bar.module.css";
 

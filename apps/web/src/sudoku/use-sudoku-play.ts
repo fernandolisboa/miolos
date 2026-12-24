@@ -1,14 +1,17 @@
 import type { DailySudokuResponse } from "@miolos/core";
+import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
+import { hintAllowed } from "@miolos/play/play/hint-allowance";
+import { mistakeRecord, usePlayReducer } from "@miolos/play/play/mistakes";
+import {
+  recordHeader,
+  type SudokuPlayRecord,
+} from "@miolos/play/play/play-record";
+import { countFilled } from "@miolos/play/play/progress";
+import { elapsedMs } from "@miolos/play/play/timer";
+import type { BoardEdits } from "@miolos/play/play/undo";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
-import { useFreeHintsPerPuzzle } from "../play/free-hints";
-import { hintAllowed } from "../play/hint-allowance";
-import { mistakeRecord, usePlayReducer } from "../play/mistakes";
-import { recordHeader, type SudokuPlayRecord } from "../play/play-record";
-import { countFilled } from "../play/progress";
-import { elapsedMs } from "../play/timer";
-import { usePlayLifecycle } from "../play/use-play-lifecycle";
-import type { BoardEdits } from "../play/undo";
 import {
   mergedGrid,
   playableGivens,

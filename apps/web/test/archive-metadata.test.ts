@@ -1,9 +1,9 @@
+import { formatLongDate, formatMonth, messages } from "@miolos/play/i18n";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { formatLongDate, formatMonth, messages } from "../src/i18n";
 import { ogCopy } from "../src/og/copy";
 import { OG_DEFAULTS } from "../src/og/defaults";
 

@@ -1,4 +1,5 @@
 import type { AdminMember } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,12 +8,11 @@ import { AdminConfigSection } from "../app/admin/admin-config-section";
 import adminStyles from "../app/admin/admin.module.css";
 import AdminPage, { metadata } from "../app/admin/page";
 import settingsStyles from "../app/ajustes/page.module.css";
-import { messages } from "../src/i18n";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { jsonResponse } from "./fetch-stub";
 
-vi.mock("../src/session/bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/session/bootstrap")>()),
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
   ensureSession: () => Promise.resolve(),
 }));
 

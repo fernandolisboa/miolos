@@ -1,8 +1,6 @@
 "use client";
 
 import type { Game } from "@miolos/core";
-import Link from "next/link";
-
 import {
   archiveDayRoute,
   archiveMonthRoute,
@@ -10,14 +8,16 @@ import {
   formatLongDate,
   formatMonth,
   messages,
-} from "../i18n";
-import { accentVars } from "../play/accent";
-import { EndingFlourish } from "../play/ending-flourish";
-import { ShareButton } from "../play/share-button";
+} from "@miolos/play/i18n";
 import {
   useRecordSnapshot,
   type RecordSnapshot,
-} from "../play/use-record-snapshot";
+} from "@miolos/play/play/use-record-snapshot";
+import Link from "next/link";
+
+import { accentVars } from "../play/accent";
+import { EndingFlourish } from "../play/ending-flourish";
+import { ShareButton } from "../play/share-button";
 import styles from "./late-result.module.css";
 import { monthOf } from "./parse-params";
 

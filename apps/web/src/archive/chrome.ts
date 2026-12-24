@@ -1,5 +1,6 @@
-import { archiveDayRoute, formatLongDate, messages } from "../i18n";
-import type { ArchivePlayChrome } from "../play/types";
+import { archiveDayRoute, formatLongDate, messages } from "@miolos/play/i18n";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
+
 import styles from "./play-note.module.css";
 
 export function archiveChrome(date: string): ArchivePlayChrome {

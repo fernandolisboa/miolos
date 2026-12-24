@@ -1,10 +1,10 @@
+import { formatDayAndMonth, formatMonth, messages } from "@miolos/play/i18n";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { isValidElement, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { formatDayAndMonth, formatMonth, messages } from "../src/i18n";
 import {
   archiveCard,
   archiveIndexCard,

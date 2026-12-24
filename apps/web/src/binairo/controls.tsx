@@ -1,8 +1,9 @@
-import { messages } from "../i18n";
+import type { PaintMode } from "@miolos/play/binairo/state";
+import { messages } from "@miolos/play/i18n";
+import { useSettings } from "@miolos/play/settings/settings";
+
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
-import { useSettings } from "../settings/settings";
 import styles from "./binairo-screen.module.css";
-import type { PaintMode } from "./state";
 
 const copy = messages.games.binairo.play.controls;
 

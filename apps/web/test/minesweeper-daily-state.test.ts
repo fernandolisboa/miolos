@@ -7,6 +7,7 @@ import {
   minesweeperField,
   startMinesweeper,
 } from "@miolos/games/minesweeper";
+import { minesweeperPlayRecordSchema } from "@miolos/play/play/play-record";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -15,7 +16,6 @@ import {
   minesweeperDailyReducer,
   type MinesweeperDailyState,
 } from "../src/minesweeper/daily-state";
-import { minesweeperPlayRecordSchema } from "../src/play/play-record";
 
 const DATE = "2026-10-16";
 

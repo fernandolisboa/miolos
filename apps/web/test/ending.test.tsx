@@ -1,3 +1,10 @@
+import { messages } from "@miolos/play/i18n";
+import {
+  writePlayRecord,
+  type SudokuPlayRecord,
+} from "@miolos/play/play/play-record";
+import type { PlayCore } from "@miolos/play/play/types";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { render, screen } from "@testing-library/react";
 import { useContext } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -5,21 +12,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchiveScreen } from "../src/archive/archive-screen";
 import { LateResult } from "../src/archive/late-result";
 import { FreePlaySolvedCard } from "../src/free-play/solved-card";
-import { messages } from "../src/i18n";
 import { ConclusionView } from "../src/play/conclusion-view";
 import { DailyScreen } from "../src/play/daily-screen";
 import { JustEnded } from "../src/play/just-ended";
-import {
-  writePlayRecord,
-  type SudokuPlayRecord,
-} from "../src/play/play-record";
-import type { PlayCore } from "../src/play/types";
 import { GameSettings } from "../src/settings/game-settings";
-import { readSettings, writeSettings } from "../src/settings/settings";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { parseCss, uncoveredSelectors } from "./reduced-motion";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));

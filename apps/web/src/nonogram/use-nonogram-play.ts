@@ -1,14 +1,17 @@
 import type { DailyNonogramResponse } from "@miolos/core";
-import { useMemo } from "react";
-
 import {
   mistakeRecord,
   SOLUTION_MISTAKES,
   usePlayReducer,
-} from "../play/mistakes";
-import { recordHeader, type NonogramPlayRecord } from "../play/play-record";
-import { elapsedMs } from "../play/timer";
-import { usePlayLifecycle } from "../play/use-play-lifecycle";
+} from "@miolos/play/play/mistakes";
+import {
+  recordHeader,
+  type NonogramPlayRecord,
+} from "@miolos/play/play/play-record";
+import { elapsedMs } from "@miolos/play/play/timer";
+import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
+import { useMemo } from "react";
+
 import { useLineCross } from "./line-cross";
 import { countFilledCells, filledTarget, submittedCells } from "./engine";
 import {

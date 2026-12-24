@@ -1,17 +1,20 @@
 import { MAX_GUESSES } from "@miolos/games/termo";
-import { render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { messages } from "../src/i18n";
-import { ConclusionView } from "../src/play/conclusion-view";
-import styles from "../src/play/conclusion-view.module.css";
+import { messages } from "@miolos/play/i18n";
 import {
   playRecordKey,
   playRecordSchema,
   termoPlayRecordSchema,
   type TermoPlayRecord,
-} from "../src/play/play-record";
-import type { ConclusionAnswer, ConclusionOutcome } from "../src/play/types";
+} from "@miolos/play/play/play-record";
+import type {
+  ConclusionAnswer,
+  ConclusionOutcome,
+} from "@miolos/play/play/types";
+import { render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ConclusionView } from "../src/play/conclusion-view";
+import styles from "../src/play/conclusion-view.module.css";
 import { TermoConclusion } from "../src/termo/termo-conclusion";
 import { bodyOf, decl, pixels, stylesheet } from "./css-source";
 
@@ -19,7 +22,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

@@ -1,11 +1,14 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
+import {
+  settingsGames,
+  type SettingsGame,
+} from "@miolos/play/settings/settings";
 import { useId, useState, type KeyboardEvent } from "react";
 
-import { messages } from "../../src/i18n";
 import { ACCENTS } from "../../src/play/accent";
 import { GameGroup, GeneralSettings } from "../../src/settings/game-settings";
-import { settingsGames, type SettingsGame } from "../../src/settings/settings";
 import styles from "./game-tabs.module.css";
 
 type Tab = "general" | SettingsGame;

@@ -1,13 +1,14 @@
-import { messages } from "../i18n";
+import { binairoHintExplanation } from "@miolos/play/binairo/hint";
+import type { BinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import { messages } from "@miolos/play/i18n";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
+
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import { hintReadout } from "../play/hint-readout";
-import type { ArchivePlayChrome } from "../play/types";
 import styles from "./binairo-screen.module.css";
 import { BoardPanel } from "./board-panel";
 import { ControlsSkeleton } from "./controls";
-import { binairoHintExplanation } from "./hint";
-import type { BinairoPlay } from "./use-binairo-play";
 
 const TOTAL_CELLS = 64;
 

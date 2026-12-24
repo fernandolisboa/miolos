@@ -1,16 +1,16 @@
 "use client";
 
 import type { Game } from "@miolos/core";
-import { useEffect, useState } from "react";
-
-import { archiveGameRoute, messages } from "../i18n";
-import { absoluteUrl } from "../site-origin";
-import { BLANK_VALUE } from "./blank-value";
+import { archiveGameRoute, messages } from "@miolos/play/i18n";
 import {
   isPlayedRecord,
   playRecordsWritable,
   type PlayRecord,
-} from "./play-record";
+} from "@miolos/play/play/play-record";
+import { useEffect, useState } from "react";
+
+import { absoluteUrl } from "../site-origin";
+import { BLANK_VALUE } from "./blank-value";
 import styles from "./share-button.module.css";
 import { buildShareText, type ShareSubject } from "./share-text";
 

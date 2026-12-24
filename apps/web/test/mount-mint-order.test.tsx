@@ -6,16 +6,16 @@ import {
   type StatsResponse,
   type StreakResponse,
 } from "@miolos/core";
+import { useFullDays } from "@miolos/play/stats/use-full-days";
+import { useStats } from "@miolos/play/stats/use-stats";
+import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
+import { useStreak } from "@miolos/play/streak/use-streak";
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
 
 import { useAttachState } from "../src/attach/use-attach-state";
 import { useMedals } from "../src/medals/use-medals";
-import { useStats } from "../src/stats/use-stats";
-import { useFullDays } from "../src/stats/use-full-days";
-import { useStatsCalendar } from "../src/stats/use-stats-calendar";
-import { useStreak } from "../src/streak/use-streak";
 
 const ATTACH: AttachStateResponse = { eligible: true };
 const STREAK: StreakResponse = {
@@ -90,13 +90,13 @@ const clients = vi.hoisted(() => ({
 vi.mock("../src/attach/attach-client", () => ({
   fetchAttachState: clients.fetchAttachState,
 }));
-vi.mock("../src/streak/streak-client", () => ({
+vi.mock("@miolos/play/streak/streak-client", () => ({
   fetchStreak: clients.fetchStreak,
 }));
 vi.mock("../src/medals/medals-client", () => ({
   fetchMedals: clients.fetchMedals,
 }));
-vi.mock("../src/stats/stats-client", () => ({
+vi.mock("@miolos/play/stats/stats-client", () => ({
   fetchStats: clients.fetchStats,
   fetchStatsCalendar: clients.fetchStatsCalendar,
   fetchFullDays: clients.fetchFullDays,
@@ -105,9 +105,9 @@ vi.mock("../src/stats/stats-client", () => ({
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 
