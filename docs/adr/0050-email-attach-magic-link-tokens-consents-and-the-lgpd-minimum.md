@@ -6,6 +6,7 @@
 **Amended by:** [ADR-0100](./0100-admins-and-superusers-are-attached-emails-in-admin-users.md) — decision 13: the merge deletes the requester's sessions instead of remapping them onto the winner, so the pre-revocation window is closed; the revocation still retires the winner's own sessions
 **Amended by:** [ADR-0160](./0160-transactional-mail-sends-from-filx-app.md) — decision 10: the sender is `Miolos <miolos@filx.app>`, with replies to `privacidade@miolos.app`
 **Amended by:** [ADR-0161](./0161-miolos-mail-has-one-address-miolos-at-filx-app.md) — decision 12 and decision 10's reply-to: the published mailbox is `miolos@filx.app`; `privacidade@miolos.app` no longer exists
+**Amended by:** [ADR-0166](./0166-two-carriers-for-one-session.md) (#475) — decision 1: a confirm that presents a live bearer gets the fresh token in the body instead of a cookie. Decision 4 stands: the bearer never chooses the merge pair
 **Depends on:** ADR-0003, ADR-0009, ADR-0012, ADR-0013, ADR-0022, ADR-0025, ADR-0026, ADR-0048, ADR-0049
 **Amends:** the tombstoning consequence of
 [ADR-0009](./0009-account-merge-recomputes-from-the-union-of-completions.md)

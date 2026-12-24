@@ -30,11 +30,9 @@ function pushUnavailable(): Response | undefined {
 
 export async function POST(request: NextRequest): Promise<Response> {
   try {
-    const context = await writePreamble(
-      request,
-      pushSubscribeSchema,
-      pushUnavailable,
-    );
+    const context = await writePreamble(request, pushSubscribeSchema, {
+      unavailable: pushUnavailable,
+    });
     if (context.failure) {
       return context.failure;
     }
@@ -72,11 +70,9 @@ export async function POST(request: NextRequest): Promise<Response> {
 
 export async function DELETE(request: NextRequest): Promise<Response> {
   try {
-    const context = await writePreamble(
-      request,
-      pushUnsubscribeSchema,
-      pushUnavailable,
-    );
+    const context = await writePreamble(request, pushUnsubscribeSchema, {
+      unavailable: pushUnavailable,
+    });
     if (context.failure) {
       return context.failure;
     }
