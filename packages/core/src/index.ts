@@ -88,6 +88,7 @@ export {
   type ApiRootResponse,
 } from "./contracts/api-root";
 export {
+  nativeSessionResponseSchema,
   sessionResponseSchema,
   type SessionResponse,
 } from "./contracts/session";
@@ -209,6 +210,7 @@ export {
   attachRequestResponseSchema,
   attachRequestSchema,
   attachStateResponseSchema,
+  nativeAttachConfirmResponseSchema,
   type AttachConfirmRequest,
   type AttachConfirmResponse,
   type AttachDismissRequest,

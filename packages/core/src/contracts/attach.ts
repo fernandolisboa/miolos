@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { opaqueTokenSchema } from "./session";
+
 export const attachEmailSchema = z
   .string()
   .trim()
@@ -20,7 +22,7 @@ export const attachRequestResponseSchema = z.strictObject({
 export type AttachRequestResponse = z.infer<typeof attachRequestResponseSchema>;
 
 export const attachConfirmSchema = z.strictObject({
-  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  token: opaqueTokenSchema,
 });
 export type AttachConfirmRequest = z.infer<typeof attachConfirmSchema>;
 
@@ -28,6 +30,9 @@ export const attachConfirmResponseSchema = z.strictObject({
   merged: z.boolean(),
 });
 export type AttachConfirmResponse = z.infer<typeof attachConfirmResponseSchema>;
+
+export const nativeAttachConfirmResponseSchema =
+  attachConfirmResponseSchema.extend({ sessionToken: opaqueTokenSchema });
 
 export const attachStateResponseSchema = z.strictObject({
   eligible: z.boolean(),

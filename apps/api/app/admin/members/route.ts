@@ -15,6 +15,7 @@ import {
   type BodySchema,
 } from "../../../src/http/write-preamble";
 import { webOriginUnset } from "../../../src/http/web-origin-unset";
+import { cookieToken } from "../../../src/session/presented";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,10 @@ async function superuserWrite<T>(
   ) => Promise<"done" | "absent" | "last-superuser">,
 ): Promise<Response> {
   try {
-    const context = await writePreamble(request, schema, webOriginUnset);
+    const context = await writePreamble(request, schema, {
+      unavailable: webOriginUnset,
+      tokenOf: cookieToken,
+    });
     if (context.failure) {
       return context.failure;
     }

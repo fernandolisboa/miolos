@@ -3,20 +3,17 @@ import type { NextRequest } from "next/server";
 
 import { getDb } from "../db";
 import { readErrorResponse, readResponse } from "./responses";
-import { SESSION_COOKIE_NAME } from "../session/cookie";
+import { presentedToken } from "../session/presented";
 import { requireUserId } from "../session/service";
 
 export async function authenticatedRead(
   request: NextRequest,
-
   read: (db: Db, userId: string) => Promise<unknown>,
+  tokenOf: (request: NextRequest) => string | undefined = presentedToken,
 ): Promise<Response> {
   try {
     const db = getDb();
-    const userId = await requireUserId(
-      db,
-      request.cookies.get(SESSION_COOKIE_NAME)?.value,
-    );
+    const userId = await requireUserId(db, tokenOf(request));
     if (!userId) {
       return readErrorResponse(401, "no-session");
     }

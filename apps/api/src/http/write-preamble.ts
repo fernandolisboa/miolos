@@ -4,8 +4,8 @@ import type { NextRequest } from "next/server";
 import { isJsonContentType } from "../cors";
 import { getDb } from "../db";
 import { errorResponse } from "./responses";
-import { SESSION_COOKIE_NAME } from "../session/cookie";
-import { isCrossSiteWrite, warnIfGuardDegraded } from "../session/origin-guard";
+import { crossSiteRefused } from "../session/origin-guard";
+import { presentedToken } from "../session/presented";
 import { requireUserId } from "../session/service";
 
 export type BodySchema<T> = {
@@ -15,26 +15,22 @@ export type BodySchema<T> = {
 export async function writePreamble<T>(
   request: NextRequest,
   schema: BodySchema<T>,
-  unavailable: () => Response | undefined = () => undefined,
+  {
+    unavailable,
+    tokenOf = presentedToken,
+  }: {
+    unavailable?: () => Response | undefined;
+    tokenOf?: (request: NextRequest) => string | undefined;
+  } = {},
 ): Promise<
   | { failure: Response }
   | { failure?: undefined; db: Db; userId: string; body: T }
 > {
-  warnIfGuardDegraded();
-
-  if (
-    isCrossSiteWrite(
-      {
-        secFetchSite: request.headers.get("sec-fetch-site"),
-        origin: request.headers.get("origin"),
-      },
-      process.env.WEB_ORIGIN,
-    )
-  ) {
+  if (crossSiteRefused(request)) {
     return { failure: errorResponse(403, "cross-site") };
   }
 
-  const refusal = unavailable();
+  const refusal = unavailable?.();
   if (refusal) {
     return { failure: refusal };
   }
@@ -44,10 +40,7 @@ export async function writePreamble<T>(
   }
 
   const db = getDb();
-  const userId = await requireUserId(
-    db,
-    request.cookies.get(SESSION_COOKIE_NAME)?.value,
-  );
+  const userId = await requireUserId(db, tokenOf(request));
   if (!userId) {
     return { failure: errorResponse(401, "no-session") };
   }

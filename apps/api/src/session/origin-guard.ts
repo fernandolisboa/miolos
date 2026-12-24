@@ -26,3 +26,14 @@ export function warnIfGuardDegraded(): void {
     );
   }
 }
+
+export function crossSiteRefused(request: Request): boolean {
+  warnIfGuardDegraded();
+  return isCrossSiteWrite(
+    {
+      secFetchSite: request.headers.get("sec-fetch-site"),
+      origin: request.headers.get("origin"),
+    },
+    process.env.WEB_ORIGIN,
+  );
+}
