@@ -124,7 +124,7 @@ const nonogramColorsGroup = {
 const sudokuVariantsGroup = {
   group: ["@miolos/games/sudoku-variants", "@miolos/games/sudoku-variants/*"],
   message:
-    "@miolos/games/sudoku-variants is free play's variant engine: only packages/play/src/free-play/use-free-sudoku.ts imports it, so the daily Sudoku never ships it (ADR-0131). Tests may import it.",
+    "@miolos/games/sudoku-variants is free play's variant engine: only use-free-sudoku.ts and generate-sudoku.ts of packages/play/src/free-play import it, so the daily Sudoku never ships it (ADR-0131). Tests may import it.",
 };
 
 const coloredNonogramGroup = {
@@ -650,6 +650,11 @@ export default tseslint.config(
     },
   },
   {
+    files: ["apps/mobile/{babel,metro}.config.js"],
+    languageOptions: { globals: globals.node },
+    rules: { "no-restricted-syntax": "off" },
+  },
+  {
     files: [
       `apps/mobile/src/free-play/**/*.${webWallExtensions}`,
       `apps/mobile/src/app/modo-livre/**/*.${webWallExtensions}`,
@@ -752,7 +757,10 @@ export default tseslint.config(
   },
   walledPlayEngine(
     "sudoku-variants",
-    ["packages/play/src/free-play/use-free-sudoku.ts"],
+    [
+      "packages/play/src/free-play/use-free-sudoku.ts",
+      "packages/play/src/free-play/generate-sudoku.ts",
+    ],
     [coloredNonogramModulesGroup],
   ),
   walledPlayEngine(
