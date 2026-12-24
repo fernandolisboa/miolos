@@ -166,24 +166,14 @@ describe("binairoCompletionRequestSchema", () => {
     expect(completionRequestSchema.safeParse(smuggled).success).toBe(false);
   });
 
-  it("drops a JSON `__proto__` key instead of rejecting it, and carries none of it through (T-CORE-S16)", () => {
+  it("rejects a JSON `__proto__` key, and pollutes nothing (T-CORE-S16)", () => {
     const body: unknown = JSON.parse(
       `{"__proto__":{"polluted":true},${JSON.stringify(valid).slice(1)}`,
     );
 
     expect(Object.prototype.hasOwnProperty.call(body, "__proto__")).toBe(true);
 
-    const parsed = binairoCompletionRequestSchema.safeParse(body);
-
-    expect(parsed.success).toBe(true);
-
-    expect(Object.keys(parsed.success ? parsed.data : {}).sort()).toEqual([
-      "date",
-      "elapsedMs",
-      "game",
-      "grid",
-      "hintsUsed",
-    ]);
+    expect(binairoCompletionRequestSchema.safeParse(body).success).toBe(false);
     expect("polluted" in Object.prototype).toBe(false);
 
     expect(
@@ -192,6 +182,17 @@ describe("binairoCompletionRequestSchema", () => {
         constructor: "x",
       }).success,
     ).toBe(false);
+  });
+
+  it("refuses an oversized body before it parses a single element (T-CORE-S341)", () => {
+    const oversized = Array.from({ length: 10_000 }, () => ({}));
+
+    const elementIssues = completionRequestSchema.options.flatMap((schema) => {
+      const parsed = schema.safeParse({ grid: oversized, guesses: oversized });
+      return parsed.error?.issues.filter((issue) => issue.path.length > 1);
+    });
+
+    expect(elementIssues).toEqual([]);
   });
 
   it("rejects a 63-length grid", () => {
