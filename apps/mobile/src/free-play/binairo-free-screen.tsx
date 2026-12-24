@@ -20,13 +20,10 @@ import {
   cellBox,
 } from "../binairo/binairo-board";
 import { DIGITS_HEIGHT, DigitButtons } from "../binairo/digit-buttons";
-import { useBoardHaptics } from "../play/board-haptics";
 import { BoardWell } from "../play/board-well";
-import { EndingStage } from "../play/ending-stage";
-import { PlayFrame } from "../play/play-frame";
+import { FreeBoard } from "./free-board";
 import { generateBinairoOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
-import { FreePlaySolvedCard } from "./solved-card";
 
 const OFF_THREAD: FreeBinairoDeps = { generate: generateBinairoOffThread };
 const BELOW = spacing[4] + DIGITS_HEIGHT;
@@ -76,54 +73,38 @@ function BinairoFreeBoard({
   readonly onNext: () => void;
 }) {
   const { state, controls, hint, filled, total } = useFreeBinairoBoard(puzzle);
-  useBoardHaptics(state);
 
   return (
-    <EndingStage
-      over={state.status === "solved"}
-      won
-      ending={() => (
-        <FreePlaySolvedCard game="binairo" choices={choices} onAgain={onNext} />
-      )}
+    <FreeBoard
+      game="binairo"
+      choices={choices}
+      state={state}
+      readouts={{
+        progress: messages.games.binairo.play.progressShort(filled, total),
+        hint,
+        ...controls.edits,
+      }}
+      onNext={onNext}
     >
       {(glowing) => (
-        <PlayFrame
+        <BoardWell
           game="binairo"
-          choices={choices}
-          state={{
-            kind: "playing",
-            readouts: {
-              progress: messages.games.binairo.play.progressShort(
-                filled,
-                total,
-              ),
-              hint,
-              ...controls.edits,
-            },
-          }}
+          below={
+            <DigitButtons paint={state.paint} onToggle={controls.toggleMode} />
+          }
+          belowHeight={BELOW}
+          cellBox={cellBox}
         >
-          <BoardWell
-            game="binairo"
-            below={
-              <DigitButtons
-                paint={state.paint}
-                onToggle={controls.toggleMode}
-              />
-            }
-            belowHeight={BELOW}
-            cellBox={cellBox}
-          >
-            {(side) => (
-              <BinairoBoard
-                state={state}
-                controls={controls}
-                side={side}
-                glowing={glowing}
-              />
-            )}
-          </BoardWell>
-        </PlayFrame>
+          {(side) => (
+            <BinairoBoard
+              state={state}
+              controls={controls}
+              side={side}
+              glowing={glowing}
+            />
+          )}
+        </BoardWell>
       )}
-    </EndingStage>
+    </FreeBoard>
   );
 }

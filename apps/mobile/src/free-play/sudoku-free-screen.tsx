@@ -21,18 +21,15 @@ import { messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { useBoardHaptics } from "../play/board-haptics";
 import { BoardWell } from "../play/board-well";
-import { EndingStage } from "../play/ending-stage";
-import { PlayFrame } from "../play/play-frame";
 import { cellBox } from "../sudoku/geometry";
 import { Keypad, KEYPAD_HEIGHT, KeypadSkeleton } from "../sudoku/keypad";
 import { SudokuBoard, SudokuSkeleton } from "../sudoku/sudoku-board";
 import type { OwnedRules } from "../ui/play-title";
 import { RulesSheet } from "../ui/rules-sheet";
+import { FreeBoard } from "./free-board";
 import { generateSudokuOffThread, stopSudokuOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
-import { FreePlaySolvedCard } from "./solved-card";
 import { VariantSheet, VariantTrigger } from "./variant-picker";
 
 const OFF_THREAD: FreeSudokuDeps = { generate: generateSudokuOffThread };
@@ -140,57 +137,44 @@ function SudokuFreeBoard({
   readonly onNext: () => void;
 }) {
   const { state, input, hint, filled, total } = useFreeSudokuBoard(puzzle);
-  useBoardHaptics(state);
 
   return (
-    <EndingStage
-      over={state.status === "solved"}
-      won
-      ending={() => (
-        <FreePlaySolvedCard
-          game="sudoku"
-          choices={[...choices, variantPick]}
-          onAgain={onNext}
-        />
-      )}
+    <FreeBoard
+      game="sudoku"
+      choices={choices}
+      solvedChoices={[...choices, variantPick]}
+      picker={picker}
+      rules={rules}
+      state={state}
+      readouts={{
+        progress: messages.games.sudoku.play.progressShort(
+          choiceLabel(choices[0]),
+          filled,
+          total,
+        ),
+        hint,
+        ...input.edits,
+      }}
+      onNext={onNext}
     >
       {(glowing) => (
-        <PlayFrame
+        <BoardWell
           game="sudoku"
-          choices={choices}
-          picker={picker}
-          rules={rules}
-          state={{
-            kind: "playing",
-            readouts: {
-              progress: messages.games.sudoku.play.progressShort(
-                choiceLabel(choices[0]),
-                filled,
-                total,
-              ),
-              hint,
-              ...input.edits,
-            },
-          }}
+          below={<Keypad input={input} state={state} />}
+          belowHeight={BELOW}
+          cellBox={cellBox(!isBoxLayout(puzzle.layout))}
         >
-          <BoardWell
-            game="sudoku"
-            below={<Keypad input={input} state={state} />}
-            belowHeight={BELOW}
-            cellBox={cellBox(!isBoxLayout(puzzle.layout))}
-          >
-            {(side) => (
-              <SudokuBoard
-                state={state}
-                input={input}
-                side={side}
-                glowing={glowing}
-                solution={puzzle.solution}
-              />
-            )}
-          </BoardWell>
-        </PlayFrame>
+          {(side) => (
+            <SudokuBoard
+              state={state}
+              input={input}
+              side={side}
+              glowing={glowing}
+              solution={puzzle.solution}
+            />
+          )}
+        </BoardWell>
       )}
-    </EndingStage>
+    </FreeBoard>
   );
 }

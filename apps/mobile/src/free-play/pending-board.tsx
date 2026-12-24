@@ -1,4 +1,5 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { View } from "react-native";
 
 import { BoardWell } from "../play/board-well";
 import { GeneratingNote } from "../play/generating-note";
@@ -12,11 +13,13 @@ export function PendingBoard({
   rules,
   failed,
   onRetry,
+  rows,
   ...well
 }: Omit<ComponentProps<typeof PlayFrame>, "state" | "children"> &
   Omit<ComponentProps<typeof BoardWell>, "overlay"> & {
     readonly failed: boolean;
     readonly onRetry: () => void;
+    readonly rows?: ReactNode;
   }) {
   return (
     <PlayFrame
@@ -29,7 +32,10 @@ export function PendingBoard({
       {failed ? (
         <FreePlayErrorCard game={game} onRetry={onRetry} />
       ) : (
-        <BoardWell game={game} overlay={<GeneratingNote />} {...well} />
+        <>
+          <BoardWell game={game} overlay={<GeneratingNote />} {...well} />
+          {rows === undefined ? null : <View aria-hidden>{rows}</View>}
+        </>
       )}
     </PlayFrame>
   );

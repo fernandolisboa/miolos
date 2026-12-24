@@ -4,6 +4,7 @@
 **Depends on:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md), [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md)
 **Amends:** [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md) decision 3 (where a native seed comes from); [ADR-0078](./0078-the-free-play-wall-is-proved-on-the-runtime-module-graph.md) decision 1 (the free-play proof covers the app); [ADR-0113](./0113-the-hint-reason-shows-in-a-card-on-the-hinted-cell.md) (`hint-card-place.ts` and `hint-readout.ts` move to `packages/play`); [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) decision 1 ("pointer code stays in the app" means the event wiring; the stroke rules are shared)
 **Amended by:** [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decisions 2 and 5: a board with no stroke uses a `Pressable` per cell, so its page scrolls from the board.
+**Amended by:** [ADR-0186](./0186-native-cruzadinha-types-with-its-own-keys.md) (#486) — decision 5: a block of the Cruzadinha is not a button, and its letter cells have no write actions (the keys write); the cell type consequence: its letters reach 32 px.
 
 ## Context
 
@@ -12,7 +13,7 @@ The app draws its own boards. Binairo is the first, and the six games after it c
 ## Decision
 
 1. **Plain views, `Text` and `react-native-svg`.** No Skia: nothing measured asks for it.
-2. **One pan gesture over the whole grid** (`useBoardTouch`): `minDistance: 0`, `disableReanimated: true`, and the cell under the finger found by arithmetic (`squareGrid`) on the JS thread, where the paint is React state anyway. The stroke rules are the site's (`play/stroke-tracker`).
+2. **One pan gesture over the whole grid** (`useBoardTouch`): `minDistance: 0`, `disableReanimated: true`, and the cell under the finger found by arithmetic (`squareGrid`) on the JS thread, where the paint is React state anyway. The stroke rules are the site's (`play/stroke-tracker`), and the cells on the line between two touch reports are painted too, because a busy phone reports few of them.
 3. **It follows one touch id.** Other fingers are ignored until that one lifts.
 4. **No long press yet**: Binairo has none. #485 adds a timer of 350 ms with 10 dp of slop inside `useBoardTouch`, never a second detector.
 5. **Each cell is one accessible button** (`cellAccess`) with its own actions, such as *0*, *1* and *apagar*. A double tap reaches Android as the `activate` action and iOS as `onAccessibilityTap`, so each platform gets only its own. A named value writes and never toggles, so a repeated action changes nothing.

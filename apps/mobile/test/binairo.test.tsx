@@ -315,7 +315,8 @@ describe("free Binairo", () => {
     expect(generate).toHaveBeenCalledTimes(2);
   });
 
-  const lastOnes = empty.filter((i) => puzzle.solution[i] === 1).slice(0, 3);
+  // One row, with only a given between them: a stroke paints what it crosses.
+  const lastOnes = empty.filter((i) => puzzle.solution[i] === 1).slice(1, 4);
   const solveAllBut = async (left: readonly number[]) => {
     for (const value of [0, 1] as const) {
       await digit(value);
@@ -359,7 +360,11 @@ describe("free Binairo", () => {
 
   it("T-MOB-S284a shows the skeleton while generating and the error card after a failure", async () => {
     writeSettings(settingsFrom(null));
-    const fails = jest.fn(() => Promise.reject(new Error("no worker")));
+    let fail: (reason: Error) => void = () => undefined;
+    const waiting = new Promise<never>((_resolve, reject) => {
+      fail = reject;
+    });
+    const fails = jest.fn(() => waiting);
     await render(<BinairoFreeScreen deps={{ generate: fails }} />);
     await layout();
     expect(
@@ -367,6 +372,7 @@ describe("free Binairo", () => {
         includeHiddenElements: true,
       }),
     ).toBeOnTheScreen();
+    fail(new Error("no worker"));
     await screen.findByText(messages.freePlay.error.title);
     await pressText(messages.freePlay.error.retry);
     await screen.findByText(messages.freePlay.error.title);

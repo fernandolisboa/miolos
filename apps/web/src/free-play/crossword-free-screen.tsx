@@ -1,16 +1,15 @@
 "use client";
 
-import { CROSSWORD_SIZES, type CrosswordSize } from "@miolos/core";
-import { useCrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
-import { choice, type Choice } from "@miolos/play/free-play/choice";
+import type { CrosswordSize } from "@miolos/core";
+import { sizeChoice } from "@miolos/play/free-play/choice";
 import {
   useFreeCrossword,
   type FreeCrosswordDeps,
   type FreeCrosswordPuzzle,
 } from "@miolos/play/free-play/use-free-crossword";
+import { useFreeCrosswordBoard } from "@miolos/play/free-play/use-free-crossword-board";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
-import { messages } from "@miolos/play/i18n";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   CrosswordBoardView,
@@ -23,20 +22,6 @@ import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
 import { FreePlaySolvedCard } from "./solved-card";
-
-function sizeChoice(
-  size: CrosswordSize,
-  onSelect: (size: CrosswordSize) => void,
-): Choice {
-  return choice({
-    label: messages.freePlay.size.label,
-    options: CROSSWORD_SIZES,
-    selected: size,
-    optionLabel: messages.freePlay.size.option,
-    optionAria: messages.freePlay.size.aria,
-    onSelect,
-  });
-}
 
 export function CrosswordFreeScreen({
   deps,
@@ -85,11 +70,7 @@ function CrosswordFreeBoard({
   readonly puzzle: FreeCrosswordPuzzle;
   readonly onNext: () => void;
 }) {
-  const { dispatch, ...board } = useCrosswordBoard(puzzle.daily);
-
-  useEffect(() => {
-    dispatch({ type: "restore", record: undefined, now: Date.now() });
-  }, [dispatch]);
+  const board = useFreeCrosswordBoard(puzzle);
 
   const choices = [sizeChoice(size, onSizeChange)];
 

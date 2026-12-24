@@ -135,16 +135,6 @@ describe("typing a letter (T-WEB-S426)", () => {
     expect(state.selected).toBe(1);
   });
 
-  it("is a no-op while nothing is selected", () => {
-    const state = fresh();
-    const typed = play(state, {
-      type: "type-letter",
-      letter: "c",
-      skipFilled: false,
-    });
-    expect(typed).toBe(state);
-  });
-
   it("stops at the entry's end instead of leaving it", () => {
     const state = play(
       fresh(),
@@ -239,6 +229,41 @@ describe("backspace (T-WEB-S426)", () => {
     const state = play(fresh(), { type: "select", index: 0 });
     const erased = play(state, { type: "backspace" });
     expect(erased).toBe(state);
+  });
+});
+
+describe("with nothing selected, the first white cell is written (T-PLAY-S1150)", () => {
+  const type = (letter: string): CrosswordPlayAction => ({
+    type: "type-letter",
+    letter,
+    skipFilled: false,
+  });
+
+  it("two letters typed in a row fill two cells", () => {
+    const state = play(fresh(), type("c"), type("a"));
+    expect(state.entries.slice(0, 3)).toEqual(["c", "a", null]);
+    expect(state.selected).toBe(2);
+  });
+
+  it("undoing the first letter clears the selection again", () => {
+    const state = crosswordPlayReducer(play(fresh(), type("c")), {
+      type: "undo",
+    });
+    expect(state.entries[0]).toBeNull();
+    expect(state.selected).toBeNull();
+  });
+
+  it("erases the first white cell, and does nothing while it is empty", () => {
+    const empty = fresh();
+    expect(play(empty, { type: "backspace" })).toBe(empty);
+
+    const unselected = {
+      ...play(empty, type("c")),
+      selected: null,
+    };
+    const erased = play(unselected, { type: "backspace" });
+    expect(erased.entries[0]).toBeNull();
+    expect(erased.selected).toBe(0);
   });
 });
 

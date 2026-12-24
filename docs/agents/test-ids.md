@@ -40,13 +40,17 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S551`    | `S550`         | `T-DB-21`             |
 | `T-API`  | `S898`    | `S897`         | `T-API-16`            |
-| `T-PLAY` | `S1112`   | `S1111`        | never used            |
-| `T-WEB`  | `S1882`   | `S1881`        | `T-WEB-23`            |
+| `T-PLAY` | `S1190`   | `S1154`        | never used            |
+| `T-WEB`  | `S1922`   | `S1902`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S961`    | `S960`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
 
 #524 (the board jumped on the first move in the app) spent **`T-MOB-S960`** (`primitives.test.tsx`: the (i) of the play title stays out of the row's baseline height). It starts past the frontier because other threads were allocating at the same time; the ids skipped are not free.
+
+#486 (Cruzadinha in the app, ADR-0186) spent **`T-PLAY-S1150…S1154`** (`S1150` a letter with nothing selected, in `apps/web/test/crossword-state.test.ts`; `S1151…S1154` cell names, clue bar text, size choice and the free board hook, in `crossword-shared.test.ts`), **`T-WEB-S1902`** (`native-free-play-graph.test.ts`: the lexicon stays off the app's hub and index) and **`T-MOB-S800…S819`** (`S800…S810`, `S816`, `S817` cells, sizes, keys, clues and announcements; `S811…S813`, `S815…S815a` the screen and the flows' game; `S814` the worker; `S818` and `S819` a stroke whose touch reports skip cells, in `board-kit.test.tsx`). The rest of the reservation (`T-PLAY` to `S1189`, `T-MOB` to `S879`, `T-WEB` to `S1921`) is burned. **Widened:** `T-MOB-S285` and `T-MOB-S690` (the new screen and game), `T-WEB-S1540` (the Cruzadinha's free board). `T-WEB-S426` lost its case with nothing selected to `T-PLAY-S1150`.
+
+#516 (migrations on deploy, ADR-0181) spent **`T-DB-S444`** (`migrations-journal.test.ts`: `idx` is contiguous and `when` strictly increases), **`S445…S453`** (`deploy-migrations.test.ts`: the target guard, the lock, the refusal of a file Drizzle would skip) and **`S454`** (`migrate-deployment-script.test.ts`: the script fails with a reason and never prints the password), **`T-API-S850`** (`vercel-config.test.ts`: both apps migrate before they build) and **`T-WEB-S1841…S1843`** (`db-preview-host.node.test.ts`: a preview reads its own host). It started 280 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 
 #484 (Rainhas in the app) spent **`T-PLAY-S1110`** and **`S1111`** (`queens-cell-view.test.ts`: which edges a cell draws, and its spoken label) and **`T-MOB-S720…S734`** (`queens.test.tsx`: the tap cycle, the stroke, conflicts, shading, the automatic X, the hint, the third mistake, accessibility actions, what a stroke re-renders, both themes, the caret, the win, the sizes, the wait and the cells the device flows name). They start past the frontier because another thread was allocating at the same time; the ids skipped are not free. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `S690` and `T-WEB-S1540`.
 

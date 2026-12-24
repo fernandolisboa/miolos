@@ -1,3 +1,4 @@
+import { CROSSWORD_SIZES, type CrosswordSize } from "@miolos/core";
 import type { ReactNode } from "react";
 
 import { messages } from "../i18n";
@@ -60,6 +61,21 @@ export function levelChoice(
     selected: level,
     optionLabel: (option) => copy[option],
     optionAria: (option) => copy.aria(copy[option]),
+    onSelect,
+  });
+}
+
+export function sizeChoice(
+  size: CrosswordSize,
+  onSelect: (size: CrosswordSize) => void,
+): Choice {
+  const copy = messages.freePlay.size;
+  return choice({
+    label: copy.label,
+    options: CROSSWORD_SIZES,
+    selected: size,
+    optionLabel: copy.option,
+    optionAria: copy.aria,
     onSelect,
   });
 }

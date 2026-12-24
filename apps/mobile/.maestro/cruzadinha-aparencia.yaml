@@ -1,0 +1,103 @@
+# The fixed Cruzadinha (src/dev/partida-cruzadinha.tsx), for one screen size and theme.
+appId: app.miolos
+---
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Cruzadinha
+
+# A second tap turns the entry vertical.
+- tapOn:
+    id: "cell-1"
+- tapOn:
+    id: "cell-1"
+- tapOn: "letra n"
+- tapOn: "letra o"
+- assertVisible:
+    id: "cell-6"
+    text: "linha 2, coluna 2: letra o"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-cruzadinha-jogo
+
+- scrollUntilVisible:
+    element: "Usar dica.*"
+    direction: DOWN
+- tapOn: "Usar dica.*"
+- assertVisible: "Usar dica — 2 disponíveis"
+- assertVisible:
+    id: "cell-11"
+    text: "linha 3, coluna 2: letra m"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-cruzadinha-dica
+
+- scrollUntilVisible:
+    element:
+      id: "clues-toggle"
+    direction: UP
+- tapOn:
+    id: "clues-toggle"
+- scrollUntilVisible:
+    element: "1 vertical — Junta, liga"
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-cruzadinha-pistas
+# The open list shrank the board to its floor: 32.4 dp a cell.
+- swipe:
+    direction: DOWN
+- swipe:
+    direction: DOWN
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: "cell-0"
+          width: 65
+          height: 65
+          tolerance: 4
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: "cell-0"
+          width: 32
+          height: 32
+          tolerance: 4
+- scrollUntilVisible:
+    element: "4 horizontal — Mulher do filho"
+    direction: DOWN
+- tapOn: "4 horizontal — Mulher do filho"
+- assertNotVisible: "1 vertical — Junta, liga"
+- assertVisible: "4 horizontal · Mulher do filho"
+
+# A scroll that starts on a key types nothing.
+- swipe:
+    from:
+      text: "letra q"
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "cell-5"
+    direction: UP
+- assertVisible:
+    id: "cell-5"
+    text: "linha 2, coluna 1: vazia"
+
+- scrollUntilVisible:
+    element: "Tamanho: 7 por 7"
+    direction: UP
+- tapOn: "Tamanho: 7 por 7"
+- extendedWaitUntil:
+    visible:
+      id: "cell-48"
+    timeout: 30000
+- tapOn:
+    id: "cell-0"
+- tapOn: "letra t"
+- tapOn: "letra e"
+- assertVisible:
+    id: "cell-1"
+    text: "linha 1, coluna 2: letra e"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-cruzadinha-7x7
