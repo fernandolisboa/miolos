@@ -4,18 +4,17 @@ import {
   HINTS_PER_PUZZLE_CEILING,
   type DailyCrosswordResponse,
 } from "@miolos/core";
-import type {
-  BinairoPlayRecord,
-  CrosswordPlayRecord,
-} from "@miolos/play/play/play-record";
-import { describe, expect, it } from "vitest";
-
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,
   type CrosswordPlayAction,
   type CrosswordPlayState,
-} from "../src/crossword/state";
+} from "@miolos/play/crossword/state";
+import type {
+  BinairoPlayRecord,
+  CrosswordPlayRecord,
+} from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
 
 import { SEVEN_DAILY } from "./crossword-seven";
 

@@ -694,7 +694,7 @@ describe("apps/web db wall — not a blanket ban", () => {
 });
 
 describe("the crossword lexicon wall (ADR-0088)", () => {
-  it("T-LINT-S66: @miolos/games/crossword fails lint anywhere in apps/web, static and dynamic, but for the static import in use-free-crossword.ts; the @miolos/games root stays clean", async () => {
+  it("T-LINT-S66: @miolos/games/crossword fails lint anywhere in apps/web, static and dynamic; the @miolos/games root stays clean", async () => {
     const paths = [
       SOURCE_PATH,
       APP_PATH,
@@ -752,7 +752,6 @@ describe("the Termo answer-list wall (#333, ADR-0114)", () => {
       "apps/web/src/termo/eslint-probe.ts",
       "apps/web/app/termo/eslint-probe.ts",
       "apps/web/src/free-play/eslint-probe.ts",
-      "apps/web/src/free-play/use-free-crossword.ts",
       "apps/web/app/modo-livre/termo/page.tsx",
     ];
     const staticImport = [

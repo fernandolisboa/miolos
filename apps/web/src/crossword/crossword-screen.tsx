@@ -1,11 +1,11 @@
 "use client";
 
 import type { DailyCrosswordResponse } from "@miolos/core";
+import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import { DailyScreen } from "../play/daily-screen";
 import { PlaySkeleton, PlayView } from "./play-view";
-import { useCrosswordPlay } from "./use-crossword-play";
 
 export function CrosswordScreen({
   daily,

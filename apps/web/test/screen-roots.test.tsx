@@ -70,7 +70,7 @@ vi.mock("@miolos/play/sudoku/use-sudoku-play", () => ({
 vi.mock("@miolos/play/nonogram/use-nonogram-play", () => ({
   useNonogramPlay: spies.hooks.nonogram,
 }));
-vi.mock("../src/crossword/use-crossword-play", () => ({
+vi.mock("@miolos/play/crossword/use-crossword-play", () => ({
   useCrosswordPlay: spies.hooks.crossword,
 }));
 vi.mock("@miolos/play/queens/use-queens-play", () => ({

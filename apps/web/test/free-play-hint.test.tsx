@@ -5,6 +5,11 @@ import { generateQueens, nextQueensStep } from "@miolos/games/queens";
 import { generateDailySudoku, nextSudokuStep } from "@miolos/games/sudoku";
 import { binairoHintExplanation } from "@miolos/play/binairo/hint";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { useFreeCrossword } from "@miolos/play/free-play/use-free-crossword";
+import {
+  crosswordHintExplanation,
+  nextCrosswordHint,
+} from "@miolos/play/crossword/hint";
 import { messages } from "@miolos/play/i18n";
 import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
 import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
@@ -16,11 +21,6 @@ import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { useFreeCrossword } from "../src/free-play/use-free-crossword";
-import {
-  crosswordHintExplanation,
-  nextCrosswordHint,
-} from "../src/crossword/hint";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
 import { queensHintExplanation } from "@miolos/play/queens/hint";

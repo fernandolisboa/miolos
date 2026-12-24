@@ -40,11 +40,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S570`    | `S565`         | `T-API-16`            |
-| `T-PLAY` | `S491`    | `S490`         | never used            |
-| `T-WEB`  | `S1300`   | `S1297`        | `T-WEB-23`            |
+| `T-PLAY` | `S712`    | `S711`         | never used            |
+| `T-WEB`  | `S1521`   | `S1520`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S180`    | `S175`         | never used            |
 | `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
+
+#478, the Cruzadinha PR spent **`T-PLAY-S711…S711a`** (`crossword-day.test.ts`, no DOM: an open 7×7 day's letters, hint and mistake, and a solved day's grid, under the stored key and JSON, and read back) and **`T-WEB-S1520`** (`crossword-grid.test.ts`: a tap turns the direction only on the white cell already selected). Both start 220 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S17a`, `S66`, `S67`, `S70`, `S72`, `S118` and `T-WEB-S374`, `S375` follow the files under the same ids: `S67` now probes the package's importer from both sides, `S66` has no exemption left in `apps/web`, `S72` covers the Cores ban at that importer, and `S17a` checks that each path it probes exists.
 
 #478, the Rainhas PR (Rainhas joins `packages/play`) spent **`T-PLAY-S308`** (`queens-day.test.ts`, no DOM: two queens, their automatic ✕, a hand-made ✕ and a mistake, built by the hook's own `buildQueensRecord`, under the stored key and JSON, and read back). It started 180 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S68`, `S114`, `S118` and `T-WEB-S374` follow the files under the same ids.
 

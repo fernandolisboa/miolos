@@ -172,6 +172,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
       "binairo/use-binairo-play",
       "sudoku/use-sudoku-play",
       "nonogram/use-nonogram-play",
+      "crossword/use-crossword-play",
       "minesweeper/daily-state",
       "minesweeper/daily-record",
       "minesweeper/use-minesweeper-play",

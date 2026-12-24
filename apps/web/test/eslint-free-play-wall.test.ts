@@ -275,9 +275,10 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S17a: the Cruzadinha's daily hook and screen root red from free play, static and dynamic; clean from a daily path", async () => {
     for (const door of [
-      "../crossword/use-crossword-play",
+      "@miolos/play/crossword/use-crossword-play",
       "../crossword/crossword-screen",
     ]) {
+      expect(resolveSpecifier(FREE_PATH, door), door).not.toBeNull();
       const source = `import * as banned from "${door}";\n\nexport const probe = banned;\n`;
       expect
         .soft(ruleIds(await lintProbe(FREE_PATH, source)), door)
@@ -1000,17 +1001,24 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
   });
 
-  it("T-LINT-S67: use-free-crossword.ts alone may import @miolos/games/crossword statically; a dynamic import, the sync module, the daily Termo and the answer list stay red there", async () => {
-    const exempt = "apps/web/src/free-play/use-free-crossword.ts";
+  it("T-LINT-S67: packages/play's use-free-crossword.ts alone may import @miolos/games/crossword statically; any other free-play or daily path, a dynamic import, the record and daily modules and every other walled engine stay red", async () => {
+    const exempt = "packages/play/src/free-play/use-free-crossword.ts";
+    const source =
+      'import { generateCrossword } from "@miolos/games/crossword";\n\nexport const make = generateCrossword;\n';
 
-    expect(
-      wallHits(
-        await lintProbe(
-          exempt,
-          'import { generateCrossword } from "@miolos/games/crossword";\n\nexport const make = generateCrossword;\n',
-        ),
-      ),
-    ).toEqual([]);
+    expect(wallHits(await lintProbe(exempt, source))).toEqual([]);
+    for (const path of [
+      FREE_PATH,
+      ROUTE_PATH,
+      DAILY_PATH,
+      "apps/web/src/free-play/use-free-crossword.ts",
+      "packages/play/src/free-play/eslint-probe.ts",
+      "packages/play/src/crossword/eslint-probe.ts",
+    ]) {
+      expect
+        .soft(ruleIds(await lintProbe(path, source)), path)
+        .toContain("no-restricted-imports");
+    }
     expect(
       ruleIds(
         await lintProbe(
@@ -1020,8 +1028,11 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
       ),
     ).toContain("no-restricted-syntax");
     for (const door of [
-      "@miolos/play/play/sync",
-      "../termo/termo-screen",
+      "../play/sync",
+      "../crossword/use-crossword-play",
+      "@miolos/games/nonogram-colors",
+      "@miolos/games/sudoku-variants",
+      "@miolos/games/colored-nonogram",
       "@miolos/games/termo-answers",
     ]) {
       expect
@@ -1223,6 +1234,7 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
       ["packages/play/src/free-play/eslint-probe.ts", [state, sibling]],
       ["packages/play/src/free-play/use-free-nonogram.ts", [state, sibling]],
       ["packages/play/src/free-play/use-free-sudoku.ts", [state, sibling]],
+      ["packages/play/src/free-play/use-free-crossword.ts", [state, sibling]],
     ] as const) {
       for (const door of doors) {
         expect
