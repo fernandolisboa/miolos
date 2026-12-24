@@ -223,25 +223,25 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
     expect(await ledger()).toEqual([{ userId, channel: "push" }]);
   });
 
-  it("T-API-S393: a dead endpoint beside one that merely failed is not an email", async () => {
-    const userId = await createReminderUser("ana@example.org");
-    await subscribe(userId);
-    await subscribe(userId);
-    await insertCompletion(userId, daysBack(1));
-
-    const results: SendResult[] = [
+  it("T-API-S393: only a player whose every endpoint died is handed to the email arm; one who turns push off as the push goes out is not", async () => {
+    for (const result of [
+      { ok: true },
       { ok: false, statusCode: 500 },
-      { ok: false, statusCode: 410 },
-    ];
-    const email = fakeEmail();
-    const result = await tick(
-      () => Promise.resolve(results.shift() ?? { ok: true }),
-      email.send,
-    );
+    ] satisfies SendResult[]) {
+      await ctx.db.execute(sql`truncate table users cascade`);
+      const userId = await createReminderUser("ana@example.org");
+      await subscribe(userId);
+      await insertCompletion(userId, daysBack(1));
 
-    expect([result.push.failed, result.push.pruned]).toEqual([1, 1]);
-    expect(email.calls).toHaveLength(0);
-    expect(await ledger()).toEqual([{ userId, channel: "push" }]);
+      const email = fakeEmail();
+      await tick(async () => {
+        await ctx.db.delete(pushSubscriptions);
+        return result;
+      }, email.send);
+
+      expect(email.calls).toHaveLength(0);
+      expect(await ledger()).toEqual([{ userId, channel: "push" }]);
+    }
   });
 
   it("T-API-S192: two ticks send one email; a failed send keeps its claim, counts `failed`, and is not retried", async () => {
