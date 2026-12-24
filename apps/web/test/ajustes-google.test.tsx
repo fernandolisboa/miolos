@@ -23,9 +23,10 @@ import { jsonResponse } from "./fetch-stub";
 const API_URL = "https://api.example.test";
 const copy = messages.settings.google;
 
+const sessionMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
-  ensureSession: () => Promise.resolve(),
+  ensureSession: sessionMock,
 }));
 
 const restoreMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
@@ -276,15 +277,23 @@ describe("this browser's reminder follows a Google sign-in (T-WEB-S1863)", () =>
 });
 
 describe("leaving Ajustes at once does not lose the reminder (T-WEB-S1863a)", () => {
-  it("registers the subscription while the card's own read is still pending", async () => {
+  it("registers the subscription before the session answers, even when the player goes home", async () => {
     restoreMock.mockClear();
-    stubFetch(() => new Promise<Response>(() => undefined));
+    let answerSession: (() => void) | undefined;
+    sessionMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerSession = resolve;
+      }),
+    );
+    stubGoogleState("linked");
     window.history.replaceState(null, "", "/ajustes?google=ok");
     const { unmount } = render(<GoogleSection />);
+    window.history.replaceState(null, "", "/");
     unmount();
-    await waitFor(() => {
-      expect(restoreMock).toHaveBeenCalledOnce();
+    await act(async () => {
+      answerSession?.();
     });
+    expect(restoreMock).toHaveBeenCalledOnce();
   });
 });
 

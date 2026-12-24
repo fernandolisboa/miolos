@@ -42,14 +42,17 @@ function stripCallbackOutcome(): void {
 
 async function readCard(): Promise<Card> {
   const outcome = readCallbackOutcome();
-  if (outcome === "ok" || outcome === "switched") {
-    void restoreSubscription();
-  }
   return { state: (await fetchGoogleState()) ?? null, outcome };
 }
 
 export function GoogleSection() {
   const card = useMountFetch(readCard);
+  useEffect(() => {
+    const outcome = readCallbackOutcome();
+    if (outcome === "ok" || outcome === "switched") {
+      void restoreSubscription();
+    }
+  }, []);
   useEffect(() => {
     if (card !== undefined) {
       stripCallbackOutcome();
