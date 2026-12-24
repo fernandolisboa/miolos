@@ -11,7 +11,7 @@ const SIDE = 9;
 
 const copy = messages.freePlay.sudokuVariant;
 
-export interface SudokuCellMarks {
+interface SudokuCellMarks {
   readonly edgeRight: boolean;
   readonly edgeBottom: boolean;
   readonly diagonalMain: boolean;
@@ -19,7 +19,7 @@ export interface SudokuCellMarks {
   readonly where: string | undefined;
 }
 
-export interface SudokuLayoutMarks {
+interface SudokuLayoutMarks {
   readonly boxes: boolean;
   readonly cells: readonly SudokuCellMarks[];
 }
@@ -32,6 +32,17 @@ function isBoxLayout(layout: SudokuLayout): boolean {
 
 function extraUnitsThrough(layout: SudokuLayout, index: number): number {
   return layout.extraUnits.filter((unit) => unit.includes(index)).length;
+}
+
+function whereLabel(
+  boxes: boolean,
+  region: number,
+  diagonals: number,
+): string | undefined {
+  if (!boxes) {
+    return copy.region(region + 1);
+  }
+  return diagonals === 0 ? undefined : copy.diagonals(diagonals);
 }
 
 export function sudokuLayoutMarks(
@@ -51,11 +62,7 @@ export function sudokuLayoutMarks(
       edgeBottom: !boxes && row < SIDE - 1 && regions[index + SIDE] !== region,
       diagonalMain: diagonals > 0 && row === column,
       diagonalAnti: diagonals > 0 && row + column === SIDE - 1,
-      where: !boxes
-        ? copy.region(region + 1)
-        : diagonals === 0
-          ? undefined
-          : copy.diagonals(diagonals),
+      where: whereLabel(boxes, region, diagonals),
     };
   });
   return { boxes, cells };
