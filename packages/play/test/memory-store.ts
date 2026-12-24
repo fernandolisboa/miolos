@@ -1,4 +1,4 @@
-import type { KeyValueStore } from "../src/platform";
+import { installPlatform, platform, type KeyValueStore } from "../src/platform";
 
 export function memoryStore(): {
   readonly entries: Map<string, string>;
@@ -21,4 +21,15 @@ export function memoryStore(): {
       },
     },
   };
+}
+
+export function installMemoryStorage({
+  entries,
+  store,
+}: ReturnType<typeof memoryStore>): void {
+  entries.clear();
+  installPlatform({
+    ...platform(),
+    storage: { open: () => store, onExternalChange: () => () => {} },
+  });
 }

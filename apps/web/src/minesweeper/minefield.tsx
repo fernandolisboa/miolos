@@ -1,4 +1,7 @@
 import { chordBlock, type MinesweeperState } from "@miolos/games/minesweeper";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
+import { tapMove, type TapMode } from "@miolos/play/minesweeper/state";
+import { cellView, type CellView } from "@miolos/play/minesweeper/view";
 import {
   isShortcut,
   keyMove,
@@ -14,16 +17,12 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-import { minesweeperMessages } from "./messages";
 import { cellIndexOf } from "../play/cell-index-at";
 import { useCellPress } from "../play/use-cell-press";
 import { classOf, glyphOf } from "./finished-minefield";
 import styles from "./minefield.module.css";
-import { cellView, type CellView } from "./view";
 
 const copy = minesweeperMessages;
-
-export type TapMode = "open" | "flag";
 
 function labelOf(view: CellView): string {
   if (typeof view === "number") {
@@ -125,7 +124,7 @@ export const Minefield = memo(function Minefield({
       if (game.open[index] && kind === "left") {
         return;
       }
-      if (tapMode === "flag" && !game.open[index]) {
+      if (tapMove(game, index, tapMode) === "mark") {
         onMark(index);
       } else {
         onActivate(index);

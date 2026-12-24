@@ -1,5 +1,4 @@
 import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { flags } from "../dev/flags";
@@ -11,8 +10,14 @@ export default function Layout() {
 
   return (
     <SafeAreaView style={[{ flex: 1 }, desk]}>
-      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: desk }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: desk,
+          // On iOS the screen decides this and React Native's StatusBar is ignored.
+          statusBarStyle: scheme === "dark" ? "light" : "dark",
+        }}
+      >
         <Stack.Screen name="index" />
         <Stack.Protected guard={flags.devScreens}>
           <Stack.Screen name="galeria" />

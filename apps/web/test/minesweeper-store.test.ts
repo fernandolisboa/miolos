@@ -1,12 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
   bestTimeAfter,
   readBestTime,
   readCustomSize,
   saveBestTime,
   saveCustomSize,
-} from "../src/free-play/minesweeper-store";
+} from "@miolos/play/free-play/minesweeper-store";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const KEY = "miolos-minesweeper";
 

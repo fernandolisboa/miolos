@@ -61,6 +61,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
         "@miolos/games/binairo",
         "@miolos/games/sudoku",
         "@miolos/games/nonogram",
+        "@miolos/games/minesweeper",
         "../platform",
         "./catalog",
       ]) {
@@ -170,6 +171,9 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
       "binairo/use-binairo-play",
       "sudoku/use-sudoku-play",
       "nonogram/use-nonogram-play",
+      "minesweeper/daily-state",
+      "minesweeper/daily-record",
+      "minesweeper/use-minesweeper-play",
       "streak/streak-client",
       "stats/stats-client",
       "day/day-truth",

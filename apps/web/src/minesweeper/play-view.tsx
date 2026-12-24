@@ -1,14 +1,15 @@
 import { DAILY_MINESWEEPER_SIZE } from "@miolos/core";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
+import type { TapMode } from "@miolos/play/minesweeper/state";
+import type { MinesweeperDailyPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 import { useState } from "react";
 
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
-import { minesweeperMessages } from "./messages";
-import { Minefield, MinefieldSkeleton, type TapMode } from "./minefield";
+import { Minefield, MinefieldSkeleton } from "./minefield";
 import minefield from "./minefield.module.css";
 import { TapModeToggle } from "./tap-mode";
-import type { MinesweeperDailyPlay } from "./use-minesweeper-play";
 
 const copy = minesweeperMessages;
 

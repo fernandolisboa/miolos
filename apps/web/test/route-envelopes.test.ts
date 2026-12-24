@@ -67,7 +67,7 @@ describe("the shared screen shells are game-blind (T-WEB-S364a)", () => {
   const DAILY_SHELL = "apps/web/src/play/daily-screen.tsx";
   const ARCHIVE_SHELL = "apps/web/src/archive/archive-screen.tsx";
   const PER_GAME =
-    /^((?:apps\/web|packages\/play)\/src\/(binairo|sudoku|nonogram|termo|crossword|queens)|packages\/games\/src\/[^/]+)\//;
+    /^((?:apps\/web|packages\/play)\/src\/(binairo|sudoku|nonogram|termo|crossword|queens|minesweeper)|packages\/games\/src\/[^/]+)\//;
 
   it.each([DAILY_SHELL, ARCHIVE_SHELL])(
     "%s reaches no per-game module",

@@ -1,5 +1,4 @@
 import { renderRouter, screen } from "expo-router/testing-library";
-import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "react-native";
 
 import config from "../app.config";
@@ -11,8 +10,6 @@ import Engine from "../src/app/motor";
 import { flags } from "../src/dev/flags";
 
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
-
-jest.mock("expo-status-bar", () => ({ StatusBar: jest.fn(() => null) }));
 
 jest.setTimeout(60_000);
 
@@ -59,9 +56,10 @@ describe("status bar", () => {
     async (scheme, icons) => {
       jest.mocked(useColorScheme).mockReturnValue(scheme);
       await renderRouter(routes);
-      expect(jest.mocked(StatusBar).mock.lastCall?.[0]).toEqual({
-        style: icons,
-      });
+      const [top] = screen.container.queryAll(
+        (view) => "statusBarStyle" in view.props,
+      );
+      expect(top?.props.statusBarStyle).toBe(icons);
     },
   );
 });
