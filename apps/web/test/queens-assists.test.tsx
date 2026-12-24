@@ -17,14 +17,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import spotlightStyles from "../src/play/spotlight.module.css";
 import styles from "../src/queens/queens-board.module.css";
 import { QueensScreen } from "../src/queens/queens-screen";
-import { fadedCells, reachedCells } from "../src/queens/shading";
+import { fadedCells, reachedCells } from "@miolos/play/queens/shading";
 import {
   initQueensPlayState,
   autoCrossingReducer,
   queensPlayReducer,
   type QueensPlayAction,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),

@@ -32,7 +32,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FetchedFreeHints } from "../src/api/free-hints-provider";
 import { useCrosswordPlay } from "../src/crossword/use-crossword-play";
-import { useQueensPlay } from "../src/queens/use-queens-play";
+import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const sync = vi.hoisted(() => ({

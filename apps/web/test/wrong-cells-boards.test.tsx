@@ -21,7 +21,7 @@ import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import { useFreeCrossword } from "../src/free-play/use-free-crossword";
-import { useFreeQueens } from "../src/free-play/use-free-queens";
+import { useFreeQueens } from "@miolos/play/free-play/use-free-queens";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
 import wrongMark from "../src/play/wrong-mark.module.css";
 import { QueensScreen } from "../src/queens/queens-screen";

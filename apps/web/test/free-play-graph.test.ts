@@ -120,7 +120,7 @@ const DAILY_LIFECYCLE = [
   "apps/web/src/termo/termo-conclusion.tsx",
   "apps/web/src/crossword/use-crossword-play.ts",
   "apps/web/src/crossword/crossword-screen.tsx",
-  "apps/web/src/queens/use-queens-play.ts",
+  "packages/play/src/queens/use-queens-play.ts",
   "apps/web/src/queens/queens-screen.tsx",
   "packages/play/src/minesweeper/daily-state.ts",
   "packages/play/src/minesweeper/daily-record.ts",

@@ -1,7 +1,6 @@
 import { dailySudokuResponseSchema } from "@miolos/core";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { installPlatform, platform } from "../src/platform";
 import { mistakeRecord, withMistakes } from "../src/play/mistakes";
 import {
   readPlayRecord,
@@ -15,7 +14,7 @@ import {
   sudokuMistakes,
   sudokuPlayReducer,
 } from "../src/sudoku/state";
-import { memoryStore } from "./memory-store";
+import { installMemoryStorage, memoryStore } from "./memory-store";
 
 const DATE = "2026-12-24";
 const GIVENS =
@@ -33,14 +32,10 @@ const reduce = withMistakes(
   true,
 );
 
-const { entries, store } = memoryStore();
+const memory = memoryStore();
 
 beforeEach(() => {
-  entries.clear();
-  installPlatform({
-    ...platform(),
-    storage: { open: () => store, onExternalChange: () => () => {} },
-  });
+  installMemoryStorage(memory);
 });
 
 const nulls = (count: number) => Array(count).fill("null").join(",");
@@ -71,7 +66,7 @@ describe("an open Sudoku day on a platform with no DOM", () => {
       mistakes: mistakeRecord(board, false),
     });
 
-    expect([...entries]).toEqual([
+    expect([...memory.entries]).toEqual([
       [
         "miolos:play:sudoku:2026-12-24",
         `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,"concluded":false,"pendingSync":false,"syncOutcome":"pending","game":"sudoku","entries":[null,null,4,2,${nulls(77)}],"notes":[0,0,0,0,0,129,${zeros(75)}],"mistakes":[3]}`,
