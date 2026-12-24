@@ -42,6 +42,9 @@ function stripCallbackOutcome(): void {
 
 async function readCard(): Promise<Card> {
   const outcome = readCallbackOutcome();
+  if (outcome === "ok" || outcome === "switched") {
+    void restoreSubscription();
+  }
   return { state: (await fetchGoogleState()) ?? null, outcome };
 }
 
@@ -50,9 +53,6 @@ export function GoogleSection() {
   useEffect(() => {
     if (card !== undefined) {
       stripCallbackOutcome();
-    }
-    if (card?.outcome === "ok" || card?.outcome === "switched") {
-      void restoreSubscription();
     }
   }, [card]);
   const [didUnlink, setDidUnlink] = useState(false);

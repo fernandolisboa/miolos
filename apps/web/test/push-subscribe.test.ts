@@ -166,8 +166,19 @@ describe("a browser that changed account registers the subscription it already h
     expect(subscription.unsubscribe).not.toHaveBeenCalled();
   });
 
-  it("drops a subscription the server did not store, so Ajustes reads off", async () => {
+  it("keeps a subscription the server stores on the second try", async () => {
     clientMock.postPushSubscription.mockResolvedValueOnce(false);
+    const subscription = heldSubscription();
+    installBrowser(subscription);
+    await restoreSubscription();
+    expect(clientMock.postPushSubscription).toHaveBeenCalledTimes(2);
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("drops a subscription the server refused twice, so the browser reads off", async () => {
+    clientMock.postPushSubscription
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(false);
     const subscription = heldSubscription();
     installBrowser(subscription);
     await restoreSubscription();

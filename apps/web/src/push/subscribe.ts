@@ -33,7 +33,11 @@ export async function subscribeAndStore(
   } catch {
     return Notification.permission === "denied" ? "denied" : "retriable";
   }
-  return (await storeOrDrop(subscription)) ? "stored" : "retriable";
+  if (!(await store(subscription))) {
+    await drop(subscription);
+    return "retriable";
+  }
+  return "stored";
 }
 
 export async function restoreSubscription(): Promise<void> {
@@ -41,27 +45,33 @@ export async function restoreSubscription(): Promise<void> {
     return;
   }
   const subscription = await currentPushSubscription().catch(() => null);
-  if (subscription !== null) {
-    await storeOrDrop(subscription);
+  if (
+    subscription !== null &&
+    !(await store(subscription)) &&
+    !(await store(subscription))
+  ) {
+    await drop(subscription);
   }
 }
 
-async function storeOrDrop(subscription: PushSubscription): Promise<boolean> {
+async function store(subscription: PushSubscription): Promise<boolean> {
   const json = subscription.toJSON();
   const p256dh = json.keys?.["p256dh"];
   const auth = json.keys?.["auth"];
 
-  const stored =
-    p256dh !== undefined && auth !== undefined && p256dh !== "" && auth !== ""
-      ? await postPushSubscription({
-          endpoint: subscription.endpoint,
-          keys: { p256dh, auth },
-        })
-      : false;
-  if (!stored) {
-    await subscription.unsubscribe().catch(() => false);
-  }
-  return stored;
+  return p256dh !== undefined &&
+    auth !== undefined &&
+    p256dh !== "" &&
+    auth !== ""
+    ? await postPushSubscription({
+        endpoint: subscription.endpoint,
+        keys: { p256dh, auth },
+      })
+    : false;
+}
+
+async function drop(subscription: PushSubscription): Promise<void> {
+  await subscription.unsubscribe().catch(() => false);
 }
 
 export type UnsubscribeOutcome = "forgotten" | "kept" | "stranded";

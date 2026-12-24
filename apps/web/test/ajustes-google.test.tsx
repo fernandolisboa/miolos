@@ -275,6 +275,19 @@ describe("this browser's reminder follows a Google sign-in (T-WEB-S1863)", () =>
   );
 });
 
+describe("leaving Ajustes at once does not lose the reminder (T-WEB-S1863a)", () => {
+  it("registers the subscription while the card's own read is still pending", async () => {
+    restoreMock.mockClear();
+    stubFetch(() => new Promise<Response>(() => undefined));
+    window.history.replaceState(null, "", "/ajustes?google=ok");
+    const { unmount } = render(<GoogleSection />);
+    unmount();
+    await waitFor(() => {
+      expect(restoreMock).toHaveBeenCalledOnce();
+    });
+  });
+});
+
 describe("the policy names the Google identifier (T-WEB-S474)", () => {
   it("lists what Google gives us, what it is for, and names Google as a way in", () => {
     const policy = renderToStaticMarkup(<PrivacyPage />);
