@@ -19,10 +19,9 @@ A Difícil Sudoku takes about 65 tries, and each try asks 81 times whether a clu
 - Puzzles are the same for every seed and variant: hashes in `golden.test.ts`, taken before the change, and a comparison of the old and new engines in the PR.
 - `grade.test.ts` checks `regains` against the count and the full grade, on carves of all three variants at every tier.
 - `validateSudoku` still counts solutions and runs before a daily is stored (`apps/api/src/publishing/service.ts`), so a published puzzle is checked by a second method.
-- Difícil under `node --jitless`, which is close to Hermes: about 2.5 times faster at the median. The site's free play and the daily job gain too.
+- Median Difícil under `node --jitless`, which is close to Hermes, old then new: Clássico 1.34 s and 0.76 s (40 seeds; worst 17.2 s and 8.8 s), Diagonal 1.62 s and 0.74 s, Formas 1.54 s and 0.68 s. With a JIT (the site, the daily job) Clássico barely moves (82 ms at the median) and the variants take about a third of the time.
 
 ## Rejected
 
 - **Counting only when the ladder stalls:** it never changes the answer.
 - **A cheap test before the ladder** (a swap of two digits, or a search with a node limit): 20% faster still, for a third method to keep correct.
-- **Two workers racing:** twice the battery for the same puzzle.
