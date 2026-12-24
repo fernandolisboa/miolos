@@ -2,32 +2,25 @@
 
 import { binairoHintExplanation } from "@miolos/play/binairo/hint";
 import {
-  BINAIRO_MISTAKES,
-  initPlayState,
-  playReducer,
-} from "@miolos/play/binairo/state";
-import { useBinairoControls } from "@miolos/play/binairo/use-binairo-controls";
-import {
   DEFAULT_FREE_PLAY_LEVEL,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import { levelChoice } from "@miolos/play/free-play/choice";
 import {
   useFreeBinairo,
   type FreeBinairoDeps,
   type FreeBinairoPuzzle,
 } from "@miolos/play/free-play/use-free-binairo";
+import { useFreeBinairoBoard } from "@miolos/play/free-play/use-free-binairo-board";
 import { messages } from "@miolos/play/i18n";
-import { usePlayReducer } from "@miolos/play/play/mistakes";
-import { countFilled } from "@miolos/play/play/progress";
-import { useEffect, useState } from "react";
+import { hintReadout } from "@miolos/play/play/hint-readout";
+import { useState } from "react";
 
 import boardStyles from "../binairo/binairo-screen.module.css";
 import { BoardPanel } from "../binairo/board-panel";
 import { ControlsSkeleton } from "../binairo/controls";
 import { EndingStage } from "../play/ending-stage";
 import { BoardCard } from "../play/board-card";
-import { hintReadout } from "../play/hint-readout";
-import { levelChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
@@ -84,20 +77,7 @@ function BinairoFreeBoard({
   readonly puzzle: FreeBinairoPuzzle;
   readonly onNext: () => void;
 }) {
-  const [state, dispatch] = usePlayReducer(
-    playReducer,
-    puzzle,
-    ({ daily, solution }) => initPlayState(daily, solution),
-    BINAIRO_MISTAKES,
-  );
-  const controls = useBinairoControls(state, dispatch);
-
-  useEffect(() => {
-    dispatch({ type: "restore", record: undefined, now: Date.now() });
-  }, [dispatch]);
-
-  const filled = countFilled(state.givens, state.entries);
-
+  const { state, controls, filled } = useFreeBinairoBoard(puzzle);
   const choices = [levelChoice(level, onLevelChange)];
   return (
     <EndingStage

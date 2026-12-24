@@ -1,9 +1,9 @@
 "use client";
 
+import type { Choice } from "@miolos/play/free-play/choice";
 import { messages } from "@miolos/play/i18n";
 import { useRef } from "react";
 
-import type { Choice } from "./choice";
 import { ChoicePicker } from "./choice-picker";
 import styles from "./variant-menu.module.css";
 

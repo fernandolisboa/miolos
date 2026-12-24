@@ -3,11 +3,11 @@ import type { NonogramClues } from "@miolos/games/nonogram";
 import { messages } from "@miolos/play/i18n";
 import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
 import type { NonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
+import { hintReadout } from "@miolos/play/play/hint-readout";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
-import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeStat } from "../play/screen-chrome";
 import { Board, BoardSkeleton } from "./board";
 import { Controls, ControlsSkeleton } from "./controls";

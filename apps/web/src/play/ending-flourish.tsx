@@ -1,20 +1,20 @@
 "use client";
 
+import { FLICKS } from "@miolos/play/play/flicks";
 import { useSettings } from "@miolos/play/settings/settings";
 import { useContext, type CSSProperties, type ReactNode } from "react";
 
 import styles from "./ending-flourish.module.css";
 import { JustEnded } from "./just-ended";
 
-const FLICKS = Array.from({ length: 8 }, (_, index) => {
-  const degrees = index * 45 + 22.5;
-  const radians = (degrees * Math.PI) / 180;
-  return {
-    left: `${String(Math.round(50 + Math.cos(radians) * 62))}%`,
-    top: `${String(Math.round(50 + Math.sin(radians) * 62))}%`,
-    "--angle": `${String(degrees)}deg`,
-  } satisfies CSSProperties;
-});
+const FLICK_STYLES = FLICKS.map(
+  ({ degrees, left, top }) =>
+    ({
+      left: `${String(left)}%`,
+      top: `${String(top)}%`,
+      "--angle": `${String(degrees)}deg`,
+    }) satisfies CSSProperties,
+);
 
 const DUST = [165, 185, 355, 15].map(
   (degrees) => ({ "--angle": `${String(degrees)}deg` }) satisfies CSSProperties,
@@ -40,7 +40,7 @@ export function EndingFlourish({
           {won ? (
             <>
               <span className={styles.ring} />
-              {FLICKS.map((style, index) => (
+              {FLICK_STYLES.map((style, index) => (
                 <span key={index} className={styles.flick} style={style} />
               ))}
             </>
