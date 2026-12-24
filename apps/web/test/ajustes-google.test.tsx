@@ -292,6 +292,7 @@ describe("leaving Ajustes at once does not lose the reminder (T-WEB-S1863a)", ()
     unmount();
     await act(async () => {
       answerSession?.();
+      await Promise.resolve();
     });
     expect(restoreMock).toHaveBeenCalledOnce();
   });
