@@ -300,17 +300,17 @@ describe("the hourly streak-notify tick keeps its decided shape (T-WEB-S297)", (
 
   const live = liveWorkflow(notifyWorkflow);
 
-  it("ticks hourly, and can also be dispatched by hand for a drill", () => {
+  it("ticks hourly, off the top of the hour, and can also be dispatched by hand for a drill", () => {
     expect(live).toMatch(/^\s*schedule:\s*$/m);
-    expect(live).toMatch(/^\s*-\s*cron:\s*["']0 \* \* \* \*["']\s*$/m);
+    expect(live).toMatch(/^\s*-\s*cron:\s*["']17 \* \* \* \*["']\s*$/m);
     expect(live).toMatch(/^\s*workflow_dispatch:/m);
   });
 
-  it("curls the route as a POST, with the secret bearer and -fsS, at the api origin", () => {
+  it("curls the route as a GET, with the secret bearer and -fsS, at the api origin", () => {
     const curl = live.split("\n").find((line) => line.includes("curl"));
     expect(curl).toBeDefined();
     expect(curl).toContain("-fsS");
-    expect(curl).toContain("-X POST");
+    expect(curl).not.toMatch(/-X|--request|-d\b|--data/);
     expect(curl).toContain("Authorization: Bearer $CRON_SECRET");
     expect(curl).toContain("/cron/notify");
 

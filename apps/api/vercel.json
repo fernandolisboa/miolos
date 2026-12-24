@@ -1,6 +1,9 @@
 {
   "ignoreCommand": "npx turbo-ignore",
-  "crons": [{ "path": "/cron/publish", "schedule": "0 6 * * *" }],
+  "crons": [
+    { "path": "/cron/publish", "schedule": "0 6 * * *" },
+    { "path": "/cron/notify", "schedule": "0 * * * *" }
+  ],
   "functions": {
     "app/cron/publish/route.ts": { "maxDuration": 60 },
     "app/cron/notify/route.ts": { "maxDuration": 60 }

@@ -12,7 +12,9 @@ import { runNotifyTick } from "../../../src/notify/dispatcher";
 import { sendWebPush } from "../../../src/notify/transport";
 import { isPushConfigured } from "../../../src/push/config";
 
-export async function POST(request: NextRequest): Promise<Response> {
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest): Promise<Response> {
   if (!isAuthorized(request.headers.get("authorization"))) {
     return new Response(null, { status: 401 });
   }
