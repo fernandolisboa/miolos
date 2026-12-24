@@ -18,10 +18,6 @@ import { PlayTitle } from "../src/ui/play-title";
 import { Raised } from "../src/ui/raised";
 import { Switch } from "../src/ui/switch";
 
-jest.mock("react-native-safe-area-context", () => ({
-  useSafeAreaInsets: () => ({ top: 47, bottom: 0, left: 0, right: 0 }),
-}));
-
 const styleOf = (element: ReturnType<typeof screen.getByTestId>) =>
   StyleSheet.flatten(element.props.style as StyleProp<ViewStyle & TextStyle>);
 

@@ -1,5 +1,6 @@
 import type { SudokuTier } from "@miolos/games/sudoku";
 import { messages } from "@miolos/play/i18n";
+import { hintReadout } from "@miolos/play/play/hint-readout";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 import { mergedGrid } from "@miolos/play/sudoku/engine";
 import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
@@ -7,7 +8,6 @@ import type { SudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
-import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeStat } from "../play/screen-chrome";
 import { Board, BoardSkeleton } from "./board";
 import { Keypad, KeypadSkeleton } from "./keypad";

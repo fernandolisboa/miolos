@@ -1,6 +1,6 @@
 import type { Accent } from "@miolos/ui/accents";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { useTheme } from "../theme";
@@ -14,11 +14,13 @@ export function PlayTitle({
   rules,
   rulesLabel,
   accent,
+  children,
 }: {
   readonly title: string;
   readonly rules: string;
   readonly rulesLabel: string;
   readonly accent: Accent;
+  readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
   const [open, setOpen] = useState(false);
@@ -26,7 +28,7 @@ export function PlayTitle({
 
   return (
     <View
-      style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}
+      style={{ flexDirection: "row", alignItems: "baseline", gap: spacing[3] }}
     >
       <Text
         accessibilityRole="header"
@@ -43,6 +45,8 @@ export function PlayTitle({
           setOpen(true);
         }}
         style={{
+          alignSelf: "center",
+          marginRight: "auto",
           width: RING,
           height: RING,
           alignItems: "center",
@@ -54,6 +58,7 @@ export function PlayTitle({
       >
         <Text style={[type.tip, { color }]}>i</Text>
       </Pressable>
+      {children}
       <RulesSheet
         visible={open}
         text={rules}

@@ -1,14 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-
-import styles from "./hint-card.module.css";
 import {
   hintArea,
   hintCardWidth,
   placeHintCard,
   revealScroll,
-} from "./hint-card-place";
+} from "@miolos/play/play/hint-card-place";
+import { useLayoutEffect, useRef, useState } from "react";
+
+import styles from "./hint-card.module.css";
 import { useDismiss } from "./use-dismiss";
 
 const KEEPS_OPEN = new Set([

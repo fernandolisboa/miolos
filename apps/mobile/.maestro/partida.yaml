@@ -1,0 +1,16 @@
+# A fresh install opened on the fixed game (src/dev/partida.tsx).
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Partida"
+    direction: DOWN
+- tapOn: "Partida"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+    timeout: 60000

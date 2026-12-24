@@ -1,3 +1,4 @@
+import { BINAIRO_DIGITS, isActiveDigit } from "@miolos/play/binairo/digits";
 import type { PaintMode } from "@miolos/play/binairo/state";
 import { messages } from "@miolos/play/i18n";
 import { useSettings } from "@miolos/play/settings/settings";
@@ -6,11 +7,6 @@ import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import styles from "./binairo-screen.module.css";
 
 const copy = messages.games.binairo.play.controls;
-
-const DIGITS = [
-  { value: 0, label: copy.zero, aria: copy.zeroAria },
-  { value: 1, label: copy.one, aria: copy.oneAria },
-] as const;
 
 function Affordance({ paint }: { readonly paint: PaintMode }) {
   const first = useSettings().games.binairo.firstValue;
@@ -32,8 +28,8 @@ export function Controls({
   return (
     <div className={styles.controls}>
       <div className={styles.digits}>
-        {DIGITS.map(({ value, label, aria }) => {
-          const active = paint.kind === "paint" && paint.value === value;
+        {BINAIRO_DIGITS.map(({ value, label, aria }) => {
+          const active = isActiveDigit(paint, value);
           return (
             <button
               key={value}
@@ -57,7 +53,7 @@ export function ControlsSkeleton() {
   return (
     <div aria-hidden className={styles.controls}>
       <div className={styles.digits}>
-        {DIGITS.map(({ value, label }) => (
+        {BINAIRO_DIGITS.map(({ value, label }) => (
           <div
             key={value}
             className={`${styles.control} ${styles.controlDigit} ${styles.placeholder}`}

@@ -2,15 +2,11 @@
 
 import { messages } from "@miolos/play/i18n";
 import {
-  BINAIRO_FIRST_VALUES,
-  NONOGRAM_LINE_CROSSES,
-  readSettings,
-  useSettings,
-  writeSettings,
-  type LineCross,
-  type Settings,
-  type SettingsGame,
-} from "@miolos/play/settings/settings";
+  gameRows,
+  generalRows,
+  type SettingRow,
+} from "@miolos/play/settings/game-settings";
+import { useSettings, type SettingsGame } from "@miolos/play/settings/settings";
 import { useId } from "react";
 
 import choiceStyles from "../components/choice.module.css";
@@ -20,46 +16,7 @@ import styles from "./game-settings.module.css";
 
 const copy = messages.settings.games;
 
-type GameSetting = {
-  [G in SettingsGame]: keyof Settings["games"][G];
-}[SettingsGame];
-type ChoiceValue = (typeof BINAIRO_FIRST_VALUES)[number] | LineCross;
-
-interface ChoiceOption {
-  readonly value: ChoiceValue;
-  readonly label: string;
-}
-
-interface Choice {
-  readonly options: readonly ChoiceOption[];
-  readonly stacked: boolean;
-}
-
-const CHOICES = {
-  firstValue: {
-    options: BINAIRO_FIRST_VALUES.map((value) => ({
-      value,
-      label: String(value),
-    })),
-    stacked: false,
-  },
-  lineCross: {
-    options: NONOGRAM_LINE_CROSSES.map((value) => ({
-      value,
-      label: copy.lineCross[value],
-    })),
-    stacked: true,
-  },
-} satisfies Partial<Record<GameSetting, Choice>>;
-
-function isChoice(setting: GameSetting): setting is keyof typeof CHOICES {
-  return setting in CHOICES;
-}
-
-interface SettingCopy {
-  readonly label: string;
-  readonly hint: string;
-}
+type SettingCopy = SettingRow["text"];
 
 function SettingText({
   id,
@@ -104,33 +61,29 @@ export function SettingSwitch({
 }
 
 function SettingChoice({
-  setting,
-  choice,
+  text,
+  options,
   value,
-  onChange,
-}: {
-  readonly setting: GameSetting;
-  readonly choice: Choice;
-  readonly value: ChoiceValue;
-  readonly onChange: (value: ChoiceValue) => void;
-}) {
+  stacked,
+  set,
+}: Extract<SettingRow, { kind: "choice" }>) {
   const id = useId();
   return (
     <div
       className={
-        choice.stacked
+        stacked
           ? `${switchStyles.switchRow} ${choiceStyles.stacked}`
           : switchStyles.switchRow
       }
     >
-      <SettingText id={id} text={copy.flags[setting]} />
+      <SettingText id={id} text={text} />
       <div
         role="radiogroup"
         className={choiceStyles.choices}
         aria-labelledby={`${id}-label`}
         aria-describedby={`${id}-hint`}
       >
-        {choice.options.map((option) => (
+        {options.map((option) => (
           <label key={option.value} className={choiceStyles.choice}>
             <input
               type="radio"
@@ -138,7 +91,7 @@ function SettingChoice({
               value={option.value}
               checked={value === option.value}
               onChange={() => {
-                onChange(option.value);
+                set(option.value);
               }}
             />
             {option.label}
@@ -149,19 +102,19 @@ function SettingChoice({
   );
 }
 
-function setGameSetting(
-  game: SettingsGame,
-  setting: GameSetting,
-  value: boolean | ChoiceValue,
-): void {
-  const current = readSettings();
-  writeSettings({
-    ...current,
-    games: {
-      ...current.games,
-      [game]: { ...current.games[game], [setting]: value },
-    },
-  });
+function SettingRows({ rows }: { readonly rows: readonly SettingRow[] }) {
+  return rows.map((row) =>
+    row.kind === "switch" ? (
+      <SettingSwitch
+        key={row.key}
+        text={row.text}
+        checked={row.checked}
+        onChange={row.set}
+      />
+    ) : (
+      <SettingChoice {...row} key={row.key} />
+    ),
+  );
 }
 
 function legendClass(hidden: boolean): string | undefined {
@@ -181,31 +134,7 @@ export function GeneralSettings({
   return (
     <fieldset className={styles.group}>
       <legend className={legendClass(hideLegend)}>{copy.general}</legend>
-      {clock ? (
-        <SettingSwitch
-          text={copy.flags.showClock}
-          checked={settings.showClock}
-          onChange={(value) => {
-            writeSettings({ ...readSettings(), showClock: value });
-          }}
-        />
-      ) : null}
-      <SettingSwitch
-        text={copy.flags.endAnimation}
-        checked={settings.endAnimation}
-        onChange={(value) => {
-          writeSettings({ ...readSettings(), endAnimation: value });
-        }}
-      />
-      {games.some((game) => game !== "minesweeper") ? (
-        <SettingSwitch
-          text={copy.flags.mistakeLimit}
-          checked={settings.mistakeLimit}
-          onChange={(value) => {
-            writeSettings({ ...readSettings(), mistakeLimit: value });
-          }}
-        />
-      ) : null}
+      <SettingRows rows={generalRows(settings, games, clock)} />
     </fieldset>
   );
 }
@@ -223,33 +152,7 @@ export function GameGroup({
       <legend className={legendClass(hideLegend)}>
         {messages.games[game].name}
       </legend>
-      {(
-        Object.entries(settings.games[game]) as [
-          GameSetting,
-          boolean | ChoiceValue,
-        ][]
-      ).map(([setting, current]) =>
-        typeof current === "boolean" ? (
-          <SettingSwitch
-            key={setting}
-            text={copy.flags[setting]}
-            checked={current}
-            onChange={(value) => {
-              setGameSetting(game, setting, value);
-            }}
-          />
-        ) : isChoice(setting) ? (
-          <SettingChoice
-            key={setting}
-            setting={setting}
-            choice={CHOICES[setting]}
-            value={current}
-            onChange={(value) => {
-              setGameSetting(game, setting, value);
-            }}
-          />
-        ) : null,
-      )}
+      <SettingRows rows={gameRows(settings, game)} />
     </fieldset>
   );
 }

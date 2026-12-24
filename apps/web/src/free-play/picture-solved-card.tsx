@@ -1,10 +1,10 @@
 "use client";
 
+import type { Choice } from "@miolos/play/free-play/choice";
 import { messages } from "@miolos/play/i18n";
 import type { ConclusionPicture } from "@miolos/play/play/types";
 
 import { PictureArt } from "../play/picture-art";
-import type { Choice } from "./choice";
 import styles from "./free-play.module.css";
 import { FreePlaySolvedCard } from "./solved-card";
 

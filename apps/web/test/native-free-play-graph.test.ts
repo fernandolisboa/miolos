@@ -1,0 +1,66 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+import { describe, expect, it, vi } from "vitest";
+
+import { sourceDoesIo } from "./free-play-io";
+import { REPO_ROOT, valueClosureOf, valueSpecifiersOf } from "./module-graph";
+
+vi.setConfig({ testTimeout: 40_000 });
+
+// Native storage and network modules that write none of the names the source scan reads.
+const BANNED = /^(?:expo-sqlite|expo-file-system)(?:\/|$)|^expo\/fetch$/;
+
+const entries = [
+  "apps/mobile/src/free-play",
+  "apps/mobile/src/app/modo-livre",
+].flatMap((dir) =>
+  readdirSync(join(REPO_ROOT, dir), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
+    .map((entry) =>
+      relative(REPO_ROOT, join(entry.parentPath, entry.name)).replaceAll(
+        "\\",
+        "/",
+      ),
+    ),
+);
+
+const graph = [
+  ...new Set(entries.flatMap((entry) => [...valueClosureOf(entry)])),
+].sort();
+
+const bannedIn = (module: string) =>
+  valueSpecifiersOf(module).filter((specifier) => BANNED.test(specifier));
+
+describe("native free play's runtime graph does no network or storage I/O beyond the settings' storage port (T-WEB-S1540)", () => {
+  it("no module on it does I/O or imports a native storage or fetch module", () => {
+    expect({
+      io: graph.filter((module) =>
+        sourceDoesIo(module, readFileSync(join(REPO_ROOT, module), "utf8")),
+      ),
+      banned: graph.flatMap(bannedIn),
+      walked: [
+        "apps/mobile/src/binairo/binairo-board.tsx",
+        "apps/mobile/src/settings/settings-sheet.tsx",
+        "packages/games/src/binairo/index.ts",
+        "packages/play/src/settings/settings.ts",
+      ].filter((module) => !graph.includes(module)),
+    }).toEqual({ io: [], banned: [], walked: [] });
+  });
+
+  it("sees each banned specifier", () => {
+    expect(bannedIn("apps/mobile/src/platform/storage.ts")).toEqual([
+      "expo-sqlite/kv-store",
+    ]);
+    for (const specifier of [
+      "expo-sqlite",
+      "expo-sqlite/kv-store",
+      "expo-file-system",
+      "expo-file-system/legacy",
+      "expo/fetch",
+    ]) {
+      expect(BANNED.test(specifier), specifier).toBe(true);
+    }
+    expect(BANNED.test("expo-haptics")).toBe(false);
+  });
+});

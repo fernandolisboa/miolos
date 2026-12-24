@@ -5,13 +5,16 @@ import {
   DEFAULT_FREE_PLAY_LEVEL,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import { levelChoice, type Choice } from "@miolos/play/free-play/choice";
 import { namedHint } from "@miolos/play/free-play/sudoku-layout";
 import {
   useFreeSudoku,
   type FreeSudokuDeps,
   type FreeSudokuPuzzle,
 } from "@miolos/play/free-play/use-free-sudoku";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
+import { hintReadout } from "@miolos/play/play/hint-readout";
 import { usePlayReducer } from "@miolos/play/play/mistakes";
 import { countFilled } from "@miolos/play/play/progress";
 import { mergedGrid, playableGivens } from "@miolos/play/sudoku/engine";
@@ -25,13 +28,11 @@ import { useSudokuInput } from "@miolos/play/sudoku/use-sudoku-input";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 
 import { BoardCard } from "../play/board-card";
-import { hintReadout } from "../play/hint-readout";
 import { Board, BoardSkeleton } from "../sudoku/board";
 import { Keypad, KeypadSkeleton } from "../sudoku/keypad";
 import boardStyles from "../sudoku/sudoku-board.module.css";
 import { EndingStage } from "../play/ending-stage";
-import type { Choice } from "./choice";
-import { levelChoice, variantChoice } from "./choice-picker";
+import { variantChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
@@ -70,7 +71,7 @@ export function SudokuFreeScreen({ deps }: { readonly deps?: FreeSudokuDeps }) {
   if (phase.kind === "ready") {
     return (
       <SudokuFreeBoard
-        key={`${String(phase.puzzle.seed)}:${variant}:${level}:${String(phase.run)}`}
+        key={boardKey(phase)}
         level={level}
         choices={choices}
         variantPick={variantPick}

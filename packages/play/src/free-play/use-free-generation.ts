@@ -9,18 +9,38 @@ export type FreePhase<TPuzzle> =
   | { readonly kind: "failed" }
   | { readonly kind: "ready"; readonly run: number; readonly puzzle: TPuzzle };
 
-export interface FreeGame<TGenerate, TPuzzle, TInput = FreePlayLevel> {
-  readonly generate: TGenerate;
-  readonly build: (
-    generate: TGenerate,
-    draw: () => number,
-    input: TInput,
-  ) => TPuzzle;
+export function boardKey({
+  puzzle,
+  run,
+}: {
+  readonly puzzle: { readonly seed: number };
+  readonly run: number;
+}): string {
+  return `${String(puzzle.seed)}:${String(run)}`;
 }
 
-export interface FreeGenerationDeps<TGenerate> {
+type Engine = (...args: never[]) => unknown;
+
+export type OffThread<TEngine extends Engine> = (
+  ...args: Parameters<TEngine>
+) => ReturnType<TEngine> | Promise<ReturnType<TEngine>>;
+
+export interface FreeGame<
+  TEngine extends Engine,
+  TPuzzle,
+  TInput = FreePlayLevel,
+> {
+  readonly generate: OffThread<TEngine>;
+  readonly build: (
+    generate: OffThread<TEngine>,
+    draw: () => number,
+    input: TInput,
+  ) => Promise<TPuzzle>;
+}
+
+export interface FreeGenerationDeps<TEngine extends Engine> {
   readonly pickSeed?: () => number;
-  readonly generate?: TGenerate;
+  readonly generate?: OffThread<TEngine>;
 }
 
 export interface FreeGeneration<TPuzzle> {
@@ -28,10 +48,10 @@ export interface FreeGeneration<TPuzzle> {
   readonly regenerate: () => void;
 }
 
-export function useFreeGeneration<TInput, TGenerate, TPuzzle>(
+export function useFreeGeneration<TInput, TEngine extends Engine, TPuzzle>(
   input: TInput,
-  game: FreeGame<TGenerate, TPuzzle, TInput>,
-  deps?: FreeGenerationDeps<TGenerate>,
+  game: FreeGame<TEngine, TPuzzle, TInput>,
+  deps?: FreeGenerationDeps<TEngine>,
 ): FreeGeneration<TPuzzle> {
   const [{ build, generate: defaultGenerate }] = useState(game);
   const [run, setRun] = useState(0);
@@ -44,19 +64,27 @@ export function useFreeGeneration<TInput, TGenerate, TPuzzle>(
   const generate = deps?.generate ?? defaultGenerate;
 
   useEffect(() => {
+    let current = true;
+    const settle = (phase: FreePhase<TPuzzle>) => {
+      if (current) {
+        setSettled({ input, run, phase });
+      }
+    };
+    const generatePuzzle = async () => {
+      try {
+        const puzzle = await build(generate, draw, input);
+        settle({ kind: "ready", run, puzzle });
+      } catch {
+        settle({ kind: "failed" });
+      }
+    };
     let timer: ReturnType<typeof setTimeout> | undefined;
     // see ADR-0111
     const frame = requestAnimationFrame(() => {
-      timer = setTimeout(() => {
-        try {
-          const puzzle = build(generate, draw, input);
-          setSettled({ input, run, phase: { kind: "ready", run, puzzle } });
-        } catch {
-          setSettled({ input, run, phase: { kind: "failed" } });
-        }
-      }, 0);
+      timer = setTimeout(() => void generatePuzzle(), 0);
     });
     return () => {
+      current = false;
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };

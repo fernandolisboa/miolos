@@ -4,6 +4,7 @@ import {
   MINESWEEPER_LEVELS,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
+import { choice, type Choice } from "@miolos/play/free-play/choice";
 import type { BestTime } from "@miolos/play/free-play/minesweeper-store";
 import {
   useFreeMinesweeper,
@@ -25,7 +26,6 @@ import { TapModeToggle } from "../minesweeper/tap-mode";
 import { BoardCard } from "../play/board-card";
 import { EndingStage } from "../play/ending-stage";
 import { TimerReadout } from "../play/timer-readout";
-import { choice, type Choice } from "./choice";
 import { FreePlayChrome } from "./chrome";
 import { MinesweeperSizeForm } from "./minesweeper-size-form";
 import styles from "./minesweeper-free.module.css";

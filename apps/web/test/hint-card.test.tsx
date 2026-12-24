@@ -1,5 +1,12 @@
 import { FREE_HINTS_PER_PUZZLE } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
+import {
+  type Box,
+  hintArea,
+  hintCardWidth,
+  placeHintCard,
+  revealScroll,
+} from "@miolos/play/play/hint-card-place";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,13 +21,6 @@ import crosswordStyles from "../src/crossword/crossword-board.module.css";
 import nonogramStyles from "../src/nonogram/nonogram-board.module.css";
 import { BoardCard } from "../src/play/board-card";
 import hintCardStyles from "../src/play/hint-card.module.css";
-import {
-  hintArea,
-  hintCardWidth,
-  placeHintCard,
-  revealScroll,
-  type Box,
-} from "../src/play/hint-card-place";
 import { PlayScreenChrome } from "../src/play/screen-chrome";
 import screenStyles from "../src/play/screen.module.css";
 import queensStyles from "../src/queens/queens-board.module.css";

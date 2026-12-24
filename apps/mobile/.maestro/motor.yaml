@@ -9,6 +9,13 @@ appId: app.miolos
     visible:
       id: "engine-result"
     timeout: 300000
+# The measurements run after the engine checks.
+- extendedWaitUntil:
+    visible:
+      id: "perf-done"
+    timeout: 600000
 - takeScreenshot: ${PLATFORM}-motor
 - assertVisible:
     id: "engine-passed"
+- assertVisible:
+    id: "freeze-passed"

@@ -2,11 +2,13 @@
 
 import { CROSSWORD_SIZES, type CrosswordSize } from "@miolos/core";
 import { useCrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
+import { choice, type Choice } from "@miolos/play/free-play/choice";
 import {
   useFreeCrossword,
   type FreeCrosswordDeps,
   type FreeCrosswordPuzzle,
 } from "@miolos/play/free-play/use-free-crossword";
+import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
@@ -17,7 +19,6 @@ import {
 } from "../crossword/board-view";
 import { pageClassName } from "../crossword/size-classes";
 import { EndingStage } from "../play/ending-stage";
-import { choice, type Choice } from "./choice";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
@@ -48,7 +49,7 @@ export function CrosswordFreeScreen({
   if (phase.kind === "ready") {
     return (
       <CrosswordFreeBoard
-        key={`${String(phase.puzzle.seed)}:${String(size)}:${String(phase.run)}`}
+        key={boardKey(phase)}
         size={size}
         onSizeChange={setSize}
         puzzle={phase.puzzle}
