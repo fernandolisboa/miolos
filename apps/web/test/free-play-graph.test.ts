@@ -3,6 +3,12 @@ import { dirname, join, relative } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  MINESWEEPER_STORE,
+  SETTINGS_STORE,
+  sourceDoesIo,
+  STORES,
+} from "./free-play-io";
 import { lintProbe, WALL_RULES } from "./lint-probe";
 import {
   closureOf,
@@ -12,7 +18,7 @@ import {
   valueClosureOf,
   valueSpecifiersOf,
 } from "./module-graph";
-import { webSources, withoutComments } from "./ts-source";
+import { webSources } from "./ts-source";
 
 const FREE_PLAY_PROBE = "apps/web/src/free-play/eslint-probe.ts";
 const CROSSWORD_IMPORTER = "apps/web/src/free-play/use-free-crossword.ts";
@@ -26,10 +32,6 @@ const PLAY_IMPORTERS = [
   [COLORED_IMPORTER, "@miolos/games/colored-nonogram"],
 ] as const;
 
-const IO =
-  /\bfetch\s*\(|\bsendBeacon\b|\b(?:EventSource|WebSocket|XMLHttpRequest)\b|\bserviceWorker\b|\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b|["']use server["']|\bcaches\.|\bcookieStore\b|\bnavigator\.storage\b/;
-const PORT_IO =
-  /\.http\b|\.storage\b(?!\.onExternalChange)|\{[^{}]*\b(?:http|storage)\b[^{}]*\}\s*=\s*platform\(\)|\bhttp\.send\b|\bstorage\.open\b/;
 const WALLED_SOURCE = /^packages\/(?:db\/src|games\/src\/termo-answers)\//;
 
 function freePlayEntries(): readonly string[] {
@@ -61,18 +63,6 @@ function freePlayEntries(): readonly string[] {
 
 function union(closures: readonly ReadonlySet<string>[]): readonly string[] {
   return [...new Set(closures.flatMap((closure) => [...closure]))].sort();
-}
-
-const SETTINGS_STORE = "packages/play/src/settings/settings.ts";
-const MINESWEEPER_STORE = "packages/play/src/free-play/minesweeper-store.ts";
-const STORES = [SETTINGS_STORE, MINESWEEPER_STORE];
-
-function sourceDoesIo(module: string, source: string): boolean {
-  const code = withoutComments(source);
-  const checked = STORES.includes(module)
-    ? code.replaceAll(/\.storage\b/g, "")
-    : code;
-  return IO.test(checked) || PORT_IO.test(checked);
 }
 
 function doesIo(module: string): boolean {
