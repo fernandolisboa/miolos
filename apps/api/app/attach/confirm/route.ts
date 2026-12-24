@@ -1,4 +1,8 @@
-import { attachConfirmResponseSchema, attachConfirmSchema } from "@miolos/core";
+import {
+  attachConfirmResponseSchema,
+  attachConfirmSchema,
+  nativeAttachConfirmResponseSchema,
+} from "@miolos/core";
 import {
   isIdentityClashError,
   isWinnerLivenessError,
@@ -20,14 +24,15 @@ import {
   isJsonContentType,
   preflightResponse,
 } from "../../../src/cors";
-import { errorResponse } from "../../../src/http/responses";
+import { errorResponse, tokenResponse } from "../../../src/http/responses";
 import { getDb } from "../../../src/db";
 import { buildSessionCookie } from "../../../src/session/cookie";
+import { crossSiteRefused } from "../../../src/session/origin-guard";
+import { presentedSession } from "../../../src/session/presented";
 import {
-  isCrossSiteWrite,
-  warnIfGuardDegraded,
-} from "../../../src/session/origin-guard";
-import { createSessionForUser } from "../../../src/session/service";
+  createSessionForUser,
+  requireUserId,
+} from "../../../src/session/service";
 import {
   generateSessionToken,
   hashSessionToken,
@@ -114,17 +119,7 @@ async function resolveWinner(
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
-  warnIfGuardDegraded();
-
-  if (
-    isCrossSiteWrite(
-      {
-        secFetchSite: request.headers.get("sec-fetch-site"),
-        origin: request.headers.get("origin"),
-      },
-      process.env.WEB_ORIGIN,
-    )
-  ) {
+  if (crossSiteRefused(request)) {
     return errorResponse(403, "cross-site");
   }
 
@@ -133,6 +128,10 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
 
   const db = getDb();
+  const { carrier, token: presented } = presentedSession(request);
+  if (carrier === "bearer" && !(await requireUserId(db, presented))) {
+    return errorResponse(401, "no-session");
+  }
 
   let raw: unknown;
   try {
@@ -225,8 +224,13 @@ export async function POST(request: NextRequest): Promise<Response> {
     }),
   );
 
+  if (carrier === "bearer") {
+    return tokenResponse(
+      nativeAttachConfirmResponseSchema.parse({ merged, sessionToken }),
+    );
+  }
   const response = Response.json(
-    attachConfirmResponseSchema.parse({ merged: resolved.merged }),
+    attachConfirmResponseSchema.parse({ merged }),
     { headers: corsHeaders({ credentials: true }) },
   );
   response.headers.append("Set-Cookie", buildSessionCookie(sessionToken));

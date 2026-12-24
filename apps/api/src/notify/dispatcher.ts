@@ -32,12 +32,13 @@ async function runPushArm(
   db: Db,
   { today, hour }: Tick,
   send: NudgeSend,
-): Promise<CronNotifyResponse["push"]> {
+): Promise<{ counts: CronNotifyResponse["push"]; unreached: string[] }> {
   const candidates = await listPushNudgeCandidates(db, { today, hour });
   let claimed = 0;
   let sent = 0;
   let pruned = 0;
   let failed = 0;
+  const unreached: string[] = [];
 
   for (const userId of candidates) {
     try {
@@ -54,6 +55,7 @@ async function runPushArm(
       const streak = await streakOf(db, userId, today);
       const payload = pushNudgePayloadSchema.parse(nudgeCopy(streak));
 
+      let gone = 0;
       const subscriptions = await listSubscriptions(db, userId);
       for (const subscription of subscriptions) {
         const result = await send(subscription, payload);
@@ -62,9 +64,13 @@ async function runPushArm(
         } else if (result.statusCode === 404 || result.statusCode === 410) {
           await pruneSubscription(db, subscription.endpoint);
           pruned += 1;
+          gone += 1;
         } else {
           failed += 1;
         }
+      }
+      if (gone === subscriptions.length) {
+        unreached.push(userId);
       }
     } catch (thrown) {
       console.error(`cron-notify: candidate ${userId} failed`, thrown);
@@ -72,15 +78,23 @@ async function runPushArm(
     }
   }
 
-  return { candidates: candidates.length, claimed, sent, pruned, failed };
+  return {
+    counts: { candidates: candidates.length, claimed, sent, pruned, failed },
+    unreached,
+  };
 }
 
 async function runEmailArm(
   db: Db,
   { today, hour }: Tick,
+  unreachedByPush: string[],
   send: ReminderSend,
 ): Promise<CronNotifyResponse["email"]> {
-  const candidates = await listEmailNudgeCandidates(db, { today, hour });
+  const candidates = await listEmailNudgeCandidates(db, {
+    today,
+    hour,
+    unreachedByPush,
+  });
   let claimed = 0;
   let sent = 0;
   let failed = 0;
@@ -117,6 +131,6 @@ export async function runNotifyTick(
   args: Tick & { sendPush: NudgeSend; sendEmail: ReminderSend },
 ): Promise<CronNotifyResponse> {
   const push = await runPushArm(db, args, args.sendPush);
-  const email = await runEmailArm(db, args, args.sendEmail);
-  return { push, email };
+  const email = await runEmailArm(db, args, push.unreached, args.sendEmail);
+  return { push: push.counts, email };
 }

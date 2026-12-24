@@ -1,4 +1,4 @@
-import { sql, type SQL } from "drizzle-orm";
+import { notInArray, sql, type SQL } from "drizzle-orm";
 
 import type { Db } from "./client";
 import { SAO_PAULO_TIME_ZONE } from "./published";
@@ -55,12 +55,11 @@ function habitualHours(today: string): SQL {
 }
 
 function atRiskNow(
-  args: TickArgs,
+  { today, hour }: TickArgs,
   userId: SQL,
-  channel: "push" | "email",
+  unreachedByPush: string[] = [],
 ): SQL {
-  const { today, hour } = args;
-  return sql`h.habitual_hour = ${hour}::int
+  return sql`h.habitual_hour <= ${hour}::int
       and exists (select 1 from completions y
                   where y.user_id = ${userId} and y.date = ${today}::date - 1
                     and y.outcome = 'won' and y.on_time)
@@ -69,7 +68,8 @@ function atRiskNow(
                     and t.outcome = 'won' and t.on_time)
       and not exists (select 1 from notification_sends n
                   where n.user_id = ${userId} and n.date = ${today}::date
-                    and n.channel = ${channel})`;
+                    and (n.channel = 'email'
+                         or ${notInArray(sql`n.user_id`, unreachedByPush)}))`;
 }
 
 export async function listPushNudgeCandidates(
@@ -81,7 +81,7 @@ export async function listPushNudgeCandidates(
     select distinct p.user_id
     from push_subscriptions p
     join habitual h on h.user_id = p.user_id
-    where ${atRiskNow(args, sql`p.user_id`, "push")}
+    where ${atRiskNow(args, sql`p.user_id`)}
   `);
   return result.rows.map((row) => {
     const userId: unknown = row["user_id"];
@@ -96,7 +96,7 @@ export async function listPushNudgeCandidates(
 
 export async function listEmailNudgeCandidates(
   db: Db,
-  args: TickArgs,
+  args: TickArgs & { unreachedByPush?: string[] },
 ): Promise<{ userId: string; email: string }[]> {
   const result = await db.execute(sql`
     ${habitualHours(args.today)}
@@ -106,7 +106,7 @@ export async function listEmailNudgeCandidates(
     where u.reminder_consent_at is not null
       and u.email is not null and u.email_verified_at is not null
       and not exists (select 1 from push_subscriptions p where p.user_id = u.id)
-      and ${atRiskNow(args, sql`u.id`, "email")}
+      and ${atRiskNow(args, sql`u.id`, args.unreachedByPush)}
   `);
   return result.rows.map((row) => {
     const userId: unknown = row["user_id"];

@@ -7,6 +7,7 @@ import { corsHeaders, preflightResponse } from "../../../src/cors";
 import { errorResponse } from "../../../src/http/responses";
 import { writePreamble } from "../../../src/http/write-preamble";
 import { webOriginUnset } from "../../../src/http/web-origin-unset";
+import { cookieToken } from "../../../src/session/presented";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +17,10 @@ export function OPTIONS(): Response {
 
 export async function POST(request: NextRequest): Promise<Response> {
   try {
-    const context = await writePreamble(
-      request,
-      adminConfigWriteSchema,
-      webOriginUnset,
-    );
+    const context = await writePreamble(request, adminConfigWriteSchema, {
+      unavailable: webOriginUnset,
+      tokenOf: cookieToken,
+    });
     if (context.failure) {
       return context.failure;
     }

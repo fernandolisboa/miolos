@@ -1,6 +1,7 @@
 # ADR-0022 — Opaque session tokens in a `sessions` table
 
 **Status:** Accepted — 2026-07-31
+**Amended by:** [ADR-0166](./0166-two-carriers-for-one-session.md) (#475) — the client may also be an installed app that holds the token itself and sends it as `Authorization: Bearer`; the cookie, its attributes and its sliding `Set-Cookie` are the web's carrier only. `POST /session/native` mints for the app
 **Depends on:** [ADR-0003](./0003-anonymous-first-identity-with-email-recovery.md), [ADR-0009](./0009-account-merge-recomputes-from-the-union-of-completions.md), [ADR-0012](./0012-minimal-lgpd-ships-with-email-attach.md), [ADR-0013](./0013-canonical-domain-and-pt-br-routes.md), [ADR-0014](./0014-apps-web-reads-the-database-directly-for-public-pages.md)
 
 *Numbering note: 0019–0021 were reserved by in-flight game-engine streams when this ADR was written; 0022 was the next free number.*
