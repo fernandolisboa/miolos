@@ -23,10 +23,14 @@ import { jsonResponse } from "./fetch-stub";
 const API_URL = "https://api.example.test";
 const copy = messages.settings.google;
 
+const sessionMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
-  ensureSession: () => Promise.resolve(),
+  ensureSession: sessionMock,
 }));
+
+const restoreMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock("../src/push/subscribe", () => ({ restoreSubscription: restoreMock }));
 
 function stubFetch(respond: (url: string) => Promise<Response>) {
   const fetchMock = vi.fn(respond);
@@ -244,6 +248,53 @@ describe("the sign-in outcome notice (T-WEB-S472)", () => {
     await waitFor(() => {
       expect(window.location.search).toBe("");
     });
+  });
+});
+
+describe("this browser's reminder follows a Google sign-in (T-WEB-S1863)", () => {
+  beforeEach(() => {
+    restoreMock.mockClear();
+  });
+
+  it.each([
+    ["ok", 1],
+    ["switched", 1],
+    ["failed", 0],
+    ["conflict", 0],
+    [null, 0],
+  ])(
+    "after %s, registers the subscription %i time(s)",
+    async (outcome, times) => {
+      stubGoogleState("linked");
+      if (outcome !== null) {
+        window.history.replaceState(null, "", `/ajustes?google=${outcome}`);
+      }
+      render(<GoogleSection />);
+      await screen.findByText(copy.linked);
+      expect(restoreMock).toHaveBeenCalledTimes(times);
+    },
+  );
+});
+
+describe("leaving Ajustes at once does not lose the reminder (T-WEB-S1863a)", () => {
+  it("registers the subscription before the session answers, even when the player goes home", async () => {
+    restoreMock.mockClear();
+    let answerSession: (() => void) | undefined;
+    sessionMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerSession = resolve;
+      }),
+    );
+    stubGoogleState("linked");
+    window.history.replaceState(null, "", "/ajustes?google=ok");
+    const { unmount } = render(<GoogleSection />);
+    window.history.replaceState(null, "", "/");
+    unmount();
+    await act(async () => {
+      answerSession?.();
+      await Promise.resolve();
+    });
+    expect(restoreMock).toHaveBeenCalledOnce();
   });
 });
 

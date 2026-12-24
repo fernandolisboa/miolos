@@ -1,6 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { subscribeAndStore, unsubscribeAndForget } from "../src/push/subscribe";
+import {
+  restoreSubscription,
+  subscribeAndStore,
+  unsubscribeAndForget,
+} from "../src/push/subscribe";
 import { webCodeOf, webSources } from "./ts-source";
 
 const clientMock = vi.hoisted(() => ({
@@ -120,5 +124,77 @@ describe("turning push off forgets on the server first, then in the browser (T-W
       await unsubscribeAndForget(never as unknown as PushSubscription),
     ).toBe("stranded");
     expect(never.unsubscribe).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("a browser that changed account registers the subscription it already has (T-WEB-S1861)", () => {
+  function installBrowser(subscription: unknown): void {
+    vi.stubGlobal("Notification", { permission: "granted" });
+    vi.stubGlobal("PushManager", class {});
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        getRegistration: () =>
+          Promise.resolve({
+            pushManager: {
+              getSubscription: () => Promise.resolve(subscription),
+            },
+          }),
+      },
+      configurable: true,
+    });
+  }
+
+  function heldSubscription() {
+    return {
+      ...fakeSubscription(() => Promise.resolve(true)),
+      toJSON: () => ({ keys: { p256dh: "p256dh-key", auth: "auth-key" } }),
+    };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("posts the existing subscription and keeps it", async () => {
+    const subscription = heldSubscription();
+    installBrowser(subscription);
+    await restoreSubscription();
+    expect(clientMock.postPushSubscription).toHaveBeenCalledExactlyOnceWith({
+      endpoint: ENDPOINT,
+      keys: { p256dh: "p256dh-key", auth: "auth-key" },
+    });
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("keeps a subscription the server stores on the second try", async () => {
+    clientMock.postPushSubscription.mockResolvedValueOnce(false);
+    const subscription = heldSubscription();
+    installBrowser(subscription);
+    await restoreSubscription();
+    expect(clientMock.postPushSubscription).toHaveBeenCalledTimes(2);
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it("drops a subscription the server refused twice, so the browser reads off", async () => {
+    clientMock.postPushSubscription
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(false);
+    const subscription = heldSubscription();
+    installBrowser(subscription);
+    await restoreSubscription();
+    expect(subscription.unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing without a subscription, without push support, or when the browser read fails", async () => {
+    installBrowser(null);
+    await restoreSubscription();
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: { getRegistration: () => Promise.reject(new Error("blocked")) },
+      configurable: true,
+    });
+    await restoreSubscription();
+    vi.unstubAllGlobals();
+    await restoreSubscription();
+    expect(clientMock.postPushSubscription).not.toHaveBeenCalled();
   });
 });

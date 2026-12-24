@@ -15,6 +15,7 @@ import {
   unlinkGoogle,
 } from "../../src/account/google-client";
 import { ConfirmAction } from "../../src/components/confirm-action";
+import { restoreSubscription } from "../../src/push/subscribe";
 import styles from "./page.module.css";
 
 const copy = messages.settings.google;
@@ -46,6 +47,12 @@ async function readCard(): Promise<Card> {
 
 export function GoogleSection() {
   const card = useMountFetch(readCard);
+  useEffect(() => {
+    const outcome = readCallbackOutcome();
+    if (outcome === "ok" || outcome === "switched") {
+      void restoreSubscription();
+    }
+  }, []);
   useEffect(() => {
     if (card !== undefined) {
       stripCallbackOutcome();
