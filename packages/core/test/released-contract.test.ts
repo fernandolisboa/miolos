@@ -33,14 +33,22 @@ if (process.env["WRITE_RELEASED_CONTRACT"] === "1") {
 const isOpen = (object: object) =>
   !("additionalProperties" in object && object.additionalProperties === false);
 
+const hasClosedKeys = (object: object) =>
+  "propertyNames" in object &&
+  typeof object.propertyNames === "object" &&
+  object.propertyNames !== null &&
+  "enum" in object.propertyNames;
+
 function declaredObjects(node: unknown): object[] {
   if (typeof node !== "object" || node === null) {
     return [];
   }
   const nested = Object.values(node).flatMap(declaredObjects);
-  return "type" in node && node.type === "object" && "properties" in node
-    ? [node, ...nested]
-    : nested;
+  const declared =
+    "type" in node &&
+    node.type === "object" &&
+    ("properties" in node || hasClosedKeys(node));
+  return declared ? [node, ...nested] : nested;
 }
 
 describe("the released contract", () => {
@@ -81,11 +89,11 @@ describe("the released contract", () => {
   it("T-CORE-S389a: every response object is open and every request object is closed, at every depth", () => {
     for (const [name, { request, response }] of Object.entries(freeze(today))) {
       expect(
-        declaredObjects(response).filter((o) => !isOpen(o)),
+        declaredObjects(response).filter((o) => !isOpen(o) || hasClosedKeys(o)),
         `${name}: an app refuses a response that grows; use z.object`,
       ).toEqual([]);
       expect(
-        declaredObjects(request).filter(isOpen),
+        declaredObjects(request).filter((o) => isOpen(o) && !hasClosedKeys(o)),
         `${name}: a request ignores a field it does not know; use z.strictObject`,
       ).toEqual([]);
     }
@@ -93,6 +101,15 @@ describe("the released contract", () => {
 });
 
 describe("breaksIn", () => {
+  it("T-CORE-S389b: a response record keyed by a closed list counts as closed", () => {
+    const { "GET /x": frozen } = freeze({
+      "GET /x": { response: z.partialRecord(z.enum(["termo"]), z.number()) },
+    });
+    expect(
+      declaredObjects(frozen?.response).filter(hasClosedKeys),
+    ).toHaveLength(1);
+  });
+
   const settings = z
     .object({ side: z.number() })
     .refine(({ side }) => side !== 6);
