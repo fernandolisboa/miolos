@@ -5,19 +5,33 @@ import {
   touchTargetMin,
   type Palette,
 } from "@miolos/ui/tokens";
-import { Pressable, Text, View, type ViewStyle } from "react-native";
+import type { Ref } from "react";
+import {
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+  type HostInstance,
+  type ViewStyle,
+} from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
 
 type ButtonProps = {
+  readonly ref?: Ref<HostInstance>;
   readonly label: string;
+  readonly accessibilityLabel?: string;
   readonly disabled?: boolean;
   readonly onPress: () => void;
 } & (
-  | { readonly variant: "accent"; readonly accent: Accent }
-  | { readonly variant: "ink" | "paper" | "quiet" }
+  | {
+      readonly variant: "accent";
+      readonly accent: Accent;
+      readonly badge?: string;
+    }
+  | { readonly variant: "ink" | "paper" | "quiet" | "confirm" }
 );
 
 interface Look {
@@ -30,7 +44,9 @@ interface Look {
   readonly label?: ViewStyle;
 }
 
-function lookOf(props: ButtonProps, palette: Palette): Look {
+const BADGE = 22;
+
+function lookOf(props: ButtonProps, palette: Palette, tight: boolean): Look {
   const raised = { offset: shadows.sm, travel: 1, dimmed: 1 };
 
   switch (props.variant) {
@@ -39,7 +55,7 @@ function lookOf(props: ButtonProps, palette: Palette): Look {
       const frame = {
         borderWidth: 1.5,
         paddingVertical: spacing[3],
-        paddingHorizontal: spacing[5],
+        paddingHorizontal: tight ? spacing[3] : spacing[5],
       };
       // Fill, border and label all change, so the state survives grayscale.
       return props.disabled
@@ -74,6 +90,19 @@ function lookOf(props: ButtonProps, palette: Palette): Look {
         shadow: palette.line,
         dimmed: 0.6,
       };
+    case "confirm":
+      return {
+        offset: 0,
+        travel: 0,
+        face: {
+          paddingVertical: spacing[3],
+          paddingHorizontal: spacing[5],
+          backgroundColor: palette.ink,
+        },
+        ink: palette.paperCard,
+        shadow: palette.line,
+        dimmed: 0.6,
+      };
     case "paper":
       return {
         ...raised,
@@ -94,13 +123,13 @@ function lookOf(props: ButtonProps, palette: Palette): Look {
         offset: 0,
         travel: 0,
         face: { paddingVertical: spacing[3], paddingHorizontal: spacing[2] },
-        ink: palette.ink,
+        ink: props.disabled ? palette.ink2 : palette.ink,
         shadow: palette.line,
-        dimmed: 0.6,
+        dimmed: 1,
         label: {
+          marginTop: 2,
           borderBottomWidth: 2,
-          borderBottomColor: palette.line,
-          paddingBottom: 2,
+          borderBottomColor: props.disabled ? "transparent" : palette.line,
         },
       };
   }
@@ -108,11 +137,19 @@ function lookOf(props: ButtonProps, palette: Palette): Look {
 
 export function Button(props: ButtonProps) {
   const { palette } = useTheme();
-  const { label, disabled = false, onPress } = props;
-  const look = lookOf(props, palette);
+  const { ref, label, accessibilityLabel, disabled = false, onPress } = props;
+  const badge = props.variant === "accent" ? props.badge : undefined;
+  const narrow = useWindowDimensions().width < 375;
+  const look = lookOf(props, palette, badge !== undefined && narrow);
 
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}>
+    <Pressable
+      ref={ref}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      disabled={disabled}
+      onPress={onPress}
+    >
       {({ pressed }) => (
         // Android fades each layer alone without the offscreen pass, and that pass
         // clips to this view, so its bounds take in the shadow.
@@ -133,6 +170,7 @@ export function Button(props: ButtonProps) {
             pressed={pressed}
             faceStyle={[
               {
+                flexDirection: "row",
                 minHeight: touchTargetMin,
                 alignItems: "center",
                 justifyContent: "center",
@@ -143,6 +181,30 @@ export function Button(props: ButtonProps) {
             <View style={look.label}>
               <Text style={[type.button, { color: look.ink }]}>{label}</Text>
             </View>
+            {badge === undefined ? null : (
+              <View
+                style={{
+                  minWidth: BADGE,
+                  height: BADGE,
+                  marginLeft: spacing[2],
+                  paddingHorizontal: 4.5,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderWidth: 1.5,
+                  borderColor: look.ink,
+                  borderRadius: BADGE / 2,
+                }}
+              >
+                <Text
+                  style={[
+                    type.button,
+                    { color: look.ink, fontVariant: ["tabular-nums"] },
+                  ]}
+                >
+                  {badge}
+                </Text>
+              </View>
+            )}
           </Raised>
         </View>
       )}

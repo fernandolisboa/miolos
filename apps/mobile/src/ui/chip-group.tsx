@@ -1,6 +1,6 @@
 import type { Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { Chip } from "./chip";
 
@@ -21,11 +21,17 @@ export function ChipGroup<K extends string>({
   readonly accent: Accent;
   readonly onSelect: (key: K) => void;
 }) {
+  const roomy = useWindowDimensions().width > 400;
+
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing[1] }}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        gap: roomy ? spacing[2] : spacing[1],
+      }}
     >
       {options.map((option) => (
         <Chip

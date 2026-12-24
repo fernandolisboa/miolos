@@ -1,6 +1,6 @@
 import type { Accent } from "@miolos/ui/accents";
 import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, useWindowDimensions } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
@@ -20,6 +20,7 @@ export function Chip({
   readonly onPress: () => void;
 }) {
   const { palette } = useTheme();
+  const roomy = useWindowDimensions().width > 400;
 
   return (
     <Pressable
@@ -34,11 +35,11 @@ export function Chip({
         shadowColor={accentTint(palette, accent, 0.25)}
         faceStyle={{
           minHeight: touchTargetMin,
-          minWidth: touchTargetMin,
+          minWidth: roomy ? 84 : touchTargetMin,
           alignItems: "center",
           justifyContent: "center",
           paddingVertical: spacing[2],
-          paddingHorizontal: spacing[3],
+          paddingHorizontal: roomy ? spacing[4] : spacing[3],
           backgroundColor: palette.paperCard,
           borderWidth: selected ? 1.5 : 1,
           borderColor: selected ? palette.ink : palette.line,
