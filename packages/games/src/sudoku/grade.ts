@@ -115,9 +115,9 @@ function createLadder(
     }
   }
 
-  // homes[u][d] and `keep` are position masks (bit k = the unit's kth cell); `mask`
-  // is a digit mask (bit d = digit d + 1). A unit's homes are rebuilt only after one
-  // of its candidates changed: the generator spends its time here, see ADR-0184.
+  // homes[u][d] is a position mask (bit k = the unit's kth cell), rebuilt only when
+  // stale, because the generator spends its time here (ADR-0184). It stays right only
+  // while every candidate is removed through `strike`.
   const homes = units.map(() => new Array<number>(9).fill(0));
   const fresh = new Array<boolean>(units.length).fill(false);
 
@@ -202,6 +202,7 @@ function createLadder(
     return removed;
   };
 
+  // `mask` holds digits (bit d = digit d + 1), `keep` positions in the unit.
   const clearUnit = (
     unit: readonly number[],
     mask: number,
@@ -222,15 +223,16 @@ function createLadder(
     at: number,
     line: (i: number) => number,
   ): number => {
-    let common = -1;
+    if (at === 0) {
+      return -1;
+    }
+    const first = line(cells[31 - Math.clz32(at)]!);
     for (let m = at; m !== 0; m &= m - 1) {
-      const next = line(cells[31 - Math.clz32(m & -m)]!);
-      if (m !== at && next !== common) {
+      if (line(cells[31 - Math.clz32(m & -m)]!) !== first) {
         return -1;
       }
-      common = next;
     }
-    return common;
+    return first;
   };
 
   const clearLine = (

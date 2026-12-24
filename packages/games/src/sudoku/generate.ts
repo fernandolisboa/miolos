@@ -4,7 +4,7 @@ import type { Weekday } from "../weekday";
 import { CLASSIC_GEOMETRY } from "./board";
 import type { SudokuGeometry } from "./board";
 import { gradeInternal, regains } from "./grade";
-import { fillGrid } from "./solve";
+import { countSolutionsInternal, fillGrid } from "./solve";
 import type {
   SudokuApprovalCriteria,
   SudokuGrid,
@@ -74,6 +74,9 @@ export function carve(
     return null;
   }
   if (clues < criteria.minClues || clues > criteria.maxClues) {
+    return null;
+  }
+  if (countSolutionsInternal(grid, 2, geometry) !== 1) {
     return null;
   }
   return {

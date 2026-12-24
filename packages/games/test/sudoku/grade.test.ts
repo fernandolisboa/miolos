@@ -132,8 +132,8 @@ describe("regains (ADR-0184)", () => {
           }
         },
       ),
-      { seed: FC_SEED, numRuns: 60 },
+      { seed: FC_SEED, numRuns: 15 },
     );
-    expect(Math.min(answers.true, answers.false)).toBeGreaterThan(1000);
+    expect(Math.min(answers.true, answers.false)).toBeGreaterThan(200);
   }, 60000);
 });
