@@ -13,3 +13,12 @@ function mockReanimated() {
 
 jest.mock("react-native-reanimated", () => mockReanimated());
 jest.mock("react-native-reanimated/mock", () => mockReanimated());
+
+jest.mock("expo-constants", () => ({
+  __esModule: true,
+  default: {
+    ...jest.requireActual<{ default: object }>("expo-constants").default,
+    expoConfig: jest.requireActual<{ default: object }>("../app.config")
+      .default,
+  },
+}));

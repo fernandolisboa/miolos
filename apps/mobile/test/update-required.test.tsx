@@ -11,15 +11,6 @@ import Home from "../src/app/index";
 import { changeAppState, controlAppState } from "./app-state";
 
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: true } }));
-jest.mock("expo-constants", () => ({
-  __esModule: true,
-  default: {
-    ...jest.requireActual<{ default: object }>("expo-constants").default,
-    expoConfig: jest.requireActual<{ default: object }>("../app.config")
-      .default,
-  },
-}));
-
 jest.setTimeout(60_000);
 
 const Stub = () => <Text>outra tela</Text>;
@@ -217,7 +208,7 @@ describe("the update screen follows the server", () => {
     expect(blocked()).toBe(false);
   });
 
-  it("T-MOB-S171 keeps an older answer when the newer request fails", async () => {
+  it("T-MOB-S171a keeps an older answer when the newer request fails", async () => {
     await open();
     const late = held();
     statusRoute = late.route;
@@ -262,7 +253,28 @@ describe("finished games go first", () => {
     },
   );
 
-  it("T-MOB-S172a waits five seconds at most", async () => {
+  it("T-MOB-S172d holds it for a second game finished while the first is sent", async () => {
+    await open();
+    const first = held();
+    completions = first.route;
+    void flushPendingCompletions(record);
+    await wait();
+    void flushPendingCompletions({ ...record, date: "2026-12-23" });
+
+    minimum = "9.0.0";
+    await comeBack();
+    const second = held();
+    completions = second.route;
+    first.resolve(reply(404, {}));
+    await wait();
+    expect(blocked()).toBe(false);
+
+    second.resolve(reply(404, {}));
+    await wait();
+    expect(blocked()).toBe(true);
+  });
+
+  it("T-MOB-S172a waits five seconds at most, however often the app returns", async () => {
     await open();
     await queueRecord();
     const post = held();
@@ -270,7 +282,9 @@ describe("finished games go first", () => {
 
     minimum = "9.0.0";
     await comeBack();
-    await wait(4_999);
+    await wait(3_000);
+    await comeBack();
+    await wait(1_999);
     expect(blocked()).toBe(false);
     await wait(1);
     expect(blocked()).toBe(true);

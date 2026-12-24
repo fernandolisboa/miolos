@@ -21,7 +21,10 @@ describe("update screen", () => {
       ),
     ).toBeOnTheScreen();
     expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(focus.mock.calls).toEqual([[expect.anything(), "focus"]]);
+    expect(focus).toHaveBeenCalledTimes(1);
+    const [target, event] = focus.mock.calls[0] ?? [];
+    expect(event).toBe("focus");
+    expect(target).toHaveProperty("props.children", "Saiu Miolos novo");
   });
 
   it.each([

@@ -6,8 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 const SYNC_WAIT_MS = 5_000;
 
-// Kept outside React: a navigation while blocked remounts the root layout, and
-// state held there would start again as "not blocked".
+// Outside React: a navigation while blocked remounts the root layout.
 let required = false;
 let sent = 0;
 let answered = 0;
@@ -18,6 +17,21 @@ function subscribe(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+let syncing: Promise<void> | undefined;
+
+// Twice: a game finished during the first flush joins it without being sent.
+function finishedGamesSynced(): Promise<void> {
+  syncing ??= Promise.race([
+    flushPendingCompletions().then(() => flushPendingCompletions()),
+    new Promise<void>((done) => setTimeout(done, SYNC_WAIT_MS)),
+  ])
+    .catch(() => {})
+    .finally(() => {
+      syncing = undefined;
+    });
+  return syncing;
 }
 
 async function ask(): Promise<void> {
@@ -32,10 +46,7 @@ async function ask(): Promise<void> {
   }
   answered = request;
   if (status.updateRequired) {
-    await Promise.race([
-      flushPendingCompletions(),
-      new Promise((done) => setTimeout(done, SYNC_WAIT_MS)),
-    ]).catch(() => {});
+    await finishedGamesSynced();
     if (request < answered) {
       return;
     }
