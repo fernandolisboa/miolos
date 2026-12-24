@@ -99,7 +99,6 @@ function search(
   if (!placeGivens(grid, masks, regionOf)) {
     return 0;
   }
-  const { rows, cols, regions, hasExtras } = masks;
   let count = 0;
 
   const recurse = (): void => {
@@ -110,12 +109,7 @@ function search(
       if (grid[i]! !== 0) {
         continue;
       }
-      // takenAt/toggle inlined on the generator's hot path, see ADR-0130 decision 2
-      let taken = rows[rowOf(i)]! | cols[colOf(i)]! | regions[regionOf[i]!]!;
-      if (hasExtras) {
-        taken |= masks.extrasTaken(i);
-      }
-      const mask = ~taken & 0x1ff;
+      const mask = ~takenAt(masks, regionOf, i) & 0x1ff;
       const candidates = POPCOUNT[mask]!;
       if (candidates === 0) {
         return;
@@ -138,26 +132,13 @@ function search(
       }
       return;
     }
-    const r = rowOf(best);
-    const c = colOf(best);
-    const g = regionOf[best]!;
     for (let left = bestMask; left !== 0; left &= left - 1) {
       const bit = left & -left;
       grid[best] = 32 - Math.clz32(bit);
-      rows[r] = rows[r]! | bit;
-      cols[c] = cols[c]! | bit;
-      regions[g] = regions[g]! | bit;
-      if (hasExtras) {
-        masks.toggleExtras(best, bit);
-      }
+      toggle(masks, regionOf, best, bit);
       recurse();
       grid[best] = 0;
-      rows[r] = rows[r] & ~bit;
-      cols[c] = cols[c] & ~bit;
-      regions[g] = regions[g] & ~bit;
-      if (hasExtras) {
-        masks.toggleExtras(best, bit);
-      }
+      toggle(masks, regionOf, best, bit);
       if (count >= limit) {
         return;
       }

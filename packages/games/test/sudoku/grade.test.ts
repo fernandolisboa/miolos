@@ -3,13 +3,16 @@ import { describe, expect, it } from "vitest";
 
 import { geometryOf } from "../../src/sudoku/board";
 import { DIAGONAL_LAYOUT } from "../../src/sudoku-variants/index";
-import { gradeInternal } from "../../src/sudoku/grade";
+import { gradeInternal, regains } from "../../src/sudoku/grade";
 import {
   generateDailySudoku,
   gradeSudoku,
   solveSudoku,
   type Weekday,
 } from "../../src/sudoku/index";
+import { countSolutionsInternal } from "../../src/sudoku/solve";
+import { SUDOKU_VARIANTS, type SudokuTier } from "../../src/sudoku/types";
+import { generateSudokuVariant } from "../../src/sudoku-variants/index";
 import { FULL_GRID, TECHNIQUE_FIXTURES, TWO_SOLUTION_GRID } from "./fixtures";
 import { PINNED_VARIANTS } from "./variant-fixtures";
 
@@ -95,4 +98,42 @@ describe("locked candidates under a variant layout (ADR-0130)", () => {
       expect(result.solved).toEqual(solution);
     },
   );
+});
+
+describe("regains (ADR-0184)", () => {
+  it("keeps a clue out exactly when the grid stays unique and within the tier", () => {
+    const answers = { true: 0, false: 0 };
+    fc.assert(
+      fc.property(
+        seedArb,
+        fc.constantFrom(...SUDOKU_VARIANTS),
+        fc.constantFrom<SudokuTier>(1, 2, 3, 4, 5),
+        fc.shuffledSubarray([...Array(81).keys()], { minLength: 81 }),
+        (seed, variant, tier, order) => {
+          const { solution, layout } = generateSudokuVariant({
+            seed,
+            weekday: 2,
+            variant,
+          });
+          const geometry = geometryOf(layout);
+          const grid = [...solution];
+          for (const cell of order) {
+            grid[cell] = 0;
+            const { grade } = gradeInternal(grid, geometry);
+            const kept =
+              countSolutionsInternal(grid, 2, geometry) === 1 &&
+              grade !== "beyond" &&
+              grade <= tier;
+            expect(regains(grid, cell, tier, geometry)).toBe(kept);
+            answers[`${kept}`] += 1;
+            if (!kept) {
+              grid[cell] = solution[cell]!;
+            }
+          }
+        },
+      ),
+      { seed: FC_SEED, numRuns: 15 },
+    );
+    expect(Math.min(answers.true, answers.false)).toBeGreaterThan(200);
+  }, 60000);
 });
