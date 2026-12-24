@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import spotlightStyles from "../src/play/spotlight.module.css";
 import styles from "../src/queens/queens-board.module.css";
-import { queensHintExplanation } from "../src/queens/hint";
+import { queensHintExplanation } from "@miolos/play/queens/hint";
 import { QueensScreen } from "../src/queens/queens-screen";
 import { contrast, deltaE76 } from "./contrast";
 import { bodyOf, colorTokens, decl, stylesheet } from "./css-source";

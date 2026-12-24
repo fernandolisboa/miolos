@@ -2,6 +2,13 @@ import type { QueensSize } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import type { Press } from "@miolos/play/play/brush";
 import type { MistakeState } from "@miolos/play/play/mistakes";
+import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
+import {
+  fadedCells,
+  NO_CELLS,
+  reachedCells,
+} from "@miolos/play/queens/shading";
+import type { QueensCellValue, QueensMark } from "@miolos/play/queens/state";
 import { useSettings } from "@miolos/play/settings/settings";
 import { memo, useMemo } from "react";
 
@@ -11,11 +18,8 @@ import {
   useBinaryBoard,
   type CellWiring,
 } from "../play/use-binary-board";
-import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import styles from "./queens-board.module.css";
-import { fadedCells, NO_CELLS, reachedCells } from "./shading";
-import type { QueensCellValue, QueensMark } from "./state";
 
 const SIZE_CLASS = {
   7: styles.size7,

@@ -25,6 +25,7 @@ import {
   type PlayRecord,
 } from "@miolos/play/play/play-record";
 import type { HintState } from "@miolos/play/play/types";
+import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 import { solutionDigits } from "@miolos/play/sudoku/engine";
 import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -32,7 +33,6 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FetchedFreeHints } from "../src/api/free-hints-provider";
-import { useQueensPlay } from "../src/queens/use-queens-play";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const sync = vi.hoisted(() => ({

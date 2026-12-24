@@ -31,13 +31,14 @@ pnpm + Turborepo monorepo:
 |---|---|
 | `apps/web` | Next.js (React) — the launch client. Plain React, **not** react-native-web ([ADR-0002](./docs/adr/0002-plain-react-web-ui-not-universal-rn-web.md)). |
 | `apps/api` | Next.js — API plus the publishing cron. Deliberately separate from `apps/web` ([ADR-0007](./docs/adr/0007-separate-web-and-api-apps.md)). |
+| `apps/mobile` | Expo (React Native) — the iOS and Android app. Not in the stores yet. |
 | `packages/games` | Generator / solver / validator per game. **Pure TypeScript: zero React Native or Node dependencies.** Deterministic, seed → puzzle. |
 | `packages/play` | The play logic the site and the native apps share: hooks, records, sync, settings, copy. No DOM, React Native or Node; a platform comes in through ports ([ADR-0167](./docs/adr/0167-the-shared-play-logic-is-a-package-behind-platform-ports.md)). |
 | `packages/core` | Shared types, Zod contracts, streak and medal rules |
 | `packages/db` | Drizzle schema and migrations |
 | `packages/ui` | Design **tokens and primitives** — not components |
 
-A future native client is a separate UI consuming the same packages; its shape is deliberately undecided.
+The app is a separate UI over the same packages, with screens written for native ([ADR-0165](./docs/adr/0165-the-native-clients-are-expo-with-screens-written-for-native.md)).
 
 Backend is thin: Neon (Postgres) + Drizzle. A cron generates candidates, a validator approves them, approved puzzles land in `daily_puzzles` as a multi-day pre-published buffer — visibility is the time predicate `published_at <= now()`, never a job side-effect ([ADR-0010](./docs/adr/0010-publication-is-time-driven-published-at-plus-buffer.md)). Streaks are computed server-side; the day turns at midnight `America/Sao_Paulo` for everyone, and nothing unpublished is ever sent to the client.
 

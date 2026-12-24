@@ -10,10 +10,24 @@ packages:
 #   installed explicitly via `pnpm exec puppeteer browsers install chrome`
 #   (cached in CI, one-time locally) — see .github/workflows/impeccable.yml
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: true
   puppeteer: false
   sharp: true
   unrs-resolver: true
+# Next's own types import React's without declaring it, so they resolve through
+# pnpm's hoisted link. A reinstall over Vercel's build cache can leave that link
+# out or at another version, and the web stops type-checking.
+packageExtensions:
+  next:
+    peerDependencies:
+      "@types/react": "*"
+      "@types/react-dom": "*"
+    peerDependenciesMeta:
+      "@types/react":
+        optional: true
+      "@types/react-dom":
+        optional: true
 # Supply-chain cooldown: seven days, up from pnpm 11's built-in 1440 (one day),
 # which applied here until now by default rather than by decision. pnpm holds a
 # published version at arm's length for this long before it may be resolved,

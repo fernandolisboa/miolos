@@ -21,12 +21,14 @@ import {
 import { idleHint, spentHint, unlit } from "@miolos/play/play/hint-state";
 import type { HintState } from "@miolos/play/play/types";
 import {
+  initQueensPlayState,
+  queensPlayReducer,
+} from "@miolos/play/queens/state";
+import {
   initSudokuPlayState,
   sudokuPlayReducer,
 } from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
-
-import { initQueensPlayState, queensPlayReducer } from "../src/queens/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

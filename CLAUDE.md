@@ -1,6 +1,6 @@
 # Miolos
 
-Daily-puzzle **web app** in pt-BR — Termo-like, Cruzadinha, Sudoku, Nonogram, Binairo, Rainhas, Campo Minado. One fresh puzzle per game per day, identical for every user, published by the server. Streak is the core mechanic. Native iOS and Android follow the web launch. Solo developer, agent-driven workflow, largely driven from a phone.
+Daily-puzzle **web app** in pt-BR — Termo-like, Cruzadinha, Sudoku, Nonogram, Binairo, Rainhas, Campo Minado. One fresh puzzle per game per day, identical for every user, published by the server. Streak is the core mechanic. The iOS and Android app is `apps/mobile` (Expo, [ADR-0165](./docs/adr/0165-the-native-clients-are-expo-with-screens-written-for-native.md)); it is not in the stores yet. Solo developer, agent-driven workflow, largely driven from a phone.
 
 **Source of truth: [`docs/handoffs/001-handoff-project-foundation.md`](./docs/handoffs/001-handoff-project-foundation.md)**, as amended by the ADRs in [`docs/adr/`](./docs/adr/). The handoff is a snapshot, not a living document: where an ADR supersedes it, the ADR wins. Everywhere else the handoff is final. If this file or a ticket contradicts either, surface the contradiction to Fernando rather than silently picking a side.
 
@@ -156,6 +156,7 @@ ADRs matter more now, not less: they are where the "why" goes when it leaves the
 - **Zod validation at every boundary** — API contracts and anything crossing the client/server line are parsed, never cast.
 - `pnpm comments` — the selftest harness, then the comment budget ([ADR-0075](./docs/adr/0075-the-comment-budget-is-a-tool-not-a-rule.md)). Generated files report as skipped; vendored skills under `.claude/skills/` are not ours.
 - `pnpm --filter @miolos/web bundle-check` — per-route client-JS budgets and the leak markers, on the build CI just made ([ADR-0115](./docs/adr/0115-the-bundle-check-runs-in-the-ci-gate.md)). CI only: it needs `next build`.
+- **`Mobile` workflow** — a release build driven on an Android emulator and an iOS simulator, engine check included ([ADR-0172](./docs/adr/0172-the-app-is-checked-as-a-release-build-on-both-platforms.md)). It runs only when the app's inputs change (`apps/mobile`, the packages it imports, the lockfile), so GitHub does not require it: when it runs, both jobs must be green before a merge.
 - `npx impeccable detect` — required on any change that touches UI. Visual quality is a gate, not an aspiration.
 - Pre-commit (Husky + lint-staged + typecheck + comment budget + tests) must stay green. Never bypassed with `--no-verify`.
 
@@ -175,6 +176,7 @@ Vetoes, not gaps. Do not propose working around them.
 - **No virtual currency, no accumulable balance, no XP, levels, loot boxes or global ranking** in v1 ([ADR-0006](./docs/adr/0006-monetization-convenience-not-access.md)). Hint grants expire at the next `America/Sao_Paulo` rollover and are recorded server-side against user and day — not browser `sessionStorage`, and not a persisted balance.
 - **No third-party banner, ever.** In-layout promotion is allowed only when the creative is ours. No ads SDK in v1 at all — ship the dormant seams instead: `<AdSlot placement="…"/>` rendering nothing **but reserving its final dimensions** (`min-height`/`aspect-ratio` per placement, transparent) so activation is a paint, not a reflow, remote feature flags, `entitlements: string[]` (an array, never a boolean).
 - **`packages/ui` holds tokens and primitives, never a cross-platform component abstraction** ([ADR-0002](./docs/adr/0002-plain-react-web-ui-not-universal-rn-web.md)). A primitive is a value or a pure value-returning function with no JSX. Shared **web** components are allowed there once a second consumer exists; until then they live in `apps/web`.
+- **The app keeps the web's rules and look.** Every invariant here binds `apps/mobile` too. Its screens are written for native and share no component with the web; rules (`packages/games`, `packages/play`), tokens and copy are shared. Once the app is public, a product change on the site ships to the app in the same PR or files an issue labelled `native-parity` ([ADR-0165](./docs/adr/0165-the-native-clients-are-expo-with-screens-written-for-native.md)).
 - **pt-BR only in v1**, with strings externalised for i18n from the start. No content in other languages.
 - **One push notification type only** — streak at risk, opt-in requested after a 3-day streak. No marketing push.
 - **No session replay** in telemetry.
@@ -193,7 +195,7 @@ Vetoes, not gaps. Do not propose working around them.
 
 Direction is editorial/paper, detailed in [`docs/design/002-brief-design-direction.md`](./docs/design/002-brief-design-direction.md). The winner is chosen: **variation F "Ateliê"** — paper on paper, hard single-color offset shadows, washi tape per game, subtle static rotations.
 
-`PRODUCT.md` + `DESIGN.md` at the repo root are the living design context (`/impeccable` reads them), tokens live in `packages/ui/tokens.css`, and the six high-fidelity reference frames are snapshotted in [`docs/design/006-handoff-design-winner-atelie/`](./docs/design/006-handoff-design-winner-atelie/) — open them in a browser with `support.js` beside them; they are visual specs, never production code.
+`PRODUCT.md` + `DESIGN.md` at the repo root are the living design context (`/impeccable` reads them), token values live in `packages/ui/src/tokens.ts`, which generates `tokens.css` (`pnpm --filter @miolos/ui generate:tokens`; never edit the CSS by hand), and the six high-fidelity reference frames are snapshotted in [`docs/design/006-handoff-design-winner-atelie/`](./docs/design/006-handoff-design-winner-atelie/) — open them in a browser with `support.js` beside them; they are visual specs, never production code.
 
 Later screens are designed just-in-time per milestone against that system.
 

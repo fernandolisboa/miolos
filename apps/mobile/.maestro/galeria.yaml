@@ -1,0 +1,16 @@
+appId: app.miolos
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Galeria"
+    timeout: 60000
+- takeScreenshot: ${PLATFORM}-inicio
+- tapOn: "Galeria"
+- runFlow:
+    file: tema.yaml
+    env:
+      TEMA: Claro
+- runFlow:
+    file: tema.yaml
+    env:
+      TEMA: Escuro

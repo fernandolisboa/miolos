@@ -3,10 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { initNonogramPlayState, nonogramReducers } from "../src/nonogram/state";
 import { buildNonogramRecord } from "../src/nonogram/use-nonogram-play";
-import { installPlatform, platform } from "../src/platform";
 import { SOLUTION_MISTAKES, withMistakes } from "../src/play/mistakes";
 import { readPlayRecord, writePlayRecord } from "../src/play/play-record";
-import { memoryStore } from "./memory-store";
+import { installMemoryStorage, memoryStore } from "./memory-store";
 
 const DATE = "2026-12-24";
 const DAILY = dailyNonogramResponseSchema.parse({
@@ -22,14 +21,10 @@ const DAILY = dailyNonogramResponseSchema.parse({
 
 const reduce = withMistakes(nonogramReducers.always, SOLUTION_MISTAKES, true);
 
-const { entries, store } = memoryStore();
+const memory = memoryStore();
 
 beforeEach(() => {
-  entries.clear();
-  installPlatform({
-    ...platform(),
-    storage: { open: () => store, onExternalChange: () => () => {} },
-  });
+  installMemoryStorage(memory);
 });
 
 const nulls = (count: number) => Array(count).fill("null").join(",");
@@ -51,7 +46,7 @@ describe("an open Nonogram day on a platform with no DOM", () => {
 
     writePlayRecord(buildNonogramRecord(board, 63_000, false));
 
-    expect([...entries]).toEqual([
+    expect([...memory.entries]).toEqual([
       [
         "miolos:play:nonogram:2026-12-24",
         `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,"concluded":false,"pendingSync":false,"syncOutcome":"pending","game":"nonogram","size":5,"entries":[0,${nulls(4)},1,${nulls(14)},1,0,0,0,0],"mistakes":[20]}`,

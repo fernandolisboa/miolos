@@ -1,17 +1,17 @@
 import type { DailyQueensResponse } from "@miolos/core";
-import type { Press } from "@miolos/play/play/brush";
-import { usePlayReducer } from "@miolos/play/play/mistakes";
+import { useCallback, type Dispatch } from "react";
+
+import type { Press } from "../play/brush";
+import { usePlayReducer } from "../play/mistakes";
 import {
   useBinaryGridControls,
   type BinaryGridControls,
-} from "@miolos/play/play/use-binary-grid-controls";
+} from "../play/use-binary-grid-controls";
 import {
   useStrokeControls,
   type StrokeControls,
-} from "@miolos/play/play/use-stroke-controls";
-import { useSettings } from "@miolos/play/settings/settings";
-import { useCallback, type Dispatch } from "react";
-
+} from "../play/use-stroke-controls";
+import { useSettings } from "../settings/settings";
 import {
   countQueens,
   autoCrossingReducer,

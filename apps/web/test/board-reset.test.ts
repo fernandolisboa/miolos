@@ -41,7 +41,7 @@ import {
   initQueensPlayState,
   queensPlayReducer,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

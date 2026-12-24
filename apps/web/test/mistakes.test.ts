@@ -65,7 +65,7 @@ import {
   QUEENS_MISTAKES,
   queensPlayReducer,
   type QueensPlayAction,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-16";
 const SEED = 20_261_016;

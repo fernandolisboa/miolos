@@ -25,6 +25,7 @@ const CAPPED_STATUS = 429;
 const RETRY_DELAYS_MS = [2_000, 5_000, 15_000, 60_000] as const;
 
 let flushing = false;
+let inFlight = Promise.resolve();
 let retryStep = 0;
 
 // A retry is armed only while some live owner still wants one. A teardown bumps
@@ -58,9 +59,7 @@ function pendingQueue(): PlayRecord[] {
   );
 }
 
-export async function flushPendingCompletions(
-  record?: PlayRecord,
-): Promise<void> {
+export function flushPendingCompletions(record?: PlayRecord): Promise<void> {
   if (record?.pendingSync === true) {
     memoryQueue.set(queueKey(record), record);
   }
@@ -68,9 +67,14 @@ export async function flushPendingCompletions(
     if (record?.pendingSync === true && retryIsOwned(flushEra)) {
       scheduleRetry();
     }
-    return;
+    return inFlight;
   }
   flushing = true;
+  inFlight = flush();
+  return inFlight;
+}
+
+async function flush(): Promise<void> {
   const startedIn = era;
   flushEra = era;
   try {
