@@ -82,6 +82,17 @@ export {
   type RemoteConfig,
   type RemoteConfigKey,
 } from "./remote-config";
+export {
+  APP_HEADER,
+  appStatusResponseSchema,
+  appVersionSchema,
+  formatAppHeader,
+  isOlderAppVersion,
+  parseAppHeader,
+  type AppClient,
+  type AppPlatform,
+  type AppStatusResponse,
+} from "./contracts/app";
 export { healthResponseSchema, type HealthResponse } from "./contracts/health";
 export {
   apiRootResponseSchema,
@@ -231,6 +242,7 @@ export {
   gameSettingsWriteSchema,
   reminderConsentResponseSchema,
   reminderConsentSchema,
+  telemetryChoiceResponseSchema,
   telemetryChoiceSchema,
   type AccountDeleteRequest,
   type AccountDeleteResponse,

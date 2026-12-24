@@ -99,7 +99,10 @@ async function readStreak(
 ): Promise<{ date: string; streak: number; todayCounts: boolean }> {
   const response = await GET(streakRequest(token));
   expect(response.status).toBe(200);
-  return streakResponseSchema.parse(await response.json());
+  const raw: unknown = await response.json();
+  const body = streakResponseSchema.parse(raw);
+  expect(raw).toEqual(body);
+  return body;
 }
 
 const TERMO_ANSWER = TERMO_ANSWERS[0];

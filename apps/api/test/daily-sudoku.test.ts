@@ -66,12 +66,14 @@ async function seedDate(date: string, seed = 7): Promise<void> {
 }
 
 describe("GET /daily/sudoku", () => {
-  it("T-API-S6: 200 with today's puzzle; body strict-parses the sudoku response contract", async () => {
+  it("T-API-S6: 200 with today's puzzle; the body is exactly the sudoku response contract", async () => {
     const today = await todaySaoPaulo(ctx.db);
     await seedDate(today);
     const response = await GET();
     expect(response.status).toBe(200);
-    const body = dailySudokuResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = dailySudokuResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.game).toBe("sudoku");
     expect(body.date).toBe(today);
     expect(body.givens).toHaveLength(81);

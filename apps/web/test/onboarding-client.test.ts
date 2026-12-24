@@ -59,7 +59,7 @@ describe("onboarding-client (T-WEB-S362)", () => {
     expect(writeInit.body).toBe("{}");
   });
 
-  it("fetchOnboardingState answers undefined on a non-ok status, an unparseable body and a throw alike", async () => {
+  it("fetchOnboardingState drops an unknown key, and answers undefined on a non-ok status, an unparseable body and a throw alike", async () => {
     stubFetch(() => jsonResponse(500, { show: true }));
     expect(await fetchOnboardingState()).toBeUndefined();
 
@@ -67,10 +67,7 @@ describe("onboarding-client (T-WEB-S362)", () => {
     expect(await fetchOnboardingState()).toBeUndefined();
 
     stubFetch(() => jsonResponse(200, { show: true, extra: 1 }));
-    expect(
-      await fetchOnboardingState(),
-      "the contract is strict",
-    ).toBeUndefined();
+    expect(await fetchOnboardingState()).toStrictEqual({ show: true });
 
     vi.stubGlobal(
       "fetch",

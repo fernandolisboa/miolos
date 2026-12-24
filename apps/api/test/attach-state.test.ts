@@ -92,7 +92,10 @@ async function readEligible(token: string): Promise<boolean> {
   const response = await GET(stateRequest(token));
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  return attachStateResponseSchema.parse(await response.json()).eligible;
+  const raw: unknown = await response.json();
+  const body = attachStateResponseSchema.parse(raw);
+  expect(raw).toEqual(body);
+  return body.eligible;
 }
 
 describe("GET /attach/state — server-owned eligibility (D9/D10)", () => {

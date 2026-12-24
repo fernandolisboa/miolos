@@ -1,8 +1,4 @@
-import {
-  addDays,
-  fullDaysResponseSchema,
-  medalsResponseSchema,
-} from "@miolos/core";
+import { addDays, medalsResponseSchema } from "@miolos/core";
 import { sessions, sql, users } from "@miolos/db";
 import { todaySaoPaulo } from "@miolos/db/publishing";
 import { createTestDb } from "@miolos/db/testing";
@@ -169,8 +165,7 @@ describe("GET /stats/full-days (ADR-0129)", () => {
 
     const response = await GET(request("/stats/full-days", token));
     const raw: unknown = await response.json();
-    expect(Object.keys(raw as Record<string, unknown>)).toEqual(["dates"]);
-    expect(fullDaysResponseSchema.parse(raw).dates).toEqual([perfect, full]);
+    expect(raw).toEqual({ dates: [perfect, full] });
 
     const medals = medalsResponseSchema.parse(
       await (await medalsGet(request("/medals", token))).json(),

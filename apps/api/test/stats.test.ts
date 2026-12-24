@@ -95,7 +95,7 @@ async function insertHistoryRow(init: {
 }
 
 describe("GET /stats — the #29 aggregates (plan 033 §5, ADR-0051)", () => {
-  it("T-API-S85: seeded on-time/late/lost rows parse through the strict contract with the exclusions visible at the seam", async () => {
+  it("T-API-S85: seeded on-time/late/lost rows answer exactly the contract with the exclusions visible at the seam", async () => {
     const today = await todaySaoPaulo(ctx.db);
     const yesterday = addDays(today, -1);
     const { token, userId } = await createSession();
@@ -128,7 +128,9 @@ describe("GET /stats — the #29 aggregates (plan 033 §5, ADR-0051)", () => {
     const response = await GET(statsRequest(token));
     expect(response.status).toBe(200);
 
-    const body = statsResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = statsResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.date).toBe(today);
 
     expect(body.binairo).toEqual({
