@@ -14,6 +14,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react-native";
 import type { ReactNode } from "react";
@@ -149,16 +150,23 @@ beforeEach(() => {
 });
 
 describe("free Rainhas", () => {
-  it("T-MOB-S720 cycles a tapped cell: marked, queen, empty", async () => {
+  it("T-MOB-S720 cycles a tapped cell: crossed, queen, undecided, each with its own drawing", async () => {
     await open();
+    const drawn = () =>
+      ["cross", "queen"].map(
+        (glyph) => within(cell(0)).queryAllByTestId(glyph, hidden).length,
+      );
     await tap(0);
     expect(mark(0)).toBe("marcada");
+    expect(drawn()).toEqual([2, 0]);
     expect(screen.getByTestId("caret-0")).toBeOnTheScreen();
     await tap(0);
     expect(mark(0)).toBe("rainha");
+    expect(drawn()).toEqual([0, 1]);
     expect(screen.getByText(play.progressShort(8, 1, 8))).toBeOnTheScreen();
     await tap(0);
     expect(mark(0)).toBe("vazia");
+    expect(drawn()).toEqual([0, 0]);
     expect(feel).toHaveBeenCalledTimes(3);
   });
 
@@ -313,15 +321,34 @@ describe("free Rainhas", () => {
             (region) => palette[`queensRegion${region + 1}` as "queensRegion1"],
           ),
         );
-        // Cell 1 starts region 2; cell 2 goes on with it.
-        expect(styleOf(1)).toMatchObject({
-          borderLeftWidth: 2,
-          borderLeftColor: palette.ink,
-        });
-        expect(styleOf(2)).toMatchObject({
-          borderLeftWidth: 1,
-          borderLeftColor: palette.line,
-        });
+        const { ink, line } = palette;
+        const edge = (at: number, side: "Left" | "Top" | "Right" | "Bottom") =>
+          [`border${side}Width`, `border${side}Color`].map(
+            (key) => styleOf(at)[key],
+          );
+        // Cell 1 starts region 2 and cell 2 goes on with it; under them, cell 9
+        // is region 1 again and cell 8 never left it.
+        expect([edge(1, "Left"), edge(2, "Left")]).toEqual([
+          [2, ink],
+          [1, line],
+        ]);
+        expect([edge(9, "Top"), edge(8, "Top")]).toEqual([
+          [2, ink],
+          [1, line],
+        ]);
+        expect([edge(0, "Left"), edge(0, "Top")]).toEqual([
+          [2, ink],
+          [2, ink],
+        ]);
+        expect([edge(63, "Right"), edge(63, "Bottom")]).toEqual([
+          [2, ink],
+          [2, ink],
+        ]);
+        expect(edge(0, "Right")[0]).toBe(0);
+        // No light seam between two cells on the tilted card.
+        expect(
+          flat(screen.getByTestId("queens-grid").props.style).backgroundColor,
+        ).toBe(line);
       } finally {
         jest.mocked(useColorScheme).mockReturnValue("light");
       }
@@ -383,17 +410,37 @@ describe("free Rainhas", () => {
   );
 
   it("T-MOB-S733 shows an empty board while generating, and the error card after a failure", async () => {
-    const fails = jest.fn(() => Promise.reject(new Error("no worker")));
-    await render(<QueensFreeScreen deps={{ generate: fails }} />);
+    let fail = () => undefined as void;
+    const waits = jest.fn(
+      () =>
+        new Promise<never>((_resolve, reject) => {
+          fail = () => {
+            reject(new Error("no worker"));
+          };
+        }),
+    );
+    const asked = async (times: number) => {
+      await waitFor(() => {
+        expect(waits).toHaveBeenCalledTimes(times);
+      });
+    };
+    await render(<QueensFreeScreen deps={{ generate: waits }} />);
     await layout();
     expect(
       screen.getByText(messages.freePlay.generating, hidden),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("cell-0", hidden)).toBeNull();
+    expect(screen.getAllByTestId("waiting-cell", hidden)).toHaveLength(64);
+
+    await asked(1);
+    fail();
     await screen.findByText(messages.freePlay.error.title);
     await fireEvent.press(screen.getByText(messages.freePlay.error.retry));
-    await screen.findByText(messages.freePlay.error.title);
-    expect(fails).toHaveBeenCalledTimes(2);
+    await asked(2);
+
+    await press(messages.freePlay.level.aria(messages.freePlay.level.dificil));
+    await layout();
+    expect(screen.getAllByTestId("waiting-cell", hidden)).toHaveLength(81);
   });
 
   it("T-MOB-S734 the flows' boards have the cells they name, and Leve can be finished", async () => {

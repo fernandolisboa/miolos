@@ -63,6 +63,7 @@ export function QueensBoard({
   return (
     <GestureDetector gesture={gesture}>
       <View
+        testID="queens-grid"
         collapsable={false}
         // The card is tilted: without this its paper shows between two fills.
         style={{ width: side, height: side, backgroundColor: palette.line }}
@@ -113,7 +114,13 @@ export function QueensSkeleton({
       {regions.map((_region, index) => {
         const { left, top } = boxOf(index);
         const spot = { index, left, top, size: cell, boardSize: size, regions };
-        return <View key={index} style={regionFace(palette, spot)} />;
+        return (
+          <View
+            key={index}
+            testID="waiting-cell"
+            style={regionFace(palette, spot)}
+          />
+        );
       })}
     </View>
   );

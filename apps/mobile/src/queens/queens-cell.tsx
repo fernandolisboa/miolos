@@ -128,7 +128,6 @@ export const QueensCell = memo(function QueensCell({
       })}
       style={[
         face,
-        // The site's queen and ✕ keep their ink through the glow.
         glowDelay === null ? null : glow(palette, "queens", glowDelay).face,
       ]}
     >
@@ -192,7 +191,7 @@ function Ring({
 
 function Queen({ size, ink }: { readonly size: number; readonly ink: string }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Svg testID="queen" width={size} height={size} viewBox="0 0 24 24">
       <Path d="M4 18 2.5 8l5 4L12 4l4.5 8 5-4L20 18Z" fill={ink} />
       <Rect x={4} y={19.5} width={16} height={2.5} rx={1} fill={ink} />
     </Svg>
@@ -209,6 +208,7 @@ function Cross({
   return ["45deg", "-45deg"].map((rotate) => (
     <View
       key={rotate}
+      testID="cross"
       style={{
         position: "absolute",
         width,
