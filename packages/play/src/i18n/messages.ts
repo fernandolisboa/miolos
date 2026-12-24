@@ -672,7 +672,8 @@ export const messages = {
     dismiss: "agora não",
     sending: "Enviando…",
     sent: (email: string) => `Enviamos um link para ${email}.`,
-    sentNote: "Vale por 30 minutos e funciona uma única vez.",
+    sentNote:
+      "Vale por 30 minutos e funciona uma única vez. A sua conta fica aberta só no navegador em que você confirmar.",
     errors: {
       generic: "Não foi possível enviar o link. Tente de novo.",
       invalidEmail: "Confira o e-mail digitado.",
@@ -715,19 +716,23 @@ export const messages = {
     },
     missingToken: {
       title: "Este link está incompleto.",
-      body: "Abra de novo o link que chegou no seu e-mail — ou peça um novo na página inicial.",
+      body: "Abra de novo o link que chegou no seu e-mail — ou peça um novo em Ajustes.",
     },
     invalid: {
       title: "Este link não vale mais.",
-      body: "Cada link vale por 30 minutos e funciona uma única vez. Peça um novo na página inicial.",
+      body: "Cada link vale por 30 minutos e funciona uma única vez. Peça um novo em Ajustes.",
     },
     conflict: {
       title: "Não deu para confirmar com este link.",
-      body: "Aconteceu um imprevisto por aqui. Peça um novo link na página inicial.",
+      body: "Aconteceu um imprevisto por aqui. Peça um novo link em Ajustes.",
     },
     signInAttached: {
       title: "Este e-mail é de outra conta.",
       body: "A conta deste aparelho já entra com o Google, e duas contas assim não se juntam. Para usar aqui a conta do e-mail, desconecte o Google em Ajustes e peça um novo link.",
+    },
+    otherBrowser: {
+      title: "Falta entrar com o Google aqui.",
+      body: "A conta que pediu este link entra com o Google, e este navegador não está nela. Se foi você quem pediu, entre com o Google em Ajustes e peça um novo link por aqui. Se não foi, é só fechar esta página.",
     },
     failed: "Não foi possível confirmar agora. Tente de novo.",
     backHome: "Voltar para Hoje",

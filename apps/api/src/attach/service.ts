@@ -1,5 +1,5 @@
 import { eq, sessions, sql, users, type Db } from "@miolos/db";
-import { attachTokens } from "@miolos/db/user";
+import { attachTokens, holdsIdentityHandle } from "@miolos/db/user";
 
 export async function cleanupStaleTokens(db: Db): Promise<void> {
   await db
@@ -120,16 +120,18 @@ export async function attachEmailToUser(
     reminderConsent: boolean;
     tokenCreatedAt: Date;
   },
-): Promise<void> {
-  await db.execute(sql`
+): Promise<boolean> {
+  const { rows } = await db.execute(sql`
     with target as (
-      select id, recovery_consent_at, reminder_consent_at,
+      select id, email is null as first_email,
+             recovery_consent_at, reminder_consent_at,
              ${init.reminderConsent}::boolean and (
                reminder_consent_withdrawn_at is null
                or ${init.tokenCreatedAt}::timestamptz > reminder_consent_withdrawn_at
              ) as reminder
         from users
        where id = ${init.userId}
+         and (email is null or email = ${init.email})
          for update
     ), changed as (
       update users u
@@ -142,15 +144,27 @@ export async function attachEmailToUser(
              updated_at = now()
         from target t
        where u.id = t.id
-      returning u.id,
+      returning u.id, t.first_email,
                 t.recovery_consent_at is null as new_recovery,
                 t.reminder and t.reminder_consent_at is null as new_reminder
+    ), dropped_sessions as (
+      delete from sessions s using changed c
+       where s.user_id = c.id and c.first_email
+    ), dropped_subscriptions as (
+      delete from push_subscriptions p using changed c
+       where p.user_id = c.id and c.first_email
+    ), dropped_tokens as (
+      delete from native_push_tokens n using changed c
+       where n.user_id = c.id and c.first_email
+    ), logged as (
+      insert into consent_events (user_id, consent, action)
+      select id, 'recovery', 'granted' from changed where new_recovery
+      union all
+      select id, 'reminder', 'granted' from changed where new_reminder
     )
-    insert into consent_events (user_id, consent, action)
-    select id, 'recovery', 'granted' from changed where new_recovery
-    union all
-    select id, 'reminder', 'granted' from changed where new_reminder
+    select id from changed
   `);
+  return rows.length > 0;
 }
 
 export async function dismissAttachPrompt(
@@ -169,11 +183,17 @@ export async function getAttachAccountState(
   db: Db,
   userId: string,
 ): Promise<
-  { email: string | null; attachPromptDismissedAt: Date | null } | undefined
+  | {
+      email: string | null;
+      identified: boolean;
+      attachPromptDismissedAt: Date | null;
+    }
+  | undefined
 > {
   const rows = await db
     .select({
       email: users.email,
+      identified: sql<boolean>`${holdsIdentityHandle()}`,
       attachPromptDismissedAt: users.attachPromptDismissedAt,
     })
     .from(users)

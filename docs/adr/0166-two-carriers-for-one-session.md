@@ -1,6 +1,7 @@
 # ADR-0166 — Two carriers for one session: the web's cookie and the app's bearer token
 
 **Status:** Accepted — 2026-12-24 (issue #475)
+**Amended by:** [ADR-0183](./0183-an-accounts-first-email-leaves-only-the-confirming-browser-signed-in.md) — decision 4: when an account with Google linked confirms its first email, the bearer is also the proof that the app is signed in to it
 **Depends on:** [ADR-0003](./0003-anonymous-first-identity-with-email-recovery.md)
 **Amends:** [ADR-0022](./0022-opaque-session-tokens-in-a-sessions-table.md) (the client may hold the token itself, outside a cookie); [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md) decision 1 (a native confirm gets the token in the body); [ADR-0097](./0097-admins-are-an-env-allow-list-and-edit-remote-config-through-the-api.md) decisions 2 and 3 and [ADR-0100](./0100-admins-and-superusers-are-attached-emails-in-admin-users.md) decisions 3 and 4 (`/admin` answers cookie sessions only); [ADR-0069](./0069-telemetry-is-five-server-anchored-events-over-a-hand-rolled-capture.md) decision 2 (a bearer resolves `distinct_id` too)
 

@@ -36,13 +36,15 @@ export async function writePreamble<T>(
     return { failure: errorResponse(415, "unsupported-media-type") };
   }
 
+  // Body first, then the session: see ADR-0183.
+  const parsed = await parseJsonBody(request, schema);
+
   const db = getDb();
   const userId = await requireUserId(db, tokenOf(request));
   if (!userId) {
     return { failure: errorResponse(401, "no-session") };
   }
 
-  const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) {
     return { failure: errorResponse(400, "invalid-body") };
   }

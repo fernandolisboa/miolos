@@ -21,6 +21,7 @@ import { POST as confirmPost } from "../app/attach/confirm/route";
 import { POST as dismissPost } from "../app/attach/dismiss/route";
 import { POST as requestPost } from "../app/attach/request/route";
 import { GET as streakGet } from "../app/streak/route";
+import { attachEmailToUser } from "../src/attach/service";
 import { SESSION_COOKIE_NAME } from "../src/session/cookie";
 import { requireUserId } from "../src/session/service";
 import { generateSessionToken, hashSessionToken } from "../src/session/token";
@@ -73,7 +74,10 @@ vi.mock("@miolos/db/user", async (importOriginal) => {
   return { ...actual, mergeAccounts };
 });
 
-const attachControl = vi.hoisted(() => ({ failUniqueOnce: false }));
+const attachControl = vi.hoisted(() => ({
+  failUniqueOnce: false,
+  before: undefined as (() => Promise<void>) | undefined,
+}));
 vi.mock("../src/attach/service", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../src/attach/service")>();
   const attachEmailToUser: typeof actual.attachEmailToUser = async (
@@ -86,6 +90,7 @@ vi.mock("../src/attach/service", async (importOriginal) => {
         'duplicate key value violates unique constraint "users_verified_email_uq"',
       );
     }
+    await attachControl.before?.();
     return actual.attachEmailToUser(db, init);
   };
   return { ...actual, attachEmailToUser };
@@ -110,6 +115,7 @@ afterEach(() => {
   mergeControl.failWith = undefined;
   mergeControl.afterMerge = undefined;
   attachControl.failUniqueOnce = false;
+  attachControl.before = undefined;
   vi.unstubAllEnvs();
 });
 
@@ -185,11 +191,14 @@ async function requestMagicLink(
   return raw;
 }
 
-async function postConfirm(rawToken: string): Promise<Response> {
+async function postConfirm(
+  rawToken: string,
+  sessionToken?: string,
+): Promise<Response> {
   return confirmPost(
     new NextRequest("http://localhost:3001/attach/confirm", {
       method: "POST",
-      headers: new Headers({ "content-type": "application/json" }),
+      headers: jsonHeaders(sessionToken),
       body: JSON.stringify({ token: rawToken }),
     }),
   );
@@ -919,6 +928,205 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
 
     const replay = await postConfirm(raw);
     expect(replay.status).toBe(410);
+  });
+});
+
+describe("an account's first email leaves only the confirming browser on it (ADR-0183)", () => {
+  async function addSession(userId: string): Promise<string> {
+    const token = generateSessionToken();
+    await ctx.db
+      .insert(sessions)
+      .values({ tokenHash: await hashSessionToken(token), userId });
+    return token;
+  }
+
+  async function registerDevices(userId: string, name: string): Promise<void> {
+    await ctx.db.insert(pushSubscriptions).values({
+      endpoint: `https://push.example.org/${name}`,
+      userId,
+      p256dh: "p256dh-key",
+      auth: "auth-key",
+    });
+    await ctx.db
+      .insert(nativePushTokens)
+      .values({ token: name, platform: "ios", userId });
+  }
+
+  async function deviceOwners(): Promise<string[]> {
+    const rows = [
+      ...(await ctx.db
+        .select({ userId: pushSubscriptions.userId })
+        .from(pushSubscriptions)),
+      ...(await ctx.db
+        .select({ userId: nativePushTokens.userId })
+        .from(nativePushTokens)),
+    ];
+    return rows.map((row) => row.userId);
+  }
+
+  it.each([
+    ["another browser", false],
+    ["the browser that asked", true],
+  ])(
+    "T-API-S890: confirmed from %s, the account's earlier sessions and reminder devices go and the fresh session stays; no other account is touched",
+    async (_label, sameBrowser) => {
+      const requester = await createSession();
+      const second = await addSession(requester.userId);
+      const bystander = await createSession();
+      await registerDevices(requester.userId, "0a");
+      await registerDevices(bystander.userId, "0b");
+
+      const response = await postConfirm(
+        await requestMagicLink(requester.token),
+        sameBrowser ? requester.token : undefined,
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ merged: false });
+
+      expect(await requireUserId(ctx.db, requester.token)).toBeUndefined();
+      expect(await requireUserId(ctx.db, second)).toBeUndefined();
+      expect(await requireUserId(ctx.db, cookieTokenOf(response))).toBe(
+        requester.userId,
+      );
+      expect(await requireUserId(ctx.db, bystander.token)).toBe(
+        bystander.userId,
+      );
+      expect(await deviceOwners()).toEqual([
+        bystander.userId,
+        bystander.userId,
+      ]);
+    },
+  );
+
+  it("T-API-S891: an attach the database refuses drops nothing, so the account keeps its way in", async () => {
+    const holder = await createSession(OLDER);
+    await ctx.db
+      .update(users)
+      .set({ email: EMAIL, emailVerifiedAt: sql`now()` })
+      .where(sql`id = ${holder.userId}`);
+    const requester = await createSession(NEWER);
+    await registerDevices(requester.userId, "0a");
+
+    await expect(
+      attachEmailToUser(ctx.db, {
+        userId: requester.userId,
+        email: EMAIL,
+        reminderConsent: false,
+        tokenCreatedAt: new Date(),
+      }),
+    ).rejects.toThrow();
+
+    expect(await requireUserId(ctx.db, requester.token)).toBe(requester.userId);
+    expect(await deviceOwners()).toEqual([requester.userId, requester.userId]);
+  });
+
+  it("T-API-S892: confirming the email an account already has signs nothing out", async () => {
+    const holder = await createSession();
+    await ctx.db
+      .update(users)
+      .set({ email: EMAIL, emailVerifiedAt: sql`now()` })
+      .where(sql`id = ${holder.userId}`);
+    await registerDevices(holder.userId, "0a");
+
+    const response = await postConfirm(await requestMagicLink(holder.token));
+    expect(response.status).toBe(200);
+    expect(await requireUserId(ctx.db, holder.token)).toBe(holder.userId);
+    expect(await deviceOwners()).toEqual([holder.userId, holder.userId]);
+  });
+
+  it("T-API-S893: an account that signs in with Google takes its first email only from a browser signed in to it", async () => {
+    const requester = await createSession();
+    const second = await addSession(requester.userId);
+    const bystander = await createSession();
+    await ctx.db
+      .update(users)
+      .set({ googleId: "sub-1" })
+      .where(sql`id = ${requester.userId}`);
+    const before = await userRow(requester.userId);
+
+    for (const elsewhere of [
+      undefined,
+      bystander.token,
+      generateSessionToken(),
+    ]) {
+      const refused = await postConfirm(
+        await requestMagicLink(requester.token),
+        elsewhere,
+      );
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toEqual({ error: "other-browser" });
+      expect(refused.headers.get("set-cookie")).toBeNull();
+    }
+    expect(await userRow(requester.userId)).toEqual(before);
+    expect(await requireUserId(ctx.db, second)).toBe(requester.userId);
+
+    const response = await postConfirm(
+      await requestMagicLink(requester.token),
+      requester.token,
+    );
+    expect(response.status).toBe(200);
+    expect(await userRow(requester.userId)).toMatchObject({
+      email: EMAIL,
+      googleId: "sub-1",
+    });
+    expect(await requireUserId(ctx.db, second)).toBeUndefined();
+    expect(await requireUserId(ctx.db, cookieTokenOf(response))).toBe(
+      requester.userId,
+    );
+  });
+});
+
+describe("the account a write lands on is settled as it is written (ADR-0183)", () => {
+  function openRequest(path: string, sessionToken: string) {
+    const body = new TransformStream<Uint8Array, Uint8Array>();
+    const init = {
+      method: "POST",
+      headers: jsonHeaders(sessionToken),
+      body: body.readable,
+      duplex: "half" as const,
+    };
+    return {
+      request: new NextRequest(`http://localhost:3001${path}`, init),
+      finish: async (payload: unknown) => {
+        const writer = body.writable.getWriter();
+        await writer.write(new TextEncoder().encode(JSON.stringify(payload)));
+        await writer.close();
+      },
+    };
+  }
+
+  it("T-API-S895: a request whose session ends before its body is in answers 401 and writes nothing", async () => {
+    const { token, userId } = await createSession();
+    const raw = await requestMagicLink(token);
+    const open = openRequest("/account/detach-email", token);
+    const answer = detachPost(open.request);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const confirmed = await postConfirm(raw);
+    expect(confirmed.status).toBe(200);
+    await open.finish({ confirm: true });
+
+    expect((await answer).status).toBe(401);
+    expect((await userRow(userId)).email).toBe(EMAIL);
+    expect(await requireUserId(ctx.db, cookieTokenOf(confirmed))).toBe(userId);
+  });
+
+  it("T-API-S896: a confirm that finds another email already on the account writes nothing, opens no session and answers 409", async () => {
+    const { token, userId } = await createSession();
+    const raw = await requestMagicLink(token);
+    attachControl.before = async () => {
+      await ctx.db
+        .update(users)
+        .set({ email: "outra@example.com", emailVerifiedAt: sql`now()` })
+        .where(sql`id = ${userId}`);
+    };
+
+    const response = await postConfirm(raw);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "email-already-attached" });
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect((await userRow(userId)).email).toBe("outra@example.com");
+    expect(await ctx.db.select().from(sessions)).toHaveLength(1);
   });
 });
 
