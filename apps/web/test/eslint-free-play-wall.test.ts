@@ -233,7 +233,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -384,7 +384,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -423,7 +423,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -468,7 +468,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -522,7 +522,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -563,7 +563,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -611,7 +611,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -655,7 +655,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -704,7 +704,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -824,7 +824,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -865,7 +865,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
@@ -910,7 +910,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
     const clean = [
       "export const load = () =>",
-      '  import("./choice");',
+      '  import("./choice-picker");',
       "",
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
