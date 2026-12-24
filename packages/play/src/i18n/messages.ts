@@ -6,7 +6,7 @@ import {
 } from "@miolos/core";
 
 import { DAY_GAMES } from "../play/day-games";
-import { locale } from "./locale";
+import { joinList } from "./format";
 
 const wordmark = "Miolos";
 const tagline = "puzzles de raciocínio, novos todo dia";
@@ -27,9 +27,7 @@ const gameNames = {
   minesweeper: "Campo Minado",
 } as const satisfies Record<Game, string>;
 
-const dayGameList = new Intl.ListFormat(locale, { type: "conjunction" }).format(
-  DAY_GAMES.map((game) => gameNames[game]),
-);
+const dayGameList = joinList(DAY_GAMES.map((game) => gameNames[game]));
 
 const freePlayDescriptions: Partial<Record<Game, string>> = {
   termo: "Seis tentativas e uma palavra nova a cada partida.",

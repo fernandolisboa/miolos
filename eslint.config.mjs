@@ -592,6 +592,12 @@ export default tseslint.config(
           message:
             "packages/play loads nothing dynamically: the import allowlist never sees `import()` (ADR-0167).",
         },
+        {
+          selector:
+            "MemberExpression[object.name='Intl'][property.name!=/^(Collator|DateTimeFormat|NumberFormat)$/]",
+          message:
+            "Hermes, the engine of the native apps, has only Intl.Collator, Intl.DateTimeFormat and Intl.NumberFormat: anything else crashes the app (ADR-0167).",
+        },
         webRequireCall,
         webNormalForm,
         webCodeExtension,

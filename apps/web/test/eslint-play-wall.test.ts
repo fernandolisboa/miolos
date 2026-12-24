@@ -139,6 +139,23 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
     }
   });
 
+  it("T-LINT-S123: an Intl constructor Hermes lacks reds; the three it has stay clean", async () => {
+    const intlHits = async (name: string) =>
+      ruleIds(
+        await lintProbe(
+          PLAY_PATH,
+          `export const probe: unknown = new Intl.${name}("pt-BR");\n`,
+        ),
+      ).filter((ruleId) => ruleId === "no-restricted-syntax");
+
+    for (const name of ["ListFormat", "PluralRules", "RelativeTimeFormat"]) {
+      expect.soft(await intlHits(name), name).toHaveLength(1);
+    }
+    for (const name of ["Collator", "DateTimeFormat", "NumberFormat"]) {
+      expect.soft(await intlHits(name), name).toEqual([]);
+    }
+  });
+
   it("T-LINT-S118: free play's bans follow it into the package, on relative paths to files that exist", async () => {
     for (const door of [
       "play/sync",
