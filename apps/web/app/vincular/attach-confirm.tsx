@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { confirmAttach } from "../../src/attach/attach-client";
+import { restoreSubscription } from "../../src/push/subscribe";
 import styles from "./page.module.css";
 
 type Phase =
@@ -63,6 +64,7 @@ export function AttachConfirm({ token }: { readonly token: string }) {
       setPhase("ready");
       return;
     }
+    void restoreSubscription();
     setPhase(result.merged ? "merged" : "attached");
   }
 

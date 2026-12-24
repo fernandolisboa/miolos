@@ -14,18 +14,21 @@ import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import tipStyles from "../src/play/info-tip.module.css";
 import { flushGeneration } from "./free-generation";
 
+vi.mock("@miolos/games/sudoku-variants", { spy: true });
+
+const engine = vi.mocked(generateSudokuVariant);
+
 const SEED = 20_260_812;
+
+const DRAW = [SEED, SEED, SEED];
 
 const LEVE_PUZZLE = generateDailySudoku({
   seed: SEED,
   weekday: LEVEL_WEEKDAYS.leve,
 });
 
-function stableDeps(overrides: {
-  readonly seeds: readonly number[];
-  readonly generate?: typeof generateSudokuVariant;
-}) {
-  const queue = [...overrides.seeds];
+function stableDeps({ seeds }: { readonly seeds: readonly number[] }) {
+  const queue = [...seeds];
   const pickSeed = vi.fn(() => {
     const seed = queue.shift();
     if (seed === undefined) {
@@ -33,19 +36,12 @@ function stableDeps(overrides: {
     }
     return seed;
   });
-  return {
-    deps: {
-      pickSeed,
-      ...(overrides.generate !== undefined
-        ? { generate: overrides.generate }
-        : {}),
-    },
-    pickSeed,
-  };
+  return { deps: { pickSeed }, pickSeed };
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  engine.mockReset();
 });
 
 describe("free-play Sudoku generation states (T-WEB-S118)", () => {
@@ -65,18 +61,12 @@ describe("free-play Sudoku generation states (T-WEB-S118)", () => {
       sudokuCriteriaForWeekday(LEVEL_WEEKDAYS.medio),
       1,
     );
-    let calls = 0;
-    const generate: typeof generateSudokuVariant = (options) => {
-      calls += 1;
-      if (calls <= 2) {
+    for (let failed = 0; failed < 2; failed += 1) {
+      engine.mockImplementationOnce(() => {
         throw failures;
-      }
-      return generateSudokuVariant(options);
-    };
-    const { deps, pickSeed } = stableDeps({
-      seeds: [1, 2, SEED],
-      generate,
-    });
+      });
+    }
+    const { deps, pickSeed } = stableDeps({ seeds: [1, 2, SEED] });
 
     const { container } = render(<SudokuFreeScreen deps={deps} />);
     await flushGeneration();
@@ -94,18 +84,12 @@ describe("free-play Sudoku generation states (T-WEB-S118)", () => {
       sudokuCriteriaForWeekday(LEVEL_WEEKDAYS.medio),
       1,
     );
-    let calls = 0;
-    const generate: typeof generateSudokuVariant = (options) => {
-      calls += 1;
-      if (calls <= 3) {
+    for (let failed = 0; failed < 3; failed += 1) {
+      engine.mockImplementationOnce(() => {
         throw failure;
-      }
-      return generateSudokuVariant(options);
-    };
-    const { deps, pickSeed } = stableDeps({
-      seeds: [1, 2, 3, SEED],
-      generate,
-    });
+      });
+    }
+    const { deps, pickSeed } = stableDeps({ seeds: [1, 2, 3, ...DRAW] });
 
     const { container } = render(<SudokuFreeScreen deps={deps} />);
     await flushGeneration();
@@ -122,7 +106,7 @@ describe("free-play Sudoku generation states (T-WEB-S118)", () => {
     expect(
       container.querySelector("main")?.getAttribute("data-play-state"),
     ).toBe("playing");
-    expect(pickSeed).toHaveBeenCalledTimes(4);
+    expect(pickSeed).toHaveBeenCalledTimes(6);
   });
 });
 
@@ -134,7 +118,7 @@ describe("free-play Sudoku zero-fetch solve, no timer (T-WEB-S119)", () => {
       const fetchMock = vi.fn();
       vi.stubGlobal("fetch", fetchMock);
 
-      const { deps } = stableDeps({ seeds: [SEED, SEED] });
+      const { deps } = stableDeps({ seeds: [...DRAW, ...DRAW] });
 
       const { container } = render(<SudokuFreeScreen deps={deps} />);
       await flushGeneration();
@@ -190,7 +174,7 @@ describe("free-play Sudoku zero-fetch solve, no timer (T-WEB-S119)", () => {
 describe("free play's keypad tallies the board too (T-WEB-S653)", () => {
   it("fades the key of a digit placed nine times", async () => {
     vi.stubGlobal("fetch", vi.fn());
-    const { deps } = stableDeps({ seeds: [SEED, SEED] });
+    const { deps } = stableDeps({ seeds: [...DRAW, ...DRAW] });
     const { container } = render(<SudokuFreeScreen deps={deps} />);
     await flushGeneration();
     fireEvent.click(

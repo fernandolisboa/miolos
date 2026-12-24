@@ -23,6 +23,9 @@ vi.mock("../src/attach/attach-client", () => ({
   confirmAttach: confirmMock,
 }));
 
+const restoreMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
+vi.mock("../src/push/subscribe", () => ({ restoreSubscription: restoreMock }));
+
 const streakMock = vi.hoisted(() =>
   vi.fn<
     () => Promise<
@@ -38,6 +41,7 @@ const TOKEN = "a".repeat(43);
 
 beforeEach(() => {
   confirmMock.mockReset();
+  restoreMock.mockClear();
   streakMock.mockReset();
   streakMock.mockResolvedValue(undefined);
 });
@@ -116,6 +120,39 @@ describe("the confirm island (T-WEB-S140)", () => {
     expect(
       screen.getByRole("button", { name: messages.confirm.ready.cta }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("this browser's reminder follows a confirm (T-WEB-S1862)", () => {
+  it.each([true, false])(
+    "registers the subscription again once the confirm answers merged: %s",
+    async (merged) => {
+      confirmMock.mockResolvedValue({ merged });
+      render(<AttachConfirm token={TOKEN} />);
+      const button = await findArmedButton();
+      expect(restoreMock).not.toHaveBeenCalled();
+      fireEvent.click(button);
+      await waitFor(() => {
+        expect(restoreMock).toHaveBeenCalledOnce();
+      });
+    },
+  );
+
+  it.each([
+    "invalid-or-expired",
+    "conflict",
+    "sign-in-attached",
+    undefined,
+  ] as const)("leaves it alone when the confirm answers %s", async (result) => {
+    confirmMock.mockResolvedValue(result);
+    render(<AttachConfirm token={TOKEN} />);
+    fireEvent.click(await findArmedButton());
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: messages.confirm.posting }),
+      ).toBeNull();
+    });
+    expect(restoreMock).not.toHaveBeenCalled();
   });
 });
 

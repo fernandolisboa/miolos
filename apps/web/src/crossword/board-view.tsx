@@ -2,10 +2,10 @@ import type { CrosswordDirection } from "@miolos/play/crossword/grid";
 import { crosswordHintExplanation } from "@miolos/play/crossword/hint";
 import type { CrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
 import { messages } from "@miolos/play/i18n";
+import { hintReadout } from "@miolos/play/play/hint-readout";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 
 import { BoardCard } from "../play/board-card";
-import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeReadouts } from "../play/screen-chrome";
 import { ClueBar, ClueBarSkeleton, ClueLists } from "./clues";
 import { Board, BoardSkeleton, focusBoard } from "./board";

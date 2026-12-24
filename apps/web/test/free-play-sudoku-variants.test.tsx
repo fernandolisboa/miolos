@@ -1,5 +1,5 @@
 import { FREE_HINTS_PER_PUZZLE } from "@miolos/core";
-import { generateSudokuVariant } from "@miolos/games/sudoku-variants";
+import { generateFreeSudoku } from "@miolos/play/free-play/generate-sudoku";
 import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,9 +19,9 @@ const variant = messages.freePlay.sudokuVariant;
 
 const keypad = messages.games.sudoku.play.keypad;
 
-type Generate = typeof generateSudokuVariant;
+type Generate = typeof generateFreeSudoku;
 
-function spiedDeps(generate: Generate = generateSudokuVariant) {
+function spiedDeps(generate: Generate = generateFreeSudoku) {
   const spy = vi.fn(generate);
   return { deps: { pickSeed: () => SEED, generate: spy }, spy };
 }
@@ -117,7 +117,7 @@ describe("free Sudoku offers a Variante (T-WEB-S861)", () => {
     await chooseVariant(variant.irregular);
 
     expect(spy).toHaveBeenLastCalledWith({
-      seed: SEED,
+      seeds: [SEED, SEED, SEED],
       weekday: 1,
       variant: "irregular",
     });
@@ -210,7 +210,7 @@ describe("free Sudoku offers a Variante (T-WEB-S861)", () => {
       await flushGeneration();
 
       expect(spy).toHaveBeenLastCalledWith({
-        seed: SEED,
+        seeds: [SEED, SEED, SEED],
         weekday: 1,
         variant: "irregular",
       });
@@ -222,7 +222,7 @@ describe("free Sudoku offers a Variante (T-WEB-S861)", () => {
 describe("the free Sudoku layout is parsed at the boundary (T-WEB-S862)", () => {
   const withRegions = (regions: (all: readonly number[]) => number[]) =>
     ((options) => {
-      const puzzle = generateSudokuVariant(options);
+      const puzzle = generateFreeSudoku(options);
       return {
         ...puzzle,
         layout: { ...puzzle.layout, regions: regions(puzzle.layout.regions) },

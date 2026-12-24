@@ -1,18 +1,17 @@
 import { pressOf, type Press } from "@miolos/play/play/brush";
 import {
+  createStrokeTracker,
+  type StrokeHandlers,
+} from "@miolos/play/play/stroke-tracker";
+import {
   useEffect,
   useRef,
+  useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import { capturePointer, cellIndexAt } from "./cell-index-at";
-import {
-  cellsAfter,
-  projectOnLine,
-  strokeAxis,
-  type StrokeAxis,
-} from "./straight-stroke";
 import { useContextMenuNet } from "./use-context-menu-net";
 
 interface PointerStrokeHandlers {
@@ -30,29 +29,18 @@ export interface PointerStroke {
   readonly clickPress: (event: { readonly detail: number }) => Press | null;
 }
 
-export function usePointerStroke(input: {
-  readonly painting: boolean;
-  readonly onTap: (index: number, press: Press) => void;
-  readonly onStrokeStart: (index: number, press: Press) => void;
-  readonly onPaintOver: (index: number) => void;
+export function usePointerStroke(
+  input: StrokeHandlers & {
+    readonly painting: boolean;
+    readonly straight?: { readonly size: number };
+  },
+): PointerStroke {
+  const { painting, onStrokeStart, straight } = input;
 
-  readonly onStrokeEnd?: (index: number) => void;
-  readonly straight?: { readonly size: number };
-}): PointerStroke {
-  const { painting, onTap, onStrokeStart, onPaintOver, onStrokeEnd, straight } =
-    input;
-
-  const dragging = useRef(false);
-  const dragged = useRef(false);
-
-  const tapped = useRef(false);
+  const [tracker] = useState(createStrokeTracker);
   const press = useRef<Press>("tap");
-  const startIndex = useRef<number | null>(null);
-  const lastIndex = useRef<number | null>(null);
-  const anchorAt = useRef({ x: 0, y: 0 });
-  const axis = useRef<StrokeAxis | null>(null);
-  const line = useRef(straight);
-
+  const consumed = useRef(false);
+  const paints = useRef(false);
   const strokePointer = useRef<number | null>(null);
 
   const detachWindowEnd = useRef<(() => void) | null>(null);
@@ -62,7 +50,7 @@ export function usePointerStroke(input: {
       if (native.pointerId !== strokePointer.current) {
         return;
       }
-      endDrag();
+      cancelStroke();
     };
     window.addEventListener("pointerup", end);
     window.addEventListener("pointercancel", end);
@@ -92,15 +80,15 @@ export function usePointerStroke(input: {
       armContextNet();
     }
     strokePointer.current = event.pointerId;
-    dragged.current = false;
-    tapped.current = false;
-    dragging.current = painting;
-    const index = cellIndexAt(event.clientX, event.clientY);
-    startIndex.current = index;
-    lastIndex.current = index;
-    anchorAt.current = { x: event.clientX, y: event.clientY };
-    axis.current = null;
-    line.current = straight;
+    consumed.current = false;
+    paints.current = painting;
+    tracker.begin({
+      index: cellIndexAt(event.clientX, event.clientY),
+      at: { x: event.clientX, y: event.clientY },
+      press: opened,
+      painting,
+      straight,
+    });
     const captured = painting && capturePointer(event);
     if (!captured) {
       armWindowEnd();
@@ -108,78 +96,45 @@ export function usePointerStroke(input: {
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current || event.pointerId !== strokePointer.current) {
+    if (!paints.current || event.pointerId !== strokePointer.current) {
       return;
     }
-
-    const index = cellIndexAt(event.clientX, event.clientY);
-    if (index === null || index === lastIndex.current) {
-      return;
-    }
-    const from = startIndex.current;
-    if (from === null) {
-      startIndex.current = index;
-      lastIndex.current = index;
-      anchorAt.current = { x: event.clientX, y: event.clientY };
-      dragged.current = true;
-      onStrokeStart(index, press.current);
-      return;
-    }
-    if (!dragged.current) {
-      dragged.current = true;
-      onStrokeStart(from, press.current);
-    }
-    const size = line.current?.size;
-    if (size === undefined) {
-      lastIndex.current = index;
-      onPaintOver(index);
-      return;
-    }
-    axis.current ??= strokeAxis(size, from, index, {
-      x: event.clientX - anchorAt.current.x,
-      y: event.clientY - anchorAt.current.y,
-    });
-    const target = projectOnLine(size, from, axis.current, index);
-    const cells = cellsAfter(
-      size,
-      axis.current,
-      lastIndex.current ?? from,
-      target,
+    tracker.enter(
+      cellIndexAt(event.clientX, event.clientY),
+      { x: event.clientX, y: event.clientY },
+      {
+        ...input,
+        onStrokeStart: (index, opened) => {
+          consumed.current = true;
+          onStrokeStart(index, opened);
+        },
+      },
     );
-    lastIndex.current = target;
-    for (const cell of cells) {
-      onPaintOver(cell);
-    }
   };
 
-  const endDrag = () => {
-    dragging.current = false;
+  const releasePointer = () => {
     strokePointer.current = null;
     detachWindowEnd.current?.();
   };
 
+  const cancelStroke = () => {
+    tracker.cancel();
+    releasePointer();
+  };
+
   const endStroke = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerId !== strokePointer.current) {
-      return;
+    if (event.pointerId === strokePointer.current) {
+      cancelStroke();
     }
-    endDrag();
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerId !== strokePointer.current) {
       return;
     }
-    const start = startIndex.current;
-    const end = cellIndexAt(event.clientX, event.clientY);
-    if (!dragged.current && start !== null && end === start) {
-      tapped.current = true;
-      onTap(start, press.current);
-    }
-    endDrag();
-    const settled =
-      line.current !== undefined && dragged.current ? lastIndex.current : end;
-    if (settled !== null) {
-      onStrokeEnd?.(settled);
+    releasePointer();
+    if (tracker.end(cellIndexAt(event.clientX, event.clientY), input)) {
+      consumed.current = true;
     }
   };
 
@@ -196,10 +151,9 @@ export function usePointerStroke(input: {
       if (event.detail === 0) {
         return "tap";
       }
-      const consumed = dragged.current || tapped.current;
-      dragged.current = false;
-      tapped.current = false;
-      return consumed ? null : press.current;
+      const spent = consumed.current;
+      consumed.current = false;
+      return spent ? null : press.current;
     },
   };
 }

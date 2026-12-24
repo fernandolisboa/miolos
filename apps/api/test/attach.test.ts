@@ -1,8 +1,8 @@
 import { addDays, streakResponseSchema } from "@miolos/core";
-import { sessions, sql, users } from "@miolos/db";
+import { pushSubscriptions, sessions, sql, users } from "@miolos/db";
 import { todaySaoPaulo } from "@miolos/db/publishing";
 import { createTestDb } from "@miolos/db/testing";
-import { attachTokens, completions } from "@miolos/db/user";
+import { attachTokens, completions, nativePushTokens } from "@miolos/db/user";
 import { NextRequest } from "next/server";
 import {
   afterAll,
@@ -56,7 +56,7 @@ vi.mock("@miolos/db/user", async (importOriginal) => {
     db,
     a,
     b,
-    dropSessionsOf,
+    dropDevicesOf,
   ) => {
     mergeControl.calls += 1;
     if (mergeControl.failuresRemaining > 0) {
@@ -66,7 +66,7 @@ vi.mock("@miolos/db/user", async (importOriginal) => {
           "mergeAccounts: winner owns no session or identity handle (concurrent merge?)",
       );
     }
-    const merged = await actual.mergeAccounts(db, a, b, dropSessionsOf);
+    const merged = await actual.mergeAccounts(db, a, b, dropDevicesOf);
     await mergeControl.afterMerge?.();
     return merged;
   };
@@ -732,6 +732,47 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
     expect(await ctx.db.select().from(sessions)).toHaveLength(1);
     expect(await readStreak(cookieToken)).toBe(1);
     expect(await ctx.db.select().from(completions)).toHaveLength(1);
+  });
+
+  it("T-API-S870: a stranger's browser and phone registered before a merging confirm never reach the player's account; the player's own stay", async () => {
+    const victim = await createSession(OLDER);
+    await ctx.db
+      .update(users)
+      .set({ email: EMAIL, emailVerifiedAt: sql`now()` })
+      .where(sql`id = ${victim.userId}`);
+    const stranger = await createSession(NEWER);
+    const keys = { p256dh: "p256dh-key", auth: "auth-key" };
+    await ctx.db.insert(pushSubscriptions).values([
+      { endpoint: "https://push.example.org/own", ...victim, ...keys },
+      { endpoint: "https://push.example.org/stranger", ...stranger, ...keys },
+    ]);
+    await ctx.db.insert(nativePushTokens).values([
+      { token: "0a", platform: "ios", userId: victim.userId },
+      { token: "0b", platform: "ios", userId: stranger.userId },
+      { token: "s:1", platform: "android", userId: stranger.userId },
+    ]);
+
+    const response = await postConfirm(await requestMagicLink(stranger.token));
+    expect(await response.json()).toEqual({ merged: true });
+
+    expect(
+      await ctx.db
+        .select({
+          endpoint: pushSubscriptions.endpoint,
+          userId: pushSubscriptions.userId,
+        })
+        .from(pushSubscriptions),
+    ).toEqual([
+      { endpoint: "https://push.example.org/own", userId: victim.userId },
+    ]);
+    expect(
+      await ctx.db
+        .select({
+          token: nativePushTokens.token,
+          userId: nativePushTokens.userId,
+        })
+        .from(nativePushTokens),
+    ).toEqual([{ token: "0a", userId: victim.userId }]);
   });
 
   it.each([

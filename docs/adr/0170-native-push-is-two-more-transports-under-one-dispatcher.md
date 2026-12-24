@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-12-24 (issue #480)
 **Depends on:** [ADR-0163](./0163-the-reminder-tick-is-a-vercel-cron-and-a-missed-hour-is-caught-up.md), [ADR-0166](./0166-two-carriers-for-one-session.md)
 **Amends:** [ADR-0083](./0083-the-email-hedge-is-a-second-arm-of-the-one-tick.md) decision 2 (native may be off on its own); [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md) decisions 4 and 10 and [ADR-0163](./0163-the-reminder-tick-is-a-vercel-cron-and-a-missed-hour-is-caught-up.md) decision 4 (removal needs no keys, "dead" is a rule per transport); [ADR-0068](./0068-the-dispatchers-operating-decisions.md) decisions 1 and 4 (the ceiling covers a second table; a native key that is set but does not open answers 500 after the tick ran); [ADR-0069](./0069-telemetry-is-five-server-anchored-events-over-a-hand-rolled-capture.md) decisions 2, 4 and 6 (`notification_opt_in` also fires for a phone, and its separate pre-read is gone)
+**Amended by:** [ADR-0182](./0182-a-merge-drops-the-requesters-reminder-devices.md) (#503) — decision 7: the merges that run today delete the loser's tokens instead of moving them
 
 ## Context
 

@@ -1,0 +1,7 @@
+appId: app.miolos
+---
+- scrollUntilVisible:
+    element: "Fechar"
+    direction: DOWN
+- tapOn: "Fechar"
+- assertNotVisible: "Ajustes do jogo"

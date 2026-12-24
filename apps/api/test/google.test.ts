@@ -1,6 +1,6 @@
-import { sessions, sql, users } from "@miolos/db";
+import { pushSubscriptions, sessions, sql, users } from "@miolos/db";
 import { createTestDb } from "@miolos/db/testing";
-import { completions } from "@miolos/db/user";
+import { completions, nativePushTokens } from "@miolos/db/user";
 import { NextRequest } from "next/server";
 import {
   afterAll,
@@ -503,6 +503,33 @@ describe("GET /auth/google/callback", () => {
     await signIn({ sub: "sub-3", session: identified.token });
     expect(await googleIdOf(identified.userId)).toBe("sub-3");
     expect(await requireUserId(ctx.db, laptop)).toBe(identified.userId);
+  });
+
+  it("T-API-S871: the anonymous device's reminder registrations do not follow it into the Google account, whose own stay", async () => {
+    const device = await createUser();
+    const holder = await createUser({ googleId: "sub-1" });
+    const keys = { p256dh: "p256dh-key", auth: "auth-key" };
+    await ctx.db.insert(pushSubscriptions).values([
+      { endpoint: "https://push.example.org/own", ...holder, ...keys },
+      { endpoint: "https://push.example.org/planted", ...device, ...keys },
+    ]);
+    await ctx.db
+      .insert(nativePushTokens)
+      .values({ token: "0b", platform: "ios", userId: device.userId });
+
+    const merged = await signIn({ sub: "sub-1", session: device.token });
+    expect(merged.headers.get("location")).toBe(`${WEB}/ajustes?google=ok`);
+    expect(
+      await ctx.db
+        .select({
+          endpoint: pushSubscriptions.endpoint,
+          userId: pushSubscriptions.userId,
+        })
+        .from(pushSubscriptions),
+    ).toEqual([
+      { endpoint: "https://push.example.org/own", userId: holder.userId },
+    ]);
+    expect(await ctx.db.select().from(nativePushTokens)).toEqual([]);
   });
 
   it("T-API-S276: a magic link for the anonymous device, pending or minted after the sign-in, cannot attach an email anywhere", async () => {

@@ -1,7 +1,9 @@
 import type { FreePlayLevel } from "@miolos/play/free-play/catalog";
 import {
+  boardKey,
   useFreeGeneration,
   type FreeGame,
+  type FreeGenerationDeps,
   type FreePhase,
 } from "@miolos/play/free-play/use-free-generation";
 import { act, renderHook } from "@testing-library/react";
@@ -18,12 +20,12 @@ type StubGenerate = (seed: number, level: FreePlayLevel) => StubPuzzle;
 
 const STUB_GAME: FreeGame<StubGenerate, StubPuzzle> = {
   generate: (seed, level) => ({ seed, level }),
-  build: (generate, draw, level) => generate(draw(), level),
+  build: async (generate, draw, level) => generate(draw(), level),
 };
 
 function renderLogged(
   initialLevel: FreePlayLevel,
-  deps: { readonly pickSeed: () => number; readonly generate?: StubGenerate },
+  deps: FreeGenerationDeps<StubGenerate>,
 ) {
   const phases: FreePhase<StubPuzzle>[] = [];
   const hook = renderHook(
@@ -144,7 +146,7 @@ describe("an inline game object cannot loop the build (T-WEB-S416)", () => {
           level,
           {
             generate: STUB_GAME.generate,
-            build: (generate, draw, lvl) => generate(draw(), lvl),
+            build: async (generate, draw, lvl) => generate(draw(), lvl),
           },
           deps,
         );
@@ -164,7 +166,7 @@ describe("a switch paints generating before it builds (T-WEB-S674)", () => {
     vi.useRealTimers();
   });
 
-  it("holds every build back until a frame and a timeout after the render, and builds only the last input once", () => {
+  it("holds every build back until a frame and a timeout after the render, and builds only the last input once", async () => {
     vi.useFakeTimers();
     const pickSeed = seedCounter();
     const generate = vi.fn(STUB_GAME.generate);
@@ -186,8 +188,9 @@ describe("a switch paints generating before it builds (T-WEB-S674)", () => {
     });
     expect(generate).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersByTime(1);
+      await Promise.resolve();
     });
     expect(generate).toHaveBeenCalledTimes(1);
     expect(result.current.phase).toMatchObject({ kind: "ready" });
@@ -201,9 +204,10 @@ describe("a switch paints generating before it builds (T-WEB-S674)", () => {
     );
     expect(generate).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(async () => {
       vi.advanceTimersToNextFrame();
       vi.advanceTimersByTime(1);
+      await Promise.resolve();
     });
     expect(generate).toHaveBeenCalledTimes(2);
     expect(generate).toHaveBeenLastCalledWith(2, "dificil");
@@ -242,5 +246,122 @@ describe("a switch paints generating before it builds (T-WEB-S674)", () => {
     vi.runAllTimers();
 
     expect(generate).not.toHaveBeenCalled();
+  });
+});
+
+describe("a build that answers later (T-PLAY-S737)", () => {
+  function renderPending(initialLevel: FreePlayLevel = "leve") {
+    const jobs: {
+      readonly resolve: (puzzle: StubPuzzle) => void;
+      readonly reject: (error: Error) => void;
+    }[] = [];
+    const deps = {
+      pickSeed: seedCounter(),
+      generate: () =>
+        new Promise<StubPuzzle>((resolve, reject) => {
+          jobs.push({ resolve, reject });
+        }),
+    };
+    const hook = renderHook(
+      ({ level }: { level: FreePlayLevel }) =>
+        useFreeGeneration(level, STUB_GAME, deps),
+      { initialProps: { level: initialLevel } },
+    );
+    return { ...hook, jobs };
+  }
+
+  const settle = async (answer: () => void) => {
+    await act(async () => {
+      answer();
+      await Promise.resolve();
+    });
+  };
+
+  it("stays generating until the answer, then is ready", async () => {
+    const { jobs, result } = renderPending();
+    await flushGeneration();
+    expect(result.current.phase).toEqual({ kind: "generating" });
+
+    const puzzle = { seed: 1, level: "leve" } as const;
+    await settle(() => jobs[0]!.resolve(puzzle));
+
+    expect(result.current.phase).toEqual({ kind: "ready", run: 0, puzzle });
+  });
+
+  it("fails on a rejection", async () => {
+    const { jobs, result } = renderPending();
+    await flushGeneration();
+    await settle(() => jobs[0]!.reject(new Error("boom")));
+
+    expect(result.current.phase).toEqual({ kind: "failed" });
+  });
+
+  it.each(["resolve", "reject"] as const)(
+    "drops a late %s from the level left behind, even after coming back to it",
+    async (kind) => {
+      const { jobs, result, rerender } = renderPending("leve");
+      await flushGeneration();
+      rerender({ level: "medio" });
+      await flushGeneration();
+      rerender({ level: "leve" });
+      await flushGeneration();
+      expect(jobs).toHaveLength(3);
+
+      const late = { seed: 1, level: "leve" } as const;
+      await settle(() =>
+        kind === "resolve"
+          ? jobs[0]!.resolve(late)
+          : jobs[0]!.reject(new Error("boom")),
+      );
+      expect(result.current.phase).toEqual({ kind: "generating" });
+
+      const puzzle = { seed: 3, level: "leve" } as const;
+      await settle(() => jobs[2]!.resolve(puzzle));
+      expect(result.current.phase).toEqual({ kind: "ready", run: 0, puzzle });
+    },
+  );
+
+  it("drops the answer of the run before regenerate", async () => {
+    const { jobs, result } = renderPending();
+    await flushGeneration();
+    act(() => result.current.regenerate());
+    await flushGeneration();
+
+    await settle(() => jobs[0]!.resolve({ seed: 1, level: "leve" }));
+
+    expect(result.current.phase).toEqual({ kind: "generating" });
+  });
+
+  const keyOf = (phase: FreePhase<StubPuzzle>) =>
+    phase.kind === "ready" ? boardKey(phase) : null;
+
+  it("gives a new board its own key after leaving the level and coming back before it answers", async () => {
+    const { jobs, result, rerender } = renderPending("leve");
+    await flushGeneration();
+    await settle(() => jobs[0]!.resolve({ seed: 1, level: "leve" }));
+    const first = keyOf(result.current.phase);
+
+    rerender({ level: "medio" });
+    rerender({ level: "leve" });
+    await flushGeneration();
+    await settle(() => jobs.at(-1)!.resolve({ seed: 2, level: "leve" }));
+
+    expect(result.current.phase).toMatchObject({ run: 0, puzzle: { seed: 2 } });
+    expect(first).not.toBeNull();
+    expect(keyOf(result.current.phase)).not.toBe(first);
+  });
+
+  it("gives the next run its own key even when it draws the same seed", async () => {
+    const { jobs, result } = renderPending();
+    await flushGeneration();
+    await settle(() => jobs[0]!.resolve({ seed: 1, level: "leve" }));
+    const first = keyOf(result.current.phase);
+
+    act(() => result.current.regenerate());
+    await flushGeneration();
+    await settle(() => jobs[1]!.resolve({ seed: 1, level: "leve" }));
+
+    expect(result.current.phase).toMatchObject({ run: 1, puzzle: { seed: 1 } });
+    expect(keyOf(result.current.phase)).not.toBe(first);
   });
 });

@@ -2,20 +2,13 @@
 
 import type { DailySudokuResponse } from "@miolos/core";
 import { dailySudokuResponseSchema, sudokuDigitSchema } from "@miolos/core";
-import {
-  SudokuGenerationError,
-  type SudokuLayout,
-  type SudokuVariant,
-  type SudokuVariantPuzzle,
-} from "@miolos/games/sudoku";
-import {
-  assertSudokuLayout,
-  generateSudokuVariant,
-} from "@miolos/games/sudoku-variants";
+import type { SudokuLayout, SudokuVariant } from "@miolos/games/sudoku";
+import { assertSudokuLayout } from "@miolos/games/sudoku-variants";
 import { z } from "zod";
 
 import type { SudokuDigit } from "../sudoku/state";
 import { FREE_PLAY_DATE, LEVEL_WEEKDAYS, type FreePlayLevel } from "./catalog";
+import { generateFreeSudoku } from "./generate-sudoku";
 import {
   useFreeGeneration,
   type FreeGame,
@@ -23,7 +16,7 @@ import {
   type FreeGenerationDeps,
 } from "./use-free-generation";
 
-export const FREE_PLAY_SUDOKU_SEED_ATTEMPTS = 3;
+const SEED_ATTEMPTS = 3;
 
 const solutionSchema = z.array(sudokuDigitSchema).length(81);
 
@@ -54,16 +47,20 @@ export interface FreeSudokuPuzzle {
   readonly solution: readonly SudokuDigit[];
 }
 
-export type FreeSudokuDeps = FreeGenerationDeps<typeof generateSudokuVariant>;
+export type FreeSudokuDeps = FreeGenerationDeps<typeof generateFreeSudoku>;
 
 const FREE_SUDOKU: FreeGame<
-  typeof generateSudokuVariant,
+  typeof generateFreeSudoku,
   FreeSudokuPuzzle,
   FreeSudokuInput
 > = {
-  generate: generateSudokuVariant,
-  build: (generate, draw, input) => {
-    const puzzle = generateWithFreshSeeds(generate, draw, input);
+  generate: generateFreeSudoku,
+  build: async (generate, draw, { level, variant }) => {
+    const puzzle = await generate({
+      seeds: Array.from({ length: SEED_ATTEMPTS }, draw),
+      weekday: LEVEL_WEEKDAYS[level],
+      variant,
+    });
     const daily = dailySudokuResponseSchema.parse({
       game: "sudoku",
       date: FREE_PLAY_DATE,
@@ -82,24 +79,4 @@ export function useFreeSudoku(
   deps?: FreeSudokuDeps,
 ): FreeGeneration<FreeSudokuPuzzle> {
   return useFreeGeneration(input, FREE_SUDOKU, deps);
-}
-
-function generateWithFreshSeeds(
-  generate: typeof generateSudokuVariant,
-  draw: () => number,
-  { level, variant }: FreeSudokuInput,
-): SudokuVariantPuzzle {
-  for (let attempt = 1; ; attempt += 1) {
-    const seed = draw();
-    try {
-      return generate({ seed, weekday: LEVEL_WEEKDAYS[level], variant });
-    } catch (error) {
-      if (
-        !(error instanceof SudokuGenerationError) ||
-        attempt >= FREE_PLAY_SUDOKU_SEED_ATTEMPTS
-      ) {
-        throw error;
-      }
-    }
-  }
 }

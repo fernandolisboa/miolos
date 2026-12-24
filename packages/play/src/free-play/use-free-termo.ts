@@ -38,9 +38,12 @@ const FREE_TERMO: FreeGame<
   TermoVariant
 > = {
   generate: drawFreeTermoWords,
-  build: (generate, draw, variant) => {
+  build: async (generate, draw, variant) => {
     const seed = draw();
-    return { seed, words: generate(seed, TERMO_VARIANTS[variant].boards) };
+    return {
+      seed,
+      words: await generate(seed, TERMO_VARIANTS[variant].boards),
+    };
   },
 };
 

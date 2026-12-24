@@ -1,11 +1,11 @@
 import { binairoHintExplanation } from "@miolos/play/binairo/hint";
 import type { BinairoPlay } from "@miolos/play/binairo/use-binairo-play";
 import { messages } from "@miolos/play/i18n";
+import { hintReadout } from "@miolos/play/play/hint-readout";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
-import { hintReadout } from "../play/hint-readout";
 import styles from "./binairo-screen.module.css";
 import { BoardPanel } from "./board-panel";
 import { ControlsSkeleton } from "./controls";

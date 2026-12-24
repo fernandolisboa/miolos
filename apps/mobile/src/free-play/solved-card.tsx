@@ -1,0 +1,145 @@
+import type { Game } from "@miolos/core";
+import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
+import { messages, routes } from "@miolos/play/i18n";
+import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
+import { router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+
+import { Stamp } from "../play/stamp";
+import { accentTint, useTheme } from "../theme";
+import { Button } from "../ui/button";
+import { Desk } from "../ui/desk";
+import { Raised } from "../ui/raised";
+import { type } from "../ui/type";
+
+export function FreePlaySolvedCard({
+  game,
+  choices,
+  onAgain,
+}: {
+  readonly game: Game;
+  readonly choices: readonly Choice[];
+  readonly onAgain: () => void;
+}) {
+  const { palette } = useTheme();
+  const copy = messages.freePlay.solved;
+
+  return (
+    <Desk>
+      <View style={{ flex: 1, justifyContent: "center", padding: spacing[5] }}>
+        <View
+          style={{
+            alignSelf: "center",
+            width: "100%",
+            maxWidth: 460,
+            transform: [{ rotate: "-0.5deg" }],
+          }}
+        >
+          <Raised
+            offset={shadows.lg}
+            shadowColor={accentTint(palette, game, 0.2)}
+            faceStyle={{
+              alignItems: "center",
+              paddingTop: spacing[11],
+              paddingHorizontal: spacing[7],
+              paddingBottom: spacing[7],
+              backgroundColor: palette.paperCard,
+              borderWidth: 1,
+              borderColor: palette.line,
+            }}
+          >
+            <View style={{ marginVertical: spacing[8] }}>
+              <Stamp accent={game}>{copy.stamp}</Stamp>
+            </View>
+            <Text
+              style={[
+                type.note,
+                {
+                  marginTop: spacing[4],
+                  letterSpacing: type.note.fontSize * 0.14,
+                  textTransform: "uppercase",
+                  textAlign: "center",
+                  color: palette.ink2,
+                },
+              ]}
+            >
+              {copy.modeLine(
+                messages.freePlay.modeTag,
+                messages.games[game].name,
+                ...choices.map(choiceLabel),
+              )}
+            </Text>
+            <View
+              style={{
+                width: "100%",
+                maxWidth: 300,
+                gap: spacing[3],
+                marginTop: spacing[7],
+              }}
+            >
+              <Button
+                variant="accent"
+                accent={game}
+                label={copy.again[game]}
+                onPress={onAgain}
+              />
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel={messages.freePlay.backToIndexAria}
+                onPress={() => {
+                  router.dismissTo(routes.freePlay);
+                }}
+                style={{
+                  minHeight: touchTargetMin,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingVertical: spacing[3],
+                  paddingHorizontal: spacing[6],
+                  borderWidth: 1.5,
+                  borderColor: palette.ink,
+                  borderRadius: radii.base,
+                }}
+              >
+                <Text style={[type.button, { color: palette.ink }]}>
+                  {copy.backToIndex}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="link"
+                hitSlop={spacing[3]}
+                onPress={() => {
+                  router.dismissTo(routes.home);
+                }}
+                style={{
+                  alignSelf: "center",
+                  marginTop: spacing[2],
+                  paddingBottom: 2,
+                  borderBottomWidth: 1,
+                  borderBottomColor: palette.line,
+                }}
+              >
+                <Text style={[type.body, { color: palette.ink2 }]}>
+                  {copy.backHome}
+                </Text>
+              </Pressable>
+            </View>
+          </Raised>
+          <View
+            aria-hidden
+            style={{
+              position: "absolute",
+              top: -12,
+              left: "50%",
+              marginLeft: -39,
+              width: 78,
+              height: 26,
+              borderRadius: radii.tape,
+              backgroundColor: accentTint(palette, game, 0.32),
+              transform: [{ rotate: "-3deg" }],
+            }}
+          />
+        </View>
+      </View>
+    </Desk>
+  );
+}
