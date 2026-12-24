@@ -17,7 +17,7 @@ Fernando answered "sim" on 2026-10-15: the daily Cruzadinha becomes 7×7. The bu
 
 ## Consequences
 
-- **Rollback rolls forward.** Once a 7×7 row exists, an `apps/api` rolled back past this change answers `/completions` 400 to a 49-cell body, and `apps/web/src/play/sync.ts` treats 400 as terminal: the completion and its streak credit are dropped for good. An `apps/web` rolled back cannot parse the 7×7 day at all. To stop 7×7, ship a forward change that sets the generation size back to 5 and keeps the widened readers.
+- **Rollback rolls forward.** Once a 7×7 row exists, an `apps/api` rolled back past this change answers `/completions` 400 to a 49-cell body, and `packages/play/src/play/sync.ts` treats 400 as terminal: the completion and its streak credit are dropped for good. An `apps/web` rolled back cannot parse the 7×7 day at all. To stop 7×7, ship a forward change that sets the generation size back to 5 and keeps the widened readers.
 - Generation per date: 7×7 averages 6.7 ms, 143 ms at most, and the throw path is 8 × 653 ms ≈ 5.2 s against the cron's `maxDuration: 60` (`apps/api/vercel.json`). A backfill multiplies that by the number of dates. The cron order (`COST_ASCENDING_GAMES`) stays.
 - Best time and average mix 5×5 and 7×7 days, as Nonogram already mixes sizes; per-game time buckets are queued in `NEXT-SESSION.md`.
 - At 360×780 and at 320 wide the 7×7 daily and archive keep 27px cells with the keyboard and *Usar dica* in reach; at 360×780 the daily scrolls 12px, as the archive's 5×5 already did (ADR-0103 decision 3).

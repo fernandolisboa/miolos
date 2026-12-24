@@ -17,6 +17,11 @@ import {
   type PlayState,
 } from "@miolos/play/binairo/state";
 import {
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+  type CrosswordPlayState,
+} from "@miolos/play/crossword/state";
+import {
   initNonogramPlayState,
   nonogramReducers,
   type NonogramPlayState,
@@ -32,11 +37,6 @@ import {
 } from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
 
-import {
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-  type CrosswordPlayState,
-} from "../src/crossword/state";
 import {
   initQueensPlayState,
   queensPlayReducer,

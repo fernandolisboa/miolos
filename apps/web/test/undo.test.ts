@@ -16,6 +16,12 @@ import {
   type PlayState,
 } from "@miolos/play/binairo/state";
 import {
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+  type CrosswordPlayAction,
+  type CrosswordPlayState,
+} from "@miolos/play/crossword/state";
+import {
   initNonogramPlayState,
   nonogramReducers,
   type NonogramPlayAction,
@@ -32,12 +38,6 @@ import {
 } from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
 
-import {
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-  type CrosswordPlayAction,
-  type CrosswordPlayState,
-} from "../src/crossword/state";
 import {
   autoCrossingReducer,
   initQueensPlayState,

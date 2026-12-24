@@ -1,7 +1,13 @@
 "use client";
 
 import { CROSSWORD_SIZES, type CrosswordSize } from "@miolos/core";
+import { useCrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
 import { choice, type Choice } from "@miolos/play/free-play/choice";
+import {
+  useFreeCrossword,
+  type FreeCrosswordDeps,
+  type FreeCrosswordPuzzle,
+} from "@miolos/play/free-play/use-free-crossword";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
@@ -12,17 +18,11 @@ import {
   crosswordReadouts,
 } from "../crossword/board-view";
 import { pageClassName } from "../crossword/size-classes";
-import { useCrosswordBoard } from "../crossword/use-crossword-board";
 import { EndingStage } from "../play/ending-stage";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
 import { FreePlaySolvedCard } from "./solved-card";
-import {
-  useFreeCrossword,
-  type FreeCrosswordDeps,
-  type FreeCrosswordPuzzle,
-} from "./use-free-crossword";
 
 function sizeChoice(
   size: CrosswordSize,

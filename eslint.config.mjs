@@ -112,7 +112,7 @@ const replayCapableClientGroups = [
 const crosswordEngineGroup = {
   group: ["@miolos/games/crossword", "@miolos/games/crossword/*"],
   message:
-    "@miolos/games/crossword carries the whole lexicon: only apps/web/src/free-play/use-free-crossword.ts imports it, statically, so the lexicon ships on /modo-livre/cruzadinha alone (ADR-0088).",
+    "@miolos/games/crossword carries the whole lexicon: only packages/play/src/free-play/use-free-crossword.ts imports it, statically, so the lexicon ships on /modo-livre/cruzadinha alone (ADR-0088).",
 };
 
 const nonogramColorsGroup = {
@@ -756,6 +756,11 @@ export default tseslint.config(
     },
   },
   walledPlayEngine(
+    "crossword",
+    ["packages/play/src/free-play/use-free-crossword.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
     "sudoku-variants",
     [
       "packages/play/src/free-play/use-free-sudoku.ts",
@@ -877,23 +882,6 @@ export default tseslint.config(
             ...webClientImportPatterns,
             ...freePlayBannedModuleGroups,
             coloredNonogramModulesGroup,
-          ],
-          paths: webWallImportPaths,
-        },
-      ],
-    },
-  },
-  {
-    files: ["apps/web/src/free-play/use-free-crossword.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...webClientImportPatterns.filter(
-              (pattern) => pattern !== crosswordEngineGroup,
-            ),
-            ...freePlayBannedModuleGroups,
           ],
           paths: webWallImportPaths,
         },

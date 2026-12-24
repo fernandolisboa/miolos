@@ -1,5 +1,3 @@
-import { describe, expect, it } from "vitest";
-
 import {
   activeEntry,
   colOf,
@@ -15,8 +13,11 @@ import {
   nextEmptyCell,
   prevCellInEntry,
   rowOf,
+  tapTurnsDirection,
   type CrosswordClue,
-} from "../src/crossword/grid";
+} from "@miolos/play/crossword/grid";
+import { describe, expect, it } from "vitest";
+
 import { SEVEN_DAILY } from "./crossword-seven";
 
 // row0: c a t # #
@@ -58,6 +59,17 @@ const DOWN_2: CrosswordClue = {
 };
 
 const CLUES = [ACROSS_1, DOWN_1, DOWN_2];
+
+describe("tapTurnsDirection (T-WEB-S1520)", () => {
+  it("is true only for a tap on the white cell that was already selected", () => {
+    const solution = flattenGrid(NESTED_GRID);
+
+    expect(tapTurnsDirection(solution, 2, 2)).toBe(true);
+    expect(tapTurnsDirection(solution, 0, 2)).toBe(false);
+    expect(tapTurnsDirection(solution, null, 2)).toBe(false);
+    expect(tapTurnsDirection(solution, 3, 3)).toBe(false);
+  });
+});
 
 describe("indices (T-WEB-S425)", () => {
   it.each([5, 7])(

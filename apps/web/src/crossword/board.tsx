@@ -1,3 +1,15 @@
+import {
+  activeEntry,
+  cellNumbers,
+  colOf,
+  entryCells,
+  firstPlayableIndex,
+  isBlock,
+  rowOf,
+  tapTurnsDirection,
+  type CrosswordClue,
+  type CrosswordDirection,
+} from "@miolos/play/crossword/grid";
 import { messages } from "@miolos/play/i18n";
 import { isShortcut, keyMove } from "@miolos/play/play/grid-selection";
 import type { MistakeState } from "@miolos/play/play/mistakes";
@@ -11,17 +23,6 @@ import {
 import { typedLetter } from "../play/typed-letter";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
-import {
-  activeEntry,
-  colOf,
-  entryCells,
-  firstPlayableIndex,
-  indexOf,
-  isBlock,
-  rowOf,
-  type CrosswordClue,
-  type CrosswordDirection,
-} from "./grid";
 import styles from "./crossword-board.module.css";
 import { gridClassName, gridStyle } from "./size-classes";
 
@@ -31,20 +32,6 @@ export function focusBoard(board: HTMLElement | null): void {
   board
     ?.querySelector<HTMLButtonElement>('[data-cell-index][tabindex="0"]')
     ?.focus({ preventScroll: true });
-}
-
-function numbering(
-  clues: readonly CrosswordClue[],
-  size: number,
-): ReadonlyMap<number, number> {
-  const map = new Map<number, number>();
-  for (const clue of clues) {
-    const index = indexOf(clue.row, clue.col, size);
-    if (!map.has(index)) {
-      map.set(index, clue.number);
-    }
-  }
-  return map;
 }
 
 export function Board({
@@ -79,14 +66,11 @@ export function Board({
   readonly onLetter: (letter: string) => void;
   readonly onBackspace: () => void;
 }) {
-  const wasSelectedRef = useRef(false);
+  const turnsRef = useRef(false);
   const wrong = useWrongCells("crossword", solution, null, entries, mistakes);
-  const numbers = numbering(clues, size);
+  const numbers = cellNumbers(clues, size);
   const tabbable = selected ?? firstPlayableIndex(solution);
-  const clue =
-    selected === null
-      ? undefined
-      : activeEntry(clues, selected, direction, size);
+  const clue = activeEntry(clues, selected, direction, size);
   const activeCells = new Set(clue === undefined ? [] : entryCells(clue, size));
 
   useLayoutEffect(() => {
@@ -163,11 +147,11 @@ export function Board({
               onSelect(index);
             }}
             onPointerDown={() => {
-              wasSelectedRef.current = selected === index;
+              turnsRef.current = tapTurnsDirection(solution, selected, index);
             }}
             onClick={(event) => {
               event.currentTarget.focus();
-              if (!blocked && wasSelectedRef.current) {
+              if (turnsRef.current) {
                 onToggleDirection();
               }
             }}

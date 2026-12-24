@@ -33,6 +33,20 @@ export function entryCells(
   );
 }
 
+export function cellNumbers(
+  clues: readonly CrosswordClue[],
+  size: number,
+): ReadonlyMap<number, number> {
+  const map = new Map<number, number>();
+  for (const clue of clues) {
+    const index = indexOf(clue.row, clue.col, size);
+    if (!map.has(index)) {
+      map.set(index, clue.number);
+    }
+  }
+  return map;
+}
+
 export function entryAt(
   clues: readonly CrosswordClue[],
   index: number,
@@ -47,10 +61,13 @@ export function entryAt(
 
 export function activeEntry(
   clues: readonly CrosswordClue[],
-  index: number,
+  index: number | null,
   direction: CrosswordDirection,
   size: number,
 ): CrosswordClue | undefined {
+  if (index === null) {
+    return undefined;
+  }
   return (
     entryAt(clues, index, direction, size) ??
     entryAt(clues, index, direction === "across" ? "down" : "across", size)
@@ -110,6 +127,14 @@ export function isBlock(
   index: number,
 ): boolean {
   return solution[index] === null;
+}
+
+export function tapTurnsDirection(
+  solution: readonly CrosswordCell[],
+  selected: number | null,
+  index: number,
+): boolean {
+  return selected === index && !isBlock(solution, index);
 }
 
 export function isSolved(

@@ -1,11 +1,11 @@
-import { messages } from "@miolos/play/i18n";
+import { messages } from "../i18n";
 import {
   nextHint,
   nextLogicalHint,
   toRowColumn,
   type HintReason,
   type LogicalHint,
-} from "@miolos/play/play/grid-hint";
+} from "../play/grid-hint";
 
 import {
   activeEntry,
@@ -43,10 +43,7 @@ export function nextCrosswordHint(
       (solution[index] ?? null) !== null && entries[index] === null;
     const hasOpen = (clue: CrosswordClue) =>
       entryCells(clue, size).some(isOpen);
-    const active =
-      selected === null
-        ? undefined
-        : activeEntry(clues, selected, direction, size);
+    const active = activeEntry(clues, selected, direction, size);
     const clue =
       active !== undefined && hasOpen(active) ? active : clues.find(hasOpen);
     if (clue === undefined) {

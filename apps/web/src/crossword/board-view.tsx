@@ -1,3 +1,6 @@
+import type { CrosswordDirection } from "@miolos/play/crossword/grid";
+import { crosswordHintExplanation } from "@miolos/play/crossword/hint";
+import type { CrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
 import { messages } from "@miolos/play/i18n";
 import { hintReadout } from "@miolos/play/play/hint-readout";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
@@ -8,9 +11,6 @@ import { ClueBar, ClueBarSkeleton, ClueLists } from "./clues";
 import { Board, BoardSkeleton, focusBoard } from "./board";
 import styles from "./crossword-board.module.css";
 import { Keyboard, KeyboardSkeleton } from "./keyboard";
-import type { CrosswordDirection } from "./grid";
-import { crosswordHintExplanation } from "./hint";
-import type { CrosswordBoard } from "./use-crossword-board";
 
 const copy = messages.games.crossword.play;
 
