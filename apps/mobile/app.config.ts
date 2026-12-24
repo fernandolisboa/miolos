@@ -4,12 +4,19 @@ import type { ExpoConfig } from "expo/config";
 const images = "./assets/images";
 
 const fonts = [
+  "Fraunces-400-20",
+  "Fraunces-500-20",
   "Fraunces-550-20",
+  "Fraunces-550-22",
   "Fraunces-550-28",
+  "Fraunces-550-30",
   "Fraunces-550-34",
+  "Fraunces-600-20",
+  "Fraunces-600-26",
   "Fraunces-600i-14",
   "Fraunces-600i-24",
   "Fraunces-600i-28",
+  "Fraunces-600i-30",
   "InstrumentSans-400",
   "InstrumentSans-600",
 ].map((name) => `./assets/fonts/${name}.ttf`);
@@ -40,6 +47,7 @@ const config: ExpoConfig = {
       "android.permission.READ_EXTERNAL_STORAGE",
       "android.permission.WRITE_EXTERNAL_STORAGE",
       "android.permission.SYSTEM_ALERT_WINDOW",
+      "android.permission.VIBRATE",
     ],
     adaptiveIcon: {
       backgroundColor: light.paperDesk,

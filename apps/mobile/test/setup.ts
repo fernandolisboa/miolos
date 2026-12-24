@@ -1,11 +1,20 @@
+import "react-native-gesture-handler/jestSetup";
+
 // Reanimated's own mock boots the native module, which Jest does not have, and
 // expo-router's testing library re-mocks the package through that same file.
 function mockReanimated() {
+  const { Text, View } = jest.requireActual<{
+    Text: unknown;
+    View: unknown;
+  }>("react-native");
   return {
     __esModule: true,
     default: {
-      View: jest.requireActual<{ View: unknown }>("react-native").View,
+      View,
+      Text,
+      createAnimatedComponent: <T>(component: T) => component,
     },
+    isSharedValue: () => false,
     cubicBezier: () => "settle",
     useReducedMotion: jest.fn(() => false),
   };
@@ -22,3 +31,17 @@ jest.mock("expo-constants", () => ({
       .default,
   },
 }));
+
+jest.mock("expo-sqlite/kv-store", () => {
+  const items = new Map<string, string>();
+  return {
+    __esModule: true,
+    default: {
+      getItemSync: (key: string) => items.get(key) ?? null,
+      setItemSync: (key: string, value: string) => void items.set(key, value),
+      removeItemSync: (key: string) => items.delete(key),
+      getLengthSync: () => items.size,
+      getKeyByIndexSync: (index: number) => [...items.keys()][index] ?? null,
+    },
+  };
+});
