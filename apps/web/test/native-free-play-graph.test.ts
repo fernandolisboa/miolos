@@ -41,9 +41,11 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       banned: graph.flatMap(bannedIn),
       walked: [
         "apps/mobile/src/binairo/binairo-board.tsx",
+        "apps/mobile/src/queens/queens-board.tsx",
         "apps/mobile/src/settings/settings-sheet.tsx",
         "apps/mobile/src/sudoku/sudoku-board.tsx",
         "packages/games/src/binairo/index.ts",
+        "packages/games/src/queens/index.ts",
         "packages/play/src/free-play/use-free-sudoku-board.ts",
         "packages/play/src/settings/settings.ts",
         "packages/play/src/sudoku/hint.ts",

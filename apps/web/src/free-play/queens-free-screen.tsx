@@ -1,27 +1,23 @@
 "use client";
 
 import type { QueensSize } from "@miolos/core";
-import { QUEENS_WEEKDAY_CRITERIA } from "@miolos/games/queens";
 import {
   DEFAULT_FREE_PLAY_LEVEL,
-  LEVEL_WEEKDAYS,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
 import { levelChoice } from "@miolos/play/free-play/choice";
 import {
+  freeQueensSize,
   useFreeQueens,
   type FreeQueensDeps,
   type FreeQueensPuzzle,
 } from "@miolos/play/free-play/use-free-queens";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
+import { queensReadouts } from "@miolos/play/queens/readouts";
 import { useQueensBoard } from "@miolos/play/queens/use-queens-board";
 import { useState } from "react";
 
-import {
-  BoardPanel,
-  BoardPanelSkeleton,
-  queensReadouts,
-} from "../queens/board-panel";
+import { BoardPanel, BoardPanelSkeleton } from "../queens/board-panel";
 import styles from "../queens/queens-board.module.css";
 import { EndingStage } from "../play/ending-stage";
 import { FreePlayChrome } from "./chrome";
@@ -55,9 +51,7 @@ export function QueensFreeScreen({ deps }: { readonly deps?: FreeQueensDeps }) {
       {phase.kind === "failed" ? (
         <FreePlayErrorCard onRetry={regenerate} />
       ) : (
-        <GeneratingBoard
-          size={QUEENS_WEEKDAY_CRITERIA[LEVEL_WEEKDAYS[level]].size}
-        />
+        <GeneratingBoard size={freeQueensSize(level)} />
       )}
     </FreePlayChrome>
   );

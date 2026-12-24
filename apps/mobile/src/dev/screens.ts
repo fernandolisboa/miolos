@@ -6,4 +6,5 @@ export const devScreens = [
   { name: "atualizar", label: devCopy.update },
   { name: "partida", label: devCopy.game },
   { name: "partida-sudoku", label: devCopy.sudokuGame },
+  { name: "partida-rainhas", label: devCopy.queensGame },
 ] as const;
