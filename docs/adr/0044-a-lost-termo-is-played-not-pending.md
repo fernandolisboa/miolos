@@ -109,7 +109,7 @@ done would be a lie the player can catch."*
    consequence (e) forbids by name — *"`PlayCore.status` and
    `buildRecord`'s `closed` flag are where 'the game is over' lives; a game
    that adds a terminal state adds a literal there rather than a second
-   predicate in its own hook."* `buildRecord` writes the record's field from
+   predicate in its own hook."* `buildTermoRecord` writes the record's field from
    `state.status` (`solved → "won"`, `lost → "lost"`), which is the same
    one-way mapping read backwards and needs no engine call. What decision 3
    rules out is *re-deriving `outcome` from the tiles inside `day-state.ts`*

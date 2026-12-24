@@ -48,6 +48,38 @@ describe("the split key of Dueto and Quarteto", () => {
 });
 
 describe("the boards of Dueto and Quarteto", () => {
+  it("T-PLAY-S754a: each board draws its own verdicts, up to the guess that found its word", () => {
+    expect(
+      variantBoards(guessed("festa", "praga")).map((board) => board.guesses),
+    ).toEqual([
+      [
+        {
+          guess: "festa",
+          tiles: ["absent", "absent", "absent", "absent", "correct"],
+        },
+        {
+          guess: "praga",
+          tiles: ["correct", "correct", "correct", "correct", "correct"],
+        },
+      ],
+      [
+        {
+          guess: "festa",
+          tiles: ["absent", "correct", "absent", "absent", "correct"],
+        },
+        {
+          guess: "praga",
+          tiles: ["absent", "present", "absent", "absent", "correct"],
+        },
+      ],
+    ]);
+    expect(
+      variantBoards(guessed("praga", "festa")).map((board) =>
+        board.guesses.map((row) => row.guess),
+      ),
+    ).toEqual([["praga"], ["praga", "festa"]]);
+  });
+
   it("T-PLAY-S754: the draft shows on every open board and is edited on the first; a found board takes no more rows; a sent word is held on the open ones", () => {
     const open = guessed("festa");
     const found = guessed("festa", "praga");
