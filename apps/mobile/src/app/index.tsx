@@ -37,6 +37,13 @@ export default function Home() {
                 router.push("/motor");
               }}
             />
+            <Button
+              variant="paper"
+              label={devCopy.update}
+              onPress={() => {
+                router.push("/atualizar");
+              }}
+            />
           </View>
         ) : null}
       </View>

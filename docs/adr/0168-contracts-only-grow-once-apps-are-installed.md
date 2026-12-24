@@ -15,7 +15,7 @@ The site and the API deploy together, so both ends were strict and a stale clien
 3. **Status and error codes are contract too.** Never give one another meaning. A new refusal on `POST /completions` must not be 400, 403, 404, 415 or 422 unless the finished game is meant to be lost: the app drops it for good.
 4. **The released contract is a fixture.** `packages/core/test/released/` holds one JSON file per release still in use: the schemas of every endpoint in `APP_CONTRACT`, sample requests, and bodies the app refuses. CI also fails on a strict response or an open request (T-CORE-S389a). Each is checked against today's API. `unreleased.json` always equals today's contract and is regenerated with `WRITE_RELEASED_CONTRACT=1`; a release copies it to `<version>.json`, which is never edited. The file goes when the minimum version passes it.
 5. **Every app request carries `X-Miolos-App: ios/1.4.0`.** `GET /app/status` compares it with `minimumIosVersion` or `minimumAndroidVersion` (remote config, `/admin`, default `0.0.0`) and answers `updateRequired`. The comparison is on the server because it can then change without a release.
-6. **No other route refuses an old version,** so finished games sync before and behind the update screen. No answer from `/app/status` means no block.
+6. **No other route refuses an old version,** so finished games sync before and behind the update screen. No answer from `/app/status` never starts a block; one already shown stays until the server lifts it or the app restarts.
 7. **No over-the-air updates in v1.** The minimum version already covers the emergency, and an update channel would be a second way to ship code, with its own signing, rollback and store rules.
 
 ## Consequences

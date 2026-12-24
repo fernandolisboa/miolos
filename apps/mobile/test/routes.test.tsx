@@ -6,6 +6,7 @@ import NotFound from "../src/app/+not-found";
 import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
+import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
 import { flags } from "../src/dev/flags";
 
@@ -18,12 +19,17 @@ const routes = {
   index: Home,
   galeria: Gallery,
   motor: Engine,
+  atualizar: Update,
   "+not-found": NotFound,
 };
 
 describe("dev screens", () => {
   it("T-MOB-S15 are unreachable and unlinked without the flag", async () => {
     flags.devScreens = false;
+    await renderRouter(routes, { initialUrl: "/atualizar" });
+    expect(screen).not.toHavePathname("/atualizar");
+    expect(screen.queryByText("Atualizar")).toBeNull();
+    expect(screen.queryByText("Saiu Miolos novo")).toBeNull();
     await renderRouter(routes, { initialUrl: "/galeria" });
     expect(screen).not.toHavePathname("/galeria");
     expect(screen.queryByText("Galeria")).toBeNull();
@@ -44,6 +50,7 @@ describe("dev screens", () => {
     await renderRouter(routes);
     expect(screen.getByRole("button", { name: "Galeria" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Atualizar" })).toBeOnTheScreen();
   });
 });
 
