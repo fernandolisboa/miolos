@@ -66,10 +66,6 @@ jobs:
             kill -0 $! || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
             sleep 2
           done
-          # adb can drop the device while the apps still handle the boot broadcast.
-          until "$adb" shell am wait-for-broadcast-barrier; do
-            sleep 2
-          done
       - name: Run the flows
         working-directory: apps/mobile
         run: |
