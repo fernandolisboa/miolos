@@ -78,7 +78,7 @@ describe("one page load mints one identity, however many callers ask (T-WEB-S105
     vi.resetModules();
     const { writePlayRecord } = await import("@miolos/play/play/play-record");
     const { flushPendingCompletions } = await import("@miolos/play/play/sync");
-    const { postGuesses } = await import("../src/termo/guess-client");
+    const { postGuesses } = await import("@miolos/play/termo/guess-client");
 
     writePlayRecord(pendingRecord());
 
@@ -124,7 +124,7 @@ describe("a re-mint the server refused spends nothing (T-WEB-S108)", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     vi.resetModules();
-    const { postGuesses } = await import("../src/termo/guess-client");
+    const { postGuesses } = await import("@miolos/play/termo/guess-client");
 
     const held = { kind: "held", reason: "server" };
 
@@ -158,7 +158,7 @@ describe("a re-mint the server refused spends nothing (T-WEB-S108)", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     vi.resetModules();
-    const { postGuesses } = await import("../src/termo/guess-client");
+    const { postGuesses } = await import("@miolos/play/termo/guess-client");
 
     const held = { kind: "held", reason: "server" };
 

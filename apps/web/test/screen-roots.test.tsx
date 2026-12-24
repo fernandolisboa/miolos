@@ -76,7 +76,7 @@ vi.mock("../src/crossword/use-crossword-play", () => ({
 vi.mock("../src/queens/use-queens-play", () => ({
   useQueensPlay: spies.hooks.queens,
 }));
-vi.mock("../src/termo/use-termo-play", () => ({
+vi.mock("@miolos/play/termo/use-termo-play", () => ({
   useTermoPlay: spies.hooks.termo,
 }));
 

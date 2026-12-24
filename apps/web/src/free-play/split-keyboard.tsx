@@ -1,39 +1,37 @@
 "use client";
 
 import type { KeyboardState, TileState } from "@miolos/games/termo";
+import {
+  splitKey,
+  type KeyMark,
+} from "@miolos/play/free-play/use-termo-variant";
 import { messages } from "@miolos/play/i18n";
+import { TERMO_KEY_ROWS } from "@miolos/play/termo/key-rows";
 
 import { LetterKeyboard } from "../play/letter-keyboard";
 import {
   activateKey,
   ariaFor,
-  KEY_ROWS,
   labelFor,
   type KeyHandlers,
 } from "../termo/keyboard";
 import board from "../termo/termo-board.module.css";
 import styles from "./termo-variants.module.css";
+
 const SEGMENT_CLASS = {
   correct: styles.segmentCorrect,
   present: styles.segmentPresent,
   absent: styles.segmentAbsent,
 } satisfies Record<TileState, string | undefined>;
 
-type Mark = Parameters<typeof messages.freePlay.variant.letterAria>[1][number];
-
 export function SplitKeyboard({
   states,
   ...handlers
 }: KeyHandlers & { readonly states: readonly (KeyboardState | null)[] }) {
-  const rows = KEY_ROWS.map((row) => ({
+  const rows = TERMO_KEY_ROWS.map((row) => ({
     keys: row.map(({ id, column, span }) => {
       const command = id === "enter" || id === "erase";
-      const marks: readonly Mark[] = states.map((state) =>
-        state === null ? null : state[id],
-      );
-      const open = marks.filter((mark) => mark !== null);
-      const struck =
-        !command && open.length > 0 && open.every((mark) => mark === "absent");
+      const { marks, struck } = splitKey(id, states);
       return {
         id,
         column,
@@ -65,7 +63,7 @@ function Segments({
   marks,
 }: {
   readonly id: string;
-  readonly marks: readonly Mark[];
+  readonly marks: readonly KeyMark[];
 }) {
   return (
     <>

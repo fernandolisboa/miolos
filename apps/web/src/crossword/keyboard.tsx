@@ -1,10 +1,10 @@
 import { messages } from "@miolos/play/i18n";
+import { qwertySlots } from "@miolos/play/play/qwerty";
 import { memo, type ReactNode, type RefObject } from "react";
 
 import { KeyGlyph } from "../play/key-glyph";
 import {
   LetterKeyboard,
-  qwertySlots,
   type LetterKeyboardRow,
 } from "../play/letter-keyboard";
 import styles from "./crossword-keyboard.module.css";

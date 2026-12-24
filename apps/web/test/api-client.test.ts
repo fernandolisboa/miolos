@@ -59,7 +59,7 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
     "attach calls skipped, the prompt stays absent",
   ],
   [
-    "src/termo/guess-client.ts",
+    `${PLAY_SRC}/termo/guess-client.ts`,
     "the termo guess cannot be judged, the turn is held",
   ],
   [

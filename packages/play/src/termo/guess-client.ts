@@ -4,13 +4,13 @@ import {
   termoGuessResponseSchema,
 } from "@miolos/core";
 import type { TermoBoardStatus, TileStates } from "@miolos/games/termo";
-import { apiBaseUrl, postJson } from "@miolos/play/api/client";
-import type { HttpResponse } from "@miolos/play/platform";
+import { apiBaseUrl, postJson } from "../api/client";
+import { platform, type HttpResponse } from "../platform";
 import {
   confirmSession,
   ensureSession,
   remintSession,
-} from "@miolos/play/session/bootstrap";
+} from "../session/bootstrap";
 
 export type HeldReason = "offline" | "server";
 
@@ -32,9 +32,7 @@ const HELD_SERVER: GuessOutcome = { kind: "held", reason: "server" };
 const REFUSED: GuessOutcome = { kind: "rejected", reason: "refused" };
 
 function heldByStatus(): GuessOutcome {
-  return typeof navigator !== "undefined" && !navigator.onLine
-    ? HELD_OFFLINE
-    : HELD_SERVER;
+  return platform().lifecycle.isOnline() ? HELD_SERVER : HELD_OFFLINE;
 }
 
 export async function postGuesses(

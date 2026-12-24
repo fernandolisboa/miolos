@@ -31,6 +31,7 @@ export const webPlatform: Platform = {
   lifecycle: {
     isVisible: () =>
       typeof document === "undefined" || document.visibilityState === "visible",
+    isOnline: () => typeof navigator === "undefined" || navigator.onLine,
     listen: (event, listener) =>
       listenOn(
         event === "visibility" ? document : window,

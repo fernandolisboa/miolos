@@ -24,7 +24,7 @@ The native apps (#151) need the web's play logic: reducers, hooks, the play reco
 - The graph and source tests walk `packages/play/src` as well as `apps/web`. A new source walker must too.
 - `vi.resetModules()` would drop the install, so `apps/web/test/setup.ts` installs from a mock factory of the platform module.
 - A React bump waits for the Expo SDK, or moves with it.
-- A new game adds its engine's entry to the allowlist. A walled engine (`crossword`, `nonogram-colors`, `colored-nonogram`, `sudoku-variants`) is exempted for the one file that may import it (for Cores, its own folder and its free-play hook), never for the package.
+- A new game adds its engine's entry to the allowlist. A walled engine (`crossword`, `nonogram-colors`, `colored-nonogram`, `sudoku-variants`, `termo-free`) is exempted for the one file that may import it (for Cores, its own folder and its free-play hook), never for the package.
 
 ## Rejected
 

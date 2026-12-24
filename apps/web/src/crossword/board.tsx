@@ -1,6 +1,7 @@
 import { messages } from "@miolos/play/i18n";
 import { isShortcut, keyMove } from "@miolos/play/play/grid-selection";
 import type { MistakeState } from "@miolos/play/play/mistakes";
+import { typedLetter } from "@miolos/play/play/typed-letter";
 import {
   useLayoutEffect,
   useRef,
@@ -8,7 +9,6 @@ import {
   type RefObject,
 } from "react";
 
-import { typedLetter } from "../play/typed-letter";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import {

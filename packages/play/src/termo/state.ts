@@ -5,14 +5,9 @@ import {
   MAX_GUESSES,
   WORD_LENGTH,
 } from "@miolos/games/termo";
-import { messages } from "@miolos/play/i18n";
-import {
-  freshCore,
-  hydratedAt,
-  restoredFrom,
-  timed,
-} from "@miolos/play/play/play-core";
-import type { PlayRecord } from "@miolos/play/play/play-record";
+import { messages } from "../i18n";
+import { freshCore, hydratedAt, restoredFrom, timed } from "../play/play-core";
+import type { PlayRecord } from "../play/play-record";
 
 import { typedLetter } from "../play/typed-letter";
 import type { TermoJudgedRow, TermoPlayAction, TermoPlayState } from "./types";

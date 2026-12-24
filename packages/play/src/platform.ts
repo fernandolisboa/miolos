@@ -36,6 +36,7 @@ export interface Platform {
   };
   readonly lifecycle: {
     readonly isVisible: () => boolean;
+    readonly isOnline: () => boolean;
     readonly listen: (
       event: LifecycleEvent,
       listener: () => void,
@@ -54,7 +55,11 @@ let current: Platform = {
     baseUrl: () => undefined,
     send: () => Promise.reject(new Error("no platform is installed")),
   },
-  lifecycle: { isVisible: () => true, listen: neverCalls },
+  lifecycle: {
+    isVisible: () => true,
+    isOnline: () => true,
+    listen: neverCalls,
+  },
   runtime: { randomSeed: () => 0 },
 };
 

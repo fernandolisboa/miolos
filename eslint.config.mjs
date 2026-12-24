@@ -73,6 +73,13 @@ const webDynamicSudokuVariantsImport = {
     "apps/web never imports the Sudoku variant engine dynamically: it ships on /modo-livre/sudoku alone, statically (ADR-0131).",
 };
 
+const webDynamicTermoFreeImport = {
+  selector:
+    "ImportExpression > Literal[value=/^@miolos\\/games\\/termo-free(\\/|$)/i]",
+  message:
+    "apps/web never imports free Termo's word pool dynamically: it ships on /modo-livre/termo alone, statically (ADR-0114).",
+};
+
 const webDynamicColoredNonogramImport = {
   selector:
     "ImportExpression > Literal[value=/^@miolos\\/games\\/colored-nonogram(\\/|$)/i]",
@@ -125,6 +132,12 @@ const sudokuVariantsGroup = {
   group: ["@miolos/games/sudoku-variants", "@miolos/games/sudoku-variants/*"],
   message:
     "@miolos/games/sudoku-variants is free play's variant engine: only packages/play/src/free-play/use-free-sudoku.ts imports it, so the daily Sudoku never ships it (ADR-0131). Tests may import it.",
+};
+
+const termoFreeGroup = {
+  group: ["@miolos/games/termo-free", "@miolos/games/termo-free/*"],
+  message:
+    "@miolos/games/termo-free is free Termo's word pool: only packages/play/src/free-play/use-free-termo.ts imports it, so no daily route ships it (ADR-0114). Tests may import it.",
 };
 
 const coloredNonogramGroup = {
@@ -212,6 +225,7 @@ const webClientImportPatterns = [
   termoAnswersGroup,
   nonogramColorsGroup,
   sudokuVariantsGroup,
+  termoFreeGroup,
   coloredNonogramGroup,
 ];
 
@@ -256,6 +270,7 @@ const webTableNameTemplate = {
 
 const freePlayTermoModules = [
   "board",
+  "key-rows",
   "keyboard",
   "play-view",
   "state",
@@ -265,7 +280,7 @@ const freePlayTermoModules = [
 ];
 
 const freeTermoMessage =
-  "free Termo reuses only the Termo engine and the board, keyboard, view, state and board hook; the daily Termo modules judge on the server and record the day (ADR-0046, ADR-0114).";
+  "free Termo reuses only the Termo engine and the board, keyboard, key rows, view, state and board hook; the daily Termo modules judge on the server and record the day (ADR-0046, ADR-0114).";
 
 const freePlayBannedModuleGroups = [
   {
@@ -400,7 +415,7 @@ const freePlayDynamicBannedModule = {
     "free play records nothing, fetches nothing, fires no telemetry, never touches the daily Termo, the streak, the day, the statistics, the medals, the attach flow, the onboarding flow or the push opt-in: dynamic import of the banned modules is banned too (ADR-0011, ADR-0008 rule 5, ADR-0046, ADR-0048, ADR-0050, ADR-0051, ADR-0052, ADR-0060, ADR-0061, ADR-0064, ADR-0069).",
 };
 
-const playEngines = ["binairo", "sudoku", "nonogram", "minesweeper"];
+const playEngines = ["binairo", "sudoku", "nonogram", "minesweeper", "termo"];
 
 const playWallImportPatterns = (engines = playEngines) => [
   {
@@ -727,6 +742,11 @@ export default tseslint.config(
     [coloredNonogramModulesGroup],
   ),
   walledPlayEngine(
+    "termo-free",
+    ["packages/play/src/free-play/use-free-termo.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
     "colored-nonogram",
     [
       `packages/play/src/colored-nonogram/**/*.${webWallExtensions}`,
@@ -752,6 +772,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -782,6 +803,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -814,6 +836,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -905,6 +928,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -942,6 +966,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,

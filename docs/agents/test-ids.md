@@ -40,11 +40,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S570`    | `S565`         | `T-API-16`            |
-| `T-PLAY` | `S491`    | `S490`         | never used            |
-| `T-WEB`  | `S1300`   | `S1297`        | `T-WEB-23`            |
+| `T-PLAY` | `S755`    | `S754`         | never used            |
+| `T-WEB`  | `S1561`   | `S1560`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S25`     | `S24`          | never used            |
-| `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
+| `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#478, the Termo PR (with Dueto and Quarteto) spent **`T-PLAY-S751…S751a`** (`termo-day.test.ts`, no DOM: an open day's judged rows without the word awaiting its verdict, and a lost day's answer and outcome, under the stored key and JSON, and read back), **`T-PLAY-S752`** (`termo-guess-client.test.ts`: a 5xx is held as offline or as the server's failure by the platform's `isOnline`), **`T-PLAY-S753`** and **`S754`** (`termo-variant.test.ts`: the split key's marks and strike; which rows each board shows and which one is edited), **`T-WEB-S1560`** (`termo-play.test.ts`: a held turn is re-posted once when the connection returns, and not after unmount) and **`T-LINT-S545`** (the free pool reaches `use-free-termo.ts` alone, static and dynamic). They start 260 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S10`, `S64`, `S71`, `S72`, `S114`, `S118` and `T-WEB-S351`, `S354`, `S363`, `S374`, `S375` follow the files under the same ids, and `S10`, `S64` and `S71` now check that each path they probe exists; `T-PLAY-S1` also pins `isOnline`.
 
 #477 (the Expo app's foundation, ADR-0165, ADR-0172) opened two areas. **`T-UI-S1`/`S2`** (`tokens.test.ts`: the committed `tokens.css` is what the generator writes; both palettes hold the same names). **`T-MOB-S1…S16`** cover the primitives, the theme choice, the engine check on Node and the development routes, and **`S17…S20`** (`fonts.test.ts`) the embedded fonts: digests, static files named by PostScript name, the optical size, and the three lists agreeing; **`S21`** an unknown link going to the hub (`S21a`: no Expo sitemap screen), **`S22`** the development-screens flag, **`S23`** the dark palette, **`S24`** the status bar following the app's own theme. **`T-LINT-S134`/`S135`** (`eslint-mobile-wall.test.ts`) are the app's import wall and its ban on colour literals; `S124…S133` are **burned**. Moved, not re-aimed: `T-WEB-S753` imports `BRAIN` from `@miolos/ui/brand-mark`. Widened: `T-WEB-S322` also bans `posthog-react-native` and expects the app's manifest.
 

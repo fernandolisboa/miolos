@@ -7,13 +7,13 @@ import {
   type TermoVariant,
 } from "@miolos/games/termo";
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
-import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import { FREE_PLAY_DATE } from "./catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreeGeneration,
   type FreeGenerationDeps,
-} from "@miolos/play/free-play/use-free-generation";
+} from "./use-free-generation";
 import { useCallback } from "react";
 
 import { freeTermoPlayReducer } from "../termo/state";
