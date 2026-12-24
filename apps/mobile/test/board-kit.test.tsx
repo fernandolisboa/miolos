@@ -95,6 +95,13 @@ describe("board touch", () => {
     expect(log).toEqual(["start 0", "paint 1", "paint 2", "end 2"]);
   });
 
+  it("T-MOB-S818 paints the cells a fast finger jumps on its way off the board", async () => {
+    const { log, touch } = await board(true);
+    await touch(DOWN, 0, 5, 5);
+    await touch(MOVE, 0, 5, 45);
+    expect(log).toEqual(["start 0", "paint 4", "paint 8", "paint 12"]);
+  });
+
   it("T-MOB-S270c ignores a second finger until the first lifts", async () => {
     const { log, touch } = await board(true);
     await touch(DOWN, 0, 5, 5);

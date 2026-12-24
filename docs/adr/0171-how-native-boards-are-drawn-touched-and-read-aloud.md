@@ -13,7 +13,7 @@ The app draws its own boards. Binairo is the first, and the six games after it c
 ## Decision
 
 1. **Plain views, `Text` and `react-native-svg`.** No Skia: nothing measured asks for it.
-2. **One pan gesture over the whole grid** (`useBoardTouch`): `minDistance: 0`, `disableReanimated: true`, and the cell under the finger found by arithmetic (`squareGrid`) on the JS thread, where the paint is React state anyway. The stroke rules are the site's (`play/stroke-tracker`).
+2. **One pan gesture over the whole grid** (`useBoardTouch`): `minDistance: 0`, `disableReanimated: true`, and the cell under the finger found by arithmetic (`squareGrid`) on the JS thread, where the paint is React state anyway. The stroke rules are the site's (`play/stroke-tracker`), and the cells on the line between two touch reports are painted too, because a busy phone reports few of them.
 3. **It follows one touch id.** Other fingers are ignored until that one lifts.
 4. **No long press yet**: Binairo has none. #485 adds a timer of 350 ms with 10 dp of slop inside `useBoardTouch`, never a second detector.
 5. **Each cell is one accessible button** (`cellAccess`) with its own actions, such as *0*, *1* and *apagar*. A double tap reaches Android as the `activate` action and iOS as `onAccessibilityTap`, so each platform gets only its own. A named value writes and never toggles, so a repeated action changes nothing.

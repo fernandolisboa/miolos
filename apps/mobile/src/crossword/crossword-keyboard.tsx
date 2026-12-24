@@ -35,13 +35,10 @@ function Rows({ writers }: { readonly writers: Writers | null }) {
   return (
     <View style={{ gap: spacing[1] }}>
       {KEY_ROWS.map((row, at) => (
-        <View
-          key={at}
-          style={{
-            flexDirection: "row",
-            paddingLeft: `${(((row[0]?.column ?? 1) - 1) / 2) * LETTER}%`,
-          }}
-        >
+        <View key={at} style={{ flexDirection: "row" }}>
+          <View
+            style={{ width: `${(((row[0]?.column ?? 1) - 1) / 2) * LETTER}%` }}
+          />
           {row.map((slot) =>
             writers === null ? (
               <View key={slot.id} style={slotStyle(slot)}>
@@ -114,7 +111,7 @@ function Face({
       }}
     >
       {id === "erase" ? (
-        <KeyGlyph name="backspace" size={25} color={palette.ink} />
+        <KeyGlyph name="backspace" size={20} color={palette.ink} />
       ) : (
         <Text
           allowFontScaling={false}
