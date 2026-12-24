@@ -1,9 +1,9 @@
-import { wrongCells } from "@miolos/play/play/grid-hint";
-import type { MistakeState } from "@miolos/play/play/mistakes";
-import { useSettings } from "@miolos/play/settings/settings";
 import { useMemo } from "react";
 
-import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
+import { wrongCells } from "../play/grid-hint";
+import type { MistakeState } from "../play/mistakes";
+import { useWrongCells } from "../play/use-wrong-cells";
+import { useSettings } from "../settings/settings";
 import { formedWrongCells, type Formed, type LineClues } from "./line-cross";
 
 export function usePictureWrongCells<M extends number, Run>(

@@ -12,6 +12,8 @@ import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import { solutionMarks } from "@miolos/play/nonogram/engine";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import {
   FreeHintsContext,
   useFreeHintsPerPuzzle,
@@ -22,17 +24,15 @@ import {
   type PlayRecord,
 } from "@miolos/play/play/play-record";
 import type { HintState } from "@miolos/play/play/types";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FetchedFreeHints } from "../src/api/free-hints-provider";
 import { useCrosswordPlay } from "../src/crossword/use-crossword-play";
-import { solutionMarks } from "../src/nonogram/engine";
-import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
 import { useQueensPlay } from "../src/queens/use-queens-play";
-import { solutionDigits } from "@miolos/play/sudoku/engine";
-import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const sync = vi.hoisted(() => ({

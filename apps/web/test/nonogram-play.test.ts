@@ -4,6 +4,9 @@ import {
   type DailyNonogramResponse,
 } from "@miolos/core";
 import { generateNonogram } from "@miolos/games/nonogram";
+import { solutionMarks } from "@miolos/play/nonogram/engine";
+import type { NonogramMark } from "@miolos/play/nonogram/state";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import {
   playRecordKey,
   playRecordSchema,
@@ -11,10 +14,6 @@ import {
 } from "@miolos/play/play/play-record";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { solutionMarks } from "../src/nonogram/engine";
-import type { NonogramMark } from "../src/nonogram/state";
-import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),

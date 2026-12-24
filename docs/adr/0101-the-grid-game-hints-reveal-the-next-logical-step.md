@@ -11,7 +11,7 @@ After #296 only Sudoku's hint taught anything. The other games still filled the 
 
 ## Decision
 
-1. **One order for every grid game:** `nextLogicalHint` in `apps/web/src/play/grid-hint.ts` corrects a wrong entry first; else takes the engine's step if its value equals the solution's; else falls back to the first empty cell (the first empty picture cell or queen in Nonogram and Rainhas) with a sentence saying no simple step was found.
+1. **One order for every grid game:** `nextLogicalHint` in `packages/play/src/play/grid-hint.ts` corrects a wrong entry first; else takes the engine's step if its value equals the solution's; else falls back to the first empty cell (the first empty picture cell or queen in Nonogram and Rainhas) with a sentence saying no simple step was found.
 2. **One scan, two callers per engine,** as ADR-0099 decision 1: `applyTier1`/`applyTier2` hand each deduction to a visitor (`propagate` places, `nextBinairoStep` stops at the first); `nextQueensStep` and `gradeQueens` share the ladder in `queens/ladder.ts` (its own module, so the daily route ships the step without the grader); `nextNonogramStep` calls `solveLine`. Generation and grading output are pinned and unchanged.
 3. **Binairo runs the duplicate-line scan before the lookahead.** The lookahead otherwise finds every such cell first, so its rule was never named. Rules 1–4 are sound and monotone, so the fixpoint and every grade are unchanged.
 4. **Nonogram prefers a fill;** a cross only when no single line fixes a fill. Only fills complete the picture. A cross is still a one-line deduction the player writes down, while reaching a fill through several lines would need a sentence naming them all.

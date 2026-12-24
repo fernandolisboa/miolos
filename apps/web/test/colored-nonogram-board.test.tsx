@@ -1,5 +1,15 @@
 import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
+import {
+  coloredCopy,
+  runLabel,
+  toneName,
+} from "@miolos/play/colored-nonogram/copy";
+import {
+  coloredNonogramReducers,
+  initColoredNonogramState,
+} from "@miolos/play/colored-nonogram/state";
 import { messages } from "@miolos/play/i18n";
+import { useNonogramControls } from "@miolos/play/nonogram/use-nonogram-controls";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useReducer } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,14 +17,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ColoredBoard } from "../src/colored-nonogram/board";
 import styles from "../src/colored-nonogram/colored-board.module.css";
 import { ColoredControls } from "../src/colored-nonogram/controls";
-import { coloredCopy, runLabel, toneName } from "../src/colored-nonogram/copy";
-import {
-  coloredNonogramReducers,
-  initColoredNonogramState,
-} from "../src/colored-nonogram/state";
 import { Controls } from "../src/nonogram/controls";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
-import { useNonogramControls } from "../src/nonogram/use-nonogram-controls";
 import wrongMark from "../src/play/wrong-mark.module.css";
 import { installPointerStubs } from "./pointer";
 

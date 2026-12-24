@@ -8,6 +8,11 @@ import {
   type QueensGrid,
 } from "@miolos/games/queens";
 import {
+  claim,
+  released,
+  type AutoCrosses,
+} from "@miolos/play/play/auto-cross";
+import {
   binaryCellValue,
   binaryGridReducer,
   restoreBinaryRecord,
@@ -38,7 +43,6 @@ import {
   type UndoHistory,
 } from "@miolos/play/play/undo";
 
-import { claim, released, type AutoCrosses } from "../play/auto-cross";
 import { nextQueensHint, type QueensHintReason } from "./hint";
 
 export type QueensMark = BinaryMark;

@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import {
   dailyNonogramResponseSchema,
   FREE_HINTS_PER_PUZZLE,
@@ -19,9 +16,13 @@ import {
   messages,
   routes,
 } from "@miolos/play/i18n";
+import { initNonogramPlayState } from "@miolos/play/nonogram/state";
 import { FreeHintsContext } from "@miolos/play/play/free-hints";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
+import { initSudokuPlayState } from "@miolos/play/sudoku/state";
 import { fireEvent, render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -37,7 +38,6 @@ import {
   PlaySkeleton as NonogramSkeleton,
   PlayView as NonogramView,
 } from "../src/nonogram/play-view";
-import { initNonogramPlayState } from "../src/nonogram/state";
 import { accentVars } from "../src/play/accent";
 import { DailyPlayChrome } from "../src/play/daily-chrome";
 import type { PlayTitleNote } from "../src/play/play-title";
@@ -55,7 +55,6 @@ import {
   PlaySkeleton as SudokuSkeleton,
   PlayView as SudokuView,
 } from "../src/sudoku/play-view";
-import { initSudokuPlayState } from "@miolos/play/sudoku/state";
 import { stylesheet } from "./css-source";
 import { valueSpecifiersOf } from "./module-graph";
 import { withoutComments } from "./ts-source";
