@@ -10,12 +10,12 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import type { PlayCore } from "@miolos/play/play/types";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { useTermoPlay } from "../src/termo/use-termo-play";
 
 const sync = vi.hoisted(() => ({

@@ -10,23 +10,26 @@ import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { initPlayState, playReducer } from "@miolos/play/binairo/state";
+import {
+  initNonogramPlayState,
+  nonogramReducers,
+} from "@miolos/play/nonogram/state";
 import { idleHint, spentHint, unlit } from "@miolos/play/play/hint-state";
 import type { HintState } from "@miolos/play/play/types";
+import {
+  initSudokuPlayState,
+  sudokuPlayReducer,
+} from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
 
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,
 } from "../src/crossword/state";
-import { initNonogramPlayState, nonogramReducers } from "../src/nonogram/state";
 import {
   initQueensPlayState,
   queensPlayReducer,
 } from "@miolos/play/queens/state";
-import {
-  initSudokuPlayState,
-  sudokuPlayReducer,
-} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

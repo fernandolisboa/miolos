@@ -241,7 +241,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     const doors = [
       "@miolos/play/binairo/use-binairo-play",
       "@miolos/play/sudoku/use-sudoku-play",
-      "../nonogram/use-nonogram-play",
+      "@miolos/play/nonogram/use-nonogram-play",
       "../binairo/binairo-screen",
       "../sudoku/sudoku-screen",
       "../nonogram/nonogram-screen",
@@ -1070,23 +1070,74 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
   });
 });
 
-describe("the coloured Nonogram engine is walled to its chunk, statically and dynamically (T-LINT-S72)", () => {
+describe("the picture tones are walled to free play's Nonogram hook (T-LINT-S284)", () => {
+  const EXEMPT = "packages/play/src/free-play/use-free-nonogram.ts";
   const STATIC =
-    'import { generateColoredNonogram } from "@miolos/games/colored-nonogram";\n\nexport const make = generateColoredNonogram;\n';
-  const DYNAMIC =
-    'export const load = () => import("@miolos/games/colored-nonogram");\n';
-  const IMPORTERS = [
-    "apps/web/src/colored-nonogram/eslint-probe.ts",
-    "apps/web/src/free-play/use-free-colored-nonogram.ts",
-  ];
+    'import { motifTones } from "@miolos/games/nonogram-colors";\n\nexport const tones = motifTones;\n';
 
-  it("red everywhere else in the app, the tones importer and the route included", async () => {
+  it("clean statically at the hook alone, red at every other free-play, daily and Cores path, red dynamically there", async () => {
+    expect(wallHits(await lintProbe(EXEMPT, STATIC))).toEqual([]);
     for (const path of [
       FREE_PATH,
       ROUTE_PATH,
       DAILY_PATH,
       "apps/web/src/free-play/use-free-nonogram.ts",
+      "packages/play/src/free-play/eslint-probe.ts",
+      "packages/play/src/nonogram/eslint-probe.ts",
+      "packages/play/src/colored-nonogram/eslint-probe.ts",
+    ]) {
+      expect
+        .soft(ruleIds(await lintProbe(path, STATIC)), path)
+        .toContain("no-restricted-imports");
+    }
+    expect(
+      ruleIds(
+        await lintProbe(
+          EXEMPT,
+          'export const load = () => import("@miolos/games/nonogram-colors");\n',
+        ),
+      ),
+    ).toContain("no-restricted-syntax");
+  });
+
+  it("the hook still reaches no record module, no daily hook and no other walled engine", async () => {
+    for (const door of [
+      "../play/sync",
+      "../nonogram/use-nonogram-play",
+      "@miolos/games/crossword",
+      "@miolos/games/sudoku-variants",
+      "@miolos/games/colored-nonogram",
+      "@miolos/games/termo-answers",
+    ]) {
+      expect
+        .soft(ruleIds(await lintProbe(EXEMPT, `import "${door}";\n`)), door)
+        .toContain("no-restricted-imports");
+    }
+  });
+});
+
+describe("the coloured Nonogram engine is walled to its chunk, statically and dynamically (T-LINT-S72)", () => {
+  const STATIC =
+    'import { generateColoredNonogram } from "@miolos/games/colored-nonogram";\n\nexport const make = generateColoredNonogram;\n';
+  const DYNAMIC =
+    'export const load = () => import("@miolos/games/colored-nonogram");\n';
+  const WEB_IMPORTER = "apps/web/src/colored-nonogram/eslint-probe.ts";
+  const PLAY_IMPORTERS = [
+    "packages/play/src/colored-nonogram/eslint-probe.ts",
+    "packages/play/src/free-play/use-free-colored-nonogram.ts",
+  ];
+  const IMPORTERS = [WEB_IMPORTER, ...PLAY_IMPORTERS];
+
+  it("red everywhere else in the app and the package, the tones importer and the route included", async () => {
+    for (const path of [
+      FREE_PATH,
+      ROUTE_PATH,
+      DAILY_PATH,
+      "apps/web/src/free-play/use-free-colored-nonogram.ts",
       "apps/web/src/nonogram/eslint-probe.ts",
+      "packages/play/src/free-play/eslint-probe.ts",
+      "packages/play/src/free-play/use-free-nonogram.ts",
+      "packages/play/src/nonogram/eslint-probe.ts",
     ]) {
       expect
         .soft(ruleIds(await lintProbe(path, STATIC)), path)
@@ -1094,7 +1145,7 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
     }
   });
 
-  it("clean statically at its two importers, red dynamically there and everywhere", async () => {
+  it("clean statically at its importers, red dynamically there and everywhere", async () => {
     for (const path of IMPORTERS) {
       expect.soft(wallHits(await lintProbe(path, STATIC)), path).toEqual([]);
     }
@@ -1105,22 +1156,40 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
     }
   });
 
-  it("both importers carry the free-play wall", async () => {
-    for (const path of IMPORTERS) {
+  it("every importer carries the free-play wall and refuses the other walled engines", async () => {
+    const engines = [
+      "@miolos/games/crossword",
+      "@miolos/games/nonogram-colors",
+      "@miolos/games/sudoku-variants",
+      "@miolos/games/termo-answers",
+    ];
+    const doors = [
+      ...["@miolos/play/play/sync", ...engines].map((door) => [
+        WEB_IMPORTER,
+        door,
+      ]),
+      ...PLAY_IMPORTERS.flatMap((path) =>
+        ["../play/sync", "../nonogram/use-nonogram-play", ...engines].map(
+          (door) => [path, door],
+        ),
+      ),
+    ] as [string, string][];
+    for (const [path, door] of doors) {
       expect
         .soft(
-          ruleIds(await lintProbe(path, 'import "@miolos/play/play/sync";\n')),
-          path,
+          ruleIds(await lintProbe(path, `import "${door}";\n`)),
+          `${path} ${door}`,
         )
         .toContain("no-restricted-imports");
     }
   });
 
-  it("the Cores modules are red by relative path outside free play and their own folder", async () => {
+  it("the Cores modules are red outside free play and their own folder, by relative path and by package specifier", async () => {
     const doors = [
       "../colored-nonogram/board",
       "../free-play/colored-nonogram-free-screen",
-      "../free-play/use-free-colored-nonogram",
+      "@miolos/play/colored-nonogram/state",
+      "@miolos/play/free-play/use-free-colored-nonogram",
     ];
     for (const door of doors) {
       const source = `import * as cores from "${door}";\n\nexport const probe = cores;\n`;
@@ -1139,6 +1208,38 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
         .soft(wallHits(await lintProbe(FREE_PATH, source)), door)
         .toEqual([]);
     }
+  });
+
+  it("inside the package they are red from every module but their own folder and hook, a sibling import of the hook included", async () => {
+    const reaches = (door: string) =>
+      `import * as cores from "${door}";\n\nexport const probe = cores;\n`;
+    const state = "../colored-nonogram/state";
+    const hook = "../free-play/use-free-colored-nonogram";
+    const sibling = "./use-free-colored-nonogram";
+    for (const [path, doors] of [
+      ["packages/play/src/nonogram/eslint-probe.ts", [state, hook]],
+      ["packages/play/src/play/eslint-probe.ts", [state, hook]],
+      ["packages/play/src/free-play/eslint-probe.ts", [state, sibling]],
+      ["packages/play/src/free-play/use-free-nonogram.ts", [state, sibling]],
+      ["packages/play/src/free-play/use-free-sudoku.ts", [state, sibling]],
+    ] as const) {
+      for (const door of doors) {
+        expect
+          .soft(
+            ruleIds(await lintProbe(path, reaches(door))),
+            `${path} ${door}`,
+          )
+          .toContain("no-restricted-imports");
+      }
+    }
+    expect(
+      wallHits(
+        await lintProbe(
+          "packages/play/src/free-play/use-free-colored-nonogram.ts",
+          reaches(state),
+        ),
+      ),
+    ).toEqual([]);
   });
 });
 

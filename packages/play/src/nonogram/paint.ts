@@ -1,19 +1,18 @@
-import type { AutoCrosses } from "@miolos/play/play/auto-cross";
+import type { AutoCrosses } from "../play/auto-cross";
 import {
   binaryCellValue,
   settled,
   withBinaryEntry,
   type BinaryGridRules,
   type BinaryGridState,
-} from "@miolos/play/play/binary-grid";
+} from "../play/binary-grid";
 import {
   painted,
   startStroke,
   toggled,
   type Press,
   type StrokeEffect,
-} from "@miolos/play/play/brush";
-
+} from "../play/brush";
 import { isPictureComplete } from "./engine";
 
 export type PaintAction =

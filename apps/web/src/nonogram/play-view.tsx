@@ -1,6 +1,8 @@
 import type { NonogramSize } from "@miolos/core";
 import type { NonogramClues } from "@miolos/games/nonogram";
 import { messages } from "@miolos/play/i18n";
+import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
+import type { NonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
 import { BoardCard } from "../play/board-card";
@@ -9,10 +11,8 @@ import { hintReadout } from "../play/hint-readout";
 import type { PlayChromeStat } from "../play/screen-chrome";
 import { Board, BoardSkeleton } from "./board";
 import { Controls, ControlsSkeleton } from "./controls";
-import { nonogramHintExplanation } from "./hint";
 import styles from "./nonogram-board.module.css";
 import { nonogramPageModifier } from "./page-class";
-import type { NonogramPlay } from "./use-nonogram-play";
 
 const copy = messages.games.nonogram.play;
 

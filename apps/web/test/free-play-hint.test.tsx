@@ -6,6 +6,8 @@ import { generateDailySudoku, nextSudokuStep } from "@miolos/games/sudoku";
 import { binairoHintExplanation } from "@miolos/play/binairo/hint";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
+import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
+import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -19,11 +21,9 @@ import {
   crosswordHintExplanation,
   nextCrosswordHint,
 } from "../src/crossword/hint";
-import { nonogramHintExplanation } from "../src/nonogram/hint";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
 import { queensHintExplanation } from "@miolos/play/queens/hint";
-import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
 import sudokuBoardStyles from "../src/sudoku/sudoku-board.module.css";
 import { flushGeneration } from "./free-generation";
 import { freeHintSteps, spendFreeHints } from "./free-hints";

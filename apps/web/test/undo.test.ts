@@ -15,7 +15,21 @@ import {
   type PlayAction,
   type PlayState,
 } from "@miolos/play/binairo/state";
+import {
+  initNonogramPlayState,
+  nonogramReducers,
+  type NonogramPlayAction,
+  type NonogramPlayState,
+} from "@miolos/play/nonogram/state";
 import type { UndoAction } from "@miolos/play/play/undo";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import {
+  initSudokuPlayState,
+  sudokuPlayReducer,
+  type SudokuDigit,
+  type SudokuPlayAction,
+  type SudokuPlayState,
+} from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -25,26 +39,12 @@ import {
   type CrosswordPlayState,
 } from "../src/crossword/state";
 import {
-  initNonogramPlayState,
-  nonogramReducers,
-  type NonogramPlayAction,
-  type NonogramPlayState,
-} from "../src/nonogram/state";
-import {
   autoCrossingReducer,
   initQueensPlayState,
   queensPlayReducer,
   type QueensPlayAction,
   type QueensPlayState,
 } from "@miolos/play/queens/state";
-import { solutionDigits } from "@miolos/play/sudoku/engine";
-import {
-  initSudokuPlayState,
-  sudokuPlayReducer,
-  type SudokuDigit,
-  type SudokuPlayAction,
-  type SudokuPlayState,
-} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-15";
 const UNDO: UndoAction = { type: "undo" };

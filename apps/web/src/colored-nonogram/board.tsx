@@ -6,7 +6,13 @@ import {
   type ColoredRun,
   type PictureTone,
 } from "@miolos/games/colored-nonogram";
+import {
+  coloredCopy,
+  runLabel,
+  toneName,
+} from "@miolos/play/colored-nonogram/copy";
 import { messages } from "@miolos/play/i18n";
+import { usePictureWrongCells } from "@miolos/play/nonogram/use-picture-wrong-cells";
 import type { Press } from "@miolos/play/play/brush";
 import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useSettings } from "@miolos/play/settings/settings";
@@ -26,10 +32,8 @@ import {
   useBinaryBoard,
   type CellWiring,
 } from "../play/use-binary-board";
-import { usePictureWrongCells } from "../nonogram/use-picture-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import styles from "./colored-board.module.css";
-import { coloredCopy, runLabel, toneName } from "./copy";
 
 const NONE_PLACED: readonly boolean[] = Object.freeze([]);
 

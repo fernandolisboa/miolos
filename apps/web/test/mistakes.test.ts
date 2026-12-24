@@ -17,6 +17,15 @@ import {
   type PlayAction,
   type PlayState,
 } from "@miolos/play/binairo/state";
+import {
+  coloredNonogramReducers,
+  initColoredNonogramState,
+} from "@miolos/play/colored-nonogram/state";
+import {
+  initNonogramPlayState,
+  nonogramReducers,
+  type NonogramPlayAction,
+} from "@miolos/play/nonogram/state";
 import { wrongWrite } from "@miolos/play/play/grid-hint";
 import {
   mistakeRecord,
@@ -34,29 +43,6 @@ import {
   type PlayRecord,
 } from "@miolos/play/play/play-record";
 import type { Editable, UndoAction } from "@miolos/play/play/undo";
-import { describe, expect, it } from "vitest";
-
-import {
-  coloredNonogramReducers,
-  initColoredNonogramState,
-} from "../src/colored-nonogram/state";
-import {
-  CROSSWORD_MISTAKES,
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-} from "../src/crossword/state";
-import {
-  initNonogramPlayState,
-  nonogramReducers,
-  type NonogramPlayAction,
-} from "../src/nonogram/state";
-import {
-  autoCrossingReducer,
-  initQueensPlayState,
-  QUEENS_MISTAKES,
-  queensPlayReducer,
-  type QueensPlayAction,
-} from "@miolos/play/queens/state";
 import { solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
@@ -66,6 +52,20 @@ import {
   type SudokuPlayAction,
   type SudokuPlayState,
 } from "@miolos/play/sudoku/state";
+import { describe, expect, it } from "vitest";
+
+import {
+  CROSSWORD_MISTAKES,
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+} from "../src/crossword/state";
+import {
+  autoCrossingReducer,
+  initQueensPlayState,
+  QUEENS_MISTAKES,
+  queensPlayReducer,
+  type QueensPlayAction,
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-16";
 const SEED = 20_261_016;

@@ -16,8 +16,20 @@ import {
   playReducer,
   type PlayState,
 } from "@miolos/play/binairo/state";
+import {
+  initNonogramPlayState,
+  nonogramReducers,
+  type NonogramPlayState,
+} from "@miolos/play/nonogram/state";
 import { hintAllowed } from "@miolos/play/play/hint-allowance";
 import { resetBoard, type ResetAction } from "@miolos/play/play/reset-board";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import {
+  initSudokuPlayState,
+  sudokuPlayReducer,
+  type SudokuPlayAction,
+  type SudokuPlayState,
+} from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -26,22 +38,10 @@ import {
   type CrosswordPlayState,
 } from "../src/crossword/state";
 import {
-  initNonogramPlayState,
-  nonogramReducers,
-  type NonogramPlayState,
-} from "../src/nonogram/state";
-import {
   initQueensPlayState,
   queensPlayReducer,
   type QueensPlayState,
 } from "@miolos/play/queens/state";
-import { solutionDigits } from "@miolos/play/sudoku/engine";
-import {
-  initSudokuPlayState,
-  sudokuPlayReducer,
-  type SudokuPlayAction,
-  type SudokuPlayState,
-} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

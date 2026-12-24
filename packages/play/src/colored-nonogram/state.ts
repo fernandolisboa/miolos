@@ -2,24 +2,6 @@ import {
   formsColoredClue,
   type ColoredNonogramClues,
 } from "@miolos/games/colored-nonogram";
-import {
-  NO_AUTO_CROSSES,
-  type AutoCrosses,
-} from "@miolos/play/play/auto-cross";
-import {
-  binaryGridReducer,
-  type BinaryGridRules,
-  type BinaryGridState,
-} from "@miolos/play/play/binary-grid";
-import {
-  pressedMark,
-  type Press,
-  type StrokeEffect,
-} from "@miolos/play/play/brush";
-import { idleHint } from "@miolos/play/play/hint-state";
-import { NO_MISTAKES, type MistakeState } from "@miolos/play/play/mistakes";
-import { freshCore } from "@miolos/play/play/play-core";
-import { NO_HISTORY, undoable, type UndoHistory } from "@miolos/play/play/undo";
 
 import { lineCrossing, lineCrossModes } from "../nonogram/line-cross";
 import {
@@ -33,6 +15,17 @@ import {
   type NonogramBrush,
   type NonogramPlayAction,
 } from "../nonogram/state";
+import { NO_AUTO_CROSSES, type AutoCrosses } from "../play/auto-cross";
+import {
+  binaryGridReducer,
+  type BinaryGridRules,
+  type BinaryGridState,
+} from "../play/binary-grid";
+import { pressedMark, type Press, type StrokeEffect } from "../play/brush";
+import { idleHint } from "../play/hint-state";
+import { NO_MISTAKES, type MistakeState } from "../play/mistakes";
+import { freshCore } from "../play/play-core";
+import { NO_HISTORY, undoable, type UndoHistory } from "../play/undo";
 import { nextColoredHint, type ColoredHintReason } from "./hint";
 
 export interface ColoredNonogramState extends BinaryGridState<

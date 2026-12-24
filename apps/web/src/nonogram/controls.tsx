@@ -1,9 +1,9 @@
 import { messages } from "@miolos/play/i18n";
+import type { NonogramBrush } from "@miolos/play/nonogram/state";
 import type { ReactNode } from "react";
 
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import styles from "./nonogram-board.module.css";
-import type { NonogramBrush } from "./state";
 
 const SEGMENTS = [
   { brush: "cross", label: "crossAria", Icon: CrossIcon },

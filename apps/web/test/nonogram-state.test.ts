@@ -5,13 +5,7 @@ import {
   type DailyNonogramResponse,
 } from "@miolos/core";
 import { generateNonogram, type NonogramPuzzle } from "@miolos/games/nonogram";
-import type {
-  BinairoPlayRecord,
-  NonogramPlayRecord,
-} from "@miolos/play/play/play-record";
-import { describe, expect, it } from "vitest";
-
-import { isPictureComplete, solutionMarks } from "../src/nonogram/engine";
+import { isPictureComplete, solutionMarks } from "@miolos/play/nonogram/engine";
 import {
   initNonogramPlayState,
   nonogramReducers,
@@ -19,7 +13,12 @@ import {
   type NonogramMark,
   type NonogramPlayAction,
   type NonogramPlayState,
-} from "../src/nonogram/state";
+} from "@miolos/play/nonogram/state";
+import type {
+  BinairoPlayRecord,
+  NonogramPlayRecord,
+} from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
 
 const DATE = "2026-08-01";
 
