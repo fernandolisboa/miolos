@@ -5,7 +5,7 @@ import { installPlatform, platform, type Platform } from "../src/platform";
 import { readPlayRecord, writePlayRecord } from "../src/play/play-record";
 import { flushPendingCompletions } from "../src/play/sync";
 import { DATE, freshBoard, solvedBinairoRecord } from "./binairo-day";
-import { memoryStore } from "./memory-store";
+import { installMemoryStorage, memoryStore } from "./memory-store";
 
 const API = "https://api.example.test";
 const KEY = "miolos:play:binairo:2026-12-24";
@@ -17,7 +17,7 @@ const GRID =
 const stored = (pendingSync: boolean, syncOutcome: string) =>
   `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,"concluded":true,"pendingSync":${String(pendingSync)},"syncOutcome":"${syncOutcome}","game":"binairo","entries":${ENTRIES},"grid":${GRID}}`;
 
-const { entries, store } = memoryStore();
+const memory = memoryStore();
 
 const send = vi.fn<Platform["http"]["send"]>((url) =>
   Promise.resolve({
@@ -41,11 +41,10 @@ const send = vi.fn<Platform["http"]["send"]>((url) =>
 );
 
 beforeEach(() => {
-  entries.clear();
   send.mockClear();
+  installMemoryStorage(memory);
   installPlatform({
     ...platform(),
-    storage: { open: () => store, onExternalChange: () => () => {} },
     http: { baseUrl: () => API, send },
   });
 });
@@ -54,7 +53,7 @@ describe("a Binairo day on a platform with no DOM", () => {
   it("T-PLAY-S3: the solved board is stored under the key and JSON the web already holds", () => {
     writePlayRecord(solvedBinairoRecord());
 
-    expect([...entries]).toEqual([[KEY, stored(true, "pending")]]);
+    expect([...memory.entries]).toEqual([[KEY, stored(true, "pending")]]);
   });
 
   it("T-PLAY-S4: the completion is posted once and the record settles", async () => {
@@ -75,7 +74,7 @@ describe("a Binairo day on a platform with no DOM", () => {
         },
       ],
     ]);
-    expect([...entries]).toEqual([[KEY, stored(false, "recorded")]]);
+    expect([...memory.entries]).toEqual([[KEY, stored(false, "recorded")]]);
   });
 
   it("T-PLAY-S5: a second read restores the solved board and its time", () => {

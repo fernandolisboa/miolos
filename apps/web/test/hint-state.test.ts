@@ -26,7 +26,10 @@ import {
   crosswordPlayReducer,
   initCrosswordPlayState,
 } from "../src/crossword/state";
-import { initQueensPlayState, queensPlayReducer } from "../src/queens/state";
+import {
+  initQueensPlayState,
+  queensPlayReducer,
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

@@ -23,7 +23,7 @@ import {
 } from "../src/crossword/hint";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
-import { queensHintExplanation } from "../src/queens/hint";
+import { queensHintExplanation } from "@miolos/play/queens/hint";
 import sudokuBoardStyles from "../src/sudoku/sudoku-board.module.css";
 import { flushGeneration } from "./free-generation";
 import { freeHintSteps, spendFreeHints } from "./free-hints";
