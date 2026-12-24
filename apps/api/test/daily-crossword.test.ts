@@ -59,12 +59,14 @@ async function seedDate(date: string): Promise<void> {
 }
 
 describe("GET /daily/crossword", () => {
-  it("T-API-S220: 200 with today's puzzle; body strict-parses the crossword response contract", async () => {
+  it("T-API-S220: 200 with today's puzzle; the body is exactly the crossword response contract", async () => {
     const today = await todaySaoPaulo(ctx.db);
     await seedDate(today);
     const response = await GET();
     expect(response.status).toBe(200);
-    const body = dailyCrosswordResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = dailyCrosswordResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body.game).toBe("crossword");
     expect(body.date).toBe(today);
     expect(body.grid).toHaveLength(5);

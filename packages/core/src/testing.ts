@@ -1,3 +1,10 @@
+export {
+  APP_CONTRACT,
+  APP_ERROR,
+  NOT_FOR_THE_APP,
+  type AppEndpoint,
+} from "./app-contract";
+
 export const FORBIDDEN_DAILY_KEYS = [
   "solution",
   "seed",

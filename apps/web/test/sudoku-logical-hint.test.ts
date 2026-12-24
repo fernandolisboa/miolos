@@ -9,13 +9,17 @@ import {
 import { messages } from "@miolos/play/i18n";
 import { describe, expect, it } from "vitest";
 
-import { mergedGrid, solutionDigits, solvedDigits } from "../src/sudoku/engine";
+import {
+  mergedGrid,
+  solutionDigits,
+  solvedDigits,
+} from "@miolos/play/sudoku/engine";
 import {
   nextSudokuHint,
   sudokuHintExplanation,
   type SudokuHintReason,
-} from "../src/sudoku/hint";
-import type { SudokuDigit } from "../src/sudoku/state";
+} from "@miolos/play/sudoku/hint";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 

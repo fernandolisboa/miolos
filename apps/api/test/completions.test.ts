@@ -461,7 +461,9 @@ describe("POST /completions", () => {
     );
 
     expect(response.status).toBe(200);
-    const body = completionResponseSchema.parse(await response.json());
+    const raw: unknown = await response.json();
+    const body = completionResponseSchema.parse(raw);
+    expect(raw).toEqual(body);
     expect(body).toEqual({
       game: "binairo",
       date: today,

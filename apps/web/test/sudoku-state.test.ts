@@ -14,14 +14,14 @@ import type { SudokuPlayRecord } from "@miolos/play/play/play-record";
 import { elapsedMs } from "@miolos/play/play/timer";
 import { describe, expect, it } from "vitest";
 
-import { mergedGrid, solutionDigits } from "../src/sudoku/engine";
+import { mergedGrid, solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,
   type SudokuDigit,
   type SudokuPlayAction,
   type SudokuPlayState,
-} from "../src/sudoku/state";
+} from "@miolos/play/sudoku/state";
 
 const PUZZLE = generateDailySudoku({ seed: 20_260_801, weekday: 1 });
 

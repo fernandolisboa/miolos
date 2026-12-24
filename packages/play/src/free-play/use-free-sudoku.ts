@@ -12,20 +12,16 @@ import {
   assertSudokuLayout,
   generateSudokuVariant,
 } from "@miolos/games/sudoku-variants";
-import {
-  FREE_PLAY_DATE,
-  LEVEL_WEEKDAYS,
-  type FreePlayLevel,
-} from "@miolos/play/free-play/catalog";
+import { z } from "zod";
+
+import type { SudokuDigit } from "../sudoku/state";
+import { FREE_PLAY_DATE, LEVEL_WEEKDAYS, type FreePlayLevel } from "./catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreeGeneration,
   type FreeGenerationDeps,
-} from "@miolos/play/free-play/use-free-generation";
-import { z } from "zod";
-
-import type { SudokuDigit } from "../sudoku/state";
+} from "./use-free-generation";
 
 export const FREE_PLAY_SUDOKU_SEED_ATTEMPTS = 3;
 

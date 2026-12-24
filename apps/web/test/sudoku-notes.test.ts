@@ -10,15 +10,15 @@ import {
 import type { UndoAction } from "@miolos/play/play/undo";
 import { describe, expect, it } from "vitest";
 
-import { solutionDigits } from "../src/sudoku/engine";
-import { noteDigits } from "../src/sudoku/notes";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import { noteDigits } from "@miolos/play/sudoku/notes";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,
   type SudokuDigit,
   type SudokuPlayAction,
   type SudokuPlayState,
-} from "../src/sudoku/state";
+} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-15";
 const UNDO: UndoAction = { type: "undo" };

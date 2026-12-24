@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { hintGivens } from "../src/crossword/grid";
 import type { CrosswordCellValue } from "../src/crossword/state";
 import { solutionMarks } from "../src/nonogram/engine";
-import { playableGivens } from "../src/sudoku/engine";
+import { playableGivens } from "@miolos/play/sudoku/engine";
 import { correctPartial, onEveryWeekday } from "./hint-boards";
 
 const SEEDS = [3, 29, 404, 20_260_913] as const;

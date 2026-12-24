@@ -160,7 +160,7 @@ describe("stripDailyContent (sudoku)", () => {
 
 describe("dailySudokuResponseSchema", () => {
   it(
-    "rejects a payload smuggling solution or clueCount (strictObject proof)",
+    "drops a smuggled solution or clueCount",
     () => {
       const puzzle = sudokuDaily(7);
       const base = {
@@ -169,21 +169,13 @@ describe("dailySudokuResponseSchema", () => {
         givens: puzzle.givens,
         tier: puzzle.tier,
       };
-      const withSolution = { ...base, solution: puzzle.solution };
-      const withClueCount = { ...base, clueCount: puzzle.clueCount };
-      expect(dailySudokuResponseSchema.safeParse(base).success).toBe(true);
-      expect(dailySudokuResponseSchema.safeParse(withSolution).success).toBe(
-        false,
-      );
-      expect(dailyPuzzleResponseSchema.safeParse(withSolution).success).toBe(
-        false,
-      );
-      expect(dailySudokuResponseSchema.safeParse(withClueCount).success).toBe(
-        false,
-      );
-      expect(dailyPuzzleResponseSchema.safeParse(withClueCount).success).toBe(
-        false,
-      );
+      const smuggled = {
+        ...base,
+        solution: puzzle.solution,
+        clueCount: puzzle.clueCount,
+      };
+      expect(dailySudokuResponseSchema.parse(smuggled)).toStrictEqual(base);
+      expect(dailyPuzzleResponseSchema.parse(smuggled)).toStrictEqual(base);
     },
     SUDOKU_SWEEP_TIMEOUT_MS,
   );
@@ -290,17 +282,17 @@ describe("sudokuDailyContentSchema", () => {
 });
 
 describe("dailyBinairoResponseSchema", () => {
-  it("rejects a payload smuggling solution (strictObject proof)", () => {
+  it("drops a smuggled solution", () => {
     const puzzle = generateBinairo({ seed: 42, weekday: 3 });
-    const smuggled = {
+    const base = {
       game: "binairo",
       date: "2026-08-03",
       size: 8,
       givens: puzzle.givens,
-      solution: puzzle.solution,
     };
-    expect(dailyBinairoResponseSchema.safeParse(smuggled).success).toBe(false);
-    expect(dailyPuzzleResponseSchema.safeParse(smuggled).success).toBe(false);
+    const smuggled = { ...base, solution: puzzle.solution };
+    expect(dailyBinairoResponseSchema.parse(smuggled)).toStrictEqual(base);
+    expect(dailyPuzzleResponseSchema.parse(smuggled)).toStrictEqual(base);
   });
 });
 
@@ -377,7 +369,7 @@ describe("stripDailyContent (nonogram)", () => {
 });
 
 describe("dailyNonogramResponseSchema", () => {
-  it("rejects a payload smuggling reveal, seed or weekday (strictObject proof)", () => {
+  it("drops a smuggled reveal, seed or weekday, inside the clues too", () => {
     const puzzle = nonogramDaily(7);
     const base = {
       game: "nonogram",
@@ -393,14 +385,11 @@ describe("dailyNonogramResponseSchema", () => {
       { ...base, name: puzzle.reveal.name },
       { ...base, motifId: puzzle.reveal.motifId },
       { ...base, mirrored: puzzle.reveal.mirrored },
+      { ...base, clues: { ...puzzle.clues, solution: puzzle.reveal.solution } },
     ];
-    expect(dailyNonogramResponseSchema.safeParse(base).success).toBe(true);
-    expect(dailyPuzzleResponseSchema.safeParse(base).success).toBe(true);
     for (const payload of smuggled) {
-      expect(dailyNonogramResponseSchema.safeParse(payload).success).toBe(
-        false,
-      );
-      expect(dailyPuzzleResponseSchema.safeParse(payload).success).toBe(false);
+      expect(dailyNonogramResponseSchema.parse(payload)).toStrictEqual(base);
+      expect(dailyPuzzleResponseSchema.parse(payload)).toStrictEqual(base);
     }
   });
 
@@ -453,6 +442,18 @@ describe("nonogramDailyContentSchema", () => {
   it("rejects a content payload with an unknown field (fail-closed drift, ADR-0024)", () => {
     const drifted = { ...nonogramDaily(4), hint: "benign additive field" };
     expect(nonogramDailyContentSchema.safeParse(drifted).success).toBe(false);
+  });
+
+  it("T-CORE-S382: stored clues stay strict and size-checked while the response's are tolerant", () => {
+    const puzzle = nonogramDaily(4);
+    for (const clues of [
+      { ...puzzle.clues, hint: "benign additive field" },
+      { ...puzzle.clues, rows: puzzle.clues.rows.slice(1) },
+    ]) {
+      expect(
+        nonogramDailyContentSchema.safeParse({ ...puzzle, clues }).success,
+      ).toBe(false);
+    }
   });
 
   it("rejects a size that disagrees with clues.size, and a size outside the ramp", () => {
@@ -636,15 +637,11 @@ describe("stripDailyContent (termo)", () => {
     }
   }, 10_000);
 
-  it("T-CORE-S19: a projection carrying canonical or normalized fails the response schema", () => {
-    for (const smuggled of [
-      { game: "termo", date: "2026-08-03", canonical: "então" },
-      { game: "termo", date: "2026-08-03", normalized: "entao" },
-      { game: "termo", date: "2026-08-03", answer: "entao" },
-    ]) {
-      expect(dailyTermoResponseSchema.safeParse(smuggled).success).toBe(false);
-      expect(dailyPuzzleResponseSchema.safeParse(smuggled).success).toBe(false);
-    }
+  it("T-CORE-S19: a smuggled canonical, normalized or answer is absent from the parsed response", () => {
+    const base = { game: "termo", date: "2026-08-03" };
+    const smuggled = { ...base, ...CONTENT, answer: "entao" };
+    expect(dailyTermoResponseSchema.parse(smuggled)).toStrictEqual(base);
+    expect(dailyPuzzleResponseSchema.parse(smuggled)).toStrictEqual(base);
   });
 
   it("T-CORE-S19: a drifted content THROWS — a 200 has to mean playable", () => {
@@ -825,12 +822,12 @@ describe("dailyCrosswordResponseSchema", () => {
     throw new Error("no block in the fixture");
   })();
 
-  function withClue(overrides: Record<string, unknown>): unknown {
+  function withClue(overrides: Record<string, unknown>) {
     const [first, ...rest] = valid.clues;
     return { ...valid, clues: [{ ...first, ...overrides }, ...rest] };
   }
 
-  it("T-CORE-S123: every clue cell must be in bounds and white", () => {
+  it("T-CORE-S123: every clue cell must be in bounds and white, and an unknown key is dropped", () => {
     expect(dailyCrosswordResponseSchema.parse(valid)).toEqual(valid);
 
     const [blockRow, blockCol] = blockAt;
@@ -839,10 +836,8 @@ describe("dailyCrosswordResponseSchema", () => {
       withClue({ row: 3, col: 0, direction: "down", length: 3 }),
       withClue({ row: -1 }),
       withClue({ row: blockRow, col: blockCol, length: 1 }),
-      withClue({ extra: 1 }),
       withClue({ direction: "diagonal" }),
       { ...valid, clues: [] },
-      { ...valid, seed: 1 },
     ]) {
       expect(
         dailyCrosswordResponseSchema.safeParse(body).success,
@@ -850,6 +845,12 @@ describe("dailyCrosswordResponseSchema", () => {
       ).toBe(false);
       expect(dailyPuzzleResponseSchema.safeParse(body).success).toBe(false);
     }
+    expect(
+      dailyPuzzleResponseSchema.parse({
+        ...withClue({ normalized: "gato" }),
+        seed: 1,
+      }),
+    ).toStrictEqual(valid);
   });
 
   it("T-CORE-S131: a hostile clue length fails fast instead of walking a billion cells", () => {
@@ -1055,7 +1056,7 @@ describe("stripDailyContent (queens)", () => {
     }
   });
 
-  it("T-CORE-S133: a region map must be size x size, use only ids 0..size-1, and use every one", () => {
+  it("T-CORE-S133: a region map must be size x size, use only ids 0..size-1, and use every one, and a smuggled solution is dropped", () => {
     const valid = dailyQueensResponseSchema.parse(
       stripDailyContent("queens", "2026-10-12", queensDailies[0]),
     );
@@ -1069,10 +1070,12 @@ describe("stripDailyContent (queens)", () => {
       { ...valid, regions: [0.5, ...valid.regions.slice(1)] },
       { ...valid, regions: missingId },
       { ...valid, size: 8 },
-      { ...valid, solution: [] },
     ]) {
       expect(dailyQueensResponseSchema.safeParse(body).success).toBe(false);
     }
+    expect(
+      dailyQueensResponseSchema.parse({ ...valid, solution: [] }),
+    ).toStrictEqual(valid);
   });
 });
 
@@ -1150,7 +1153,7 @@ describe("stripDailyContent (minesweeper)", () => {
     }
   });
 
-  it("T-CORE-S198: the projection holds rows x columns cells of 0 or 1, and a start in range whose 3x3 holds no mine", () => {
+  it("T-CORE-S198: the projection holds rows x columns cells of 0 or 1, and a start in range whose 3x3 holds no mine, and drops a smuggled seed or weekday", () => {
     const valid = dailyMinesweeperResponseSchema.parse(
       stripDailyContent("minesweeper", "2026-10-16", minesweeperDailies[0]),
     );
@@ -1171,14 +1174,15 @@ describe("stripDailyContent (minesweeper)", () => {
       { ...valid, start: 1.5 },
       { ...valid, rows: 9 },
       { ...valid, columns: 9 },
-      { ...valid, seed: 1 },
-      { ...valid, weekday: 5 },
     ]) {
       expect(
         dailyMinesweeperResponseSchema.safeParse(body).success,
         JSON.stringify(Object.keys(body)),
       ).toBe(false);
     }
+    expect(
+      dailyMinesweeperResponseSchema.parse({ ...valid, seed: 1, weekday: 5 }),
+    ).toStrictEqual(valid);
   });
 });
 

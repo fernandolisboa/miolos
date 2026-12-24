@@ -58,9 +58,11 @@ afterEach(() => {
 
 describe("the Google client calls parse their answers (T-WEB-S470)", () => {
   it("reads the state word, builds the start link, and unlinks on the literal answer or a 409 no-google", async () => {
-    stubFetch(() => Promise.resolve(jsonResponse(200, { google: "linked" })));
-    expect(await fetchGoogleState()).toBe("linked");
-    for (const body of [{ google: "yes" }, { google: "linked", id: "x" }]) {
+    for (const body of [{ google: "linked" }, { google: "linked", id: "x" }]) {
+      stubFetch(() => Promise.resolve(jsonResponse(200, body)));
+      expect(await fetchGoogleState()).toBe("linked");
+    }
+    for (const body of [{ google: "yes" }, {}]) {
       stubFetch(() => Promise.resolve(jsonResponse(200, body)));
       expect(await fetchGoogleState()).toBeUndefined();
     }

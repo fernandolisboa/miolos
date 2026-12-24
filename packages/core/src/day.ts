@@ -10,7 +10,7 @@ export type DayGameStatus = (typeof DAY_STATUSES)[number];
 export const dayGameStatusSchema = z.enum(DAY_STATUSES);
 
 export const dayGameStateSchema = z
-  .strictObject({
+  .object({
     status: dayGameStatusSchema,
 
     elapsedMs: z.number().int().min(0).max(86_400_000).optional(),

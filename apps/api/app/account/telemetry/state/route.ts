@@ -1,4 +1,4 @@
-import { telemetryChoiceSchema } from "@miolos/core";
+import { telemetryChoiceResponseSchema } from "@miolos/core";
 import type { NextRequest } from "next/server";
 
 import { telemetryOptedOut } from "../../../../src/account/service";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export function GET(request: NextRequest): Promise<Response> {
   return authenticatedRead(request, async (db, userId) =>
-    telemetryChoiceSchema.parse({
+    telemetryChoiceResponseSchema.parse({
       sending: !(await telemetryOptedOut(db, userId)),
     }),
   );

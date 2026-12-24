@@ -22,7 +22,7 @@ export const googleSignInOutcomeSchema = z.enum([
 ]);
 export type GoogleSignInOutcome = z.infer<typeof googleSignInOutcomeSchema>;
 
-export const accountGoogleResponseSchema = z.strictObject({
+export const accountGoogleResponseSchema = z.object({
   google: z.enum(["unavailable", "unlinked", "linked"]),
 });
 export type AccountGoogleResponse = z.infer<typeof accountGoogleResponseSchema>;
@@ -34,7 +34,7 @@ export type AccountUnlinkGoogleRequest = z.infer<
   typeof accountUnlinkGoogleSchema
 >;
 
-export const accountUnlinkGoogleResponseSchema = z.strictObject({
+export const accountUnlinkGoogleResponseSchema = z.object({
   unlinked: z.literal(true),
 });
 export type AccountUnlinkGoogleResponse = z.infer<

@@ -1,15 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { mergedGrid, playReducer } from "../src/binairo/state";
-import {
-  installPlatform,
-  platform,
-  type KeyValueStore,
-  type Platform,
-} from "../src/platform";
+import { installPlatform, platform, type Platform } from "../src/platform";
 import { readPlayRecord, writePlayRecord } from "../src/play/play-record";
 import { flushPendingCompletions } from "../src/play/sync";
 import { DATE, freshBoard, solvedBinairoRecord } from "./binairo-day";
+import { memoryStore } from "./memory-store";
 
 const API = "https://api.example.test";
 const KEY = "miolos:play:binairo:2026-12-24";
@@ -21,21 +17,7 @@ const GRID =
 const stored = (pendingSync: boolean, syncOutcome: string) =>
   `{"v":1,"date":"2026-12-24","elapsedMs":62000,"hintsUsed":0,"concluded":true,"pendingSync":${String(pendingSync)},"syncOutcome":"${syncOutcome}","game":"binairo","entries":${ENTRIES},"grid":${GRID}}`;
 
-const entries = new Map<string, string>();
-
-const store: KeyValueStore = {
-  get length() {
-    return entries.size;
-  },
-  key: (index) => [...entries.keys()][index] ?? null,
-  getItem: (key) => entries.get(key) ?? null,
-  setItem: (key, value) => {
-    entries.set(key, value);
-  },
-  removeItem: (key) => {
-    entries.delete(key);
-  },
-};
+const { entries, store } = memoryStore();
 
 const send = vi.fn<Platform["http"]["send"]>((url) =>
   Promise.resolve({

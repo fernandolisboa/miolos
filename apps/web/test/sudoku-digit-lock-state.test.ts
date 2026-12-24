@@ -5,14 +5,14 @@ import {
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { describe, expect, it } from "vitest";
 
-import { asDigit, solutionDigits } from "../src/sudoku/engine";
+import { asDigit, solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,
   type SudokuDigit,
   type SudokuPlayAction,
   type SudokuPlayState,
-} from "../src/sudoku/state";
+} from "@miolos/play/sudoku/state";
 
 const PUZZLE = generateDailySudoku({ seed: 20_260_801, weekday: 1 });
 

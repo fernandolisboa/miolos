@@ -24,6 +24,8 @@ const CONFIG = {
   pushOptInStreakThreshold: 3,
   freeHintsPerPuzzle: 3,
   termoAcceptsProfanity: false,
+  minimumIosVersion: "0.0.0",
+  minimumAndroidVersion: "0.0.0",
 };
 const admin = (config: typeof CONFIG = CONFIG) => ({
   role: "admin",
@@ -313,6 +315,59 @@ describe("a boolean key is a switch row that saves on tap (T-WEB-S1082)", () => 
       expect(button).toBeEnabled();
       view.unmount();
     }
+  });
+});
+
+describe("a minimum app version is a text row that takes only n.n.n (T-WEB-S1296)", () => {
+  const KEYS = ["minimumIosVersion", "minimumAndroidVersion"] as const;
+
+  it("each platform shows its stored version, the format with its default, and a hint that names its store", async () => {
+    serve(admin({ ...CONFIG, minimumIosVersion: "1.4.0" }));
+    render(<AdminConfigSection />);
+
+    expect((await input("minimumIosVersion")).value).toBe("1.4.0");
+    expect((await input("minimumAndroidVersion")).value).toBe("0.0.0");
+    for (const key of KEYS) {
+      expect((await input(key)).type).toBe("text");
+      expect(screen.getByText(copy.keys[key].hint)).toBeInTheDocument();
+      expect(copy.keys[key].hint).toContain("0.0.0 não bloqueia ninguém");
+    }
+    expect(copy.keys.minimumIosVersion.hint).toContain("App Store");
+    expect(copy.keys.minimumAndroidVersion.hint).toContain("Google Play");
+    expect(screen.getAllByText(copy.config.versionRange("0.0.0"))).toHaveLength(
+      2,
+    );
+  });
+
+  it("Salvar waits for a changed, well-formed version and posts it as a string", async () => {
+    const fetchMock = serve(admin(), () =>
+      Promise.resolve(
+        jsonResponse(200, admin({ ...CONFIG, minimumIosVersion: "1.10.0" })),
+      ),
+    );
+    render(<AdminConfigSection />);
+    const field = await input("minimumIosVersion");
+
+    expect(saveButton("minimumIosVersion")).toBeDisabled();
+    for (const value of ["", "1.4", "1,4,0", "01.4.0", "0.0.0 "]) {
+      fireEvent.change(field, { target: { value } });
+      expect(
+        saveButton("minimumIosVersion"),
+        JSON.stringify(value),
+      ).toBeDisabled();
+    }
+    fireEvent.change(field, { target: { value: "1.10.0 " } });
+    fireEvent.click(saveButton("minimumIosVersion"));
+
+    expect(await screen.findByText(copy.config.saved)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${API_URL}/admin/config`,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ key: "minimumIosVersion", value: "1.10.0" }),
+      }),
+    );
+    expect(field.value).toBe("1.10.0");
   });
 });
 

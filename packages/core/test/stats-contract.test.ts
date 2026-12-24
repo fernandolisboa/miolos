@@ -44,27 +44,20 @@ const validCalendar: StatsCalendarResponse = {
 };
 
 describe("statsResponseSchema / statsCalendarResponseSchema (plan 033 §3.3)", () => {
-  it("T-CORE-S69: both schemas are strict, tuple lengths 6/7 exact, enums closed, ranges enforced, the calendar envelope-free and never empty", () => {
+  it("T-CORE-S69: both schemas drop unknown keys at every level, tuple lengths 6/7 exact, enums closed, ranges enforced, the calendar envelope-free and never empty", () => {
     expect(statsResponseSchema.parse(validStats)).toEqual(validStats);
     expect(statsCalendarResponseSchema.parse(validCalendar)).toEqual(
       validCalendar,
     );
 
     expect(
-      statsResponseSchema.safeParse({ ...validStats, medals: [] }).success,
-    ).toBe(false);
-    expect(
-      statsResponseSchema.safeParse({
+      statsResponseSchema.parse({
         ...validStats,
+        medals: [],
         binairo: { ...validStats.binairo, worstMs: 1 },
-      }).success,
-    ).toBe(false);
-    expect(
-      statsResponseSchema.safeParse({
-        ...validStats,
         termo: { ...validStats.termo, averageMs: 1 },
-      }).success,
-    ).toBe(false);
+      }),
+    ).toStrictEqual(validStats);
 
     for (const histogram of [
       [0, 0, 0, 0, 0],
@@ -122,17 +115,12 @@ describe("statsResponseSchema / statsCalendarResponseSchema (plan 033 §3.3)", (
     ).toBe(false);
 
     expect(
-      statsCalendarResponseSchema.safeParse({
-        ...validCalendar,
+      statsCalendarResponseSchema.parse({
         date: "2026-08-13",
-      }).success,
-    ).toBe(false);
-    expect(
-      statsCalendarResponseSchema.safeParse({
-        ...validCalendar,
         since: "2026-08-12",
-      }).success,
-    ).toBe(false);
+        days: validCalendar.days.map((day) => ({ ...day, streak: 1 })),
+      }),
+    ).toStrictEqual(validCalendar);
 
     expect(statsCalendarResponseSchema.safeParse({ days: [] }).success).toBe(
       false,
@@ -168,7 +156,7 @@ describe("statsResponseSchema / statsCalendarResponseSchema (plan 033 §3.3)", (
     ).toBe(true);
   });
 
-  it("T-CORE-S197: the full-days contract is { dates } of real days, strict on missing and extra keys", () => {
+  it("T-CORE-S197: the full-days contract is { dates } of real days, a missing key refused and an extra one dropped", () => {
     expect(
       fullDaysResponseSchema.safeParse({ dates: ["2026-08-12", "2026-08-13"] })
         .success,
@@ -176,9 +164,9 @@ describe("statsResponseSchema / statsCalendarResponseSchema (plan 033 §3.3)", (
     expect(fullDaysResponseSchema.safeParse({ dates: [] }).success).toBe(true);
 
     expect(fullDaysResponseSchema.safeParse({}).success).toBe(false);
-    expect(
-      fullDaysResponseSchema.safeParse({ dates: [], count: 0 }).success,
-    ).toBe(false);
+    expect(fullDaysResponseSchema.parse({ dates: [], count: 0 })).toStrictEqual(
+      { dates: [] },
+    );
     expect(
       fullDaysResponseSchema.safeParse({ dates: ["2026-02-30"] }).success,
     ).toBe(false);

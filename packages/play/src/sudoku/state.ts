@@ -10,35 +10,26 @@ import {
   type SudokuLayout,
   type SudokuTier,
 } from "@miolos/games/sudoku";
-import { movedSelection } from "@miolos/play/play/grid-selection";
-import { hintAllowed } from "@miolos/play/play/hint-allowance";
-import { idleHint, spentHint, unlit } from "@miolos/play/play/hint-state";
+
+import { movedSelection } from "../play/grid-selection";
+import { hintAllowed } from "../play/hint-allowance";
+import { idleHint, spentHint, unlit } from "../play/hint-state";
 import {
   NO_MISTAKES,
   type CellPress,
   type MistakeRules,
   type MistakeState,
-} from "@miolos/play/play/mistakes";
-import {
-  freshCore,
-  hydratedAt,
-  restoredFrom,
-  timed,
-} from "@miolos/play/play/play-core";
-import type { PlayRecord } from "@miolos/play/play/play-record";
-import { resetBoard, type ResetAction } from "@miolos/play/play/reset-board";
-import type {
-  HintState,
-  LifecycleAction,
-  PlayCore,
-} from "@miolos/play/play/types";
+} from "../play/mistakes";
+import { freshCore, hydratedAt, restoredFrom, timed } from "../play/play-core";
+import type { PlayRecord } from "../play/play-record";
+import { resetBoard, type ResetAction } from "../play/reset-board";
+import type { HintState, LifecycleAction, PlayCore } from "../play/types";
 import {
   NO_HISTORY,
   undoable,
   type UndoAction,
   type UndoHistory,
-} from "@miolos/play/play/undo";
-
+} from "../play/undo";
 import { asDigit, mergedGrid, playableGivens } from "./engine";
 import { nextSudokuHint, type SudokuHintReason } from "./hint";
 import {

@@ -86,7 +86,7 @@ describe("attach-client (T-WEB-S361)", () => {
     }
   });
 
-  it("fetchAttachState answers undefined on a non-ok status, an unparseable body and a throw alike", async () => {
+  it("fetchAttachState drops an unknown key, and answers undefined on a non-ok status, an unparseable body and a throw alike", async () => {
     stubFetch(() => jsonResponse(500, { eligible: true }));
     expect(await fetchAttachState()).toBeUndefined();
 
@@ -94,7 +94,7 @@ describe("attach-client (T-WEB-S361)", () => {
     expect(await fetchAttachState()).toBeUndefined();
 
     stubFetch(() => jsonResponse(200, { eligible: true, extra: 1 }));
-    expect(await fetchAttachState(), "the contract is strict").toBeUndefined();
+    expect(await fetchAttachState()).toStrictEqual({ eligible: true });
 
     vi.stubGlobal(
       "fetch",

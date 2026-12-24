@@ -55,7 +55,7 @@ async function seedDate(date: string) {
 }
 
 describe("GET /daily/minesweeper", () => {
-  it("T-API-S338: 200 with today's field as the projection, strict-parsed, and no seed or weekday at any depth", async () => {
+  it("T-API-S338: 200 with today's field as the projection, exactly the contract, and no seed or weekday at any depth", async () => {
     const today = await todaySaoPaulo(ctx.db);
     const puzzle = await seedDate(today);
 
