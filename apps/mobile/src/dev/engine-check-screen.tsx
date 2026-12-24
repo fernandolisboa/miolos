@@ -7,6 +7,7 @@ import { Desk } from "../ui/desk";
 import { type } from "../ui/type";
 import { devCopy } from "./copy";
 import { engineChecks, runCheck, type CheckResult } from "./engine-check";
+import { PerfChecks } from "./perf-checks";
 
 export function EngineCheckScreen() {
   const { palette } = useTheme();
@@ -48,6 +49,7 @@ export function EngineCheckScreen() {
                 {devCopy.enginePassed}
               </Text>
             ) : null}
+            <PerfChecks />
           </View>
         ) : (
           <Text style={[type.body, ink]}>{devCopy.engineRunning}</Text>

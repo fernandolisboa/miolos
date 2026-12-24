@@ -1,0 +1,355 @@
+import { levelChoice } from "@miolos/play/free-play/choice";
+import { messages } from "@miolos/play/i18n";
+import { installPlatform } from "@miolos/play/platform";
+import {
+  readSettings,
+  settingsFrom,
+  writeSettings,
+} from "@miolos/play/settings/settings";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
+import {
+  AccessibilityInfo,
+  BackHandler,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
+
+import { nativePlatform } from "../src/platform/native-platform";
+import { BoardWell } from "../src/play/board-well";
+import { EndingStage } from "../src/play/ending-stage";
+import { PlayFrame, type PlayReadouts } from "../src/play/play-frame";
+import { squareGrid } from "../src/play/square-grid";
+import { Stamp } from "../src/play/stamp";
+import { SettingsSheet } from "../src/settings/settings-sheet";
+
+jest.setTimeout(60_000);
+
+installPlatform(nativePlatform);
+
+const copy = messages.play;
+const REASON = "Na linha 1, dois 1 seguidos obrigam um 0 ao lado.";
+const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+
+const readouts = (patch: Partial<PlayReadouts> = {}): PlayReadouts => ({
+  progress: "28 de 64",
+  onUndo: null,
+  onRedo: null,
+  onReset: null,
+  mistakesLeft: null,
+  hint: { used: 0, explain: null, cell: null, ready: true, onReveal: () => {} },
+  ...patch,
+});
+
+const hinted = (used: number, cell = 0): Partial<PlayReadouts> => ({
+  hint: { used, explain: REASON, cell, ready: true, onReveal: () => {} },
+});
+
+type FrameState = Parameters<typeof PlayFrame>[0]["state"];
+const playing = (patch?: Partial<PlayReadouts>): FrameState => ({
+  kind: "playing",
+  readouts: readouts(patch),
+});
+
+const onLevel = jest.fn();
+
+function Frame({ state }: { readonly state: FrameState }) {
+  return (
+    <PlayFrame
+      game="binairo"
+      choices={[levelChoice("medio", onLevel)]}
+      state={state}
+    >
+      <BoardWell
+        game="binairo"
+        belowHeight={72}
+        below={<Text>digits</Text>}
+        cellBox={(index, side) => squareGrid(8, 3, side).boxOf(index)}
+        overlay={state.kind === "generating" ? <Text>overlay</Text> : undefined}
+      >
+        {(side) => <View testID="grid" style={{ width: side }} />}
+      </BoardWell>
+    </PlayFrame>
+  );
+}
+
+const flat = (style: unknown): ViewStyle =>
+  StyleSheet.flatten(style as StyleProp<ViewStyle>) ?? {};
+
+const styleOf = (testID: string) =>
+  flat(screen.getByTestId(testID, { includeHiddenElements: true }).props.style);
+
+const layout = (testID: string, width: number, height: number) =>
+  fireEvent(
+    screen.getByTestId(testID, { includeHiddenElements: true }),
+    "layout",
+    { nativeEvent: { layout: { x: 0, y: 0, width, height } } },
+  );
+
+const button = (name: string) => screen.getByRole("button", { name });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  writeSettings(settingsFrom(undefined));
+});
+
+describe("play frame", () => {
+  it("T-MOB-S273 playing shows progress, a live hint and the way back", async () => {
+    const onReveal = jest.fn();
+    const onUndo = jest.fn();
+    await render(
+      <Frame
+        state={playing({
+          onUndo,
+          hint: { used: 1, explain: null, cell: null, ready: true, onReveal },
+        })}
+      />,
+    );
+    expect(screen.getByText("28 de 64")).toBeOnTheScreen();
+    expect(screen.queryByLabelText(copy.mistakes.aria(3))).toBeNull();
+    await fireEvent.press(button(copy.hint.available(2)));
+    await fireEvent.press(button(copy.undo));
+    expect(onReveal).toHaveBeenCalledTimes(1);
+    expect(onUndo).toHaveBeenCalledTimes(1);
+    expect(button(copy.redo)).toBeDisabled();
+    await fireEvent.press(screen.getByRole("radio", { name: "Nível: Leve" }));
+    expect(onLevel).toHaveBeenCalledWith("leve");
+    await fireEvent.press(
+      screen.getByRole("link", { name: messages.freePlay.backToIndexAria }),
+    );
+    expect(router.dismissTo).toHaveBeenCalledWith("/modo-livre");
+  });
+
+  it("T-MOB-S273b sizes the board to the room it is given", async () => {
+    await render(<Frame state={playing()} />);
+    expect(screen.queryByTestId("grid")).toBeNull();
+    await layout("board-well", 328, 398.5);
+    expect(styleOf("grid").width).toBe(304.5);
+    expect(styleOf("board-well").minHeight).toBe(352);
+  });
+
+  it("T-MOB-S273c generating keeps the level alive and hides the rest", async () => {
+    await render(<Frame state={{ kind: "generating" }} />);
+    await layout("board-well", 358, 600);
+    expect(announce).toHaveBeenCalledWith(messages.freePlay.generating);
+    expect(screen.getByText("overlay")).toBeOnTheScreen();
+    expect(screen.queryByTestId("grid")).toBeNull();
+    expect(screen.queryByText("digits")).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.undo })).toBeNull();
+    expect(screen.queryByText(copy.hint.short)).toBeNull();
+    expect(screen.getByRole("radio", { name: "Nível: Leve" })).toBeEnabled();
+  });
+
+  it("T-MOB-S273d frozen fades and greys the board and says so", async () => {
+    const view = await render(<Frame state={playing({ mistakesLeft: 1 })} />);
+    expect(screen.getByLabelText(copy.mistakes.aria(1))).toBeOnTheScreen();
+    expect(styleOf("play-board").opacity).toBe(1);
+    expect(styleOf("play-board")).not.toHaveProperty("filter");
+
+    await view.rerender(<Frame state={playing({ mistakesLeft: 0 })} />);
+    expect(styleOf("play-board")).toMatchObject({
+      opacity: 0.55,
+      filter: [{ grayscale: 0.6 }],
+    });
+    expect(screen.getByText(copy.mistakes.frozenShort)).toBeOnTheScreen();
+    expect(screen.queryByText(copy.hint.short)).toBeNull();
+    expect(announce.mock.calls).toEqual([[copy.mistakes.frozen]]);
+  });
+});
+
+describe("reset", () => {
+  it("T-MOB-S274 asks first, and covers the row while it asks", async () => {
+    const onReset = jest.fn();
+    await render(<Frame state={playing({ onReset })} />);
+
+    await fireEvent.press(button(copy.reset.label));
+    expect(onReset).not.toHaveBeenCalled();
+    expect(screen.getByText(copy.reset.question)).toBeOnTheScreen();
+    expect(
+      screen.queryByRole("button", { name: copy.hint.available(3) }),
+    ).toBeNull();
+
+    await fireEvent.press(button(copy.reset.cancel));
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
+
+    await fireEvent.press(button(copy.reset.label));
+    await fireEvent.press(button(copy.reset.label));
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+  });
+
+  it("T-MOB-S274b is inert, and closes, with nothing to reset", async () => {
+    const view = await render(
+      <Frame state={playing({ onReset: () => undefined })} />,
+    );
+    await fireEvent.press(button(copy.reset.label));
+    await view.rerender(<Frame state={playing()} />);
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+    expect(button(copy.reset.label)).toBeDisabled();
+  });
+});
+
+describe("leaving the reset question", () => {
+  const ask = async () => {
+    const onReset = jest.fn();
+    await render(<Frame state={playing({ onReset })} />);
+    await fireEvent.press(button(copy.reset.label));
+    return onReset;
+  };
+
+  it("T-MOB-S274c Android's Back closes it, and only while it is open", async () => {
+    let back: (() => boolean | null | undefined) | null = null;
+    const listen = jest
+      .spyOn(BackHandler, "addEventListener")
+      .mockImplementation((_type, handler) => {
+        back = handler as typeof back;
+        return { remove: () => (back = null) };
+      });
+    const onReset = await ask();
+    let handled: boolean | null | undefined;
+    await act(() => {
+      handled = back?.();
+    });
+
+    expect(handled).toBe(true);
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
+    expect(back).toBeNull();
+    listen.mockRestore();
+  });
+
+  it("T-MOB-S274d VoiceOver's escape closes it", async () => {
+    const onReset = await ask();
+    await fireEvent(screen.getByTestId("reset-confirm"), "accessibilityEscape");
+    expect(screen.queryByText(copy.reset.question)).toBeNull();
+    expect(onReset).not.toHaveBeenCalled();
+  });
+});
+
+describe("hint card", () => {
+  const card = () =>
+    screen.queryByTestId("hint-card", { includeHiddenElements: true });
+
+  it("T-MOB-S275 announces the reason and points a card at the cell", async () => {
+    await render(<Frame state={playing(hinted(1))} />);
+    await layout("board-well", 358, 600);
+    await layout("hint-card", 180, 76);
+    expect(announce.mock.calls).toEqual([[REASON]]);
+    const { left, top, opacity } = flat(card()?.parent?.props.style);
+    // The first cell is 39.375 wide at (11, 96), so the card sits 8 below it.
+    expect({ left, top, opacity }).toEqual({
+      left: 11 + 39.375 / 2 - 16,
+      top: 96 + 39.375 + 8,
+      opacity: 1,
+    });
+  });
+
+  it("T-MOB-S275b closes on any touch and returns with the next hint", async () => {
+    const view = await render(<Frame state={playing(hinted(1))} />);
+    await layout("board-well", 358, 600);
+    await fireEvent(screen.getByTestId("play-frame"), "touchStart");
+    expect(card()).toBeNull();
+    await view.rerender(<Frame state={playing(hinted(1))} />);
+    expect(card()).toBeNull();
+    expect(announce).toHaveBeenCalledTimes(1);
+
+    await view.rerender(<Frame state={playing(hinted(2, 9))} />);
+    expect(card()).not.toBeNull();
+    expect(announce).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("settings", () => {
+  const { flags } = messages.settings.games;
+
+  it("T-MOB-S276 opens from the row, writes at once and survives a restart", async () => {
+    await render(<Frame state={playing()} />);
+    await fireEvent.press(button(messages.settings.games.dialog.trigger));
+    const limit = screen.getByRole("switch", {
+      name: flags.mistakeLimit.label,
+    });
+    expect(limit).not.toBeChecked();
+    expect(screen.queryByText(flags.showClock.label)).toBeNull();
+
+    await fireEvent.press(limit);
+    await fireEvent.press(screen.getByRole("radio", { name: "0" }));
+    expect(limit).toBeChecked();
+    expect(screen.getByRole("radio", { name: "0" })).toBeChecked();
+    const stored = nativePlatform.storage.open()?.getItem("miolos-settings");
+    expect(settingsFrom(JSON.parse(stored ?? ""))).toMatchObject({
+      mistakeLimit: true,
+      games: { binairo: { firstValue: 0 } },
+    });
+
+    await fireEvent(screen.getByTestId("settings-modal"), "requestClose");
+    expect(screen.queryByText(flags.mistakeLimit.label)).toBeNull();
+  });
+
+  it("T-MOB-S276b stacks a choice whose options are sentences", async () => {
+    await render(<SettingsSheet game="nonogram" onClose={() => undefined} />);
+    expect(
+      flat(screen.getByLabelText(flags.lineCross.label).props.style)
+        .flexDirection,
+    ).toBe("column");
+  });
+});
+
+describe("ending", () => {
+  const stage = (over: boolean, won = true) => (
+    <EndingStage over={over} won={won} ending={() => <Text>card</Text>}>
+      {(glowing) => <Text>{glowing ? "glowing" : "board"}</Text>}
+    </EndingStage>
+  );
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+  });
+
+  it("T-MOB-S277 a win glows for 1.2 s, then shows the card", async () => {
+    const view = await render(stage(false));
+    expect(screen.getByText("board")).toBeOnTheScreen();
+    await view.rerender(stage(true));
+    expect(screen.getByText("glowing")).toBeOnTheScreen();
+    await act(() => jest.advanceTimersByTime(1199));
+    expect(screen.queryByText("card")).toBeNull();
+    await act(() => jest.advanceTimersByTime(1));
+    expect(screen.getByText("card")).toBeOnTheScreen();
+  });
+
+  it("T-MOB-S277b a loss, reduced motion or the switch off skip the glow", async () => {
+    const lost = await render(stage(true, false));
+    expect(screen.getByText("card")).toBeOnTheScreen();
+    await lost.unmount();
+
+    writeSettings({ ...readSettings(), endAnimation: false });
+    const off = await render(stage(true));
+    expect(screen.getByText("card")).toBeOnTheScreen();
+    await off.unmount();
+
+    writeSettings(settingsFrom(undefined));
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    await render(stage(true));
+    expect(screen.getByText("card")).toBeOnTheScreen();
+  });
+
+  it("T-MOB-S277c the stamp bursts only when motion is allowed", async () => {
+    const burst = () =>
+      screen.queryByTestId("stamp-flourish", { includeHiddenElements: true });
+    const view = await render(<Stamp accent="binairo">Resolvido!</Stamp>);
+    expect(burst()).not.toBeNull();
+    await view.unmount();
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    await render(<Stamp accent="binairo">Resolvido!</Stamp>);
+    expect(burst()).toBeNull();
+  });
+});

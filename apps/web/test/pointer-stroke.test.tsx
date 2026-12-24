@@ -419,6 +419,23 @@ describe("a tap resolves at pointerup for every press (T-WEB-S489)", () => {
   });
 });
 
+describe("a board that does not paint looks no cell up on a move (T-WEB-S489b)", () => {
+  it.each([
+    { painting: false, lookups: 0 },
+    { painting: true, lookups: 1 },
+  ])("painting $painting", ({ painting, lookups }) => {
+    const { container } = render(<StrokeHarness painting={painting} />);
+    stubElementFromPoint(container);
+    const board = boardOf(container);
+
+    fireEvent.pointerDown(board, { clientX: 1, clientY: 0, pointerId: 1 });
+    const lookup = vi.spyOn(document, "elementFromPoint").mockClear();
+    fireEvent.pointerMove(board, { clientX: 2, clientY: 0, pointerId: 1 });
+
+    expect(lookup).toHaveBeenCalledTimes(lookups);
+  });
+});
+
 describe("a stroke names its first cell once (T-WEB-S490)", () => {
   it("starts on the press cell, then paints over the later ones", () => {
     const spies = { tap: vi.fn(), start: vi.fn(), over: vi.fn() };

@@ -15,6 +15,7 @@
 **Amended by:** [ADR-0136](./0136-campo-minado-free-play-screen.md) (#373) — decision 1 gains `/modo-livre/campo-minado`; decisions 2 and 3 give it Windows' three levels, default Iniciante, and a seed per game; decision 6: this game has a clock.
 **Amended by:** [ADR-0149](./0149-game-settings-follow-the-account-on-devices-that-opt-in.md) (#317) — decision 4: with sync on, a settings change made in free play reaches the account through the root layout.
 **Amended by:** [ADR-0150](./0150-free-play-campo-minado-keeps-a-best-time-per-level-and-offers-a-custom-size.md) (#425) — decision 4: free-play Campo Minado also writes `miolos-minesweeper`, a best time per level and the last custom size, on the device only.
+**Amended by:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) (#479) — decision 3, in the app: Hermes has no `crypto`, so a native seed comes from `Math.random`, which Hermes seeds from the system.
 
 ## Context
 

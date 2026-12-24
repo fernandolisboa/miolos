@@ -28,6 +28,11 @@ packageExtensions:
         optional: true
       "@types/react-dom":
         optional: true
+# Backport of the one-line fix in worklets 0.15: @babel/traverse 7.29.20 no
+# longer calls an import binding constant, and Bundle Mode then stops forwarding
+# imports to the other runtimes. pnpm fails here once the version moves: delete.
+patchedDependencies:
+  react-native-worklets@0.13.3: patches/react-native-worklets@0.13.3.patch
 # Supply-chain cooldown: seven days, up from pnpm 11's built-in 1440 (one day),
 # which applied here until now by default rather than by decision. pnpm holds a
 # published version at arm's length for this long before it may be resolved,

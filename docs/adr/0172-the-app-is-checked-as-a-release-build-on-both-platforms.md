@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-12-24 (issue #477)
 **Depends on:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md)
 **Amends:** [ADR-0019](./0019-per-game-subpath-exports-in-packages-games.md) (`./golden` is a subpath that is not a game: a check table that imports every engine, for tests and the app's check screen)
+**Amended by:** [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) (#479) — decision 3: the offline flow (`sem-rede`) runs on Android only, because the simulator has no airplane mode.
 
 ## Context
 
@@ -15,7 +16,7 @@
 3. **Maestro drives both platforms with the same flows** (`apps/mobile/.maestro`), pinned by version and digest in `scripts/maestro.sh`. It takes the screenshots an issue needs as evidence. A flow runs a second time only when the emulator dropped its adb link (`device offline`), a fault of the emulator that says nothing about the app; any other failure stands.
 4. **The engine check runs on the device.** `@miolos/games/golden` pins one result per generator and seed. The package's own tests and the app's *Motor* screen read the same table, and *Motor* adds the date formats our copy uses. One mismatch fails the job.
 5. **The app's bundle is scanned for the Termo answer list** (`scripts/check-bundle.mjs`), because an import ban cannot see a leak through a package.
-6. ***Galeria*, *Motor* and *Atualizar* (a preview of the update screen) exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
+6. ***Galeria*, *Motor*, *Atualizar* (a preview of the update screen) and *Partida* (a fixed Binairo game for the flows) exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
 
 ## Consequences
 

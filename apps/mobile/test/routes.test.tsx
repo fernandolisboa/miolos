@@ -1,4 +1,5 @@
 import { renderRouter, screen } from "expo-router/testing-library";
+import Storage from "expo-sqlite/kv-store";
 import { useColorScheme } from "react-native";
 
 import config from "../app.config";
@@ -8,8 +9,11 @@ import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
+import Game from "../src/app/partida";
 import { flags } from "../src/dev/flags";
+import { nativePlatform } from "../src/platform/native-platform";
 
+jest.unmock("expo-router");
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: false } }));
 
 jest.setTimeout(60_000);
@@ -20,6 +24,7 @@ const routes = {
   galeria: Gallery,
   motor: Engine,
   atualizar: Update,
+  partida: Game,
   "+not-found": NotFound,
 };
 
@@ -36,6 +41,17 @@ describe("dev screens", () => {
     expect(screen.queryByTestId("gallery-button")).toBeNull();
   });
 
+  it.each(["/motor", "/partida"])(
+    "T-MOB-S285 keeps %s away without the flag",
+    async (route) => {
+      flags.devScreens = false;
+      await renderRouter(routes, { initialUrl: route });
+      expect(screen).not.toHavePathname(route);
+      expect(screen.queryByText("Partida")).toBeNull();
+      expect(screen.queryByTestId("cell-0")).toBeNull();
+    },
+  );
+
   it("T-MOB-S21 sends an unknown link to the hub", async () => {
     await renderRouter(routes, { initialUrl: "/nada" });
     expect(screen).toHavePathname("/");
@@ -51,6 +67,26 @@ describe("dev screens", () => {
     expect(screen.getByRole("button", { name: "Galeria" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Atualizar" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Partida" })).toBeOnTheScreen();
+  });
+});
+
+describe("leaving a screen", () => {
+  it("T-MOB-S24a swipes back from the edge alone, so a stray swipe keeps the game", async () => {
+    await renderRouter(routes);
+    const [top] = screen.container.queryAll(
+      (view) => "statusBarStyle" in view.props,
+    );
+    expect(top?.props.fullScreenSwipeEnabled).toBe("false");
+  });
+});
+
+describe("start", () => {
+  it("T-MOB-S265d has the settings in memory before the first render", () => {
+    const read = jest.spyOn(Storage, "getItemSync");
+    nativePlatform.storage.open()?.getItem("miolos-settings");
+    expect(read).not.toHaveBeenCalled();
+    read.mockRestore();
   });
 });
 

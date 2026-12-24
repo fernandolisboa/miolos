@@ -1,0 +1,21 @@
+# Android only: the simulator has no airplane mode.
+appId: app.miolos
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+- tapOn: ".*Binairo.*"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+    timeout: 60000
+- tapOn: "Usar dica.*"
+- assertVisible: "Usar dica — 2 disponíveis"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-sem-rede-binairo

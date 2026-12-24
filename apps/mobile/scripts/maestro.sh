@@ -17,26 +17,94 @@ unzip -q "$tool/maestro.zip" -d "$tool"
 
 export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=true
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
+adb() { "$ANDROID_HOME/platform-tools/adb" "$@"; }
+
+# <output folder> <flow> [maestro arguments]
 run() {
   "$tool/maestro/bin/maestro" test --test-output-dir "$out/$1" \
-    -e "PLATFORM=$platform" "$flows/$1.yaml"
+    -e "PLATFORM=$platform" "${@:3}" "$flows/$2.yaml"
 }
 
 status=0
-for flow in galeria motor atualizar; do
-  run "$flow" && continue
+attempt() {
+  run "$@" && return
   # The emulator drops its adb link now and then and Maestro does not reconnect.
   # Only that failure earns a second try.
-  if grep -rqs "device offline" "$out/$flow"; then
-    rm -rf "${out:?}/$flow"
-    "$ANDROID_HOME/platform-tools/adb" wait-for-device
-    run "$flow" && continue
+  if grep -rqs "device offline" "$out/$1"; then
+    rm -rf "${out:?}/$1"
+    adb wait-for-device
+    run "$@" && return
   fi
   status=1
+}
+
+# <claro|escuro>
+theme() {
+  if [ "$platform" = ios ]; then
+    xcrun simctl ui booted appearance "$([ "$1" = claro ] && echo light || echo dark)"
+  else
+    adb shell cmd uimode night "$([ "$1" = claro ] && echo no || echo yes)"
+  fi
+}
+
+# <dumpsys insets type>: the height of that system bar in pixels
+bar() {
+  local dump line
+  dump="$(adb shell dumpsys window)"
+  if ! line="$(grep -m1 -E "InsetsSource .*type=$1 " <<< "$dump")"; then
+    echo "no $1 inset in dumpsys window" >&2
+    return 1
+  fi
+  sed -E 's/.* frame=\[[0-9]+,([0-9]+)\]\[[0-9]+,([0-9]+)\].*/\1 \2/' <<< "$line" |
+    awk '{ print $2 - $1 }'
+}
+
+# <width> <height> in dp of the area inside the system bars, at 320 dpi (2 px a dp)
+inside_bars() {
+  local width=$(($1 * 2)) height=$(($2 * 2)) bars=0 top bottom
+  adb shell wm density 320
+  # The bars are only known once the new size is in force, so it is set twice.
+  for _ in 1 2; do
+    adb shell wm size "${width}x$((height + bars))"
+    sleep 5
+    top="$(bar statusBars)"
+    bottom="$(bar navigationBars)"
+    bars=$((top + bottom))
+  done
+  adb shell wm size "${width}x$((height + bars))"
+  sleep 5
+  echo "inside the system bars: $1x$2 dp (screen ${width}x$((height + bars)) px at 320 dpi, status $top px, navigation $bottom px)"
+}
+
+# <size> <claro|escuro>
+look() {
+  theme "$2"
+  attempt "aparencia-$1-$2" aparencia -e "SIZE=$1" -e "TEMA=$2"
+}
+
+for flow in galeria motor atualizar reiniciar; do
+  attempt "$flow" "$flow"
 done
-shots="$(find "$out" -name '*.png' | wc -l)"
-if [ "$shots" -lt 9 ]; then
-  echo "expected 9 screenshots, found $shots" >&2
+
+if [ "$platform" = android ]; then
+  attempt sem-rede sem-rede
+  trap 'adb shell wm size reset; adb shell wm density reset' EXIT
+  for size in 390x844 360x640; do
+    inside_bars "${size%x*}" "${size#*x}"
+    look "${size%x*}" claro
+    look "${size%x*}" escuro
+  done
+  expected=47
+else
+  # The iPhone 17 simulator, at its own size.
+  look 402 claro
+  look 402 escuro
+  expected=28
+fi
+
+shots="$(find "$out" -name '*.png' -path '*takeScreenshot*' | wc -l)"
+if [ "$shots" -lt "$expected" ]; then
+  echo "expected $expected screenshots, found $shots" >&2
   status=1
 fi
 exit "$status"
