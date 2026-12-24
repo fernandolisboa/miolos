@@ -37,11 +37,15 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 
 | Area     | Next free | Highest in use | Bare series closed at |
 | -------- | --------- | -------------- | --------------------- |
-| `T-CORE` | `S220`    | `S217`         | never used            |
-| `T-DB`   | `S161`    | `S160`         | `T-DB-21`             |
-| `T-API`  | `S390`    | `S389`         | `T-API-16`            |
+| `T-CORE` | `S241`    | `S240`         | never used            |
+| `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
+| `T-API`  | `S420`    | `S418`         | `T-API-16`            |
 | `T-WEB`  | `S1114`   | `S1113`        | `T-WEB-23`            |
 | `T-LINT` | `S74`     | `S73`          | `T-LINT-10`           |
+
+#475 (API sessions for the installed apps, ADR-0166) reserved **`T-API-S410…S419`** and **`T-CORE-S240`**, and spent **`T-CORE-S240`** (`native-session-contract.test.ts`: both native schemas require a well-formed token; the web's strict confirm schema refuses one) and **`T-API-S410…S418`** in `native-session.test.ts`: `S410` an app plays a day with the bearer alone, `S411` the mint (body only, `no-store`, no cookie, CORS or preflight, 403 cross-site), `S412` `POST /session` with a known, unknown or malformed bearer, `S413` the header beats the cookie and never falls back, `S414` the web's session body has exactly two keys, `S415` no preflight grants `Authorization`, `S416` every `/admin` route and method, found by `readdir`, refuses a bearer, `S417` the bearer confirm, `S418` the files allowed to read the session cookie. `T-API-S419` is **burned**, unspent. Retitled in place: `T-API-S184` (token responses send `no-store` too). Its range started 20 above the frontier to leave room for #32, which spent `T-API-S390…S393`; `T-API-S394…S409` and `T-CORE-S220…S239` are **burned**, unspent.
+
+#32 (the reminder tick, ADR-0163) spent **`T-DB-S161…S163`** in `notify.test.ts` (a missed hour is found at every later hour and no earlier one; a claim on either channel blocks both arms that day; a player push did not reach still gets the email), **`T-API-S390`** in `cron-notify.test.ts` (the hourly Vercel cron and the `GET`) and **`T-API-S391…S393`** in `cron-notify-email.test.ts` (a channel switch brings no second reminder; dead endpoints get one attempt a day; only a player whose every endpoint died is handed to the email arm). Re-aimed in place: `T-DB-S79`, `S80`, `S80a`, `S92`, `S95`, `T-WEB-S297`.
 
 #461 (the archive calendar picks months and years in place, ADR-0159) spent **`T-WEB-S1109…S1112`** in `archive-picker.test.tsx`: `S1109` the periods (`archiveYears`, `publishedYears`, `yearMonths`, `formatMonthShort`), `S1110` the drill-down (title to months to years, year steps, only months and years with puzzles are interactive, the current month returns to its days), `S1111` Escape climbs one level with focus on the title, `S1112` the stacked views, the period cells' face, and the day columns shrinking below 390px. Re-aimed in place: `S167` and `S182` (the month grid replaces the month list; the href stays in the markup), `S792` (the month grid marks the month on screen; the current cell keeps its label on hover), `S793` (`adjacentPeriods`) and `S181` (the picker hints replace `months.heading`).
 

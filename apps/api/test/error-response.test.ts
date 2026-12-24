@@ -1,23 +1,11 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
 import { errorResponse, readResponse } from "../src/http/responses";
+import { apiSources } from "./api-sources";
 
-const APP = new URL("../app/", import.meta.url);
-
-async function routeSources(): Promise<Map<string, string>> {
-  const names = (await readdir(APP, { recursive: true }))
-    .filter((name) => name.endsWith("route.ts"))
-    .sort();
-  const found = new Map<string, string>();
-  for (const name of names) {
-    found.set(name, await readFile(new URL(name, APP), "utf8"));
-  }
-  return found;
-}
-
-const sources = await routeSources();
+const sources = await apiSources("app");
 
 describe("the error envelope has one owner (T-API-S184)", () => {
   it("the scan sees every route file — non-vacuity", () => {
@@ -55,7 +43,7 @@ describe("the error envelope has one owner (T-API-S184)", () => {
     expect(code.match(/Cache-Control/g)).toHaveLength(1);
   });
 
-  it("no mutation route sends Cache-Control, and the authenticated-read envelope does", async () => {
+  it("no route names Cache-Control itself, an error sends none, and no-store has one owner shared by the authenticated-read envelope and the token responses", async () => {
     const responses = await readFile(
       new URL("../src/http/responses.ts", import.meta.url),
       "utf8",

@@ -4,6 +4,7 @@
 **Depends on:** [ADR-0022](./0022-opaque-session-tokens-in-a-sessions-table.md), [ADR-0038](./0038-termo-guesses-are-judged-by-a-stateless-server-route.md), [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md), [ADR-0089](./0089-sign-in-with-google-links-an-id-and-an-identified-account-wins-the-merge.md)
 **Supersedes in part:** [ADR-0097](./0097-admins-are-an-env-allow-list-and-edit-remote-config-through-the-api.md) decisions 1 and 2 (the env allow-list of user ids, and the `{ userId, config }` state). Decisions 3–5 stand; decision 3's gate is now `adminRoleOf` returning a non-null role (`isAdmin` and `allow-list.ts` are gone).
 **Amends:** [ADR-0048](./0048-the-streak-is-a-client-fetched-server-computed-value.md) decision 3 — ADR-0097's in-place exception covered appended keys; it now also covers reshaping the strict admin state, on the same terms. [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md) decision 13 and [ADR-0049](./0049-account-merge-one-pure-function-one-idempotent-operation.md) decision 1: the attach-confirm merge now passes `dropSessionsOf` too, so the pre-revocation window decision 13 accepted is closed, and a crash after the delete leaves the crash residual ADR-0089's first consequence accepted for Google.
+**Amended by:** [ADR-0166](./0166-two-carriers-for-one-session.md) (#475) — decisions 3 and 4: every `/admin` route reads the session from the cookie only; a bearer answers 401 `no-session`
 
 ## Context
 

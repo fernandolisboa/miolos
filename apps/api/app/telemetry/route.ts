@@ -9,11 +9,8 @@ import {
 } from "../../src/cors";
 import { errorResponse } from "../../src/http/responses";
 import { getDb } from "../../src/db";
-import { SESSION_COOKIE_NAME } from "../../src/session/cookie";
-import {
-  isCrossSiteWrite,
-  warnIfGuardDegraded,
-} from "../../src/session/origin-guard";
+import { crossSiteRefused } from "../../src/session/origin-guard";
+import { presentedToken } from "../../src/session/presented";
 import { requireUserId } from "../../src/session/service";
 import { captureEvent, runAfterResponse } from "../../src/telemetry/capture";
 
@@ -31,17 +28,7 @@ export function OPTIONS(): Response {
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
-  warnIfGuardDegraded();
-
-  if (
-    isCrossSiteWrite(
-      {
-        secFetchSite: request.headers.get("sec-fetch-site"),
-        origin: request.headers.get("origin"),
-      },
-      process.env.WEB_ORIGIN,
-    )
-  ) {
+  if (crossSiteRefused(request)) {
     return errorResponse(403, "cross-site");
   }
 
@@ -50,10 +37,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
 
   const db = getDb();
-  const userId = await requireUserId(
-    db,
-    request.cookies.get(SESSION_COOKIE_NAME)?.value,
-  );
+  const userId = await requireUserId(db, presentedToken(request));
   if (!userId) {
     return dropResponse();
   }
