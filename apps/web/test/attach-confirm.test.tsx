@@ -15,6 +15,7 @@ const confirmMock = vi.hoisted(() =>
       | "invalid-or-expired"
       | "conflict"
       | "sign-in-attached"
+      | "other-browser"
       | undefined
     >
   >(),
@@ -142,6 +143,7 @@ describe("this browser's reminder follows a confirm (T-WEB-S1862)", () => {
     "invalid-or-expired",
     "conflict",
     "sign-in-attached",
+    "other-browser",
     undefined,
   ] as const)("leaves it alone when the confirm answers %s", async (result) => {
     confirmMock.mockResolvedValue(result);
@@ -168,6 +170,21 @@ describe("the sign-in-attached refusal (T-WEB-S475)", () => {
       messages.settings.title,
     );
     expect(screen.queryByText(messages.confirm.conflict.title)).toBeNull();
+  });
+});
+
+describe("a Google account's link opened in another browser (T-WEB-S1881)", () => {
+  it("says to sign in with Google here and ask for a new link, and leaves no confirm button", async () => {
+    confirmMock.mockResolvedValue("other-browser");
+    render(<AttachConfirm token={TOKEN} />);
+    fireEvent.click(await findArmedButton());
+    expect(
+      await screen.findByText(messages.confirm.otherBrowser.title),
+    ).toBeInTheDocument();
+    expect(messages.confirm.otherBrowser.body).toContain(
+      messages.settings.title,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 

@@ -20,6 +20,7 @@ Difícil takes about 0.8 s at the median on both CI devices, but one puzzle in a
 
 - The engine and the site do not change: a turn is `generateSudokuVariant` with `maxAttempts: 8`. A free puzzle no longer comes from the first seed drawn, which nothing records.
 - On a server without a JIT a Difícil turn takes 0.14 to 0.24 s on average and 0.6 s at most (Formas). That is the longest a new level waits for an old one, so about 2.4 s on a phone four times slower. Three runtimes cut the wait itself to about a third.
+- Measured on the Android emulator (`Mobile` run 51630906263): Difícil through the workers takes 0.6 s at the median and 3.9 s at worst (n = 9), against 6.2 s at worst on the JS thread (n = 8); the longest stop of the screen was 24 ms, the start of the workers included.
 - Three workers use up to three cores for as long as a hard puzzle takes, and their runtimes are kept once made.
 - *Motor* fails if either game blocks the JS thread for more than 10% of its own generation time (50 Binairo, 5 Sudoku difícil), and times the wait the player has beside the engine's own time.
 - The device flow for *Número fixo* may repeat its double tap up to three times: a slow emulator can put more than 300 ms between the taps, and a missed one leaves the cell as it was. Every other step still fails at once.

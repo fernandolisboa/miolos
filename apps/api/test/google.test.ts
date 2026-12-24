@@ -713,6 +713,27 @@ describe("GET /auth/google/callback", () => {
     expect(emails).toEqual([]);
   });
 
+  it("T-API-S897: a sign-in whose session ended after it was read links nothing and opens nothing", async () => {
+    const device = await createUser();
+    await attachEmailToUser(ctx.db, {
+      userId: device.userId,
+      email: "jogadora@example.com",
+      reminderConsent: false,
+      tokenCreatedAt: new Date(),
+    });
+    const fresh = generateSessionToken();
+
+    await expect(
+      resolveGoogleSignIn(ctx.db, "sub-1", {
+        requesterId: device.userId,
+        presentedHash: await hashSessionToken(device.token),
+        freshHash: await hashSessionToken(fresh),
+      }),
+    ).rejects.toThrow("the session ended mid-flow");
+    expect(await googleIdOf(device.userId)).toBeNull();
+    expect(await requireUserId(ctx.db, fresh)).toBeUndefined();
+  });
+
   it("T-API-S281: a merge that fails before touching sessions leaves the device and its cookie as they were", async () => {
     const device = await createUser();
     await insertWin(device.userId);

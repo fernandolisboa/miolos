@@ -56,8 +56,11 @@ export type AttachConfirmResult =
   | AttachConfirmResponse
   | "invalid-or-expired"
   | "conflict"
-  | "sign-in-attached"
+  | ConfirmRefusal
   | undefined;
+
+const confirmRefusals = ["sign-in-attached", "other-browser"] as const;
+type ConfirmRefusal = (typeof confirmRefusals)[number];
 
 export async function confirmAttach(
   token: string,
@@ -72,9 +75,9 @@ export async function confirmAttach(
     }
     if (response.status === 409) {
       const refusal = await parseJsonResponse(response, apiErrorResponseSchema);
-      return refusal?.error === "sign-in-attached"
-        ? "sign-in-attached"
-        : "conflict";
+      return (
+        confirmRefusals.find((known) => known === refusal?.error) ?? "conflict"
+      );
     }
     if (!response.ok) {
       return undefined;
