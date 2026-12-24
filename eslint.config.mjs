@@ -404,6 +404,44 @@ const ogDynamicGamesImport = {
     'an OG card draws no puzzle content, dynamically either: `no-restricted-imports` never sees `import("@miolos/games/nonogram")`, and one dynamic import is all `solveNonogram` needs (ADR-0033 decision 2, ADR-0054 decision 8).',
 };
 
+const mobileBannedImportPatterns = [
+  {
+    group: ["@miolos/db", "@miolos/db/*", "@miolos/games/termo-answers"],
+    message:
+      "apps/mobile ships to a phone: no database code, and never the Termo answer list (ADR-0004, ADR-0045 decision 5).",
+  },
+  {
+    group: [
+      "**/packages/*/src",
+      "**/packages/*/src/**",
+      "**/node_modules/@miolos/*/src/**",
+    ],
+    message:
+      "apps/mobile reaches a package through its entry, never by path into its source: every ban is written against the package specifier.",
+  },
+  {
+    group: ["posthog-react-native", "posthog-react-native/*"],
+    message:
+      "no session replay, and no client PostHog SDK (CLAUDE.md invariants, ADR-0069 decision 1).",
+  },
+  ...replayCapableClientGroups,
+];
+
+const mobileDynamicImport = {
+  selector: "ImportExpression, CallExpression[callee.name='require']",
+  message:
+    "apps/mobile imports statically: a dynamic import or require walks past every ban on a specifier.",
+};
+
+const mobileColorLiteral = {
+  selector: "Literal[value=/^(#[0-9a-f]{3,8}$|(rgb|hsl)a?\\()/i]",
+  message: "Colours come from @miolos/ui/tokens through useTheme.",
+};
+
+const reactHooks = nextCoreWebVitals.find(
+  (config) => config.plugins?.["react-hooks"],
+).plugins["react-hooks"];
+
 const nextConfigs = nextCoreWebVitals.map((config) =>
   config.ignores && !config.rules && !config.plugins
     ? config
@@ -418,6 +456,9 @@ export default tseslint.config(
       "**/.turbo/**",
       "**/coverage/**",
       "**/next-env.d.ts",
+      "**/.expo/**",
+      "apps/mobile/android/**",
+      "apps/mobile/ios/**",
       "docs/**",
       "content/**",
       ".claude/**",
@@ -486,6 +527,27 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         { patterns: replayCapableClientGroups },
+      ],
+    },
+  },
+  {
+    files: ["apps/mobile/src/**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: mobileBannedImportPatterns,
+          paths: webWallImportPaths.filter(
+            ({ name }) => name === "@miolos/core",
+          ),
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        mobileDynamicImport,
+        mobileColorLiteral,
       ],
     },
   },

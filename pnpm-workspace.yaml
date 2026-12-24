@@ -10,6 +10,7 @@ packages:
 #   installed explicitly via `pnpm exec puppeteer browsers install chrome`
 #   (cached in CI, one-time locally) — see .github/workflows/impeccable.yml
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: true
   puppeteer: false
   sharp: true

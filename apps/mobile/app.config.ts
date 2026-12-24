@@ -1,0 +1,68 @@
+import { dark, light } from "@miolos/ui/tokens";
+import type { ExpoConfig } from "expo/config";
+
+const images = "./assets/images";
+
+const fonts = [
+  "Fraunces-550-20",
+  "Fraunces-550-28",
+  "Fraunces-550-34",
+  "Fraunces-600i-14",
+  "Fraunces-600i-24",
+  "Fraunces-600i-28",
+  "InstrumentSans-400",
+  "InstrumentSans-600",
+].map((name) => `./assets/fonts/${name}.ttf`);
+
+const config: ExpoConfig = {
+  name: "Miolos",
+  slug: "miolos",
+  scheme: "miolos",
+  version: "0.1.0",
+  platforms: ["ios", "android"],
+  orientation: "portrait",
+  userInterfaceStyle: "automatic",
+  backgroundColor: light.paperDesk,
+  icon: `${images}/icon.png`,
+  ios: {
+    bundleIdentifier: "app.miolos",
+    supportsTablet: false,
+    icon: {
+      light: `${images}/icon.png`,
+      dark: `${images}/icon-dark.png`,
+      tinted: `${images}/icon-tinted.png`,
+    },
+    infoPlist: { CFBundleDevelopmentRegion: "pt-BR" },
+  },
+  android: {
+    package: "app.miolos",
+    blockedPermissions: [
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+    ],
+    adaptiveIcon: {
+      backgroundColor: light.paperDesk,
+      foregroundImage: `${images}/adaptive-foreground.png`,
+      monochromeImage: `${images}/adaptive-monochrome.png`,
+    },
+  },
+  plugins: [
+    "expo-router",
+    ["expo-font", { fonts }],
+    [
+      "expo-splash-screen",
+      {
+        image: `${images}/splash.png`,
+        imageWidth: 200,
+        backgroundColor: light.paperDesk,
+        dark: {
+          image: `${images}/splash-dark.png`,
+          backgroundColor: dark.paperDesk,
+        },
+      },
+    ],
+  ],
+};
+
+export default config;

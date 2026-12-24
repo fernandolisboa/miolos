@@ -1,0 +1,25 @@
+appId: app.miolos
+---
+- tapOn: "${TEMA}"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${TEMA}-1
+- scrollUntilVisible:
+    element:
+      id: "gallery-switch"
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${TEMA}-2
+- scrollUntilVisible:
+    element:
+      id: "gallery-play-title"
+    direction: DOWN
+- tapOn: "Como jogar"
+- assertVisible: "Preencha a grade.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${TEMA}-3
+- tapOn:
+    point: "50%,80%"
+- assertNotVisible: "Preencha a grade.*"
+- scrollUntilVisible:
+    element: "Claro"
+    direction: UP

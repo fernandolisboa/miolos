@@ -1,0 +1,44 @@
+import { spacing } from "@miolos/ui/tokens";
+import { View } from "react-native";
+
+import type { Accent } from "../theme";
+import { Chip } from "./chip";
+
+export function ChipGroup<K extends string>({
+  label,
+  options,
+  selected,
+  accent,
+  onSelect,
+}: {
+  readonly label: string;
+  readonly options: readonly {
+    readonly key: K;
+    readonly label: string;
+    readonly accessibilityLabel?: string;
+  }[];
+  readonly selected: K;
+  readonly accent: Accent;
+  readonly onSelect: (key: K) => void;
+}) {
+  return (
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing[1] }}
+    >
+      {options.map((option) => (
+        <Chip
+          key={option.key}
+          label={option.label}
+          accessibilityLabel={option.accessibilityLabel}
+          selected={option.key === selected}
+          accent={accent}
+          onPress={() => {
+            onSelect(option.key);
+          }}
+        />
+      ))}
+    </View>
+  );
+}

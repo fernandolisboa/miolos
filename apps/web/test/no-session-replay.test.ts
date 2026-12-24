@@ -9,6 +9,7 @@ const repoRoot = join(import.meta.dirname, "../../..");
 const BANNED_CLIENTS = [
   "posthog-js",
   "posthog-js-lite",
+  "posthog-react-native",
   "@posthog/react",
   "@posthog/nextjs",
   "@posthog/browser",
@@ -64,12 +65,13 @@ describe("no session replay, and no client PostHog SDK (T-WEB-S322)", () => {
   const manifests = workspaceManifests();
 
   it("finds every workspace manifest, so the scan below cannot pass by scanning nothing", () => {
-    expect(manifests.length).toBeGreaterThanOrEqual(7);
+    expect(manifests.length).toBeGreaterThanOrEqual(8);
     const paths = manifests.map((manifest) => manifest.path);
     for (const expected of [
       "package.json",
       join("apps", "web", "package.json"),
       join("apps", "api", "package.json"),
+      join("apps", "mobile", "package.json"),
       join("packages", "core", "package.json"),
       join("packages", "db", "package.json"),
       join("packages", "games", "package.json"),

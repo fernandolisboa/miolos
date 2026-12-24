@@ -1,0 +1,57 @@
+import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
+import { Pressable, Text } from "react-native";
+
+import { accentKey, alpha, useTheme, type Accent } from "../theme";
+import { Raised } from "./raised";
+import { type } from "./type";
+
+export function Chip({
+  label,
+  accessibilityLabel = label,
+  selected,
+  accent,
+  onPress,
+}: {
+  readonly label: string;
+  readonly accessibilityLabel?: string;
+  readonly selected: boolean;
+  readonly accent: Accent;
+  readonly onPress: () => void;
+}) {
+  const { palette } = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={{ transform: [{ rotate: selected ? "-1deg" : "0deg" }] }}
+    >
+      <Raised
+        offset={selected ? shadows.sm : 0}
+        shadowColor={alpha(palette[accentKey[accent]], 0.25)}
+        style={{
+          minHeight: touchTargetMin,
+          minWidth: touchTargetMin,
+          alignItems: "center",
+          justifyContent: "center",
+          paddingVertical: spacing[2],
+          paddingHorizontal: spacing[3],
+          backgroundColor: palette.paperCard,
+          borderWidth: selected ? 1.5 : 1,
+          borderColor: selected ? palette.ink : palette.line,
+        }}
+      >
+        <Text
+          style={[
+            type.button,
+            { color: selected ? palette.ink : palette.ink2 },
+          ]}
+        >
+          {label}
+        </Text>
+      </Raised>
+    </Pressable>
+  );
+}
