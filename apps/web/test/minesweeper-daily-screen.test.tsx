@@ -5,12 +5,12 @@ import {
 } from "@miolos/core";
 import { generateMinesweeperDaily } from "@miolos/games/minesweeper";
 import { formatElapsed, messages } from "@miolos/play/i18n";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
 import type { MinesweeperPlayRecord } from "@miolos/play/play/play-record";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArchiveMinesweeperScreen } from "../src/archive/minesweeper-screen";
-import { minesweeperMessages } from "../src/minesweeper/messages";
 import { MinesweeperConclusion } from "../src/minesweeper/minesweeper-conclusion";
 import { MinesweeperScreen } from "../src/minesweeper/minesweeper-screen";
 import { RemoteConclusionView } from "../src/play/remote-conclusion-view";

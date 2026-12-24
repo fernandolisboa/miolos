@@ -1,6 +1,9 @@
 import { MAX_GUESSES, WORD_LENGTH } from "@miolos/games/termo";
 import { formatLongDate, messages, routes } from "@miolos/play/i18n";
 import { isShortcut } from "@miolos/play/play/grid-selection";
+import { typedLetter } from "@miolos/play/play/typed-letter";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
+import type { TermoPlay } from "@miolos/play/termo/types";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
@@ -10,11 +13,17 @@ import { BoardCard } from "../play/board-card";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import { PlayTitle } from "../play/play-title";
 import screen from "../play/screen.module.css";
-import { typedLetter } from "../play/typed-letter";
 import { Board, BoardSkeleton } from "./board";
 import { Keyboard, KeyboardSkeleton } from "./keyboard";
 import styles from "./termo-board.module.css";
-import type { TermoChrome, TermoPlay } from "./types";
+
+export type TermoChrome = Omit<ArchivePlayChrome, "note"> & {
+  readonly note?: ArchivePlayChrome["note"];
+  readonly topTag?: string;
+  readonly picker?: ReactNode;
+  readonly rules?: string;
+  readonly pageClassName?: string;
+};
 
 const ACCENT = accentVars("termo");
 

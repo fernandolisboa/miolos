@@ -17,6 +17,11 @@ import {
   type PlayState,
 } from "@miolos/play/binairo/state";
 import {
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+  type CrosswordPlayState,
+} from "@miolos/play/crossword/state";
+import {
   initNonogramPlayState,
   nonogramReducers,
   type NonogramPlayState,
@@ -33,15 +38,10 @@ import {
 import { describe, expect, it } from "vitest";
 
 import {
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-  type CrosswordPlayState,
-} from "../src/crossword/state";
-import {
   initQueensPlayState,
   queensPlayReducer,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

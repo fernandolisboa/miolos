@@ -3,15 +3,23 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "./tokens.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
+    "./accents": "./src/accents.ts",
+    "./brand-mark": "./src/brand-mark.ts",
+    "./tokens": "./src/tokens.ts",
     "./tokens.css": "./tokens.css"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "generate:tokens": "node scripts/generate-tokens-css.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json && tsc -p scripts/tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {
+    "@types/node": "26.1.2",
     "typescript": "6.0.3",
     "vitest": "4.1.12"
   }

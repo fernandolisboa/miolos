@@ -30,7 +30,7 @@ const sync = vi.hoisted(() => ({
 vi.mock("@miolos/play/play/sync", () => sync);
 
 const guessClient = vi.hoisted(() => ({ postGuesses: vi.fn() }));
-vi.mock("../src/termo/guess-client", () => guessClient);
+vi.mock("@miolos/play/termo/guess-client", () => guessClient);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

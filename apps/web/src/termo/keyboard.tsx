@@ -1,18 +1,16 @@
 import type { KeyboardState, TileState } from "@miolos/games/termo";
 import { messages } from "@miolos/play/i18n";
+import { TERMO_KEY_ROWS } from "@miolos/play/termo/key-rows";
 import { memo, type ReactNode, type RefObject } from "react";
 
 import { KeyGlyph } from "../play/key-glyph";
 import {
   LetterKeyboard,
-  qwertySlots,
   type LetterKeyboardRow,
 } from "../play/letter-keyboard";
 import styles from "./termo-board.module.css";
 
 const copy = messages.games.termo.play.keyboard;
-
-export const KEY_ROWS = qwertySlots(["erase", "enter"]);
 
 const KEY_STATE_CLASS = {
   correct: styles.keyCorrect,
@@ -39,7 +37,7 @@ export const Keyboard = memo(function Keyboard({
   onErase,
   activeKeyRef,
 }: KeyboardProps) {
-  const rows: readonly LetterKeyboardRow[] = KEY_ROWS.map((row) => ({
+  const rows: readonly LetterKeyboardRow[] = TERMO_KEY_ROWS.map((row) => ({
     keys: row.map(({ id, column, span }) => ({
       id,
       column,
@@ -66,7 +64,7 @@ export const Keyboard = memo(function Keyboard({
 export function KeyboardSkeleton() {
   return (
     <div aria-hidden className={styles.keyboard}>
-      {KEY_ROWS.flat().map(({ id, column, span }) => (
+      {TERMO_KEY_ROWS.flat().map(({ id, column, span }) => (
         <div
           key={id}
           className={`${keyClassName(id, {})} ${styles.placeholder}`}

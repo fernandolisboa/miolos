@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { BRAIN } from "@miolos/ui/brand-mark";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { BRAIN, BrandMark } from "../src/components/brand-mark";
+import { BrandMark } from "../src/components/brand-mark";
 import styles from "../src/components/brand-mark.module.css";
 import { BoardCard } from "../src/play/board-card";
 

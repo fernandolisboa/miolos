@@ -7,15 +7,14 @@ import {
   minesweeperField,
   startMinesweeper,
 } from "@miolos/games/minesweeper";
-import { minesweeperPlayRecordSchema } from "@miolos/play/play/play-record";
-import { describe, expect, it } from "vitest";
-
 import {
   buildMinesweeperRecord,
   initMinesweeperDaily,
   minesweeperDailyReducer,
   type MinesweeperDailyState,
-} from "../src/minesweeper/daily-state";
+} from "@miolos/play/minesweeper/daily-state";
+import { minesweeperPlayRecordSchema } from "@miolos/play/play/play-record";
+import { describe, expect, it } from "vitest";
 
 const DATE = "2026-10-16";
 

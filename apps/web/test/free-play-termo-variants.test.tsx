@@ -16,7 +16,7 @@ import {
   termoVariantReducer,
   type TermoVariantAction,
   type TermoVariantState,
-} from "../src/free-play/use-termo-variant";
+} from "@miolos/play/free-play/use-termo-variant";
 import boardStyles from "../src/termo/termo-board.module.css";
 import { bodyOf, decl, pixels, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";

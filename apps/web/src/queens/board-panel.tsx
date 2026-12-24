@@ -1,5 +1,7 @@
 import type { QueensSize } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
+import { queensHintExplanation } from "@miolos/play/queens/hint";
+import type { QueensBoardState } from "@miolos/play/queens/use-queens-board";
 import type { ReactNode } from "react";
 
 import { BoardCard } from "../play/board-card";
@@ -7,9 +9,7 @@ import { hintReadout } from "../play/hint-readout";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import type { PlayChromeReadouts } from "../play/screen-chrome";
 import { Board, BoardSkeleton } from "./board";
-import { queensHintExplanation } from "./hint";
 import styles from "./queens-board.module.css";
-import type { QueensBoardState } from "./use-queens-board";
 
 const copy = messages.games.queens.play;
 

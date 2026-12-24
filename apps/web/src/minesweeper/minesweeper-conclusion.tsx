@@ -3,12 +3,15 @@
 import type { DailyMinesweeperResponse } from "@miolos/core";
 import type { MinesweeperState } from "@miolos/games/minesweeper";
 import { messages } from "@miolos/play/i18n";
+import {
+  gameOfRecord,
+  startedGame,
+} from "@miolos/play/minesweeper/daily-record";
 import type { ConclusionResult } from "@miolos/play/play/types";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { useMemo } from "react";
 
 import { ConclusionView } from "../play/conclusion-view";
-import { gameOfRecord, startedGame } from "./daily-record";
 import { FinishedMinefield } from "./finished-minefield";
 import minefield from "./minefield.module.css";
 

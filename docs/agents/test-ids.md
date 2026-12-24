@@ -10,7 +10,7 @@ Named tests carry an id in their `it(...)` title (or, for a whole-suite regressi
 T-<AREA>-[S]<n>[<letter>]
 ```
 
-- **`<AREA>`** — `CORE`, `DB`, `PLAY`, `API`, `WEB`, `LINT`: `packages/core`, `packages/db`, `packages/play`, `apps/api`, `apps/web`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
+- **`<AREA>`** — `CORE`, `DB`, `PLAY`, `API`, `WEB`, `UI`, `MOB`, `LINT`: `packages/core`, `packages/db`, `packages/play`, `apps/api`, `apps/web`, `packages/ui`, `apps/mobile`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
 - **`[S]`** — the series letter. Bare is the first series; `S` is the current one.
 - **`<n>`** — allocated by the plan that introduces the test. A plan reserves a contiguous per-area range up front and states it.
 - **`[<letter>]`** — a sibling of an id that already landed (`T-API-9b`, `T-DB-9a…9e`). Use it rather than a fresh number when the new assertion belongs to the same claim.
@@ -40,11 +40,25 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S570`    | `S565`         | `T-API-16`            |
-| `T-PLAY` | `S289`    | `S288`         | never used            |
-| `T-WEB`  | `S1300`   | `S1297`        | `T-WEB-23`            |
-| `T-LINT` | `S285`    | `S284`         | `T-LINT-10`           |
+| `T-PLAY` | `S755`    | `S754`         | never used            |
+| `T-WEB`  | `S1561`   | `S1560`        | `T-WEB-23`            |
+| `T-UI`   | `S3`      | `S2`           | never used            |
+| `T-MOB`  | `S180`    | `S175`         | never used            |
+| `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#478, the Termo PR (with Dueto and Quarteto) spent **`T-PLAY-S751…S751a`** (`termo-day.test.ts`, no DOM: an open day's judged rows without the word awaiting its verdict, and a lost day's answer and outcome, under the stored key and JSON, and read back), **`T-PLAY-S752`** (`termo-guess-client.test.ts`: a 5xx is held as offline or as the server's failure by the platform's `isOnline`), **`T-PLAY-S753`** and **`S754…S754a`** (`termo-variant.test.ts`: the split key's marks and strike; each board's own verdicts, which rows each board shows and which one is edited), **`T-WEB-S1560`** (`termo-play.test.ts`: a held turn is re-posted once when the connection returns, and not after unmount) and **`T-LINT-S545`** (the free pool reaches `use-free-termo.ts` alone, static and dynamic). They start 260 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S10`, `S64`, `S71`, `S72`, `S114`, `S118` and `T-WEB-S351`, `S354`, `S363`, `S374`, `S375` follow the files under the same ids, and `S10`, `S64` and `S71` now check that each real module they probe exists; `T-PLAY-S1` also pins `isOnline`.
+
+#478, the Rainhas PR (Rainhas joins `packages/play`) spent **`T-PLAY-S308`** (`queens-day.test.ts`, no DOM: two queens, their automatic ✕, a hand-made ✕ and a mistake, built by the hook's own `buildQueensRecord`, under the stored key and JSON, and read back). It started 180 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S68`, `S114`, `S118` and `T-WEB-S374` follow the files under the same ids.
+
+#477 (the Expo app's foundation, ADR-0165, ADR-0172) opened two areas. **`T-UI-S1`/`S2`** (`tokens.test.ts`: the committed `tokens.css` is what the generator writes; both palettes hold the same names). **`T-MOB-S1…S16`** cover the primitives, the theme choice, the engine check on Node and the development routes, and **`S17…S20`** (`fonts.test.ts`) the embedded fonts: digests, static files named by PostScript name, the optical size, and the three lists agreeing; **`S21`** an unknown link going to the hub (`S21a`: no Expo sitemap screen), **`S22`** the development-screens flag, **`S23`** the dark palette, **`S24`** the status bar following the app's own theme. **`T-LINT-S134`/`S135`** (`eslint-mobile-wall.test.ts`) are the app's import wall and its ban on colour literals; `S124…S133` are **burned**. Moved, not re-aimed: `T-WEB-S753` imports `BRAIN` from `@miolos/ui/brand-mark`. Widened: `T-WEB-S322` also bans `posthog-react-native` and expects the app's manifest.
+
+#478, the Cruzadinha PR spent **`T-PLAY-S711…S711a`** (`crossword-day.test.ts`, no DOM: an open 7×7 day's letters, hint and mistake, and a solved day's grid, under the stored key and JSON, and read back) and **`T-WEB-S1520`** (`crossword-grid.test.ts`: a tap turns the direction only on the white cell already selected). Both start 220 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S17a`, `S66`, `S67`, `S70`, `S72`, `S118` and `T-WEB-S374`, `S375` follow the files under the same ids: `S67` now probes the package's importer from both sides, `S66` has no exemption left in `apps/web`, `S72` covers the Cores ban at that importer, and `S17a` checks that each path it probes exists.
+
+#478, the Campo Minado PR spent **`T-PLAY-S489…S489a`** (`minesweeper-day.test.ts`, no DOM: an open day's cells, flag and `?`, and a lost day's hit, under the stored key and JSON, and read back) and **`T-PLAY-S490…S490a`** (`minesweeper-store.test.ts`: the best times and the custom size the same way, and defaults when there is no store or opening it throws). They start 200 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S73`, `S114`, `S118` and `T-WEB-S374`, `S1052` follow the files under the same ids; `S1052` also pins that `/campo-minado/concluido` ships no move code, `T-LINT-S73` that each path it probes exists, and `T-WEB-S364a` now knows the `minesweeper` folders.
 
 #478, the Nonogram PR (with Cores) spent **`T-PLAY-S288`** (`nonogram-day.test.ts`, no DOM: an open board's fill, ✕, auto-crossed line and mistake under the stored key and JSON, and read back) and **`T-LINT-S284`** (`eslint-free-play-wall.test.ts`: the picture tones reach `use-free-nonogram.ts` alone). Both start 160 above the frontier because other threads were allocating at the same time; the ids skipped are not free. `T-LINT-S17`, `S72`, `S114`, `S118` and `T-WEB-S375` follow the files under the same ids, and `S72` now covers the package.
+
+The update screen (#481, second PR) spent **`T-PLAY-S268`** (`sync.test.ts`: a flush asked for while one runs settles with it) and **`T-MOB-S165`**, **`S167…S175`** (`native-platform.test.ts`, `update-required.test.tsx`, `update-screen.test.tsx`). Both start 140 above the frontier; `S166`, `S176…S179` and the numbers skipped below them are **burned**. Re-aimed in place: `T-MOB-S15`, `S16` (the *Atualizar* route) and `T-WEB-S61` (it no longer awaits the call that joins a running flush).
 
 #481 (installed apps survive API changes, ADR-0168) reserved **`T-CORE-S381…S389`**, **`T-API-S560…S569`** and **`T-WEB-S1295…S1299`**, 140 above the frontier because #477, #478 and #480 run beside it. Spent: **`T-CORE-S381…S381a`** in `tolerant-responses.test.ts` (an eighth game and unknown fields are dropped), **`S382`** in `daily-contract.test.ts` (stored clues stay strict), **`S383`** in `app-contract.test.ts` (the header, the version, the numeric compare), **`S384`** in `remote-config.test.ts`, **`S385…S386b`** in `released-contract-accepts.test.ts` (the table of breaks), **`S387…S389b`** in `released-contract.test.ts` (the fixture is current, each release still works, the samples fail only by a refine, responses open and requests closed); **`T-API-S560…S562a`** in `app-status.test.ts`, **`S563`** in `admin.test.ts`, **`S564…S565`** in `app-contract.test.ts` (every route is for the app or listed as not); `T-API-S566…S569`, `T-WEB-S1298` and `S1299` are **burned**, unspent; **`T-WEB-S1295`** in `grown-api.test.tsx` (Hoje and the sync over a grown API), **`S1296`** in `admin.test.tsx`, **`S1297`** in the client tests (an unknown field is dropped). Re-aimed in place from *refused* to *dropped*: `T-CORE-S19`, `S21`, `S53`, `S69`, `S77`, `S86` (its unknown-key cases are `S381`'s), `S98`, `S100`, `S116…S118`, `S123`, `S133`, `S160`, `S161`, `S182`, `S197`, `S198`, `S210`, `S213`, `S240`, `T-WEB-S125`, `S361`, `S362`, `S406`, `S470`.
 
@@ -263,7 +277,8 @@ path red, and `S64` pins the free-play Termo allow-list (below).
 
 - **`T-WEB-S374`** (`free-play-graph.test.ts`) — the value graph of every
   free-play file reaches no I/O module (beyond the storage port in
-  `packages/play/src/settings/settings.ts`, ADR-0102, ADR-0167) and nothing in `packages/db/src` or
+  `packages/play/src/settings/settings.ts` and
+  `packages/play/src/free-play/minesweeper-store.ts`, ADR-0102, ADR-0150, ADR-0167) and nothing in `packages/db/src` or
   `packages/games/src/termo-answers` (since #333; it reaches the free pool and
   none of the daily Termo modules); `termo-screen`'s graph lists exactly the five I/O
   modules, which pins the token list to the tree.
@@ -515,7 +530,7 @@ highest in use `S353`).
   reds two of them.
 
   Non-vacuity has three legs: a control running the matcher over
-  `src/termo/state.ts`, a real engine importer; an arm asserting the closure
+  `packages/play/src/termo/state.ts`, a real engine importer; an arm asserting the closure
   reaches `packages/core/src/day.ts`, so losing workspace resolution cannot
   pass quietly; and `workspaceBase` throwing on an `@miolos/*` specifier it
   cannot resolve rather than narrowing the walk in silence. Mutation-proven on

@@ -10,7 +10,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { useTermoPlay } from "../src/termo/use-termo-play";
+import { useTermoPlay } from "@miolos/play/termo/use-termo-play";
 import { jsonResponse } from "./fetch-stub";
 
 const sync = vi.hoisted(() => ({
@@ -71,6 +71,24 @@ function stubSilence() {
   );
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
+}
+
+function stubOffline() {
+  const fetchMock = vi.fn((...args: unknown[]) =>
+    String(args[0]).endsWith("/session")
+      ? Promise.resolve(
+          jsonResponse(200, { userId: crypto.randomUUID(), created: true }),
+        )
+      : Promise.reject(new TypeError("Failed to fetch")),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function guessPosts(fetchMock: ReturnType<typeof stubOffline>): number {
+  return fetchMock.mock.calls.filter(([url]) =>
+    String(url).endsWith("/termo/guess"),
+  ).length;
 }
 
 function storedRecord(): TermoPlayRecord {
@@ -315,6 +333,43 @@ function postedGuesses(fetchMock: ReturnType<typeof vi.fn>): string[][] {
         ).guesses,
     );
 }
+
+describe("a held turn goes out again when the connection returns (T-WEB-S1560)", () => {
+  it("re-posts the held word once, and not after the board is gone", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const offline = stubOffline();
+    const { result, unmount } = renderHook(() => useTermoPlay(DAILY));
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+    await play(result, GUESSES[0]);
+    expect(result.current.state.held).toBe(true);
+    const online = () =>
+      act(async () => {
+        window.dispatchEvent(new Event("online"));
+        await flush();
+      });
+
+    const asked = guessPosts(offline);
+    await online();
+    expect(guessPosts(offline)).toBe(asked + 1);
+    expect(result.current.state.held).toBe(true);
+
+    const judge = stubJudge(null);
+    await online();
+    expect(guessPosts(judge)).toBe(1);
+    expect(result.current.state.guesses.map((row) => row.guess)).toEqual([
+      GUESSES[0],
+    ]);
+
+    const held = stubOffline();
+    await play(result, GUESSES[1]);
+    unmount();
+    const before = guessPosts(held);
+    await online();
+    expect(guessPosts(held)).toBe(before);
+  });
+});
 
 describe("the daily and archive board post a profanity form, and the server's 200 plays it (T-WEB-S1075)", () => {
   it("posts the typed form and plays the judged row", async () => {

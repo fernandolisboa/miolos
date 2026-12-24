@@ -1,0 +1,12 @@
+appId: app.miolos
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Atualizar"
+    timeout: 60000
+- tapOn: "Atualizar"
+- extendedWaitUntil:
+    visible: "Saiu Miolos novo"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-atualizar

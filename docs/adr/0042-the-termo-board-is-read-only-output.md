@@ -207,7 +207,7 @@ with their arithmetic in T-WEB-S102 (`apps/web/test/termo-screen.test.tsx`).
    of the rest, `screen.module.css` is part 2's, `ink-on-accent.test.ts`
    belongs to the `apps/web/test` tranche and `termo-board.module.css` to the
    `apps/web/src` remainder.) Keyboard (#321): one 22-column
-   grid laid out by `qwertySlots` (`play/letter-keyboard.tsx`). Letter keys
+   grid laid out by `qwertySlots` (`packages/play/src/play/qwerty.ts`). Letter keys
    span 2; `apagar` closes row 1 (span 2) and `enviar` closes row 2 (span 3),
    where a physical keyboard has them; row 3 is the seven letters, centred.
    `width: 608px` / `max-width: 100%` / `gap: 8px` on desktop → `C = (608 −

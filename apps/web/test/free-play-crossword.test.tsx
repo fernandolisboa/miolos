@@ -1,14 +1,14 @@
 import type { CrosswordSize, DailyCrosswordResponse } from "@miolos/core";
 import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
+import {
+  useFreeCrossword,
+  type FreeCrosswordDeps,
+} from "@miolos/play/free-play/use-free-crossword";
 import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
-import {
-  useFreeCrossword,
-  type FreeCrosswordDeps,
-} from "../src/free-play/use-free-crossword";
 import boardStyles from "../src/crossword/crossword-board.module.css";
 import { flushGeneration } from "./free-generation";
 

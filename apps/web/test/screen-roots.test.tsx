@@ -70,13 +70,13 @@ vi.mock("@miolos/play/sudoku/use-sudoku-play", () => ({
 vi.mock("@miolos/play/nonogram/use-nonogram-play", () => ({
   useNonogramPlay: spies.hooks.nonogram,
 }));
-vi.mock("../src/crossword/use-crossword-play", () => ({
+vi.mock("@miolos/play/crossword/use-crossword-play", () => ({
   useCrosswordPlay: spies.hooks.crossword,
 }));
-vi.mock("../src/queens/use-queens-play", () => ({
+vi.mock("@miolos/play/queens/use-queens-play", () => ({
   useQueensPlay: spies.hooks.queens,
 }));
-vi.mock("../src/termo/use-termo-play", () => ({
+vi.mock("@miolos/play/termo/use-termo-play", () => ({
   useTermoPlay: spies.hooks.termo,
 }));
 

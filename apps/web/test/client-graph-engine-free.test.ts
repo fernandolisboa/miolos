@@ -24,9 +24,9 @@ describe("the shared play modules carry no game engine (T-WEB-S354)", () => {
   });
 
   it("flags a module that does import the engine, so a green run above means something", () => {
-    expect(importsEngine("apps/web/src/termo/state.ts")).toBe(true);
+    expect(importsEngine("packages/play/src/termo/state.ts")).toBe(true);
     expect(
-      [...closureOf("apps/web/src/termo/state.ts")].filter(importsEngine),
+      [...closureOf("packages/play/src/termo/state.ts")].filter(importsEngine),
     ).not.toEqual([]);
   });
 

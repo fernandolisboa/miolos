@@ -73,6 +73,13 @@ const webDynamicSudokuVariantsImport = {
     "apps/web never imports the Sudoku variant engine dynamically: it ships on /modo-livre/sudoku alone, statically (ADR-0131).",
 };
 
+const webDynamicTermoFreeImport = {
+  selector:
+    "ImportExpression > Literal[value=/^@miolos\\/games\\/termo-free(\\/|$)/i]",
+  message:
+    "apps/web never imports free Termo's word pool dynamically: it ships on /modo-livre/termo alone, statically (ADR-0114).",
+};
+
 const webDynamicColoredNonogramImport = {
   selector:
     "ImportExpression > Literal[value=/^@miolos\\/games\\/colored-nonogram(\\/|$)/i]",
@@ -112,7 +119,7 @@ const replayCapableClientGroups = [
 const crosswordEngineGroup = {
   group: ["@miolos/games/crossword", "@miolos/games/crossword/*"],
   message:
-    "@miolos/games/crossword carries the whole lexicon: only apps/web/src/free-play/use-free-crossword.ts imports it, statically, so the lexicon ships on /modo-livre/cruzadinha alone (ADR-0088).",
+    "@miolos/games/crossword carries the whole lexicon: only packages/play/src/free-play/use-free-crossword.ts imports it, statically, so the lexicon ships on /modo-livre/cruzadinha alone (ADR-0088).",
 };
 
 const nonogramColorsGroup = {
@@ -125,6 +132,12 @@ const sudokuVariantsGroup = {
   group: ["@miolos/games/sudoku-variants", "@miolos/games/sudoku-variants/*"],
   message:
     "@miolos/games/sudoku-variants is free play's variant engine: only packages/play/src/free-play/use-free-sudoku.ts imports it, so the daily Sudoku never ships it (ADR-0131). Tests may import it.",
+};
+
+const termoFreeGroup = {
+  group: ["@miolos/games/termo-free", "@miolos/games/termo-free/*"],
+  message:
+    "@miolos/games/termo-free is free Termo's word pool: only packages/play/src/free-play/use-free-termo.ts imports it, so no daily route ships it (ADR-0114). Tests may import it.",
 };
 
 const coloredNonogramGroup = {
@@ -212,6 +225,7 @@ const webClientImportPatterns = [
   termoAnswersGroup,
   nonogramColorsGroup,
   sudokuVariantsGroup,
+  termoFreeGroup,
   coloredNonogramGroup,
 ];
 
@@ -256,6 +270,7 @@ const webTableNameTemplate = {
 
 const freePlayTermoModules = [
   "board",
+  "key-rows",
   "keyboard",
   "play-view",
   "state",
@@ -265,7 +280,7 @@ const freePlayTermoModules = [
 ];
 
 const freeTermoMessage =
-  "free Termo reuses only the Termo engine and the board, keyboard, view, state and board hook; the daily Termo modules judge on the server and record the day (ADR-0046, ADR-0114).";
+  "free Termo reuses only the Termo engine and the board, keyboard, key rows, view, state and board hook; the daily Termo modules judge on the server and record the day (ADR-0046, ADR-0114).";
 
 const freePlayBannedModuleGroups = [
   {
@@ -400,7 +415,14 @@ const freePlayDynamicBannedModule = {
     "free play records nothing, fetches nothing, fires no telemetry, never touches the daily Termo, the streak, the day, the statistics, the medals, the attach flow, the onboarding flow or the push opt-in: dynamic import of the banned modules is banned too (ADR-0011, ADR-0008 rule 5, ADR-0046, ADR-0048, ADR-0050, ADR-0051, ADR-0052, ADR-0060, ADR-0061, ADR-0064, ADR-0069).",
 };
 
-const playEngines = ["binairo", "sudoku", "nonogram"];
+const playEngines = [
+  "binairo",
+  "sudoku",
+  "nonogram",
+  "minesweeper",
+  "queens",
+  "termo",
+];
 
 const playWallImportPatterns = (engines = playEngines) => [
   {
@@ -458,6 +480,56 @@ const ogDynamicGamesImport = {
     'an OG card draws no puzzle content, dynamically either: `no-restricted-imports` never sees `import("@miolos/games/nonogram")`, and one dynamic import is all `solveNonogram` needs (ADR-0033 decision 2, ADR-0054 decision 8).',
 };
 
+const mobileBannedImportPatterns = [
+  {
+    group: ["@miolos/db", "@miolos/db/*", "@miolos/games/termo-answers"],
+    message:
+      "apps/mobile ships to a phone: no database code, and never the Termo answer list (ADR-0004, ADR-0045 decision 5).",
+  },
+  {
+    group: [
+      "**/packages/*/src",
+      "**/packages/*/src/**",
+      "**/node_modules/@miolos/*/src/**",
+    ],
+    message:
+      "apps/mobile reaches a package through its entry, never by path into its source: every ban is written against the package specifier.",
+  },
+  {
+    group: ["posthog-react-native", "posthog-react-native/*"],
+    message:
+      "no session replay, and no client PostHog SDK (CLAUDE.md invariants, ADR-0069 decision 1).",
+  },
+  ...replayCapableClientGroups,
+];
+
+const mobileDynamicImport = {
+  selector: "ImportExpression, CallExpression[callee.name='require']",
+  message:
+    "apps/mobile imports statically: a dynamic import or require walks past every ban on a specifier.",
+};
+
+const mobileColorLiterals = [
+  "Literal[value=/^(#[0-9a-f]{3,8}$|(rgb|hsl)a?\\()/i]",
+  "TemplateElement[value.raw=/(#[0-9a-f]{3,8}\\b|(rgb|hsl)a?\\()/i]",
+  ...["", ".consequent", ".alternate"].flatMap((branch) => {
+    const child = branch === "" ? "> " : "> ConditionalExpression > ";
+    const literal = `${child}Literal${branch}[value!=/^(none|transparent)$/]`;
+    return [
+      `Property[key.name=/colou?r$/i] ${literal}`,
+      `JSXAttribute[name.name=/(colou?r|fill|stroke)$/i] ${literal}`,
+      `JSXAttribute[name.name=/(colou?r|fill|stroke)$/i] > JSXExpressionContainer ${literal}`,
+    ];
+  }),
+].map((selector) => ({
+  selector,
+  message: "Colours come from @miolos/ui/tokens through useTheme.",
+}));
+
+const reactHooks = nextCoreWebVitals.find(
+  (config) => config.plugins?.["react-hooks"],
+).plugins["react-hooks"];
+
 const nextConfigs = nextCoreWebVitals.map((config) =>
   config.ignores && !config.rules && !config.plugins
     ? config
@@ -482,6 +554,9 @@ export default tseslint.config(
       "**/.turbo/**",
       "**/coverage/**",
       "**/next-env.d.ts",
+      "**/.expo/**",
+      "apps/mobile/android/**",
+      "apps/mobile/ios/**",
       "docs/**",
       "content/**",
       ".claude/**",
@@ -556,6 +631,28 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         { patterns: replayCapableClientGroups },
+      ],
+    },
+  },
+  {
+    files: [`apps/mobile/**/*.${webWallExtensions}`],
+    ignores: ["apps/mobile/{scripts,test}/**"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: mobileBannedImportPatterns,
+          paths: webWallImportPaths.filter(
+            ({ name }) => name === "@miolos/core",
+          ),
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        mobileDynamicImport,
+        ...mobileColorLiterals,
       ],
     },
   },
@@ -642,6 +739,11 @@ export default tseslint.config(
     },
   },
   walledPlayEngine(
+    "crossword",
+    ["packages/play/src/free-play/use-free-crossword.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
     "sudoku-variants",
     ["packages/play/src/free-play/use-free-sudoku.ts"],
     [coloredNonogramModulesGroup],
@@ -649,6 +751,11 @@ export default tseslint.config(
   walledPlayEngine(
     "nonogram-colors",
     ["packages/play/src/free-play/use-free-nonogram.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
+    "termo-free",
+    ["packages/play/src/free-play/use-free-termo.ts"],
     [coloredNonogramModulesGroup],
   ),
   walledPlayEngine(
@@ -677,6 +784,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -707,6 +815,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -739,6 +848,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -760,23 +870,6 @@ export default tseslint.config(
             ...webClientImportPatterns,
             ...freePlayBannedModuleGroups,
             coloredNonogramModulesGroup,
-          ],
-          paths: webWallImportPaths,
-        },
-      ],
-    },
-  },
-  {
-    files: ["apps/web/src/free-play/use-free-crossword.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...webClientImportPatterns.filter(
-              (pattern) => pattern !== crosswordEngineGroup,
-            ),
-            ...freePlayBannedModuleGroups,
           ],
           paths: webWallImportPaths,
         },
@@ -830,6 +923,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,
@@ -867,6 +961,7 @@ export default tseslint.config(
         webDynamicTermoAnswersImport,
         webDynamicNonogramColorsImport,
         webDynamicSudokuVariantsImport,
+        webDynamicTermoFreeImport,
         webDynamicColoredNonogramImport,
         webComputedDynamicImport,
         webRequireCall,

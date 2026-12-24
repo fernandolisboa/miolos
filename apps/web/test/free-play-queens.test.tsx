@@ -12,7 +12,7 @@ import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
-import { useFreeQueens } from "../src/free-play/use-free-queens";
+import { useFreeQueens } from "@miolos/play/free-play/use-free-queens";
 import styles from "../src/queens/queens-board.module.css";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";

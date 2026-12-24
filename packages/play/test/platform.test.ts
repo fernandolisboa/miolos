@@ -26,6 +26,7 @@ describe("the platform before anything installs one", () => {
       "no platform is installed",
     );
     expect(lifecycle.isVisible()).toBe(true);
+    expect(lifecycle.isOnline()).toBe(true);
     storage.onExternalChange(listener)();
     lifecycle.listen("focus", listener)();
     expect(listener).not.toHaveBeenCalled();
@@ -45,7 +46,7 @@ describe("the platform before anything installs one", () => {
     await flushPendingCompletions(record);
     expect(errors.mock.calls).toEqual([
       [
-        "NEXT_PUBLIC_API_URL is unset: the completion sync cannot run, results stay queued on this device",
+        "the API URL is unset: the completion sync cannot run, results stay queued on this device",
       ],
     ]);
     errors.mockRestore();

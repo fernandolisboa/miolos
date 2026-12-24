@@ -38,7 +38,7 @@ function send(game: Game, date: string): void {
     if (!warnedMissingApiUrl) {
       warnedMissingApiUrl = true;
       console.error(
-        "NEXT_PUBLIC_API_URL is unset: puzzle_started not reported, telemetry stays blind",
+        "the API URL is unset: puzzle_started not reported, telemetry stays blind",
       );
     }
     return;

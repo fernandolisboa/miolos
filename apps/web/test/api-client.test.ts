@@ -59,7 +59,7 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
     "attach calls skipped, the prompt stays absent",
   ],
   [
-    "src/termo/guess-client.ts",
+    `${PLAY_SRC}/termo/guess-client.ts`,
     "the termo guess cannot be judged, the turn is held",
   ],
   [
@@ -213,9 +213,9 @@ describe("the one API client every credentialed request goes through (T-WEB-S363
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(errorSpy.mock.calls.map((call) => String(call[0]))).toEqual([
-      "NEXT_PUBLIC_API_URL is unset: a tail",
-      "NEXT_PUBLIC_API_URL is unset: another tail",
-      "NEXT_PUBLIC_API_URL is unset: a third tail",
+      "the API URL is unset: a tail",
+      "the API URL is unset: another tail",
+      "the API URL is unset: a third tail",
     ]);
   });
 
