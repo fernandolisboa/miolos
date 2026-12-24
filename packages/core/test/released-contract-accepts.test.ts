@@ -210,6 +210,12 @@ const RESPONSES: readonly {
     fine: false,
   },
   {
+    change: "a tuple whose second item fell into the tail",
+    released: z.tuple([z.string(), z.number().optional()], z.string()),
+    today: z.tuple([z.string()], z.string()),
+    fine: false,
+  },
+  {
     change: "a tuple with an item of another type",
     released: z.tuple([z.string(), z.string()]),
     today: z.tuple([z.string(), z.number()]),
