@@ -23,7 +23,7 @@ const COLORED_IMPORTER = "apps/web/src/free-play/use-free-colored-nonogram.ts";
 const IO =
   /\bfetch\s*\(|\bsendBeacon\b|\b(?:EventSource|WebSocket|XMLHttpRequest)\b|\bserviceWorker\b|\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b|["']use server["']|\bcaches\.|\bcookieStore\b|\bnavigator\.storage\b/;
 const PORT_IO =
-  /\.http\b|\.storage\b(?!\.onExternalChange)|\bhttp\.send\b|\bstorage\.open\b/;
+  /\.http\b|\.storage\b(?!\.onExternalChange)|\{[^{}]*\b(?:http|storage)\b[^{}]*\}\s*=\s*platform\(\)/;
 const WALLED_SOURCE = /^packages\/(?:db\/src|games\/src\/termo-answers)\//;
 
 function freePlayEntries(): readonly string[] {
@@ -59,11 +59,11 @@ function union(closures: readonly ReadonlySet<string>[]): readonly string[] {
 
 const SETTINGS_STORE = "packages/play/src/settings/settings.ts";
 const MINESWEEPER_STORE = "apps/web/src/free-play/minesweeper-store.ts";
-const STORES = [SETTINGS_STORE, MINESWEEPER_STORE];
 const STORE_READS: Readonly<Record<string, RegExp>> = {
   [SETTINGS_STORE]: /\.storage\b/g,
   [MINESWEEPER_STORE]: /localStorage/g,
 };
+const STORES = Object.keys(STORE_READS);
 
 function sourceDoesIo(module: string, source: string): boolean {
   const exempt = STORE_READS[module];
@@ -203,6 +203,10 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
         catalog,
         'const { http } = platform();\nvoid http.send("/x");',
       ),
+      renamed: sourceDoesIo(
+        catalog,
+        "const { lifecycle, storage: disk } = platform();\ndisk.open();",
+      ),
       settingsNetwork: sourceDoesIo(SETTINGS_STORE, network),
       settingsStore: sourceDoesIo(SETTINGS_STORE, store),
       minesweeperStore: sourceDoesIo(MINESWEEPER_STORE, store),
@@ -211,6 +215,7 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
       network: true,
       store: true,
       destructured: true,
+      renamed: true,
       settingsNetwork: true,
       settingsStore: false,
       minesweeperStore: true,

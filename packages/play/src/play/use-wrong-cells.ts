@@ -1,6 +1,6 @@
-import { wrongCells } from "@miolos/play/play/grid-hint";
-import type { MistakeState } from "@miolos/play/play/mistakes";
-import { useSettings, type SettingsGame } from "@miolos/play/settings/settings";
+import { wrongCells } from "./grid-hint";
+import type { MistakeState } from "./mistakes";
+import { useSettings, type SettingsGame } from "../settings/settings";
 import { useMemo } from "react";
 
 const NONE: ReadonlySet<number> = new Set();

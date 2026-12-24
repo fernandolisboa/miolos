@@ -3,7 +3,7 @@ import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useSettings } from "@miolos/play/settings/settings";
 import { useMemo } from "react";
 
-import { useWrongCells } from "../play/use-wrong-cells";
+import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { formedWrongCells, type Formed, type LineClues } from "./line-cross";
 
 export function usePictureWrongCells<M extends number, Run>(

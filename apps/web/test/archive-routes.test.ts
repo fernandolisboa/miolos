@@ -12,9 +12,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PLAY_SRC } from "./ts-source";
+import { PLAY_SRC, SOURCE_ROOTS } from "./ts-source";
 
-const ROOTS = ["app", "src", PLAY_SRC] as const;
 const SOURCE = /\.(?:tsx?|mts|cts|jsx?|mjs|cjs)$/;
 
 const ARCHIVE_LITERAL = /["'`]\/arquivo/;
@@ -42,7 +41,7 @@ function sourceFiles(): string[] {
       }
     }
   };
-  for (const root of ROOTS) {
+  for (const root of SOURCE_ROOTS) {
     walk(join(import.meta.dirname, "..", root));
   }
   return found;

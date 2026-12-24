@@ -57,6 +57,6 @@ function send(game: Game, date: string): void {
       })
       .catch(() => {});
   } catch {
-    // A stubbed or replaced `fetch` must not take the mount effect with it.
+    // A port that throws synchronously must not take the mount effect with it.
   }
 }

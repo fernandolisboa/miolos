@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { lintProbe, ruleIds, wallHits } from "./lint-probe";
 import { REPO_ROOT } from "./module-graph";
-import { PLAY_SRC } from "./ts-source";
+import { SOURCE_ROOTS } from "./ts-source";
 
 vi.setConfig({ testTimeout: 40_000 });
 
@@ -842,7 +842,7 @@ describe("no parallel query path in apps/web", () => {
         }
       }
     };
-    for (const root of ["app", "src", PLAY_SRC]) {
+    for (const root of SOURCE_ROOTS) {
       walk(join(import.meta.dirname, "..", root));
     }
     return found;

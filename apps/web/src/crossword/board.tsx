@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { typedLetter } from "../play/typed-letter";
-import { useWrongCells } from "../play/use-wrong-cells";
+import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import {
   activeEntry,

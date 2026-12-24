@@ -5,7 +5,7 @@ import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useSettings } from "@miolos/play/settings/settings";
 import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
 
-import { useWrongCells } from "../play/use-wrong-cells";
+import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import {
   DIGITS,

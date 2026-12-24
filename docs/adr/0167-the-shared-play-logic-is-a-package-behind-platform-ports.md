@@ -1,8 +1,8 @@
 # ADR-0167 — The shared play logic is a package, `packages/play`, behind platform ports
 
 **Status:** Accepted — 2026-12-24 (issue #476)
-**Amends:** [ADR-0029](./0029-shared-daily-play-layer-in-apps-web-src-play.md) decision 1: the non-visual half of the shared layer leaves `apps/web`
-**Depends on:** [ADR-0002](./0002-plain-react-web-ui-not-universal-rn-web.md), [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md), [ADR-0078](./0078-the-free-play-wall-is-proved-on-the-runtime-module-graph.md)
+**Amends:** [ADR-0029](./0029-shared-daily-play-layer-in-apps-web-src-play.md) decision 1: the non-visual half of the shared layer leaves `apps/web`; [ADR-0018](./0018-i18n-is-an-in-repo-typed-message-module.md): the messages move with it, just ahead of their second consumer (#477), because the logic they serve moves now; [ADR-0078](./0078-the-free-play-wall-is-proved-on-the-runtime-module-graph.md) decisions 1 and 3: the proof and the normal form cover the package
+**Depends on:** [ADR-0002](./0002-plain-react-web-ui-not-universal-rn-web.md), [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md)
 
 ## Context
 
@@ -24,7 +24,7 @@ The native apps (#151) need the web's play logic: reducers, hooks, the play reco
 - The graph and source tests walk `packages/play/src` as well as `apps/web`. A new source walker must too.
 - `vi.resetModules()` would drop the install, so `apps/web/test/setup.ts` installs from a mock factory of the platform module.
 - A React bump waits for the Expo SDK, or moves with it.
-- A new game adds its engine's entry to the allowlist.
+- A new game adds its engine's entry to the allowlist. A walled engine (`crossword`, `nonogram-colors`, `colored-nonogram`, `sudoku-variants`) is exempted for the one file that may import it, never for the package.
 
 ## Rejected
 

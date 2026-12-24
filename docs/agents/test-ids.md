@@ -254,13 +254,13 @@ relative path into `packages/games/src` is now banned across `apps/web`.
 path red, and `S64` pins the free-play Termo allow-list (below).
 
 - **`T-WEB-S374`** (`free-play-graph.test.ts`) — the value graph of every
-  free-play file reaches no I/O module (beyond `localStorage` in
-  `apps/web/src/settings/settings.ts`, ADR-0102) and nothing in `packages/db/src` or
+  free-play file reaches no I/O module (beyond the storage port in
+  `packages/play/src/settings/settings.ts`, ADR-0102, ADR-0167) and nothing in `packages/db/src` or
   `packages/games/src/termo-answers` (since #333; it reaches the free pool and
   none of the daily Termo modules); `termo-screen`'s graph lists exactly the five I/O
   modules, which pins the token list to the tree.
 - **`T-WEB-S375`** — every bare specifier any graph member writes, and the
-  relative specifiers of its `apps/web` members, pass the real config at a free-play path, both wall rules read.
+  relative specifiers of its `apps/web` and `packages/play` members, pass the real config at a free-play path, both wall rules read.
 - **`T-WEB-S376`** (`screen-chrome.test.tsx`) — the chrome imports `next/link`.
 - **`T-WEB-S377`** — `resolveSpecifier` follows the `node_modules` symlink,
   throws on a code extension, returns null for CSS.

@@ -310,7 +310,7 @@ const freePlayBannedModuleGroups = [
       "**/app/hub-day-state",
     ],
     message:
-      "free play records nothing and fetches nothing: the sync/record/lifecycle/session modules — and the daily hooks, screen roots, the daily route envelope, hub page and hub islands that reach them one hop in — are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0008 rule 5, ADR-0046).",
+      "free play records nothing and fetches nothing: the sync/record/lifecycle/session modules — and the daily hooks, screen roots, the daily route envelope, hub page and hub islands that reach them one hop in — are banned from free play (ADR-0011, ADR-0008 rule 5, ADR-0046).",
   },
   {
     group: [
@@ -336,17 +336,17 @@ const freePlayBannedModuleGroups = [
   {
     group: ["**/streak", "**/streak/**", "**/hub-streak"],
     message:
-      "free play never touches the streak: the streak client, hook and hub island are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0048).",
+      "free play never touches the streak: the streak client, hook and hub island are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0048).",
   },
   {
     group: ["**/attach", "**/attach/**", "**/hub-attach"],
     message:
-      "free play never touches identity or the attach flow: the attach client, hook and hub island are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0050).",
+      "free play never touches identity or the attach flow: the attach client, hook and hub island are banned from free play (ADR-0011, ADR-0046, ADR-0050).",
   },
   {
     group: ["**/onboarding", "**/onboarding/**", "**/hub-onboarding"],
     message:
-      "free play never touches identity or the first-visit introduction: the onboarding client, hook and hub island are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0061).",
+      "free play never touches identity or the first-visit introduction: the onboarding client, hook and hub island are banned from free play (ADR-0011, ADR-0046, ADR-0061).",
   },
   {
     group: [
@@ -356,37 +356,37 @@ const freePlayBannedModuleGroups = [
       "**/play/conclusion-stats",
     ],
     message:
-      "free play never touches the statistics: the stats client, hooks, the /estatisticas screen and the conclusion's statistics block are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0051).",
+      "free play never touches the statistics: the stats client, hooks, the /estatisticas screen and the conclusion's statistics block are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0051).",
   },
   {
     group: ["**/archive", "**/archive/**", "**/app/arquivo/**"],
     message:
-      "free play records nothing and reads no archive: the archive's screens, its late-result panel and the /arquivo routes are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0053).",
+      "free play records nothing and reads no archive: the archive's screens, its late-result panel and the /arquivo routes are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0053).",
   },
   {
     group: ["**/medals", "**/medals/**"],
     message:
-      "free play never touches the medals: the medals client and hook are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0052).",
+      "free play never touches the medals: the medals client and hook are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0052).",
   },
   {
     group: ["**/push", "**/push/**", "**/play/push-prompt-card"],
     message:
-      "free play never touches identity or the push opt-in: the push client, hook and prompt card are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0064).",
+      "free play never touches identity or the push opt-in: the push client, hook and prompt card are banned from free play (ADR-0011, ADR-0046, ADR-0064).",
   },
   {
     group: ["**/day", "**/day/**"],
     message:
-      "free play never touches the day: the day client and the day-truth store are banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0060).",
+      "free play never touches the day: the day client and the day-truth store are banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0060).",
   },
   {
     group: ["**/telemetry", "**/telemetry/**"],
     message:
-      "free play fires no telemetry: the puzzle_started relay client is banned from apps/web/src/free-play and app/modo-livre (ADR-0008 rule 5, ADR-0046, ADR-0069).",
+      "free play fires no telemetry: the puzzle_started relay client is banned from free play (ADR-0008 rule 5, ADR-0046, ADR-0069).",
   },
   {
     group: ["**/api", "**/api/**"],
     message:
-      "free play fetches nothing and mints no session: the shared authenticated mount fetch and the shared API client are banned from apps/web/src/free-play and app/modo-livre (ADR-0011, ADR-0046, ADR-0048).",
+      "free play fetches nothing and mints no session: the shared authenticated mount fetch and the shared API client are banned from free play (ADR-0011, ADR-0046, ADR-0048).",
   },
 ];
 

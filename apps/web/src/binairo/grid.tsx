@@ -12,7 +12,7 @@ import {
   useBinaryBoard,
   type CellWiring,
 } from "../play/use-binary-board";
-import { useWrongCells } from "../play/use-wrong-cells";
+import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
 import styles from "./binairo-screen.module.css";
 
