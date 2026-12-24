@@ -1,11 +1,12 @@
 import type { QueensSize } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
+import { queensReadouts } from "@miolos/play/queens/readouts";
 import type { QueensPlay } from "@miolos/play/queens/use-queens-play";
 
 import { DailyPlayChrome } from "../play/daily-chrome";
 import type { PlayChromeStat } from "../play/screen-chrome";
-import { BoardPanel, BoardPanelSkeleton, queensReadouts } from "./board-panel";
+import { BoardPanel, BoardPanelSkeleton } from "./board-panel";
 import styles from "./queens-board.module.css";
 
 const copy = messages.games.queens.play;

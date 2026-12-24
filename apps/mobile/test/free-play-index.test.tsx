@@ -20,7 +20,10 @@ const routes = {
   "modo-livre/index": FreePlayIndex,
   "modo-livre/binairo": () => <Text>tabuleiro</Text>,
   "modo-livre/sudoku": () => <Text>grade</Text>,
+  "modo-livre/rainhas": () => <Text>coroas</Text>,
 };
+
+const NATIVE = ["Binairo", "Sudoku", "Rainhas"];
 
 describe("free play index", () => {
   beforeAll(() => {
@@ -51,8 +54,7 @@ describe("free play index", () => {
       screen
         .getAllByText(new RegExp(`^(${names.join("|")})$`))
         .map((title) => title.props.children as string),
-    ).toEqual(["Binairo", "Sudoku"]);
-    expect(names.slice(0, 2)).toEqual(["Binairo", "Sudoku"]);
+    ).toEqual(names.filter((name) => NATIVE.includes(name)));
     expect(
       screen.getByText(messages.games.binairo.description),
     ).toBeOnTheScreen();
@@ -61,6 +63,7 @@ describe("free play index", () => {
   it.each([
     [/Binairo/, "/modo-livre/binairo"],
     [/Sudoku/, "/modo-livre/sudoku"],
+    [/Rainhas/, "/modo-livre/rainhas"],
   ])("T-MOB-S690 the %s card opens %s", async (name, path) => {
     await renderRouter(routes, { initialUrl: "/modo-livre" });
     await userEvent.press(screen.getByRole("link", { name }));

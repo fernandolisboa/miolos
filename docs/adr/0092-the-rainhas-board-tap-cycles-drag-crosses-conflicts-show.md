@@ -5,6 +5,7 @@
 **Amends:** ADR-0030 decision 3, for Rainhas only: `Enter`/`Space` activation cycles the cell instead of only selecting it.
 **Amended by:** [ADR-0094](./0094-the-secondary-mouse-button-writes-the-opposite-mark.md) (#299) — decision 1 for the secondary button: a right click places or removes a queen; tap and left click keep the cycle.
 **Superseded in part by:** [ADR-0105](./0105-rainhas-fades-what-holds-a-queen-and-auto-crosses-on-request.md) (#326) — decision 4 and the Rejected bullet *"Auto-X around each queen"*: the automatic X exists as an opt-in setting, off by default; the hint now corrects a wrong queen first.
+**In the app:** decisions 1, 2, 5, 6 and 7 hold on native too (#484, `apps/mobile/src/queens/`), drawn and touched as [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) says.
 
 ## Context
 

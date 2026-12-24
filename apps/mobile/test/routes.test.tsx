@@ -10,6 +10,7 @@ import Home from "../src/app/index";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
 import Game from "../src/app/partida";
+import QueensGame from "../src/app/partida-rainhas";
 import SudokuGame from "../src/app/partida-sudoku";
 import { flags } from "../src/dev/flags";
 import { nativePlatform } from "../src/platform/native-platform";
@@ -27,6 +28,7 @@ const routes = {
   atualizar: Update,
   partida: Game,
   "partida-sudoku": SudokuGame,
+  "partida-rainhas": QueensGame,
   "+not-found": NotFound,
 };
 
@@ -43,7 +45,7 @@ describe("dev screens", () => {
     expect(screen.queryByTestId("gallery-button")).toBeNull();
   });
 
-  it.each(["/motor", "/partida", "/partida-sudoku"])(
+  it.each(["/motor", "/partida", "/partida-sudoku", "/partida-rainhas"])(
     "T-MOB-S285 keeps %s away without the flag",
     async (route) => {
       flags.devScreens = false;
@@ -72,6 +74,7 @@ describe("dev screens", () => {
       "Atualizar",
       "Partida",
       "Partida de Sudoku",
+      "Partida de Rainhas",
     ]) {
       expect(screen.getByRole("button", { name })).toBeOnTheScreen();
     }

@@ -107,10 +107,7 @@ export const BinairoCell = memo(function BinairoCell({
           onActivate(index);
         },
         onAction: (name) => {
-          const next = name === "erase" ? null : name === "0" ? 0 : 1;
-          if (next !== value) {
-            onWrite(index, next);
-          }
+          onWrite(index, name === "erase" ? null : name === "0" ? 0 : 1);
         },
       })}
       accessibilityState={{ disabled: fixed }}

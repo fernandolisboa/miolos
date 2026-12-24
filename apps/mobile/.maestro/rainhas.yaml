@@ -1,0 +1,53 @@
+# A board made by the worker, then the marks a queen makes when asked to.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+# Only the list has this line. The hub has a "Partida de Rainhas" button.
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Rainhas.*"
+    direction: DOWN
+- tapOn: ".*Rainhas.*"
+- extendedWaitUntil:
+    visible: "8 × 8 · 0 de 8"
+    timeout: 60000
+- assertVisible:
+    id: "cell-63"
+
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Rainhas
+- tapOn: "Ajustes"
+- assertVisible: "Ajustes do jogo"
+- scrollUntilVisible:
+    element: "Marcar ✕ automático"
+    direction: DOWN
+# The switch is the last thing in the sheet, so its end shows it whole.
+- scroll
+- tapOn:
+    text: "Marcar ✕ automático"
+    index: 1
+- runFlow: ajustes-fim.yaml
+- tapOn:
+    id: "cell-2"
+- tapOn:
+    id: "cell-2"
+- assertVisible:
+    id: "cell-58"
+    text: "linha 8, coluna 3, região 1: marcada"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-rainhas-marcas-automaticas
+- tapOn:
+    id: "cell-2"
+- assertVisible:
+    id: "cell-58"
+    text: "linha 8, coluna 3, região 1: vazia"

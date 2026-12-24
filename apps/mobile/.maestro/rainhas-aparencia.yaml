@@ -1,0 +1,95 @@
+# The fixed Rainhas (src/dev/partida-rainhas.tsx), for one screen size and theme.
+appId: app.miolos
+---
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Rainhas
+
+# A queen, a second one in its row, and a row marked in one stroke.
+- tapOn:
+    id: "cell-2"
+- assertVisible:
+    id: "cell-2"
+    text: "linha 1, coluna 3, região 2: marcada"
+- tapOn:
+    id: "cell-2"
+- tapOn:
+    id: "cell-7"
+- tapOn:
+    id: "cell-7"
+- assertVisible:
+    id: "cell-2"
+    text: "linha 1, coluna 3, região 2: rainha, em conflito"
+- swipe:
+    from:
+      id: "cell-16"
+    direction: RIGHT
+    duration: 1000
+- assertVisible:
+    id: "cell-16"
+    text: "linha 3, coluna 1, região 1: marcada"
+- assertVisible:
+    id: "cell-23"
+    text: "linha 3, coluna 8, região 4: marcada"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-rainhas-jogo
+
+# Undo takes the whole stroke back, and a third tap empties the cell.
+- tapOn: "Desfazer"
+- assertVisible:
+    id: "cell-23"
+    text: "linha 3, coluna 8, região 4: vazia"
+- tapOn:
+    id: "cell-7"
+- assertVisible:
+    id: "cell-7"
+    text: "linha 1, coluna 8, região 4: vazia"
+- tapOn: "Usar dica.*"
+- assertVisible: "Usar dica — 2 disponíveis"
+- assertVisible:
+    id: "cell-28"
+    text: "linha 4, coluna 5, região 6: rainha"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-rainhas-dica
+
+# The other two sizes. 9 × 9 has the smallest cells.
+- tapOn: "Nível: Difícil"
+- extendedWaitUntil:
+    visible:
+      id: "cell-80"
+    timeout: 30000
+- tapOn:
+    id: "cell-3"
+- tapOn:
+    id: "cell-3"
+- tapOn:
+    id: "cell-40"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-rainhas-dificil
+- tapOn: "Nível: Leve"
+- extendedWaitUntil:
+    visible: "7 × 7 · 0 de 7"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-rainhas-leve
+
+- tapOn: { id: "cell-2" }
+- tapOn: { id: "cell-2" }
+- tapOn: { id: "cell-7" }
+- tapOn: { id: "cell-7" }
+- tapOn: { id: "cell-19" }
+- tapOn: { id: "cell-19" }
+- tapOn: { id: "cell-24" }
+- tapOn: { id: "cell-24" }
+- tapOn: { id: "cell-34" }
+- tapOn: { id: "cell-34" }
+- tapOn: { id: "cell-36" }
+- tapOn: { id: "cell-36" }
+- tapOn: { id: "cell-46" }
+- tapOn: { id: "cell-46" }
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-rainhas-fim

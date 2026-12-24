@@ -1,16 +1,15 @@
 import { BINAIRO_SIZE } from "@miolos/games/binairo";
-import type { CellValue, PlayState } from "@miolos/play/binairo/state";
+import type { PlayState } from "@miolos/play/binairo/state";
 import type { BinairoControls } from "@miolos/play/binairo/use-binairo-controls";
-import type { Press } from "@miolos/play/play/brush";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
-import { useBoardTouch } from "../play/board-touch";
 import { CARD_EDGE } from "../play/board-well";
 import { SkeletonCell } from "../play/cell-parts";
 import { squareGrid } from "../play/square-grid";
+import { useStrokeCells } from "../play/use-stroke-cells";
 import { useWinWave } from "../play/win-wave";
 import { BinairoCell } from "./binairo-cell";
 
@@ -37,7 +36,6 @@ export function BinairoBoard({
   readonly side: number;
   readonly glowing: boolean;
 }) {
-  const { selectCell, tapCell, strokeStart, enterValue, clearCell } = controls;
   const grid = useMemo(() => boardGrid(side), [side]);
   const wrong = useWrongCells(
     "binairo",
@@ -47,46 +45,11 @@ export function BinairoBoard({
     state.mistakes,
   );
 
-  // Selecting first puts the written cell in the undo step, as the site's focus does.
-  const tap = useCallback(
-    (index: number, press: Press) => {
-      selectCell(index);
-      tapCell(index, press);
-    },
-    [selectCell, tapCell],
-  );
-  const start = useCallback(
-    (index: number, press: Press) => {
-      selectCell(index);
-      strokeStart(index, press);
-    },
-    [selectCell, strokeStart],
-  );
-  const activate = useCallback(
-    (index: number) => {
-      tap(index, "tap");
-    },
-    [tap],
-  );
-  const write = useCallback(
-    (index: number, value: CellValue) => {
-      selectCell(index);
-      if (value === null) {
-        clearCell();
-      } else {
-        enterValue(value);
-      }
-    },
-    [selectCell, clearCell, enterValue],
-  );
-
-  const { gesture, pressed, painted } = useBoardTouch({
-    cellAt: grid.cellAt,
+  const { gesture, pressed, painted, activate, write } = useStrokeCells({
+    entries: state.entries,
+    controls,
     painting: state.paint.kind !== "cycle",
-    onTap: tap,
-    onStrokeStart: start,
-    onPaintOver: controls.paintOver,
-    onStrokeEnd: selectCell,
+    cellAt: grid.cellAt,
   });
 
   const delays = useWinWave({
