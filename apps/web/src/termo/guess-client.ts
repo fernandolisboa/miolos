@@ -4,6 +4,7 @@ import {
   termoGuessResponseSchema,
 } from "@miolos/core";
 import type { TermoBoardStatus, TileStates } from "@miolos/games/termo";
+import type { HttpResponse } from "@miolos/play/platform";
 
 import { apiBaseUrl, postJson } from "../api/client";
 import {
@@ -97,7 +98,7 @@ export async function postGuesses(
   return heldByStatus();
 }
 
-async function judgement(response: Response): Promise<GuessOutcome> {
+async function judgement(response: HttpResponse): Promise<GuessOutcome> {
   try {
     const parsed = termoGuessResponseSchema.parse(await response.json());
     return {
@@ -116,7 +117,7 @@ async function judgement(response: Response): Promise<GuessOutcome> {
 }
 
 async function refusalReason(
-  response: Response,
+  response: HttpResponse,
 ): Promise<"not-in-list" | "refused"> {
   try {
     const parsed = apiErrorResponseSchema.parse(await response.json());

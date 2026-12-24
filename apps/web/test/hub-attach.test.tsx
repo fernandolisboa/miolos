@@ -91,7 +91,7 @@ describe("HubAttach dismissal (T-WEB-S136)", () => {
       expect(
         readFileSync(join(webRoot, sourcePath), "utf8"),
         sourcePath,
-      ).not.toContain("localStorage");
+      ).not.toMatch(/localStorage|\bstorage\b/);
     }
   });
 });

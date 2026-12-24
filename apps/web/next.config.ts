@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     "@miolos/core",
     "@miolos/db",
     "@miolos/games",
+    "@miolos/play",
   ],
   poweredByHeader: false,
   agentRules: false,

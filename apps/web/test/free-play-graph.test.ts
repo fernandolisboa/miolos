@@ -24,6 +24,8 @@ const WALL_RULES = ["no-restricted-imports", "no-restricted-syntax"];
 
 const IO =
   /\bfetch\s*\(|\bsendBeacon\b|\b(?:EventSource|WebSocket|XMLHttpRequest)\b|\bserviceWorker\b|\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b|["']use server["']|\bcaches\.|\bcookieStore\b|\bnavigator\.storage\b/;
+const PORT_IO =
+  /\.http\b|\.storage\b(?!\.onExternalChange)|\bhttp\.send\b|\bstorage\.open\b/;
 const WALLED_SOURCE = /^packages\/(?:db\/src|games\/src\/termo-answers)\//;
 
 function freePlayEntries(): readonly string[] {
@@ -56,12 +58,20 @@ function union(closures: readonly ReadonlySet<string>[]): readonly string[] {
 const SETTINGS_STORE = "apps/web/src/settings/settings.ts";
 const MINESWEEPER_STORE = "apps/web/src/free-play/minesweeper-store.ts";
 const STORES = [SETTINGS_STORE, MINESWEEPER_STORE];
+const STORE_READS: Readonly<Record<string, RegExp>> = {
+  [SETTINGS_STORE]: /\.storage\b/g,
+  [MINESWEEPER_STORE]: /localStorage/g,
+};
+
+function sourceDoesIo(module: string, source: string): boolean {
+  const exempt = STORE_READS[module];
+  const code = withoutComments(source);
+  const checked = exempt === undefined ? code : code.replaceAll(exempt, "");
+  return IO.test(checked) || PORT_IO.test(checked);
+}
 
 function doesIo(module: string): boolean {
-  const source = withoutComments(readFileSync(join(REPO_ROOT, module), "utf8"));
-  return IO.test(
-    STORES.includes(module) ? source.replaceAll("localStorage", "") : source,
-  );
+  return sourceDoesIo(module, readFileSync(join(REPO_ROOT, module), "utf8"));
 }
 
 function asProbeWouldSpellIt(repoRelative: string): string {
@@ -190,6 +200,33 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
         "apps/web/src/session/bootstrap.ts",
         "apps/web/src/telemetry/client.ts",
       ],
+    });
+  });
+
+  it("sees I/O through the platform's ports, and exempts the settings store for storage alone", () => {
+    const catalog = "apps/web/src/free-play/catalog.ts";
+    const network = 'void platform().http.send("/x");';
+    const store = "platform().storage.open()?.length;";
+
+    expect({
+      network: sourceDoesIo(catalog, network),
+      store: sourceDoesIo(catalog, store),
+      destructured: sourceDoesIo(
+        catalog,
+        'const { http } = platform();\nvoid http.send("/x");',
+      ),
+      settingsNetwork: sourceDoesIo(SETTINGS_STORE, network),
+      settingsStore: sourceDoesIo(SETTINGS_STORE, store),
+      minesweeperStore: sourceDoesIo(MINESWEEPER_STORE, store),
+      seed: sourceDoesIo(catalog, "platform().runtime.randomSeed();"),
+    }).toEqual({
+      network: true,
+      store: true,
+      destructured: true,
+      settingsNetwork: true,
+      settingsStore: false,
+      minesweeperStore: true,
+      seed: false,
     });
   });
 });

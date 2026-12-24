@@ -15,6 +15,7 @@
     "@miolos/core": "workspace:*",
     "@miolos/db": "workspace:*",
     "@miolos/games": "workspace:*",
+    "@miolos/play": "workspace:*",
     "@miolos/ui": "workspace:*",
     "next": "16.3.8",
     "react": "19.3.0",

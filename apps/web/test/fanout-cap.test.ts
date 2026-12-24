@@ -218,6 +218,7 @@ describe("the worker bound, and the one package that must not carry it (T-WEB-S2
     const bound = [
       "packages/db",
       "packages/core",
+      "packages/play",
       "packages/ui",
       "apps/web",
       "apps/api",

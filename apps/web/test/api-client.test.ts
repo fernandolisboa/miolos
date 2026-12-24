@@ -88,8 +88,11 @@ describe("the one API client every credentialed request goes through (T-WEB-S363
     }
   });
 
-  it("only the client and the telemetry relay still read the environment variable", () => {
+  it("only the web platform reads the environment variable, and only the client and the telemetry relay read it through the port", () => {
     expect(modulesContaining("process.env.NEXT_PUBLIC_API_URL")).toEqual([
+      "platform/web-platform.ts",
+    ]);
+    expect(modulesContaining("http.baseUrl()")).toEqual([
       "api/client.ts",
       "telemetry/client.ts",
     ]);
@@ -97,6 +100,9 @@ describe("the one API client every credentialed request goes through (T-WEB-S363
 
   it("three modules build a credentialed request: the client, the mint and the telemetry relay", () => {
     expect(modulesContaining('credentials: "include"')).toEqual([
+      "platform/web-platform.ts",
+    ]);
+    expect(modulesContaining("http.send(")).toEqual([
       "api/client.ts",
       "session/bootstrap.ts",
       "telemetry/client.ts",

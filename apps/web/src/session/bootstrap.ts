@@ -1,4 +1,5 @@
 import { sessionResponseSchema } from "@miolos/core";
+import { platform } from "@miolos/play/platform";
 
 import { markSessionReady } from "../telemetry/client";
 
@@ -57,9 +58,8 @@ async function mintSession(): Promise<boolean> {
     return false;
   }
   try {
-    const response = await fetch(`${apiUrl}/session`, {
+    const response = await platform().http.send(`${apiUrl}/session`, {
       method: "POST",
-      credentials: "include",
     });
     if (!response.ok) {
       return false;

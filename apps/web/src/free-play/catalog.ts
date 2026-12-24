@@ -1,5 +1,6 @@
 import type { NonogramSize } from "@miolos/core";
 import type { Weekday } from "@miolos/games";
+import { platform } from "@miolos/play/platform";
 
 export const FREE_PLAY_LEVELS = ["leve", "medio", "dificil"] as const;
 export type FreePlayLevel = (typeof FREE_PLAY_LEVELS)[number];
@@ -20,10 +21,7 @@ export const LEVEL_WEEKDAYS: Readonly<Record<FreePlayLevel, Weekday>> = {
 };
 
 export function pickSeed(): number {
-  const buffer = new Uint32Array(1);
-  crypto.getRandomValues(buffer);
-
-  return buffer[0] ?? 0;
+  return platform().runtime.randomSeed();
 }
 
 export const FREE_PLAY_DATE = "1970-01-01";

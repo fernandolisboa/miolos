@@ -435,6 +435,7 @@ export default tseslint.config(
             "vitest.shared.ts",
             "packages/db/vitest.config.ts",
             "packages/core/vitest.config.ts",
+            "packages/play/vitest.config.ts",
             "packages/ui/vitest.config.ts",
             "apps/api/vitest.config.ts",
           ],
