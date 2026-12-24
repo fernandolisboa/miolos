@@ -5,6 +5,7 @@ import {
   FREE_HINTS_PER_PUZZLE,
   HINTS_PER_PUZZLE_CEILING,
   hintsUsedSchema,
+  isOlderAppVersion,
   remoteConfigField,
   remoteConfigSchema,
 } from "../src/index";
@@ -17,6 +18,8 @@ describe("remoteConfigSchema", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
     expect(defaultRemoteConfig).toEqual({
       bufferDepth: 7,
@@ -24,6 +27,8 @@ describe("remoteConfigSchema", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -34,6 +39,8 @@ describe("remoteConfigSchema", () => {
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
   });
 
@@ -97,6 +104,22 @@ describe("remoteConfigSchema.termoAcceptsProfanity (ADR-0154)", () => {
         remoteConfigSchema.safeParse({ termoAcceptsProfanity: bad }).success,
         JSON.stringify(bad),
       ).toBe(false);
+    }
+  });
+});
+
+describe("remoteConfigSchema's minimum app versions (ADR-0168)", () => {
+  it("T-CORE-S384: each platform's minimum defaults to 0.0.0, which no version is older than, and takes only n.n.n", () => {
+    for (const key of ["minimumIosVersion", "minimumAndroidVersion"] as const) {
+      expect(defaultRemoteConfig[key]).toBe("0.0.0");
+      expect(isOlderAppVersion("0.0.0", defaultRemoteConfig[key])).toBe(false);
+      expect(remoteConfigSchema.parse({ [key]: "1.10.0" })[key]).toBe("1.10.0");
+      for (const bad of ["1.10", "", 1, null]) {
+        expect(
+          remoteConfigSchema.safeParse({ [key]: bad }).success,
+          JSON.stringify(bad),
+        ).toBe(false);
+      }
     }
   });
 });

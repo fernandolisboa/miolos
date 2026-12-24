@@ -16,7 +16,7 @@ export const attachRequestSchema = z.strictObject({
 });
 export type AttachRequest = z.infer<typeof attachRequestSchema>;
 
-export const attachRequestResponseSchema = z.strictObject({
+export const attachRequestResponseSchema = z.object({
   sent: z.literal(true),
 });
 export type AttachRequestResponse = z.infer<typeof attachRequestResponseSchema>;
@@ -26,7 +26,7 @@ export const attachConfirmSchema = z.strictObject({
 });
 export type AttachConfirmRequest = z.infer<typeof attachConfirmSchema>;
 
-export const attachConfirmResponseSchema = z.strictObject({
+export const attachConfirmResponseSchema = z.object({
   merged: z.boolean(),
 });
 export type AttachConfirmResponse = z.infer<typeof attachConfirmResponseSchema>;
@@ -34,7 +34,7 @@ export type AttachConfirmResponse = z.infer<typeof attachConfirmResponseSchema>;
 export const nativeAttachConfirmResponseSchema =
   attachConfirmResponseSchema.extend({ sessionToken: opaqueTokenSchema });
 
-export const attachStateResponseSchema = z.strictObject({
+export const attachStateResponseSchema = z.object({
   eligible: z.boolean(),
 });
 export type AttachStateResponse = z.infer<typeof attachStateResponseSchema>;
@@ -42,7 +42,7 @@ export type AttachStateResponse = z.infer<typeof attachStateResponseSchema>;
 export const attachDismissSchema = z.strictObject({});
 export type AttachDismissRequest = z.infer<typeof attachDismissSchema>;
 
-export const attachDismissResponseSchema = z.strictObject({
+export const attachDismissResponseSchema = z.object({
   dismissed: z.literal(true),
 });
 export type AttachDismissResponse = z.infer<typeof attachDismissResponseSchema>;

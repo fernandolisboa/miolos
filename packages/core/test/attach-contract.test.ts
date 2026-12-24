@@ -108,8 +108,8 @@ describe("attachConfirmSchema (D2 — the token shape)", () => {
   });
 });
 
-describe("the response schemas are strict on both ends (ADR-0048's rule)", () => {
-  it("T-CORE-S53: an extra key fails the parse on every one of the five", () => {
+describe("the responses drop what they do not know, the requests refuse it", () => {
+  it("T-CORE-S53: an extra key is absent from the parsed output on every one of the five, and a missing field still fails", () => {
     const cases = [
       [attachRequestResponseSchema, { sent: true }],
       [attachConfirmResponseSchema, { merged: false }],
@@ -121,9 +121,10 @@ describe("the response schemas are strict on both ends (ADR-0048's rule)", () =>
     for (const [schema, valid] of cases) {
       expect(schema.safeParse(valid).success).toBe(true);
       expect(
-        schema.safeParse({ ...valid, extra: 1 }).success,
+        schema.parse({ ...valid, extra: 1 }),
         JSON.stringify(valid),
-      ).toBe(false);
+      ).toStrictEqual(valid);
+      expect(schema.safeParse({}).success, JSON.stringify(valid)).toBe(false);
     }
 
     expect(attachDismissSchema.parse({})).toEqual({});
@@ -147,6 +148,8 @@ describe("remoteConfigSchema.attachStreakThreshold (D10, ADR-0003/ADR-0025)", ()
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
     expect(defaultRemoteConfig).toEqual({
       bufferDepth: 7,
@@ -154,6 +157,8 @@ describe("remoteConfigSchema.attachStreakThreshold (D10, ADR-0003/ADR-0025)", ()
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
 
     expect(remoteConfigSchema.parse({ attachStreakThreshold: 3 })).toEqual({
@@ -162,6 +167,8 @@ describe("remoteConfigSchema.attachStreakThreshold (D10, ADR-0003/ADR-0025)", ()
       pushOptInStreakThreshold: 3,
       freeHintsPerPuzzle: 3,
       termoAcceptsProfanity: false,
+      minimumIosVersion: "0.0.0",
+      minimumAndroidVersion: "0.0.0",
     });
 
     for (const bad of [0, 366, 2.5, "5", null]) {

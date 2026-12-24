@@ -98,11 +98,14 @@ async function insertGrant(userId: string, medalId: string): Promise<void> {
 async function readMedals(token: string): Promise<{ medals: string[] }> {
   const response = await GET(medalsRequest(token));
   expect(response.status).toBe(200);
-  return medalsResponseSchema.parse(await response.json());
+  const raw: unknown = await response.json();
+  const body = medalsResponseSchema.parse(raw);
+  expect(raw).toEqual(body);
+  return body;
 }
 
 describe("GET /medals — the earned id set (#30, ADR-0052)", () => {
-  it("T-API-S92: seeded completions earn the expected rule-derived ids through the strict contract — the n−1th win leaves wins-10 absent and the nth surfaces it", async () => {
+  it("T-API-S92: seeded completions earn the expected rule-derived ids through the contract, with nothing beside them — the n−1th win leaves wins-10 absent and the nth surfaces it", async () => {
     const today = await todaySaoPaulo(ctx.db);
     const { token, userId } = await createSession();
 

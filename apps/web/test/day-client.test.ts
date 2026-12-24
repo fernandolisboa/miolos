@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe("fetchDayTruth (T-WEB-S234)", () => {
-  it("parses a valid body against the strict contract, with credentials and no custom headers", async () => {
+  it("parses a valid body against the contract, with credentials and no custom headers", async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(jsonResponse(200, validBody)),
     );
@@ -72,15 +72,26 @@ describe("fetchDayTruth (T-WEB-S234)", () => {
     expect(await fetchDayTruth()).toBeUndefined();
   });
 
+  it("drops a game and a field this build does not know (T-WEB-S1297)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse(200, {
+            ...validBody,
+            streak: 3,
+            games: { ...validBody.games, xadrez: { status: "pending" } },
+          }),
+        ),
+      ),
+    );
+    expect(await fetchDayTruth()).toStrictEqual(validBody);
+  });
+
   it("answers undefined on a malformed 200 body — SILENTLY, and never a throw into the UI", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const malformed: readonly unknown[] = [
       { date: "2026-08-19" },
-      { ...validBody, streak: 3 },
-      {
-        ...validBody,
-        games: { ...validBody.games, xadrez: { status: "pending" } },
-      },
       {
         date: "2026-08-19",
         games: {

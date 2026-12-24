@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { completionOutcomeSchema, hintsUsedSchema } from "../completion";
-import { gameSchema } from "../game";
 import {
   calendarDateString,
   CROSSWORD_SIZES,
@@ -139,8 +138,8 @@ export const completionRequestSchema = z.discriminatedUnion("game", [
 
 export type CompletionRequest = z.infer<typeof completionRequestSchema>;
 
-export const completionResponseSchema = z.strictObject({
-  game: gameSchema,
+export const completionResponseSchema = z.object({
+  game: z.string(),
   date: isoDateString,
   outcome: completionOutcomeSchema,
 
@@ -153,6 +152,6 @@ export const completionResponseSchema = z.strictObject({
 
 export type CompletionResponse = z.infer<typeof completionResponseSchema>;
 
-export const apiErrorResponseSchema = z.strictObject({ error: z.string() });
+export const apiErrorResponseSchema = z.object({ error: z.string() });
 
 export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;

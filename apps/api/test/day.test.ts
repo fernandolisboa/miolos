@@ -170,7 +170,10 @@ async function readDay(token: string, search = ""): Promise<DayResponse> {
   const response = await GET(dayRequest(token, search));
   expect(response.status).toBe(200);
 
-  return dayResponseSchema.parse(await response.json());
+  const raw: unknown = await response.json();
+  const body = dayResponseSchema.parse(raw);
+  expect(raw).toEqual(body);
+  return body;
 }
 
 describe("GET /day — the server day-truth payload (#83, ADR-0060)", () => {

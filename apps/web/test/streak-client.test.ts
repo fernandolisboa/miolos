@@ -26,7 +26,7 @@ describe("fetchStreak (T-WEB-S126)", () => {
     expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("parses a valid body against the strict contract", async () => {
+  it("parses a valid body against the contract", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
@@ -47,11 +47,19 @@ describe("fetchStreak (T-WEB-S126)", () => {
     });
   });
 
+  it("drops a field this build does not know (T-WEB-S1297)", async () => {
+    const streak = { date: "2026-07-31", streak: 7, todayCounts: false };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(jsonResponse(200, { ...streak, extra: 1 }))),
+    );
+    expect(await fetchStreak()).toStrictEqual(streak);
+  });
+
   it("answers undefined on a malformed 200 body — never a throw into the UI", async () => {
     const malformed: readonly unknown[] = [
       { streak: 7 },
       { date: "2026-07-31", streak: -1, todayCounts: false },
-      { date: "2026-07-31", streak: 7, todayCounts: false, extra: 1 },
       "not an object",
     ];
     for (const body of malformed) {

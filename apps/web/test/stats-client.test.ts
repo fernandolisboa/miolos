@@ -67,7 +67,7 @@ describe("fetchStats and fetchStatsCalendar (T-WEB-S158)", () => {
     expect(errorSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("parses a valid /stats body against the strict contract, at the /stats URL", async () => {
+  it("parses a valid /stats body against the contract, at the /stats URL", async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(jsonResponse(200, statsBody())),
     );
@@ -79,7 +79,7 @@ describe("fetchStats and fetchStatsCalendar (T-WEB-S158)", () => {
     });
   });
 
-  it("parses a valid /stats/calendar body against the strict contract, at its own URL", async () => {
+  it("parses a valid /stats/calendar body against the contract, at its own URL", async () => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(jsonResponse(200, calendarBody())),
     );
@@ -92,9 +92,28 @@ describe("fetchStats and fetchStatsCalendar (T-WEB-S158)", () => {
     );
   });
 
+  it("drops the fields this build does not know from both answers (T-WEB-S1297)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(jsonResponse(200, { ...statsBody(), extra: 1 })),
+      ),
+    );
+    expect(await fetchStats()).toStrictEqual(statsBody());
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse(200, { ...calendarBody(), since: "2026-08-01" }),
+        ),
+      ),
+    );
+    expect(await fetchStatsCalendar()).toStrictEqual(calendarBody());
+  });
+
   it("answers undefined on a malformed 200 body — never a throw into the UI", async () => {
     const malformedStats: readonly unknown[] = [
-      { ...statsBody(), extra: 1 },
       { ...statsBody(), todayTermoGuesses: 7 },
       { ...statsBody(), termo: { solved: 1, distribution: [0, 0, 0] } },
       "not an object",
@@ -109,7 +128,6 @@ describe("fetchStats and fetchStatsCalendar (T-WEB-S158)", () => {
 
     const malformedCalendar: readonly unknown[] = [
       { days: [] },
-      { ...calendarBody(), since: "2026-08-01" },
       {
         days: [{ date: "2026-08-13", state: "unknown", perfect: false }],
       },

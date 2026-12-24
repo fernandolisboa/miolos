@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const notificationsStateResponseSchema = z.strictObject({
+export const notificationsStateResponseSchema = z.object({
   eligible: z.boolean(),
   vapidPublicKey: z.string().nullable(),
 });
@@ -17,7 +17,7 @@ export const pushSubscribeSchema = z.strictObject({
 });
 export type PushSubscribeRequest = z.infer<typeof pushSubscribeSchema>;
 
-export const pushSubscribeResponseSchema = z.strictObject({
+export const pushSubscribeResponseSchema = z.object({
   subscribed: z.literal(true),
 });
 export type PushSubscribeResponse = z.infer<typeof pushSubscribeResponseSchema>;
@@ -27,7 +27,7 @@ export const pushUnsubscribeSchema = z.strictObject({
 });
 export type PushUnsubscribeRequest = z.infer<typeof pushUnsubscribeSchema>;
 
-export const pushUnsubscribeResponseSchema = z.strictObject({
+export const pushUnsubscribeResponseSchema = z.object({
   removed: z.literal(true),
 });
 export type PushUnsubscribeResponse = z.infer<
@@ -51,7 +51,7 @@ export type NotificationsDismissRequest = z.infer<
   typeof notificationsDismissSchema
 >;
 
-export const notificationsDismissResponseSchema = z.strictObject({
+export const notificationsDismissResponseSchema = z.object({
   dismissed: z.literal(true),
 });
 export type NotificationsDismissResponse = z.infer<

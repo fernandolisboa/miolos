@@ -11,7 +11,7 @@ import {
 import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 
 import {
   fetchAdminState,
@@ -28,31 +28,46 @@ import { AdminMembersCard } from "./admin-members-section";
 
 const copy = messages.admin;
 
-type SwitchKey = {
-  [K in RemoteConfigKey]: RemoteConfig[K] extends boolean ? K : never;
+type KeyOf<Value> = {
+  [K in RemoteConfigKey]: RemoteConfig[K] extends Value ? K : never;
 }[RemoteConfigKey];
-type NumberKey = Exclude<RemoteConfigKey, SwitchKey>;
+type SwitchKey = KeyOf<boolean>;
+type NumberKey = KeyOf<number>;
+type VersionKey = KeyOf<string>;
 
 function isSwitchKey(key: RemoteConfigKey): key is SwitchKey {
   return typeof defaultRemoteConfig[key] === "boolean";
 }
 
-function ConfigRow({
+function isVersionKey(key: RemoteConfigKey): key is VersionKey {
+  return typeof defaultRemoteConfig[key] === "string";
+}
+
+type ConfigRowProps<K extends RemoteConfigKey> = AdminWriteProps & {
+  configKey: K;
+  value: RemoteConfig[K];
+};
+
+function InputConfigRow<K extends NumberKey | VersionKey>({
   configKey,
   value,
+  parse,
+  range,
+  input,
   ...writeProps
-}: AdminWriteProps & { configKey: NumberKey; value: number }) {
-  const field = remoteConfigField(configKey);
-  const min = field.minValue ?? undefined;
-  const max = field.maxValue ?? undefined;
+}: ConfigRowProps<K> & {
+  parse: (shown: string) => RemoteConfig[K] | undefined;
+  range: string;
+  input: ComponentProps<"input">;
+}) {
   const [draft, setDraft] = useState<string>();
   const { outcome, clearOutcome, write } = useAdminWrite(writeProps);
   const { busy } = writeProps;
   const shown = draft ?? String(value);
-  const parsed = field.safeParse(shown === "" ? Number.NaN : Number(shown));
+  const parsed = parse(shown);
   const id = `admin-${configKey}`;
 
-  async function save(next: number): Promise<void> {
+  async function save(next: RemoteConfig[K]): Promise<void> {
     if (await write(() => saveRemoteConfigValue(configKey, next))) {
       setDraft(undefined);
     }
@@ -66,13 +81,8 @@ function ConfigRow({
       <p className={settings.note}>{copy.keys[configKey].hint}</p>
       <div className={styles.controls}>
         <input
+          {...input}
           id={id}
-          className={styles.input}
-          type="number"
-          inputMode="numeric"
-          min={min}
-          max={max}
-          step={1}
           value={shown}
           disabled={busy}
           onChange={(event) => {
@@ -80,17 +90,15 @@ function ConfigRow({
             clearOutcome();
           }}
         />
-        <span className={styles.range}>
-          {copy.config.range(min, max, defaultRemoteConfig[configKey])}
-        </span>
+        <span className={styles.range}>{range}</span>
         <button
           type="button"
           className={styles.save}
           aria-label={copy.config.saveAria(copy.keys[configKey].label)}
-          disabled={busy || !parsed.success || parsed.data === value}
+          disabled={busy || parsed === undefined || parsed === value}
           onClick={() => {
-            if (parsed.success) {
-              void save(parsed.data);
+            if (parsed !== undefined) {
+              void save(parsed);
             }
           }}
         >
@@ -106,11 +114,51 @@ function ConfigRow({
   );
 }
 
+function NumberConfigRow(props: ConfigRowProps<NumberKey>) {
+  const field = remoteConfigField(props.configKey);
+  const min = field.minValue ?? undefined;
+  const max = field.maxValue ?? undefined;
+  return (
+    <InputConfigRow
+      {...props}
+      parse={(shown) =>
+        field.safeParse(shown === "" ? Number.NaN : Number(shown)).data
+      }
+      range={copy.config.range(min, max, defaultRemoteConfig[props.configKey])}
+      input={{
+        className: styles.input,
+        type: "number",
+        inputMode: "numeric",
+        min,
+        max,
+        step: 1,
+      }}
+    />
+  );
+}
+
+function VersionConfigRow(props: ConfigRowProps<VersionKey>) {
+  const field = remoteConfigField(props.configKey);
+  return (
+    <InputConfigRow
+      {...props}
+      parse={(shown) => field.safeParse(shown.trim()).data}
+      range={copy.config.versionRange(defaultRemoteConfig[props.configKey])}
+      input={{
+        className: styles.control,
+        type: "text",
+        autoComplete: "off",
+        size: 10,
+      }}
+    />
+  );
+}
+
 function SwitchConfigRow({
   configKey,
   value,
   ...writeProps
-}: AdminWriteProps & { configKey: SwitchKey; value: boolean }) {
+}: ConfigRowProps<SwitchKey>) {
   const { outcome, write } = useAdminWrite(writeProps);
   const id = `admin-${configKey}`;
 
@@ -147,6 +195,38 @@ function SwitchConfigRow({
   );
 }
 
+function ConfigRow({
+  configKey,
+  config,
+  ...writeProps
+}: AdminWriteProps & { configKey: RemoteConfigKey; config: RemoteConfig }) {
+  if (isSwitchKey(configKey)) {
+    return (
+      <SwitchConfigRow
+        configKey={configKey}
+        value={config[configKey]}
+        {...writeProps}
+      />
+    );
+  }
+  if (isVersionKey(configKey)) {
+    return (
+      <VersionConfigRow
+        configKey={configKey}
+        value={config[configKey]}
+        {...writeProps}
+      />
+    );
+  }
+  return (
+    <NumberConfigRow
+      configKey={configKey}
+      value={config[configKey]}
+      {...writeProps}
+    />
+  );
+}
+
 function NotAdmin({ email }: { email: string | null }) {
   return (
     <>
@@ -180,26 +260,16 @@ function ConfigBody({
   if (state.role === "none") {
     return <NotAdmin email={state.email} />;
   }
-  const { config } = state;
   return (
     <>
-      {remoteConfigKeySchema.options.map((key) =>
-        isSwitchKey(key) ? (
-          <SwitchConfigRow
-            key={key}
-            configKey={key}
-            value={config[key]}
-            {...writeProps}
-          />
-        ) : (
-          <ConfigRow
-            key={key}
-            configKey={key}
-            value={config[key]}
-            {...writeProps}
-          />
-        ),
-      )}
+      {remoteConfigKeySchema.options.map((key) => (
+        <ConfigRow
+          key={key}
+          configKey={key}
+          config={state.config}
+          {...writeProps}
+        />
+      ))}
     </>
   );
 }

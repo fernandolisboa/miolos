@@ -51,14 +51,15 @@ async function seedDate(date: string) {
 }
 
 describe("GET /daily/queens", () => {
-  it("T-API-S236: 200 with today's region map, strict-parsed, and no withheld key or weekday at any depth", async () => {
+  it("T-API-S236: 200 with today's region map, exactly the contract, and no withheld key or weekday at any depth", async () => {
     const today = await todaySaoPaulo(ctx.db);
     const puzzle = await seedDate(today);
 
     const response = await GET();
     expect(response.status).toBe(200);
     const raw: unknown = await response.json();
-    expect(dailyQueensResponseSchema.parse(raw)).toEqual({
+    expect(dailyQueensResponseSchema.parse(raw)).toEqual(raw);
+    expect(raw).toEqual({
       game: "queens",
       date: today,
       size: puzzle.size,
