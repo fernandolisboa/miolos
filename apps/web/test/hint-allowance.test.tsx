@@ -12,6 +12,7 @@ import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 import { solutionMarks } from "@miolos/play/nonogram/engine";
 import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import {
@@ -31,7 +32,6 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FetchedFreeHints } from "../src/api/free-hints-provider";
-import { useCrosswordPlay } from "../src/crossword/use-crossword-play";
 import { useQueensPlay } from "../src/queens/use-queens-play";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 

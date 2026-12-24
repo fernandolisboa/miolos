@@ -1,5 +1,3 @@
-import { describe, expect, it } from "vitest";
-
 import {
   activeEntry,
   colOf,
@@ -16,7 +14,9 @@ import {
   prevCellInEntry,
   rowOf,
   type CrosswordClue,
-} from "../src/crossword/grid";
+} from "@miolos/play/crossword/grid";
+import { describe, expect, it } from "vitest";
+
 import { SEVEN_DAILY } from "./crossword-seven";
 
 // row0: c a t # #

@@ -1,5 +1,6 @@
 import { solveQueens } from "@miolos/games/queens";
 import { useFreeBinairo } from "@miolos/play/free-play/use-free-binairo";
+import { useFreeCrossword } from "@miolos/play/free-play/use-free-crossword";
 import { useFreeNonogram } from "@miolos/play/free-play/use-free-nonogram";
 import { useFreeSudoku } from "@miolos/play/free-play/use-free-sudoku";
 import { messages } from "@miolos/play/i18n";
@@ -20,7 +21,6 @@ import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { useFreeCrossword } from "../src/free-play/use-free-crossword";
 import { useFreeQueens } from "../src/free-play/use-free-queens";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
 import wrongMark from "../src/play/wrong-mark.module.css";

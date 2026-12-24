@@ -1,11 +1,8 @@
 import type { DailyCrosswordResponse } from "@miolos/core";
-import { mistakeRecord } from "@miolos/play/play/mistakes";
-import {
-  recordHeader,
-  type CrosswordPlayRecord,
-} from "@miolos/play/play/play-record";
-import { elapsedMs } from "@miolos/play/play/timer";
-import { usePlayLifecycle } from "@miolos/play/play/use-play-lifecycle";
+import { mistakeRecord } from "../play/mistakes";
+import { recordHeader, type CrosswordPlayRecord } from "../play/play-record";
+import { elapsedMs } from "../play/timer";
+import { usePlayLifecycle } from "../play/use-play-lifecycle";
 
 import { crosswordPlayReducer, type CrosswordPlayState } from "./state";
 import { useCrosswordBoard, type CrosswordBoard } from "./use-crossword-board";
@@ -26,7 +23,7 @@ export function useCrosswordPlay(
     state,
     reduce: crosswordPlayReducer,
     dispatch,
-    buildRecord,
+    buildRecord: buildCrosswordRecord,
     remotelyClaimed,
 
     persistDeps: [
@@ -40,7 +37,7 @@ export function useCrosswordPlay(
   return { ...board, elapsed: elapsedMs(state.timer, state.now) };
 }
 
-function buildRecord(
+export function buildCrosswordRecord(
   state: CrosswordPlayState,
   now: number,
   closed: boolean,

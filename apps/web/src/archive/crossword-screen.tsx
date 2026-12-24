@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailyCrosswordResponse } from "@miolos/core";
+import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 
 import { PlaySkeleton, PlayView } from "../crossword/play-view";
-import { useCrosswordPlay } from "../crossword/use-crossword-play";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 

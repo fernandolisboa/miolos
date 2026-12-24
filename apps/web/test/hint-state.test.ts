@@ -11,6 +11,10 @@ import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { initPlayState, playReducer } from "@miolos/play/binairo/state";
 import {
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+} from "@miolos/play/crossword/state";
+import {
   initNonogramPlayState,
   nonogramReducers,
 } from "@miolos/play/nonogram/state";
@@ -22,10 +26,6 @@ import {
 } from "@miolos/play/sudoku/state";
 import { describe, expect, it } from "vitest";
 
-import {
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-} from "../src/crossword/state";
 import { initQueensPlayState, queensPlayReducer } from "../src/queens/state";
 
 const DATE = "2026-10-13";
