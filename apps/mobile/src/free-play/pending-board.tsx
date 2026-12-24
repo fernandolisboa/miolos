@@ -9,7 +9,7 @@ export function PendingBoard({
   game,
   choices,
   picker,
-  onRules,
+  rules,
   failed,
   onRetry,
   ...well
@@ -23,7 +23,7 @@ export function PendingBoard({
       game={game}
       choices={choices}
       picker={picker}
-      onRules={onRules}
+      rules={rules}
       state={{ kind: failed ? "error" : "generating" }}
     >
       {failed ? (

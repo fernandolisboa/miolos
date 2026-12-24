@@ -200,6 +200,7 @@ describe("free Sudoku", () => {
     await pickLevel("leve");
     await job(2);
     await pickVariant("classic", "irregular");
+    expect(screen.queryByTestId("variant-sheet")).toBeNull();
     await job(3);
     expect(
       jobs.map(({ input: { weekday, variant } }) => [weekday, variant]),
@@ -379,18 +380,15 @@ describe("free Sudoku", () => {
   });
 
   it.each([
-    [
-      "variant",
-      () => press(variants.triggerAria(sudokuVariant.classic)),
-      "variant-sheet",
-    ],
-    ["rules", () => press(messages.play.rulesAria), "rules-sheet"],
+    ["variant", variants.triggerAria(sudokuVariant.classic)],
+    ["rules", messages.play.rulesAria],
   ])(
-    "T-MOB-S704 the %s sheet stays open when the puzzle comes",
-    async (_name, openSheet, sheet) => {
+    "T-MOB-S704 the %s sheet stays open when the puzzle comes, and closes",
+    async (name, button) => {
+      const sheet = `${name}-sheet`;
       await start();
       const { finish } = await job(1);
-      await openSheet();
+      await press(button);
       expect(screen.getByTestId(sheet)).toBeOnTheScreen();
 
       await finish();
@@ -398,6 +396,14 @@ describe("free Sudoku", () => {
       expect(screen.getByTestId(sheet)).toBeOnTheScreen();
       expect(screen.getByText(sudokuVariant.rules.classic)).toBeOnTheScreen();
       expect(screen.getByTestId("cell-0", hidden)).toBeOnTheScreen();
+      const expanded = () =>
+        screen.getByLabelText(button, hidden).props
+          .accessibilityState as object;
+      expect(expanded()).toEqual({ expanded: true });
+
+      await fireEvent(screen.getByTestId(`${name}-modal`), "requestClose");
+      expect(screen.queryByTestId(sheet)).toBeNull();
+      expect(expanded()).toEqual({ expanded: false });
     },
   );
 

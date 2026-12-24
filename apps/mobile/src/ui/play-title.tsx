@@ -9,23 +9,27 @@ import { type } from "./type";
 
 const RING = 24;
 
+export interface OwnedRules {
+  readonly open: boolean;
+  readonly onOpen: () => void;
+}
+
 export function PlayTitle({
   title,
   rules,
   rulesLabel,
   accent,
-  onRules,
   children,
 }: {
   readonly title: string;
-  readonly rules: string;
+  readonly rules: string | OwnedRules;
   readonly rulesLabel: string;
   readonly accent: Accent;
-  readonly onRules?: (() => void) | undefined;
   readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
-  const [open, setOpen] = useState(false);
+  const [openHere, setOpenHere] = useState(false);
+  const open = typeof rules === "string" ? openHere : rules.open;
   const color = open ? palette.ink : palette.ink2;
 
   return (
@@ -44,10 +48,11 @@ export function PlayTitle({
         accessibilityState={{ expanded: open }}
         hitSlop={(touchTargetMin - RING) / 2}
         onPress={
-          onRules ??
-          (() => {
-            setOpen(true);
-          })
+          typeof rules === "string"
+            ? () => {
+                setOpenHere(true);
+              }
+            : rules.onOpen
         }
         style={{
           alignSelf: "center",
@@ -64,13 +69,13 @@ export function PlayTitle({
         <Text style={[type.tip, { color }]}>i</Text>
       </Pressable>
       {children}
-      {onRules === undefined ? (
+      {typeof rules === "string" ? (
         <RulesSheet
           visible={open}
           text={rules}
           accent={accent}
           onClose={() => {
-            setOpen(false);
+            setOpenHere(false);
           }}
         />
       ) : null}

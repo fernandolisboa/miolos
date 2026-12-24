@@ -24,7 +24,7 @@ import { useTheme } from "../theme";
 import { BackLink } from "../ui/back-link";
 import { Button } from "../ui/button";
 import { Desk } from "../ui/desk";
-import { PlayTitle } from "../ui/play-title";
+import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { type } from "../ui/type";
 import { ChoiceChips } from "./choice-chips";
 import { ControlsRow } from "./controls-row";
@@ -59,14 +59,14 @@ export function PlayFrame({
   game,
   choices,
   picker,
-  onRules,
+  rules,
   state,
   children,
 }: {
   readonly game: PlayGame;
   readonly choices: readonly Choice[];
   readonly picker?: ReactNode;
-  readonly onRules?: (() => void) | undefined;
+  readonly rules?: OwnedRules | undefined;
   readonly state:
     | { readonly kind: "playing"; readonly readouts: PlayReadouts }
     | { readonly kind: "generating" | "error" };
@@ -135,10 +135,9 @@ export function PlayFrame({
         <View style={{ marginTop: 13, marginBottom: 7 }}>
           <PlayTitle
             title={play.title}
-            rules={play.rules}
+            rules={rules ?? play.rules}
             rulesLabel={messages.play.rulesAria}
             accent={game}
-            onRules={onRules}
           >
             {mistakesLeft === null ? null : (
               <View style={{ alignSelf: "center" }}>

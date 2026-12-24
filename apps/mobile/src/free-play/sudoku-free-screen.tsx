@@ -28,6 +28,7 @@ import { PlayFrame } from "../play/play-frame";
 import { cellBox } from "../sudoku/geometry";
 import { Keypad, KEYPAD_HEIGHT, KeypadSkeleton } from "../sudoku/keypad";
 import { SudokuBoard, SudokuSkeleton } from "../sudoku/sudoku-board";
+import type { OwnedRules } from "../ui/play-title";
 import { RulesSheet } from "../ui/rules-sheet";
 import { generateSudokuOffThread, stopSudokuOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
@@ -60,8 +61,11 @@ export function SudokuFreeScreen({
   );
   const rules = variantCopy.rules[variant];
   const plain = variant === "irregular";
-  const openRules = () => {
-    setSheet("rules");
+  const ownedRules = {
+    open: sheet === "rules",
+    onOpen: () => {
+      setSheet("rules");
+    },
   };
   const closeSheet = () => {
     setSheet(null);
@@ -84,7 +88,7 @@ export function SudokuFreeScreen({
           choices={choices}
           variantPick={variantPick}
           picker={picker}
-          onRules={openRules}
+          rules={ownedRules}
           puzzle={phase.puzzle}
           onNext={regenerate}
         />
@@ -93,7 +97,7 @@ export function SudokuFreeScreen({
           game="sudoku"
           choices={choices}
           picker={picker}
-          onRules={openRules}
+          rules={ownedRules}
           failed={phase.kind === "failed"}
           onRetry={regenerate}
           below={<KeypadSkeleton />}
@@ -124,14 +128,14 @@ function SudokuFreeBoard({
   choices,
   variantPick,
   picker,
-  onRules,
+  rules,
   puzzle,
   onNext,
 }: {
   readonly choices: readonly [level: Choice];
   readonly variantPick: Choice;
   readonly picker: ReactNode;
-  readonly onRules: () => void;
+  readonly rules: OwnedRules;
   readonly puzzle: FreeSudokuPuzzle;
   readonly onNext: () => void;
 }) {
@@ -155,7 +159,7 @@ function SudokuFreeBoard({
           game="sudoku"
           choices={choices}
           picker={picker}
-          onRules={onRules}
+          rules={rules}
           state={{
             kind: "playing",
             readouts: {
