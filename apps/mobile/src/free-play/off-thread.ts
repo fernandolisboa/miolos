@@ -1,5 +1,7 @@
 import { generateBinairo } from "@miolos/games/binairo";
+import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
 import { generateCrossword } from "@miolos/games/crossword";
+import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import {
   SUDOKU_MAX_GENERATION_ATTEMPTS,
@@ -47,6 +49,32 @@ export function generateCrosswordOffThread(
     (...input: typeof args) => {
       "worklet";
       return generateCrossword(...input);
+    },
+    ...args,
+  );
+}
+
+export function generateNonogramOffThread(
+  ...args: Parameters<typeof generateNonogram>
+) {
+  return runOnRuntimeAsync(
+    worker(0),
+    (...input: typeof args) => {
+      "worklet";
+      return generateNonogram(...input);
+    },
+    ...args,
+  );
+}
+
+export function generateColoredNonogramOffThread(
+  ...args: Parameters<typeof generateColoredNonogram>
+) {
+  return runOnRuntimeAsync(
+    worker(0),
+    (...input: typeof args) => {
+      "worklet";
+      return generateColoredNonogram(...input);
     },
     ...args,
   );

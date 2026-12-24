@@ -2,12 +2,13 @@ import { queensCellLabel, regionEdges } from "@miolos/play/queens/cell-view";
 import type { QueensCellValue } from "@miolos/play/queens/state";
 import type { Palette } from "@miolos/ui/tokens";
 import { memo } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Animated from "react-native-reanimated";
 import Svg, { Path, Rect } from "react-native-svg";
 
 import { copy } from "../copy";
 import { cellAccess } from "../play/cell-access";
+import { CellTint, Cross, Ring } from "../play/cell-parts";
 import { glow } from "../play/glow";
 import { WrongMark } from "../play/wrong-mark";
 import { accentTint, alpha, useTheme } from "../theme";
@@ -33,7 +34,7 @@ const WRITES: Readonly<Record<string, QueensCellValue>> = {
 };
 const ACTIONS = [
   { name: "queen", label: copy.queens.place },
-  { name: "cross", label: copy.queens.cross },
+  { name: "cross", label: copy.mark },
   { name: "erase", label: copy.erase },
 ];
 
@@ -132,12 +133,14 @@ export const QueensCell = memo(function QueensCell({
       ]}
     >
       {spotlit ? (
-        <Tint color={accentTint(palette, "queens", 0.16)} />
+        <CellTint radius={0} color={accentTint(palette, "queens", 0.16)} />
       ) : (
         <>
-          {faded ? <Tint color={alpha(palette.paperCard, 0.4)} /> : null}
+          {faded ? (
+            <CellTint radius={0} color={alpha(palette.paperCard, 0.4)} />
+          ) : null}
           {reached ? (
-            <Tint color={accentTint(palette, "queens", 0.08)} />
+            <CellTint radius={0} color={accentTint(palette, "queens", 0.08)} />
           ) : null}
         </>
       )}
@@ -147,7 +150,9 @@ export const QueensCell = memo(function QueensCell({
         <Ring width={2} color={palette.accentQueens} />
       ) : null}
       {value === 1 ? <Queen size={inner * 0.56} ink={palette.ink} /> : null}
-      {value === 0 ? <Cross width={inner * 0.36} ink={palette.ink} /> : null}
+      {value === 0 ? (
+        <Cross width={inner * 0.36} weight={2} ink={palette.ink} />
+      ) : null}
       {wrong ? <WrongMark cell={size} /> : null}
       {selected ? (
         <View
@@ -167,28 +172,6 @@ export const QueensCell = memo(function QueensCell({
   );
 });
 
-function Tint({ color }: { readonly color: string }) {
-  return <View style={[StyleSheet.absoluteFill, { backgroundColor: color }]} />;
-}
-
-function Ring({
-  width,
-  color,
-}: {
-  readonly width: number;
-  readonly color: string;
-}) {
-  return (
-    <View
-      testID="ring"
-      style={[
-        StyleSheet.absoluteFill,
-        { borderWidth: width, borderColor: color },
-      ]}
-    />
-  );
-}
-
 function Queen({ size, ink }: { readonly size: number; readonly ink: string }) {
   return (
     <Svg testID="queen" width={size} height={size} viewBox="0 0 24 24">
@@ -196,26 +179,4 @@ function Queen({ size, ink }: { readonly size: number; readonly ink: string }) {
       <Rect x={4} y={19.5} width={16} height={2.5} rx={1} fill={ink} />
     </Svg>
   );
-}
-
-function Cross({
-  width,
-  ink,
-}: {
-  readonly width: number;
-  readonly ink: string;
-}) {
-  return ["45deg", "-45deg"].map((rotate) => (
-    <View
-      key={rotate}
-      testID="cross"
-      style={{
-        position: "absolute",
-        width,
-        height: 2,
-        backgroundColor: ink,
-        transform: [{ rotate }],
-      }}
-    />
-  ));
 }

@@ -7,6 +7,7 @@
 **Depends on:** [ADR-0002](./0002-plain-react-web-ui-not-universal-rn-web.md), [ADR-0021](./0021-nonogram-pictures-are-a-curated-motif-library.md), [ADR-0030](./0030-grid-games-are-composite-widgets-one-tab-stop-roving-focus.md), [ADR-0032](./0032-a-nonogram-is-finished-when-the-picture-is-painted.md), [ADR-0036](./0036-aligning-numerals-use-instrument-sans-not-fraunces.md)
 **Amended by:** [ADR-0142](./0142-redo-replays-undone-steps-until-a-new-move.md) (#400) — decision 7: from 360px to 389px the Desfazer and Refazer buttons are 40px wide and 44px tall, so the reset row fits beside the hint.
 **Amended by:** [ADR-0158](./0158-on-a-phone-the-nonogram-board-takes-the-full-width.md) (#455) — decision 2: the inner group rules are 2.5px; the frame stays 3px on all four edges, the top and left now through their own classes.
+**In the app:** the ruled field holds on native too (#483, `apps/mobile/src/nonogram/`), drawn and touched as [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) says; the rules are one SVG over the cells instead of a border on each.
 
 ## Context
 

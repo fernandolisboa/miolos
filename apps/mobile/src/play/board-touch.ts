@@ -30,6 +30,7 @@ function pointsTo(from: Point, to: Point): readonly Point[] {
 export function useBoardTouch({
   cellAt,
   painting,
+  straight,
   onTap,
   onStrokeStart,
   onPaintOver,
@@ -37,6 +38,7 @@ export function useBoardTouch({
 }: {
   readonly cellAt: (x: number, y: number) => number | null;
   readonly painting: boolean;
+  readonly straight?: number | undefined;
 } & StrokeHandlers): {
   readonly gesture: PanGesture;
   readonly pressed: number | null;
@@ -83,7 +85,13 @@ export function useBoardTouch({
         finger.current = touch.id;
         lastAt.current = touch;
         const index = cellAt(touch.x, touch.y);
-        tracker.begin({ index, at: touch, press: "tap", painting });
+        tracker.begin({
+          index,
+          at: touch,
+          press: "tap",
+          painting,
+          straight: straight === undefined ? undefined : { size: straight },
+        });
         setPressed(index);
       },
       onTouchesMove: (event: GestureTouchEvent) => {
@@ -109,6 +117,7 @@ export function useBoardTouch({
     tracker,
     cellAt,
     painting,
+    straight,
     onTap,
     onStrokeStart,
     onPaintOver,

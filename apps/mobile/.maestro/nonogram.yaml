@@ -1,0 +1,64 @@
+# Boards made by the worker, plain and in colours, then the fixed one solved.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+# Only the list has this line. The hub has a "Partida de Nonogram" button.
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Nonogram.*"
+    direction: DOWN
+- tapOn: ".*Nonogram.*"
+- extendedWaitUntil:
+    visible: "10 × 10 · 0 de .*"
+    timeout: 60000
+- tapOn: "Variante: Cores"
+- extendedWaitUntil:
+    visible: "pintar de .*"
+    timeout: 60000
+- assertVisible:
+    id: "cell-0"
+    text: "linha 1, coluna 1: vazia"
+
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Nonogram
+- tapOn: "Nível: Leve"
+- extendedWaitUntil:
+    visible: "5 × 5 · 0 de 15"
+    timeout: 30000
+- swipe:
+    from:
+      id: "cell-5"
+    direction: RIGHT
+    duration: 1000
+- swipe:
+    from:
+      id: "cell-10"
+    direction: RIGHT
+    duration: 1000
+- assertVisible:
+    id: "cell-14"
+    text: "linha 3, coluna 5: preenchida"
+- tapOn: { id: "cell-1" }
+- tapOn: { id: "cell-2" }
+- tapOn: { id: "cell-3" }
+- tapOn: { id: "cell-16" }
+- tapOn: { id: "cell-18" }
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-nonogram-fim
+- tapOn: "Mais um"
+- extendedWaitUntil:
+    visible: "5 × 5 · 0 de 15"
+    timeout: 30000

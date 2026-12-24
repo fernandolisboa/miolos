@@ -1,12 +1,16 @@
 "use client";
 
+import {
+  pictureOutline,
+  picturePath,
+  tonesFit,
+} from "@miolos/play/play/picture-path";
 import type { ConclusionPicture } from "@miolos/play/play/types";
 import { useSettings } from "@miolos/play/settings/settings";
 import { useContext } from "react";
 
 import { JustEnded } from "./just-ended";
 import styles from "./picture-art.module.css";
-import { pictureOutline, picturePath } from "./picture-path";
 
 export function PictureArt({
   picture,
@@ -18,7 +22,8 @@ export function PictureArt({
   const { size, cells, tones } = picture;
   const justEnded = useContext(JustEnded);
   const { endAnimation } = useSettings();
-  const painted = tones !== undefined && fits(tones, cells) ? tones : undefined;
+  const painted =
+    tones !== undefined && tonesFit(tones, cells) ? tones : undefined;
 
   return (
     <svg
@@ -49,12 +54,5 @@ export function PictureArt({
         </g>
       )}
     </svg>
-  );
-}
-
-function fits(tones: string, cells: readonly (0 | 1)[]): boolean {
-  return (
-    tones.length === cells.length &&
-    cells.every((cell, index) => (cell === 0) === (tones[index] === "."))
   );
 }

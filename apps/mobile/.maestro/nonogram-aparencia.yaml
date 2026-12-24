@@ -1,0 +1,108 @@
+# The fixed Nonogram (src/dev/partida-nonogram.tsx), for one screen size and theme.
+appId: app.miolos
+---
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Nonogram
+
+# A row filled in one stroke, then the cell that completes column 1 and marks
+# the rest of it.
+- swipe:
+    from:
+      id: "cell-30"
+    direction: RIGHT
+    duration: 1000
+- assertVisible:
+    id: "cell-39"
+    text: "linha 4, coluna 10: preenchida"
+- tapOn:
+    id: "cell-40"
+- assertVisible:
+    id: "cell-0"
+    text: "linha 1, coluna 1: marcada"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-nonogram-jogo
+
+# Undo takes the marks back with the cell that made them.
+- tapOn: "Desfazer"
+- assertVisible:
+    id: "cell-0"
+    text: "linha 1, coluna 1: vazia"
+- tapOn: "marcar células fora da figura"
+- tapOn:
+    id: "cell-0"
+- assertVisible:
+    id: "cell-0"
+    text: "linha 1, coluna 1: marcada"
+- tapOn: "Usar dica.*"
+- assertVisible: "Usar dica — 2 disponíveis"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-nonogram-dica
+
+# 15 × 15 has the smallest cells. Its last rows may be under the fold.
+- tapOn: "Nível: Difícil"
+- extendedWaitUntil:
+    visible: "15 × 15 · 0 de 86"
+    timeout: 30000
+- swipe:
+    from:
+      id: "cell-47"
+    direction: RIGHT
+    duration: 1000
+- assertVisible:
+    id: "cell-46"
+    text: "linha 4, coluna 2: marcada"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-nonogram-dificil
+
+- tapOn: "Variante: Cores"
+- extendedWaitUntil:
+    visible: "pintar de preto"
+    timeout: 30000
+- swipe:
+    from:
+      id: "cell-47"
+    direction: RIGHT
+    duration: 1000
+- assertVisible:
+    id: "cell-59"
+    text: "linha 4, coluna 15: preto"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-nonogram-cores-dificil
+
+- tapOn: "Nível: Leve"
+- extendedWaitUntil:
+    visible: "5 × 5 · 0 de 18"
+    timeout: 30000
+- swipe:
+    from:
+      id: "cell-1"
+    direction: DOWN
+    duration: 1000
+- swipe:
+    from:
+      id: "cell-3"
+    direction: DOWN
+    duration: 1000
+- swipe:
+    from:
+      id: "cell-7"
+    direction: DOWN
+    duration: 1000
+- tapOn: "pintar de verde"
+- tapOn: { id: "cell-0" }
+- assertVisible:
+    id: "cell-0"
+    text: "linha 1, coluna 1: verde"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-nonogram-cores-leve
+
+- tapOn: { id: "cell-4" }
+- tapOn: { id: "cell-5" }
+- tapOn: { id: "cell-9" }
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-nonogram-cores-fim

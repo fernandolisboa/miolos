@@ -2,30 +2,17 @@
 
 import {
   DEFAULT_FREE_PLAY_LEVEL,
-  NONOGRAM_VARIANTS,
   type FreePlayLevel,
   type NonogramVariant,
 } from "@miolos/play/free-play/catalog";
-import {
-  levelChoice,
-  variantChoice,
-  type Choice,
-} from "@miolos/play/free-play/choice";
+import type { Choice } from "@miolos/play/free-play/choice";
+import { nonogramChoices } from "@miolos/play/free-play/nonogram-choices";
 import {
   useFreeNonogram,
   type FreeNonogramDeps,
   type FreeNonogramPuzzle,
 } from "@miolos/play/free-play/use-free-nonogram";
-import { messages } from "@miolos/play/i18n";
-import { countFilledCells, filledTarget } from "@miolos/play/nonogram/engine";
-import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
-import { useLineCross } from "@miolos/play/nonogram/line-cross";
-import {
-  initNonogramPlayState,
-  nonogramReducers,
-} from "@miolos/play/nonogram/state";
-import { useNonogramControls } from "@miolos/play/nonogram/use-nonogram-controls";
-import { SOLUTION_MISTAKES, usePlayReducer } from "@miolos/play/play/mistakes";
+import { useFreeNonogramBoard } from "@miolos/play/free-play/use-free-nonogram-board";
 import { useState } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
@@ -52,22 +39,13 @@ export function NonogramFreeScreen({
 }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);
   const [variant, setVariant] = useState<NonogramVariant>("classico");
-  const choices = [
-    levelChoice(level, setLevel),
-    {
-      ...variantChoice(
-        NONOGRAM_VARIANTS,
-        messages.freePlay.variant,
-        variant,
-        setVariant,
-      ),
-      toggle: {
-        on: "cores" satisfies NonogramVariant,
-        off: "classico" satisfies NonogramVariant,
-        icon: <ColoredGridIcon />,
-      },
-    },
-  ];
+  const choices = nonogramChoices({
+    level,
+    onLevel: setLevel,
+    variant,
+    onVariant: setVariant,
+    icon: <ColoredGridIcon />,
+  });
 
   return variant === "classico" ? (
     <ClassicFreeNonogram level={level} choices={choices} deps={deps} />
@@ -137,32 +115,14 @@ function ClassicFreeBoard({
   readonly puzzle: FreeNonogramPuzzle;
   readonly onNext: () => void;
 }) {
-  const [state, dispatch] = usePlayReducer(
-    useLineCross(nonogramReducers),
-    puzzle.daily,
-    initNonogramPlayState,
-    SOLUTION_MISTAKES,
-  );
-  const controls = useNonogramControls(state, dispatch);
+  const { state, controls, readouts } = useFreeNonogramBoard(puzzle);
 
   return (
     <PictureFreeFrame
       choices={choices}
       size={state.size}
       pageModifier={nonogramPageModifier(state.size)}
-      picture={
-        state.status === "solved" && state.solution !== null
-          ? { size: state.size, cells: state.solution, tones: puzzle.tones }
-          : null
-      }
-      filled={countFilledCells(state.entries)}
-      target={filledTarget(state.clues)}
-      hint={{
-        state: state.hint,
-        explain: nonogramHintExplanation(state.size, state.hint.reason),
-      }}
-      controls={controls}
-      dispatch={dispatch}
+      readouts={readouts}
       below={<Controls brush={state.brush} onSetBrush={controls.setBrush} />}
       onNext={onNext}
     >

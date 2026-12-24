@@ -3,7 +3,7 @@
 **Status:** Accepted — 2026-12-24 (issue #477)
 **Depends on:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md)
 **Amends:** [ADR-0019](./0019-per-game-subpath-exports-in-packages-games.md) (`./golden` is a subpath that is not a game: a check table that imports every engine, for tests and the app's check screen)
-**Amended by:** [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) (#479) — decision 3: the offline flow (`sem-rede`) runs on Android only, because the simulator has no airplane mode; [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decision 6: *Partida de Sudoku* joins the development screens; [ADR-0186](./0186-native-cruzadinha-types-with-its-own-keys.md) (#486) — decision 6: *Partida de Cruzadinha* joins them; #484 (no ADR) — decision 6: so does *Partida de Rainhas*.
+**Amended by:** [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) (#479) — decision 3: the offline flow (`sem-rede`) runs on Android only, because the simulator has no airplane mode; [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decision 6: *Partida de Sudoku* joins the development screens; [ADR-0186](./0186-native-cruzadinha-types-with-its-own-keys.md) (#486) — decision 6: *Partida de Cruzadinha* joins them; #484 and #483 (no ADR) — decision 6: so do *Partida de Rainhas* and *Partida de Nonogram*.
 
 ## Context
 

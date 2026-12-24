@@ -1,7 +1,9 @@
 export const copy = {
   wordmark: "Miolos",
   erase: "apagar",
-  queens: { place: "pôr rainha", cross: "marcar" },
+  queens: { place: "pôr rainha" },
+  nonogram: { fill: "preencher", paint: "pintar com a cor escolhida" },
+  mark: "marcar",
   update: {
     title: "Saiu Miolos novo",
     body: "Esta versão ficou na edição de ontem. Baixe a nova para continuar jogando.",

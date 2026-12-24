@@ -11,11 +11,9 @@ import {
   boardKey,
   type FreeGeneration,
 } from "@miolos/play/free-play/use-free-generation";
+import type { PictureReadouts } from "@miolos/play/free-play/use-free-picture-board";
 import { messages } from "@miolos/play/i18n";
-import { hintReadout } from "@miolos/play/play/hint-readout";
-import type { HintState, LifecycleAction } from "@miolos/play/play/types";
-import type { BinaryGridControls } from "@miolos/play/play/use-binary-grid-controls";
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
 import { BoardSkeleton } from "../nonogram/board";
@@ -62,12 +60,7 @@ export function PictureFreeFrame({
   choices,
   size,
   pageModifier,
-  picture,
-  filled,
-  target,
-  hint,
-  controls,
-  dispatch,
+  readouts: { filled, target, hint, edits, picture },
   below,
   onNext,
   children,
@@ -75,23 +68,12 @@ export function PictureFreeFrame({
   readonly choices: readonly Choice[];
   readonly size: NonogramSize;
   readonly pageModifier: string;
-  readonly picture: PictureSolvedProps["picture"] | null;
-  readonly filled: number;
-  readonly target: number;
-  readonly hint: {
-    readonly state: HintState<unknown>;
-    readonly explain: string | null;
-  };
-  readonly controls: BinaryGridControls;
-  readonly dispatch: (action: LifecycleAction) => void;
+  readonly readouts: PictureReadouts;
   readonly below: ReactNode;
   readonly onNext: () => void;
   readonly children: ReactNode;
 }) {
   useSolvedCard();
-  useEffect(() => {
-    dispatch({ type: "restore", record: undefined, now: Date.now() });
-  }, [dispatch]);
 
   const copy = messages.games.nonogram.play;
   return (
@@ -113,12 +95,8 @@ export function PictureFreeFrame({
           readouts: {
             progressShort: copy.progressShort(size, filled, target),
             progressLong: copy.progressLong(filled, target),
-            hint: {
-              ...hintReadout(hint.state, hint.explain),
-              ready: controls.hintReady,
-              onReveal: controls.revealHint,
-            },
-            ...controls.edits,
+            hint,
+            ...edits,
           },
         }}
       >

@@ -1,22 +1,18 @@
 import type { NonogramSize } from "@miolos/core";
-import {
-  formsColoredClue,
-  placedColoredClues,
-  type ColoredNonogramClues,
-  type ColoredRun,
-  type PictureTone,
+import type {
+  ColoredNonogramClues,
+  ColoredRun,
+  PictureTone,
 } from "@miolos/games/colored-nonogram";
-import {
-  coloredCopy,
-  runLabel,
-  toneName,
-} from "@miolos/play/colored-nonogram/copy";
+import { coloredCellLabel } from "@miolos/play/colored-nonogram/cell-view";
+import { runLabel } from "@miolos/play/colored-nonogram/copy";
+import { COLORED_PICTURE_RULES } from "@miolos/play/colored-nonogram/marks";
 import { messages } from "@miolos/play/i18n";
-import { usePictureWrongCells } from "@miolos/play/nonogram/use-picture-wrong-cells";
+import { usePictureMarks } from "@miolos/play/nonogram/use-picture-marks";
 import type { Press } from "@miolos/play/play/brush";
 import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useSettings } from "@miolos/play/settings/settings";
-import { Fragment, memo, useMemo, type CSSProperties } from "react";
+import { Fragment, memo, type CSSProperties } from "react";
 
 import {
   SIZE_CLASS,
@@ -77,19 +73,14 @@ export const ColoredBoard = memo(function ColoredBoard({
   readonly onClear: () => void;
   readonly onPaintOver: (index: number) => void;
 }) {
-  const wrong = usePictureWrongCells(
+  const { wrong, placed } = usePictureMarks(
     clues,
     solution,
     entries,
     mistakes,
-    formsColoredClue,
+    COLORED_PICTURE_RULES,
   );
-  const { strikePlacedRuns: strike, straightDrag } =
-    useSettings().games.nonogram;
-  const placed = useMemo(
-    () => (strike ? placedColoredClues(clues, entries) : null),
-    [strike, clues, entries],
-  );
+  const { straightDrag } = useSettings().games.nonogram;
   const board = useBinaryBoard({
     size,
     selected,
@@ -254,13 +245,6 @@ const ColoredCell = memo(function ColoredCell({
 } & CellWiring) {
   const letter = value === null ? undefined : palette[value - 1];
   const painted = letter !== undefined;
-  const label = painted
-    ? coloredCopy.cellAria(row + 1, column + 1, toneName(palette, value ?? 0))
-    : messages.games.nonogram.play.cellAria(
-        row + 1,
-        column + 1,
-        value === 0 ? 0 : null,
-      );
   return (
     <button
       type="button"
@@ -284,7 +268,7 @@ const ColoredCell = memo(function ColoredCell({
         ...(painted ? toneStyle(letter) : {}),
       }}
       {...cellProps({ index, tabbable, onCellFocus, onCellClick })}
-      aria-label={wrong ? messages.play.wrongCell(label) : label}
+      aria-label={coloredCellLabel(index, size, { palette, value, wrong })}
       aria-describedby={`${rowRailId(row)} ${columnRailId(column)}`}
     >
       {wrong ? <WrongMark /> : null}

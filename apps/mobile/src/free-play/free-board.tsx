@@ -10,6 +10,7 @@ export function FreeBoard({
   state,
   readouts,
   solvedChoices,
+  picture,
   onNext,
   children,
   ...frame
@@ -17,6 +18,7 @@ export function FreeBoard({
   readonly state: Parameters<typeof useBoardHaptics>[0];
   readonly readouts: PlayReadouts;
   readonly solvedChoices?: readonly Choice[];
+  readonly picture?: ReactNode;
   readonly onNext: () => void;
   readonly children: (glowing: boolean) => ReactNode;
 }) {
@@ -30,6 +32,7 @@ export function FreeBoard({
         <FreePlaySolvedCard
           game={frame.game}
           choices={solvedChoices ?? frame.choices}
+          picture={picture}
           onAgain={onNext}
         />
       )}

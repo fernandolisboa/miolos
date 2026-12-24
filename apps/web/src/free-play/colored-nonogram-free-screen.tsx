@@ -1,12 +1,7 @@
 "use client";
 
 import type { NonogramSize } from "@miolos/core";
-import { coloredHintExplanation } from "@miolos/play/colored-nonogram/hint";
-import {
-  coloredNonogramReducers,
-  initColoredNonogramState,
-} from "@miolos/play/colored-nonogram/state";
-import { useColoredNonogramControls } from "@miolos/play/colored-nonogram/use-colored-nonogram-controls";
+import { useFreeColoredNonogramBoard } from "@miolos/play/colored-nonogram/use-free-colored-nonogram-board";
 import {
   NONOGRAM_LEVEL_SIZES,
   type FreePlayLevel,
@@ -16,9 +11,6 @@ import {
   useFreeColoredNonogram,
   type FreeColoredNonogramPuzzle,
 } from "@miolos/play/free-play/use-free-colored-nonogram";
-import { countFilledCells } from "@miolos/play/nonogram/engine";
-import { useLineCross } from "@miolos/play/nonogram/line-cross";
-import { SOLUTION_MISTAKES, usePlayReducer } from "@miolos/play/play/mistakes";
 
 import { ColoredBoard } from "../colored-nonogram/board";
 import styles from "../colored-nonogram/colored-board.module.css";
@@ -72,15 +64,8 @@ function ColoredFreeBoard({
   readonly puzzle: FreeColoredNonogramPuzzle;
   readonly onNext: () => void;
 }) {
-  const [state, dispatch] = usePlayReducer(
-    useLineCross(coloredNonogramReducers),
-    puzzle,
-    initColoredNonogramState,
-    SOLUTION_MISTAKES,
-  );
-  const controls = useColoredNonogramControls(state, dispatch);
+  const { state, controls, readouts } = useFreeColoredNonogramBoard(puzzle);
 
-  const { clues, solution } = puzzle;
   return (
     <PictureFreeFrame
       choices={choices}
@@ -92,26 +77,10 @@ function ColoredFreeBoard({
       ]
         .filter((name) => name !== undefined)
         .join(" ")}
-      picture={
-        state.status === "solved"
-          ? {
-              size,
-              cells: solution.map((mark) => (mark === 0 ? 0 : 1)),
-              tones: puzzle.tones,
-            }
-          : null
-      }
-      filled={countFilledCells(state.entries)}
-      target={countFilledCells(solution)}
-      hint={{
-        state: state.hint,
-        explain: coloredHintExplanation(clues, state.hint.reason),
-      }}
-      controls={controls}
-      dispatch={dispatch}
+      readouts={readouts}
       below={
         <ColoredControls
-          palette={clues.palette}
+          palette={state.clues.palette}
           brush={state.brush}
           tone={state.tone}
           onSetBrush={controls.setBrush}
@@ -122,7 +91,7 @@ function ColoredFreeBoard({
     >
       <ColoredBoard
         size={size}
-        clues={clues}
+        clues={state.clues}
         solution={state.solution}
         entries={state.entries}
         mistakes={state.mistakes}

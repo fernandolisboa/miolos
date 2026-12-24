@@ -41,12 +41,18 @@ export function cellFace({
   ] as const;
 }
 
-export function CellTint({ color }: { readonly color: string }) {
+export function CellTint({
+  color,
+  radius = radii.cell - CELL_BORDER,
+}: {
+  readonly color: string;
+  readonly radius?: number;
+}) {
   return (
     <View
       style={[
         StyleSheet.absoluteFill,
-        { borderRadius: radii.cell - CELL_BORDER, backgroundColor: color },
+        { borderRadius: radius, backgroundColor: color },
       ]}
     />
   );
@@ -97,4 +103,46 @@ export function SkeletonCells({
       />
     );
   });
+}
+
+export function Ring({
+  width,
+  color,
+}: {
+  readonly width: number;
+  readonly color: string;
+}) {
+  return (
+    <View
+      testID="ring"
+      style={[
+        StyleSheet.absoluteFill,
+        { borderWidth: width, borderColor: color },
+      ]}
+    />
+  );
+}
+
+export function Cross({
+  width,
+  weight,
+  ink,
+}: {
+  readonly width: number;
+  readonly weight: number;
+  readonly ink: string;
+}) {
+  return ["45deg", "-45deg"].map((rotate) => (
+    <View
+      key={rotate}
+      testID="cross"
+      style={{
+        position: "absolute",
+        width,
+        height: weight,
+        backgroundColor: ink,
+        transform: [{ rotate }],
+      }}
+    />
+  ));
 }
