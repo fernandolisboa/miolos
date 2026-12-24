@@ -16,9 +16,15 @@ import { webSources, withoutComments } from "./ts-source";
 
 const FREE_PLAY_PROBE = "apps/web/src/free-play/eslint-probe.ts";
 const CROSSWORD_IMPORTER = "apps/web/src/free-play/use-free-crossword.ts";
-const TONES_IMPORTER = "apps/web/src/free-play/use-free-nonogram.ts";
+const TONES_IMPORTER = "packages/play/src/free-play/use-free-nonogram.ts";
 const VARIANTS_IMPORTER = "packages/play/src/free-play/use-free-sudoku.ts";
-const COLORED_IMPORTER = "apps/web/src/free-play/use-free-colored-nonogram.ts";
+const COLORED_IMPORTER =
+  "packages/play/src/free-play/use-free-colored-nonogram.ts";
+const PLAY_IMPORTERS = [
+  [VARIANTS_IMPORTER, "@miolos/games/sudoku-variants"],
+  [TONES_IMPORTER, "@miolos/games/nonogram-colors"],
+  [COLORED_IMPORTER, "@miolos/games/colored-nonogram"],
+] as const;
 
 const IO =
   /\bfetch\s*\(|\bsendBeacon\b|\b(?:EventSource|WebSocket|XMLHttpRequest)\b|\bserviceWorker\b|\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b|["']use server["']|\bcaches\.|\bcookieStore\b|\bnavigator\.storage\b/;
@@ -232,23 +238,20 @@ describe("free play's runtime graph reaches no I/O beyond the localStorage of th
 describe("every specifier free play's runtime graph writes passes the real wall (T-WEB-S375)", () => {
   it("at a free-play path, through both wall rules, the crossword engine, the picture tones, the coloured engine and the Sudoku variant engine only at their own importers", async () => {
     const specifiers = specifiersWrittenBy(valueGraph);
-    const variantsImporter = [...valueSpecifiersOf(VARIANTS_IMPORTER)];
+    const playImporters = await Promise.all(
+      PLAY_IMPORTERS.map(async ([importer, engine]) => {
+        const written = [...valueSpecifiersOf(importer)];
+        return {
+          writesItsEngine: written.includes(engine),
+          banned: await wallVerdictOn(importer, written),
+        };
+      }),
+    );
 
     expect({
       banned: await wallVerdictOn(FREE_PLAY_PROBE, specifiers),
       bannedAtImporter: await wallVerdictOn(CROSSWORD_IMPORTER, specifiers),
-      bannedAtTonesImporter: await wallVerdictOn(TONES_IMPORTER, specifiers),
-      bannedAtColoredImporter: await wallVerdictOn(
-        COLORED_IMPORTER,
-        specifiers,
-      ),
-      writtenAtVariantsImporter: variantsImporter.includes(
-        "@miolos/games/sudoku-variants",
-      ),
-      bannedAtVariantsImporter: await wallVerdictOn(
-        VARIANTS_IMPORTER,
-        variantsImporter,
-      ),
+      playImporters,
       reachesStylesheet: specifiers.includes("../play/screen.module.css"),
       reachesCore: specifiers.includes("@miolos/core"),
       doorsAreCaught: await wallVerdictOn(CROSSWORD_IMPORTER, [
@@ -269,18 +272,10 @@ describe("every specifier free play's runtime graph writes passes the real wall 
         "no-restricted-imports: @miolos/games/nonogram-colors",
         "no-restricted-imports: @miolos/games/sudoku-variants",
       ],
-      bannedAtTonesImporter: [
-        "no-restricted-imports: @miolos/games/colored-nonogram",
-        "no-restricted-imports: @miolos/games/crossword",
-        "no-restricted-imports: @miolos/games/sudoku-variants",
-      ],
-      bannedAtColoredImporter: [
-        "no-restricted-imports: @miolos/games/crossword",
-        "no-restricted-imports: @miolos/games/nonogram-colors",
-        "no-restricted-imports: @miolos/games/sudoku-variants",
-      ],
-      writtenAtVariantsImporter: true,
-      bannedAtVariantsImporter: [],
+      playImporters: PLAY_IMPORTERS.map(() => ({
+        writesItsEngine: true,
+        banned: [],
+      })),
       reachesStylesheet: true,
       reachesCore: true,
       doorsAreCaught: [

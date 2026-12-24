@@ -6,6 +6,12 @@ import {
 } from "@miolos/core";
 import { generateNonogram, nextNonogramStep } from "@miolos/games/nonogram";
 import { formatElapsed, messages } from "@miolos/play/i18n";
+import { filledTarget, solutionMarks } from "@miolos/play/nonogram/engine";
+import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
+import type {
+  NonogramCellValue,
+  NonogramMark,
+} from "@miolos/play/nonogram/state";
 import {
   playRecordKey,
   type NonogramPlayRecord,
@@ -22,12 +28,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DailyUnavailable } from "../src/components/daily-unavailable";
 import { Board } from "../src/nonogram/board";
-import { filledTarget, solutionMarks } from "../src/nonogram/engine";
-import { nonogramHintExplanation } from "../src/nonogram/hint";
 import styles from "../src/nonogram/nonogram-board.module.css";
 import { NonogramConclusion } from "../src/nonogram/nonogram-conclusion";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
-import type { NonogramCellValue, NonogramMark } from "../src/nonogram/state";
 import sharedStyles from "../src/play/screen.module.css";
 import spotlightStyles from "../src/play/spotlight.module.css";
 import {

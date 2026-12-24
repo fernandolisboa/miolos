@@ -1,31 +1,30 @@
 "use client";
 
 import type { NonogramSize } from "@miolos/core";
+import { coloredHintExplanation } from "@miolos/play/colored-nonogram/hint";
+import {
+  coloredNonogramReducers,
+  initColoredNonogramState,
+} from "@miolos/play/colored-nonogram/state";
+import { useColoredNonogramControls } from "@miolos/play/colored-nonogram/use-colored-nonogram-controls";
 import {
   NONOGRAM_LEVEL_SIZES,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import {
+  useFreeColoredNonogram,
+  type FreeColoredNonogramPuzzle,
+} from "@miolos/play/free-play/use-free-colored-nonogram";
+import { countFilledCells } from "@miolos/play/nonogram/engine";
+import { useLineCross } from "@miolos/play/nonogram/line-cross";
 import { SOLUTION_MISTAKES, usePlayReducer } from "@miolos/play/play/mistakes";
-import { useCallback } from "react";
 
 import { ColoredBoard } from "../colored-nonogram/board";
 import styles from "../colored-nonogram/colored-board.module.css";
 import { ColoredControls } from "../colored-nonogram/controls";
-import { coloredHintExplanation } from "../colored-nonogram/hint";
-import {
-  coloredNonogramReducers,
-  initColoredNonogramState,
-} from "../colored-nonogram/state";
-import { countFilledCells } from "../nonogram/engine";
 import { nonogramPageModifier } from "../nonogram/page-class";
-import { useNonogramControls } from "../nonogram/use-nonogram-controls";
-import { useLineCross } from "../nonogram/line-cross";
 import type { Choice } from "./choice";
 import { PictureFreeFrame, PictureFreeScreen } from "./picture-free-frame";
-import {
-  useFreeColoredNonogram,
-  type FreeColoredNonogramPuzzle,
-} from "./use-free-colored-nonogram";
 
 const OVERHANG = {
   5: styles.overhang5,
@@ -79,13 +78,7 @@ function ColoredFreeBoard({
     initColoredNonogramState,
     SOLUTION_MISTAKES,
   );
-  const controls = useNonogramControls(state, dispatch);
-  const setTone = useCallback(
-    (tone: number) => {
-      dispatch({ type: "set-tone", tone });
-    },
-    [dispatch],
-  );
+  const controls = useColoredNonogramControls(state, dispatch);
 
   const { clues, solution } = puzzle;
   return (
@@ -122,7 +115,7 @@ function ColoredFreeBoard({
           brush={state.brush}
           tone={state.tone}
           onSetBrush={controls.setBrush}
-          onSetTone={setTone}
+          onSetTone={controls.setTone}
         />
       }
       onNext={onNext}

@@ -6,19 +6,27 @@ import {
   type FreePlayLevel,
   type NonogramVariant,
 } from "@miolos/play/free-play/catalog";
+import {
+  useFreeNonogram,
+  type FreeNonogramDeps,
+  type FreeNonogramPuzzle,
+} from "@miolos/play/free-play/use-free-nonogram";
 import { messages } from "@miolos/play/i18n";
+import { countFilledCells, filledTarget } from "@miolos/play/nonogram/engine";
+import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
+import { useLineCross } from "@miolos/play/nonogram/line-cross";
+import {
+  initNonogramPlayState,
+  nonogramReducers,
+} from "@miolos/play/nonogram/state";
+import { useNonogramControls } from "@miolos/play/nonogram/use-nonogram-controls";
 import { SOLUTION_MISTAKES, usePlayReducer } from "@miolos/play/play/mistakes";
 import { useState } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
 import { Board } from "../nonogram/board";
 import { Controls } from "../nonogram/controls";
-import { countFilledCells, filledTarget } from "../nonogram/engine";
-import { nonogramHintExplanation } from "../nonogram/hint";
 import { nonogramPageModifier } from "../nonogram/page-class";
-import { initNonogramPlayState, nonogramReducers } from "../nonogram/state";
-import { useNonogramControls } from "../nonogram/use-nonogram-controls";
-import { useLineCross } from "../nonogram/line-cross";
 import type { Choice } from "./choice";
 import { levelChoice, variantChoice } from "./choice-picker";
 import { ColoredGridIcon } from "./colored-grid-icon";
@@ -27,11 +35,6 @@ import {
   PictureFreeFrame,
   PictureFreeScreen,
 } from "./picture-free-frame";
-import {
-  useFreeNonogram,
-  type FreeNonogramDeps,
-  type FreeNonogramPuzzle,
-} from "./use-free-nonogram";
 
 const useColoredChunk = lazyChunk(() =>
   import("./colored-nonogram-free-screen").then(

@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailyNonogramResponse } from "@miolos/core";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 
 import { PlaySkeleton, PlayView } from "../nonogram/play-view";
-import { useNonogramPlay } from "../nonogram/use-nonogram-play";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 

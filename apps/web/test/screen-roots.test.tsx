@@ -67,7 +67,7 @@ vi.mock("@miolos/play/binairo/use-binairo-play", () => ({
 vi.mock("@miolos/play/sudoku/use-sudoku-play", () => ({
   useSudokuPlay: spies.hooks.sudoku,
 }));
-vi.mock("../src/nonogram/use-nonogram-play", () => ({
+vi.mock("@miolos/play/nonogram/use-nonogram-play", () => ({
   useNonogramPlay: spies.hooks.nonogram,
 }));
 vi.mock("../src/crossword/use-crossword-play", () => ({

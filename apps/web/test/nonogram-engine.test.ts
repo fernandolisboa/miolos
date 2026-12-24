@@ -9,16 +9,18 @@ import {
   type NonogramPuzzle,
   type Weekday,
 } from "@miolos/games/nonogram";
-import { describe, expect, it } from "vitest";
-
 import {
   countFilledCells,
   filledTarget,
   isPictureComplete,
   solutionMarks,
   submittedCells,
-} from "../src/nonogram/engine";
-import type { NonogramCellValue, NonogramMark } from "../src/nonogram/state";
+} from "@miolos/play/nonogram/engine";
+import type {
+  NonogramCellValue,
+  NonogramMark,
+} from "@miolos/play/nonogram/state";
+import { describe, expect, it } from "vitest";
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 

@@ -2,6 +2,8 @@
 
 import type { DailyNonogramResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
+import { submittedCells } from "@miolos/play/nonogram/engine";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import {
@@ -9,9 +11,7 @@ import {
   resilientConclusion,
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
-import { submittedCells } from "./engine";
 import { PlaySkeleton, PlayView } from "./play-view";
-import { useNonogramPlay } from "./use-nonogram-play";
 
 const { Conclusion: NonogramConclusion, preload: preloadNonogramConclusion } =
   resilientConclusion(

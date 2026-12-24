@@ -1,6 +1,13 @@
 import type { NonogramSize } from "@miolos/core";
 import { placedClues, type NonogramClues } from "@miolos/games/nonogram";
 import { messages } from "@miolos/play/i18n";
+import { cellStateOf } from "@miolos/play/nonogram/engine";
+import {
+  nonogramFormed,
+  type NonogramCellValue,
+  type NonogramMark,
+} from "@miolos/play/nonogram/state";
+import { usePictureWrongCells } from "@miolos/play/nonogram/use-picture-wrong-cells";
 import type { Press } from "@miolos/play/play/brush";
 import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useSettings } from "@miolos/play/settings/settings";
@@ -21,14 +28,7 @@ import {
   ruleClasses,
   sameStrikes,
 } from "./board-grid";
-import { cellStateOf } from "./engine";
 import styles from "./nonogram-board.module.css";
-import {
-  nonogramFormed,
-  type NonogramCellValue,
-  type NonogramMark,
-} from "./state";
-import { usePictureWrongCells } from "./use-picture-wrong-cells";
 
 export {
   SIZE_CLASS,

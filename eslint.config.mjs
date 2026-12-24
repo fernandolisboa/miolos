@@ -118,7 +118,7 @@ const crosswordEngineGroup = {
 const nonogramColorsGroup = {
   group: ["@miolos/games/nonogram-colors", "@miolos/games/nonogram-colors/*"],
   message:
-    "@miolos/games/nonogram-colors carries every motif's tones: only apps/web/src/free-play/use-free-nonogram.ts imports it, so the table ships on /modo-livre/nonogram alone and a daily gets its tones from its own completed /day claim (ADR-0121, ADR-0004). Tests may import it.",
+    "@miolos/games/nonogram-colors carries every motif's tones: only packages/play/src/free-play/use-free-nonogram.ts imports it, so the table ships on /modo-livre/nonogram alone and a daily gets its tones from its own completed /day claim (ADR-0121, ADR-0004). Tests may import it.",
 };
 
 const sudokuVariantsGroup = {
@@ -130,17 +130,17 @@ const sudokuVariantsGroup = {
 const coloredNonogramGroup = {
   group: ["@miolos/games/colored-nonogram", "@miolos/games/colored-nonogram/*"],
   message:
-    "@miolos/games/colored-nonogram reaches every motif's tones: only apps/web/src/colored-nonogram/** and apps/web/src/free-play/use-free-colored-nonogram.ts import it, inside the Cores chunk /modo-livre/nonogram alone loads (ADR-0132, ADR-0121). Tests may import it.",
+    "@miolos/games/colored-nonogram reaches every motif's tones: only the colored-nonogram folders of apps/web and packages/play and packages/play/src/free-play/use-free-colored-nonogram.ts import it, inside the Cores chunk /modo-livre/nonogram alone loads (ADR-0132, ADR-0121). Tests may import it.",
 };
 
 const coloredNonogramModulesGroup = {
   group: [
     "**/colored-nonogram/*",
     "**/free-play/colored-nonogram-*",
-    "**/free-play/use-free-colored-nonogram",
+    "**/use-free-colored-nonogram",
   ],
   message:
-    "The Cores modules load only inside the lazy chunk /modo-livre/nonogram fetches: only apps/web/src/free-play/** and apps/web/src/colored-nonogram/** import them (ADR-0132).",
+    "The Cores modules load only inside the lazy chunk /modo-livre/nonogram fetches: only apps/web/src/free-play/**, apps/web/src/colored-nonogram/** and, in packages/play, their own folder and free-play hook import them (ADR-0132).",
 };
 
 const webWallImportPatterns = [
@@ -400,14 +400,31 @@ const freePlayDynamicBannedModule = {
     "free play records nothing, fetches nothing, fires no telemetry, never touches the daily Termo, the streak, the day, the statistics, the medals, the attach flow, the onboarding flow or the push opt-in: dynamic import of the banned modules is banned too (ADR-0011, ADR-0008 rule 5, ADR-0046, ADR-0048, ADR-0050, ADR-0051, ADR-0052, ADR-0060, ADR-0061, ADR-0064, ADR-0069).",
 };
 
-const playEngines = ["binairo", "sudoku"];
+const playEngines = ["binairo", "sudoku", "nonogram"];
 
 const playWallImportPatterns = (engines = playEngines) => [
   {
     regex: `^(?!\\.\\.?/(?!\\.\\./|node_modules/)|(?:react|zod|@miolos/core|@miolos/games(?:/(?:${engines.join("|")}))?)$)`,
-    message: `packages/play runs in a browser and in React Native: it imports its own src by relative path, react, zod, @miolos/core, @miolos/games and its ${engines.join(" and ")} subpaths, and nothing else (ADR-0167). What a platform provides comes through src/platform.ts.`,
+    message: `packages/play runs in a browser and in React Native: it imports its own src by relative path, react, zod, @miolos/core, @miolos/games and its ${engines.join(", ")} subpaths, and nothing else (ADR-0167). What a platform provides comes through src/platform.ts.`,
   },
 ];
+
+const walledPlayEngine = (engine, files, modulePatterns) => ({
+  files,
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          ...playWallImportPatterns([...playEngines, engine]),
+          ...freePlayBannedModuleGroups,
+          ...modulePatterns,
+        ],
+        paths: webWallImportPaths,
+      },
+    ],
+  },
+});
 
 const RUNTIME_GLOBALS = [
   "setTimeout",
@@ -583,7 +600,10 @@ export default tseslint.config(
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: playWallImportPatterns(), paths: webWallImportPaths },
+        {
+          patterns: [...playWallImportPatterns(), coloredNonogramModulesGroup],
+          paths: webWallImportPaths,
+        },
       ],
       "no-restricted-globals": ["error", ...platformGlobals],
       "no-restricted-syntax": [
@@ -614,27 +634,31 @@ export default tseslint.config(
           patterns: [
             ...playWallImportPatterns(),
             ...freePlayBannedModuleGroups,
+            coloredNonogramModulesGroup,
           ],
           paths: webWallImportPaths,
         },
       ],
     },
   },
-  {
-    files: ["packages/play/src/free-play/use-free-sudoku.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...playWallImportPatterns([...playEngines, "sudoku-variants"]),
-            ...freePlayBannedModuleGroups,
-          ],
-          paths: webWallImportPaths,
-        },
-      ],
-    },
-  },
+  walledPlayEngine(
+    "sudoku-variants",
+    ["packages/play/src/free-play/use-free-sudoku.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
+    "nonogram-colors",
+    ["packages/play/src/free-play/use-free-nonogram.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
+    "colored-nonogram",
+    [
+      `packages/play/src/colored-nonogram/**/*.${webWallExtensions}`,
+      "packages/play/src/free-play/use-free-colored-nonogram.ts",
+    ],
+    [],
+  ),
   {
     files: [`apps/web/**/*.${webWallExtensions}`],
     rules: {
@@ -760,27 +784,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/web/src/free-play/use-free-nonogram.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...webClientImportPatterns.filter(
-              (pattern) => pattern !== nonogramColorsGroup,
-            ),
-            ...freePlayBannedModuleGroups,
-          ],
-          paths: webWallImportPaths,
-        },
-      ],
-    },
-  },
-  {
-    files: [
-      "apps/web/src/free-play/use-free-colored-nonogram.ts",
-      `apps/web/src/colored-nonogram/**/*.${webWallExtensions}`,
-    ],
+    files: [`apps/web/src/colored-nonogram/**/*.${webWallExtensions}`],
     rules: {
       "no-restricted-imports": [
         "error",
