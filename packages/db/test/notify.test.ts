@@ -6,7 +6,6 @@ import {
   listEmailNudgeCandidates,
   listPushNudgeCandidates,
   readTickInstant,
-  releaseNudgeSend,
 } from "../src/notify";
 import { notificationSends, pushSubscriptions, users } from "../src/schema";
 import { createTestDb } from "../src/testing";
@@ -426,23 +425,25 @@ describe("a missed habitual hour is caught up (#32, ADR-0163)", () => {
     }
   });
 
-  it("T-DB-S163: releasing a claim removes that one row and nothing beside it", async () => {
-    const userId = await createUser();
-    const other = await createUser();
-    const claims = [
-      { userId, date: TODAY, channel: "push" },
-      { userId, date: TODAY, channel: "email" },
-      { userId, date: YESTERDAY, channel: "push" },
-      { userId: other, date: TODAY, channel: "push" },
-    ] as const;
-    for (const claim of claims) {
-      await claimNudgeSend(ctx.db, claim);
+  it("T-DB-S163: a player the push arm did not reach passes the email arm despite the push claim, but not despite an email claim", async () => {
+    const unreached = await createReminderUser("a@example.org");
+    const reached = await createReminderUser("b@example.org");
+    for (const userId of [unreached, reached]) {
+      await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
+      await claimNudgeSend(ctx.db, { userId, date: TODAY, channel: "push" });
     }
+    const args = { today: TODAY, hour: 20, unreachedByPush: [unreached] };
 
-    await releaseNudgeSend(ctx.db, claims[0]);
+    expect(await listEmailNudgeCandidates(ctx.db, args)).toEqual([
+      { userId: unreached, email: "a@example.org" },
+    ]);
 
-    expect(await ctx.db.select().from(notificationSends)).toHaveLength(3);
-    expect(await claimNudgeSend(ctx.db, claims[0])).toBe(true);
+    await claimNudgeSend(ctx.db, {
+      userId: unreached,
+      date: TODAY,
+      channel: "email",
+    });
+    expect(await listEmailNudgeCandidates(ctx.db, args)).toEqual([]);
   });
 });
 

@@ -39,11 +39,11 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | -------- | --------- | -------------- | --------------------- |
 | `T-CORE` | `S220`    | `S217`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
-| `T-API`  | `S393`    | `S392`         | `T-API-16`            |
+| `T-API`  | `S394`    | `S393`         | `T-API-16`            |
 | `T-WEB`  | `S1114`   | `S1113`        | `T-WEB-23`            |
 | `T-LINT` | `S74`     | `S73`          | `T-LINT-10`           |
 
-#32 (the reminder tick, ADR-0163) spent **`T-DB-S161…S163`** in `notify.test.ts` (a missed hour is found at every later hour and no earlier one; a claim on either channel blocks both arms that day; release deletes one row), **`T-API-S390`** in `cron-notify.test.ts` (the hourly Vercel cron and the `GET`) and **`T-API-S391`/`S392`** in `cron-notify-email.test.ts` (a channel switch brings no second reminder; a failed endpoint keeps the claim). Re-aimed in place: `T-DB-S79`, `S80`, `S80a`, `S92`, `S95`, `T-API-S191`, `T-WEB-S297`.
+#32 (the reminder tick, ADR-0163) spent **`T-DB-S161…S163`** in `notify.test.ts` (a missed hour is found at every later hour and no earlier one; a claim on either channel blocks both arms that day; a player push did not reach still gets the email), **`T-API-S390`** in `cron-notify.test.ts` (the hourly Vercel cron and the `GET`) and **`T-API-S391…S393`** in `cron-notify-email.test.ts` (a channel switch brings no second reminder; dead endpoints get one attempt a day; a failed endpoint is not an email). Re-aimed in place: `T-DB-S79`, `S80`, `S80a`, `S92`, `S95`, `T-WEB-S297`.
 
 #461 (the archive calendar picks months and years in place, ADR-0159) spent **`T-WEB-S1109…S1112`** in `archive-picker.test.tsx`: `S1109` the periods (`archiveYears`, `publishedYears`, `yearMonths`, `formatMonthShort`), `S1110` the drill-down (title to months to years, year steps, only months and years with puzzles are interactive, the current month returns to its days), `S1111` Escape climbs one level with focus on the title, `S1112` the stacked views, the period cells' face, and the day columns shrinking below 390px. Re-aimed in place: `S167` and `S182` (the month grid replaces the month list; the href stays in the markup), `S792` (the month grid marks the month on screen; the current cell keeps its label on hover), `S793` (`adjacentPeriods`) and `S181` (the picker hints replace `months.heading`).
 

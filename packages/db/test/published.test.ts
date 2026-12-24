@@ -1260,7 +1260,6 @@ describe("surface tripwires (ADR-0024, plan 014 D16 — the mechanical wall)", (
       "readTickInstant",
       "recordCompletion",
       "recordSeenDay",
-      "releaseNudgeSend",
       "remoteConfig",
       "removeAdminMember",
       "sessions",
@@ -1272,6 +1271,6 @@ describe("surface tripwires (ADR-0024, plan 014 D16 — the mechanical wall)", (
       "wasSeenOn",
     ]);
 
-    expect(surface).toHaveLength(60);
+    expect(surface).toHaveLength(59);
   });
 });

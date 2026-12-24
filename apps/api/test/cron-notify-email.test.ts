@@ -46,6 +46,11 @@ async function createReminderUser(email: string): Promise<string> {
   return user.id;
 }
 
+async function createUserWithoutEmail(): Promise<string> {
+  const inserted = await ctx.db.insert(users).values({}).returning();
+  return inserted[0]?.id ?? "";
+}
+
 let endpointCounter = 0;
 
 async function subscribe(userId: string): Promise<string> {
@@ -176,7 +181,10 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
     expect(result.push.pruned).toBe(1);
     expect(result.email.sent).toBe(1);
     expect(email.calls).toEqual([{ to: "ana@example.org", streak: 1 }]);
-    expect(await ledger()).toEqual([{ userId, channel: "email" }]);
+    expect((await ledger()).map((row) => row.channel).sort()).toEqual([
+      "email",
+      "push",
+    ]);
   });
 
   it("T-API-S391: a player whose channel changes after the reminder gets no second one that day, in the same hour or later", async () => {
@@ -202,7 +210,20 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
     expect(email.calls).toHaveLength(1);
   });
 
-  it("T-API-S392: one endpoint that merely failed keeps the push claim, so a dead sibling does not turn into an email", async () => {
+  it("T-API-S392: a player whose endpoints all died and who subscribes again gets no second attempt that day, so one account cannot take up every tick", async () => {
+    const userId = await createUserWithoutEmail();
+    await insertCompletion(userId, daysBack(1));
+
+    const push = fakePush({ ok: false, statusCode: 410 });
+    for (const hour of [HOUR, HOUR + 1, HOUR + 2]) {
+      await subscribe(userId);
+      await tick(push.send, fakeEmail().send, hour);
+    }
+    expect(push.calls).toHaveLength(1);
+    expect(await ledger()).toEqual([{ userId, channel: "push" }]);
+  });
+
+  it("T-API-S393: a dead endpoint beside one that merely failed is not an email", async () => {
     const userId = await createReminderUser("ana@example.org");
     await subscribe(userId);
     await subscribe(userId);

@@ -1,9 +1,5 @@
-# The backup and the alarm of the streak-at-risk tick (ADR-0163). The hourly
-# tick itself is a Vercel cron in apps/api/vercel.json. GitHub starts this
-# schedule only about five hours a day, but -fsS turns an HTTP error into a red
-# run, which is the alert Vercel's cron does not give (503 = push or email
-# misconfigured). A second tick in the same hour is harmless: the ledger allows
-# one reminder per player and day. Minute 17 avoids GitHub's top-of-hour load.
+# Backup and alarm for the Vercel cron (see ADR-0163): -fsS makes an HTTP
+# error a red run. Minute 17 avoids GitHub's top-of-hour load.
 # Zero marketplace actions on purpose: nothing to SHA-pin.
 name: Streak notify
 permissions: {}

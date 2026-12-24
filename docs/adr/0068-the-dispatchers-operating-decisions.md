@@ -2,7 +2,7 @@
 
 **Status:** Accepted — 2026-08-20 (issue #146, shipped in #171)
 **Amended by:** [ADR-0083](./0083-the-email-hedge-is-a-second-arm-of-the-one-tick.md) — decisions 4 and 5 (per-channel response, 503 on either transport, the concurrency trigger summed over both arms) and the consequence that the push reader stays untouched
-**Amended by:** [ADR-0163](./0163-the-reminder-tick-is-a-vercel-cron-and-a-missed-hour-is-caught-up.md) — decision 4 (the route is GET), decision 5 (a catch-up exists) and the rejected catch-up matching
+**Superseded in part by:** [ADR-0163](./0163-the-reminder-tick-is-a-vercel-cron-and-a-missed-hour-is-caught-up.md) — decision 5's "no catch-up pass exists" and the rejected catch-up matching; decision 4 is amended (the route is GET)
 **Depends on:** [ADR-0048](./0048-the-streak-is-a-client-fetched-server-computed-value.md), [ADR-0049](./0049-account-merge-one-pure-function-one-idempotent-operation.md), [ADR-0053](./0053-the-archive-is-a-public-past-only-read-and-a-late-write.md), [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md), [ADR-0066](./0066-a-late-sync-is-credited-from-a-server-seen-day.md)
 
 ## Context

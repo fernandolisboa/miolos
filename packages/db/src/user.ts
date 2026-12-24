@@ -24,7 +24,6 @@ export {
   listEmailNudgeCandidates,
   listPushNudgeCandidates,
   readTickInstant,
-  releaseNudgeSend,
 } from "./notify";
 export {
   attachTokens,
