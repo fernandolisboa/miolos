@@ -1,4 +1,5 @@
 import { inkOnAccent } from "@miolos/ui/accents";
+import { KEY_GLYPHS } from "@miolos/ui/key-glyphs";
 import { dark, light } from "@miolos/ui/tokens";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import {
@@ -13,6 +14,7 @@ import { useReducedMotion } from "react-native-reanimated";
 import { alpha } from "../src/theme";
 import { Button } from "../src/ui/button";
 import { ChipGroup } from "../src/ui/chip-group";
+import { KeyGlyph } from "../src/ui/key-glyph";
 import { PaperTag } from "../src/ui/paper-tag";
 import { PlayTitle } from "../src/ui/play-title";
 import { Raised } from "../src/ui/raised";
@@ -155,6 +157,22 @@ describe("PaperTag", () => {
     expect(onPress).not.toHaveBeenCalled();
     expect(tag).toBeDisabled();
     expect(screen.queryByTestId("raised-shadow")).toBeNull();
+  });
+});
+
+describe("KeyGlyph", () => {
+  it("T-MOB-S635 draws the site's path in the ink and size it is given", async () => {
+    await render(<KeyGlyph name="pencil" size={25} color={light.ink} />);
+    expect(screen.toJSON()).toMatchObject({
+      props: { width: 25, height: 25, vbWidth: 24, vbHeight: 24 },
+      children: [
+        {
+          children: [
+            { props: { d: KEY_GLYPHS.pencil, fill: null, strokeWidth: 2 } },
+          ],
+        },
+      ],
+    });
   });
 });
 

@@ -23,10 +23,10 @@ import Animated, {
 import { useTheme } from "../theme";
 import { BackLink } from "../ui/back-link";
 import { Button } from "../ui/button";
-import { ChipGroup } from "../ui/chip-group";
 import { Desk } from "../ui/desk";
 import { PlayTitle } from "../ui/play-title";
 import { type } from "../ui/type";
+import { ChoiceChips } from "./choice-chips";
 import { ControlsRow } from "./controls-row";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
@@ -58,11 +58,15 @@ function useAnnouncement(text: string | null, turn = 0): void {
 export function PlayFrame({
   game,
   choices,
+  picker,
+  rules,
   state,
   children,
 }: {
   readonly game: PlayGame;
   readonly choices: readonly Choice[];
+  readonly picker?: ReactNode;
+  readonly rules?: string;
   readonly state:
     | { readonly kind: "playing"; readonly readouts: PlayReadouts }
     | { readonly kind: "generating" | "error" };
@@ -127,11 +131,11 @@ export function PlayFrame({
           paddingBottom: spacing[5],
         }}
       >
-        <TopRow kicker={kicker} />
+        <TopRow kicker={kicker} picker={picker} />
         <View style={{ marginTop: 13, marginBottom: 7 }}>
           <PlayTitle
             title={play.title}
-            rules={play.rules}
+            rules={rules ?? play.rules}
             rulesLabel={messages.play.rulesAria}
             accent={game}
           >
@@ -192,7 +196,13 @@ const NO_HINT: PlayReadouts["hint"] = {
   onReveal: () => undefined,
 };
 
-const TopRow = memo(function TopRow({ kicker }: { readonly kicker: string }) {
+const TopRow = memo(function TopRow({
+  kicker,
+  picker,
+}: {
+  readonly kicker: string;
+  readonly picker: ReactNode;
+}) {
   const { palette } = useTheme();
 
   return (
@@ -209,7 +219,9 @@ const TopRow = memo(function TopRow({ kicker }: { readonly kicker: string }) {
         label={messages.freePlay.back}
         accessibilityLabel={messages.freePlay.backToIndexAria}
       />
-      <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
+      {picker ?? (
+        <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
+      )}
     </View>
   );
 });
@@ -232,18 +244,7 @@ const Choices = memo(function Choices({
       }}
     >
       {choices.map((choice) => (
-        <ChipGroup
-          key={choice.label}
-          label={choice.label}
-          accent={game}
-          selected={choice.selected}
-          options={choice.options.map(({ key, label, aria }) => ({
-            key,
-            label,
-            accessibilityLabel: aria,
-          }))}
-          onSelect={choice.onSelect}
-        />
+        <ChoiceChips key={choice.label} accent={game} choice={choice} />
       ))}
     </View>
   );

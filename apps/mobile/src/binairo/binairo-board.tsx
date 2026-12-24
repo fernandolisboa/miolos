@@ -3,16 +3,15 @@ import type { CellValue, PlayState } from "@miolos/play/binairo/state";
 import type { BinairoControls } from "@miolos/play/binairo/use-binairo-controls";
 import type { Press } from "@miolos/play/play/brush";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
-import { radii } from "@miolos/ui/tokens";
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
 import { useBoardTouch } from "../play/board-touch";
 import { CARD_EDGE } from "../play/board-well";
+import { SkeletonCell } from "../play/cell-parts";
 import { squareGrid } from "../play/square-grid";
 import { useWinWave } from "../play/win-wave";
-import { alpha, useTheme } from "../theme";
 import { BinairoCell } from "./binairo-cell";
 
 const GAP = 3;
@@ -131,29 +130,13 @@ export function BinairoBoard({
 }
 
 export function BinairoSkeleton({ side }: { readonly side: number }) {
-  const { palette } = useTheme();
-  const { cell } = boardGrid(side);
+  const { cell, boxOf } = boardGrid(side);
 
   return (
     <View style={{ width: side, height: side }}>
       {CELLS.map((_, index) => {
-        const { left, top } = cellBox(index, side);
-        return (
-          <View
-            key={index}
-            style={{
-              position: "absolute",
-              left,
-              top,
-              width: cell,
-              height: cell,
-              borderWidth: 1.5,
-              borderColor: alpha(palette.line, 0.55),
-              borderRadius: radii.cell,
-              backgroundColor: palette.paperTint,
-            }}
-          />
-        );
+        const { left, top } = boxOf(index);
+        return <SkeletonCell key={index} left={left} top={top} size={cell} />;
       })}
     </View>
   );

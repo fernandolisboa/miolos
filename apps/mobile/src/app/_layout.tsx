@@ -3,6 +3,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { flags } from "../dev/flags";
+import { devScreens } from "../dev/screens";
 import { startPlatform } from "../platform/start-platform";
 import { useTheme } from "../theme";
 import { UpdateScreen } from "../update/update-screen";
@@ -33,10 +34,9 @@ export default function Layout() {
           >
             <Stack.Screen name="index" />
             <Stack.Protected guard={flags.devScreens}>
-              <Stack.Screen name="galeria" />
-              <Stack.Screen name="motor" />
-              <Stack.Screen name="atualizar" />
-              <Stack.Screen name="partida" />
+              {devScreens.map(({ name }) => (
+                <Stack.Screen key={name} name={name} />
+              ))}
             </Stack.Protected>
           </Stack>
         )}

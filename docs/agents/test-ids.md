@@ -40,11 +40,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S551`    | `S550`         | `T-DB-21`             |
 | `T-API`  | `S872`    | `S871`         | `T-API-16`            |
-| `T-PLAY` | `S755`    | `S754`         | never used            |
+| `T-PLAY` | `S1101`   | `S1100`        | never used            |
 | `T-WEB`  | `S1864`   | `S1863`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
-| `T-MOB`  | `S287`    | `S286`         | never used            |
+| `T-MOB`  | `S701`    | `S700`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#482 (Sudoku in the app, ADR-0174) spent **`T-PLAY-S1095…S1096c`** (`apps/web/test/free-sudoku-board.test.tsx`: the board hook the site and the app share, and its writes that never toggle), **`S1097…S1100`** (`sudoku-views.test.ts`: tones, labels, keys and highlight rules) and **`T-MOB-S627…S700`** (`S627` the turns and the three workers, `S628…S635` the variant picker, the frame, haptics and the key glyph, `S650…S673` the board and the keypad, `S690…S700` the screen, the index and the cells the device flows name). They start 340 above the frontier because other threads were allocating at the same time; the ids skipped are not free. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `T-LINT-S525` and `T-WEB-S1540`.
 
 #503 (a merge drops the requester's reminder devices, ADR-0182) spent **`T-DB-S550`** (`merge.test.ts`: the dropped loser's subscriptions and tokens are deleted, the winner's stay), **`T-API-S870`** (`attach.test.ts`) and **`S871`** (`google.test.ts`: the same through each flow that merges), **`T-WEB-S1861`** (`push-subscribe.test.ts`: the browser registers the subscription it holds, or drops it), **`S1862`** (`attach-confirm.test.tsx`) and **`S1863`** (`ajustes-google.test.tsx`, with **`S1863a`**: when each page does it, even if the player leaves at once). They start 300 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 

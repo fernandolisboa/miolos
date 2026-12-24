@@ -1,4 +1,8 @@
+import type { Weekday } from "@miolos/games";
 import { isValidBinairoSolution } from "@miolos/games/binairo";
+import type { SudokuVariant } from "@miolos/games/sudoku";
+import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
 import { installPlatform } from "@miolos/play/platform";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -8,6 +12,7 @@ import {
 } from "react-native-worklets";
 
 import { Partida, PARTIDA } from "../src/dev/partida";
+import { PARTIDA_SUDOKU, PartidaSudoku } from "../src/dev/partida-sudoku";
 import {
   judgeFreeze,
   summarise,
@@ -22,8 +27,19 @@ let mockPassed = true;
 jest.mock("../src/dev/perf", () => ({
   ...jest.requireActual<object>("../src/dev/perf"),
   freezeCheck: () =>
-    Promise.resolve({ maxGap: 1, blocked: 1, ms: 1, passed: mockPassed }),
-  waitingRows: [["Linha", () => undefined]],
+    Promise.resolve(
+      [true, mockPassed].map((passed, i) => ({
+        name: `Jogo ${i}`,
+        maxGap: 1,
+        blocked: 1,
+        ms: 1,
+        passed,
+      })),
+    ),
+  waitingRows: [
+    ["Linha", () => undefined],
+    ["Curta", () => undefined, 0],
+  ],
 }));
 
 jest.setTimeout(60_000);
@@ -63,22 +79,25 @@ test("T-MOB-S285c: a row stops at its seeds or its time, and counts a seed that 
 
   expect((await timeSeeds(run, 3)).n).toBe(3);
   expect((await timeSeeds(() => undefined, 200, 0)).n).toBe(1);
+  const slow = () => new Promise((resolve) => setTimeout(resolve, 30));
+  expect((await timeSeeds(slow, 1)).max).toBeGreaterThanOrEqual(29);
 });
 
 test("T-MOB-S285g: starting the worker counts as a freeze", async () => {
   const { freezeCheck } =
     jest.requireActual<typeof import("../src/dev/perf")>("../src/dev/perf");
   let late = 0;
-  const clock = jest
-    .spyOn(performance, "now")
-    .mockImplementation(() => Date.now() + late);
+  const now = performance.now.bind(performance);
+  performance.now = () => Date.now() + late;
   jest.mocked(createWorkletRuntime).mockImplementationOnce(() => {
     late = 5_000;
     return {} as WorkletRuntime;
   });
 
-  expect((await freezeCheck()).maxGap).toBeGreaterThanOrEqual(5_000);
-  clock.mockRestore();
+  const [binairo, sudoku] = await freezeCheck();
+  expect(binairo!.maxGap).toBeGreaterThanOrEqual(5_000);
+  expect(sudoku!.name).toBe("5 Sudoku difícil");
+  performance.now = now;
 });
 
 test.each([
@@ -103,7 +122,7 @@ test.each([
   [true, 1],
   [false, 0],
 ])(
-  "T-MOB-S285d: with passed %s the freeze mark shows %i time",
+  "T-MOB-S285d: with the second game's check at %s the freeze mark shows %i time",
   async (passed, marks) => {
     mockPassed = passed;
     await render(<PerfChecks />);
@@ -112,6 +131,7 @@ test.each([
 
     expect(screen.queryAllByTestId("freeze-passed")).toHaveLength(marks);
     expect(screen.getByText(/^Linha · n 200/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Curta · n 1 /)).toBeOnTheScreen();
   },
 );
 
@@ -149,6 +169,55 @@ test("T-MOB-S285f: the flows' game has row 1 and column 1 empty and can be finis
       "accessibilityAction",
       { nativeEvent: { actionName: String(PARTIDA.solution[index]) } },
     );
+  }
+
+  expect(
+    await screen.findByText("Resolvido!", {}, { timeout: 10_000 }),
+  ).toBeOnTheScreen();
+});
+
+test("T-MOB-S700: the flows' Sudoku has the digits they type, and Leve can be finished", async () => {
+  const { medio, leve } = LEVEL_WEEKDAYS;
+  const deal = (weekday: Weekday, variant: SudokuVariant) =>
+    PARTIDA_SUDOKU.generate({
+      seeds: [PARTIDA_SUDOKU.pickSeed()],
+      weekday,
+      variant,
+    });
+  const { givens, solution } = await deal(medio, "classic");
+  expect([0, 10, 20, 43, 48, 66, 72, 80].map((at) => givens[at])).toEqual(
+    Array(8).fill(0),
+  );
+  expect([givens[14], givens[74]]).toEqual([2, 5]);
+  expect([0, 10, 43, 48, 66, 72, 80].map((at) => solution[at])).toEqual([
+    1, 6, 9, 2, 7, 2, 4,
+  ]);
+  const last = await deal(leve, "irregular");
+  const open = last.givens.flatMap((digit, at) =>
+    digit === 0 ? [[at, last.solution[at]!] as const] : [],
+  );
+  expect(open).toEqual([
+    [0, 8],
+    [40, 8],
+    [80, 3],
+  ]);
+
+  const { variant, sudokuVariant, level } = messages.freePlay;
+  await render(<PartidaSudoku />);
+  await fireEvent.press(
+    screen.getByLabelText(variant.triggerAria(sudokuVariant.classic)),
+  );
+  await fireEvent.press(
+    screen.getByLabelText(variant.aria(sudokuVariant.irregular)),
+  );
+  await fireEvent.press(screen.getByLabelText(level.aria(level.leve)));
+  await screen.findByText("Leve · 78 de 81", {}, { timeout: 10_000 });
+  await fireEvent(screen.getByTestId("board-well"), "layout", {
+    nativeEvent: { layout: { width: 358, height: 602 } },
+  });
+  for (const [at, digit] of open) {
+    await fireEvent.press(screen.getByTestId(`cell-${at}`));
+    await fireEvent.press(screen.getByLabelText(`escrever ${digit}`));
   }
 
   expect(

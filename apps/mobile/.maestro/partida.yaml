@@ -1,4 +1,4 @@
-# A fresh install opened on the fixed game (src/dev/partida.tsx).
+# A fresh install opened on the fixed game the hub calls ${PARTIDA} (src/dev).
 appId: app.miolos
 ---
 - launchApp:
@@ -7,9 +7,9 @@ appId: app.miolos
     visible: "Modo livre"
     timeout: 60000
 - scrollUntilVisible:
-    element: "Partida"
+    element: ${PARTIDA}
     direction: DOWN
-- tapOn: "Partida"
+- tapOn: ${PARTIDA}
 - extendedWaitUntil:
     visible:
       id: "cell-0"

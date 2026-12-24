@@ -1,0 +1,93 @@
+# Boards made by the worker, then the locked digit and the third mistake.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+- scrollUntilVisible:
+    element: ".*Sudoku.*"
+    direction: DOWN
+- tapOn: ".*Sudoku.*"
+- extendedWaitUntil:
+    visible: "Médio · .* de 81"
+    timeout: 60000
+- assertVisible:
+    id: "cell-0"
+
+# The second choice comes while the first is still being made.
+- tapOn: "Nível: Difícil"
+- tapOn: "Nível: Leve"
+- extendedWaitUntil:
+    visible: "Leve · .* de 81"
+    timeout: 60000
+- assertVisible:
+    id: "cell-0"
+
+- tapOn: "Variante: Clássico. Trocar a variante"
+- tapOn: "Variante: Diagonal"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+      text: "linha 1, coluna 1, na diagonal: .*"
+    timeout: 60000
+- tapOn: "Variante: Diagonal. Trocar a variante"
+- tapOn: "Variante: Formas"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+      text: "linha 1, coluna 1, região 1: .*"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-sudoku-formas-da-linha
+
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Sudoku
+- scrollUntilVisible:
+    element: "Ajustes"
+    direction: DOWN
+- tapOn: "Ajustes"
+- assertVisible: "Ajustes do jogo"
+- tapOn:
+    text: "Limite de 3 erros"
+    index: 1
+- scrollUntilVisible:
+    element: "Destacar linha, coluna e bloco"
+    direction: DOWN
+- tapOn:
+    text: "Número fixo com toque duplo"
+    index: 1
+- runFlow: ajustes-fim.yaml
+
+# A slow device can part the two taps by more than the 300 ms of a double tap.
+# Then nothing is locked, the cell stays empty and it starts over.
+- retry:
+    maxRetries: 3
+    commands:
+      - doubleTapOn: "escrever 6"
+      - tapOn:
+          id: "cell-10"
+      - assertVisible:
+          id: "cell-10"
+          text: "linha 2, coluna 2: 6"
+
+# 6 is wrong in each of these, and a tap counts once the next cell is tapped.
+- tapOn:
+    id: "cell-0"
+- tapOn:
+    id: "cell-43"
+- tapOn:
+    id: "cell-80"
+- assertVisible: "Limite de erros: 1 de 3 restante"
+- tapOn:
+    id: "cell-48"
+- assertVisible: "Três erros.*"
+- assertVisible:
+    id: "cell-48"
+    text: "linha 6, coluna 4: vazia"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-sudoku-travado

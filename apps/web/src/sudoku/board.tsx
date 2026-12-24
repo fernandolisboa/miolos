@@ -5,14 +5,18 @@ import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { useSettings } from "@miolos/play/settings/settings";
 import {
+  sudokuCellLabel,
+  sudokuTone,
+  type SudokuTone,
+} from "@miolos/play/sudoku/cell-view";
+import {
   DIGITS,
   mergedGrid,
   playableGivens,
-  selectionHighlights,
-  spotlightHighlights,
   type CellHighlight,
 } from "@miolos/play/sudoku/engine";
-import { noteDigits, noteFocus } from "@miolos/play/sudoku/notes";
+import { boardHighlights, toneHighlight } from "@miolos/play/sudoku/highlights";
+import { noteDigits } from "@miolos/play/sudoku/notes";
 import type { SudokuCellValue, SudokuDigit } from "@miolos/play/sudoku/state";
 import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
 
@@ -26,7 +30,13 @@ const EMPTY = 0;
 
 const CODE_DIGIT = /^(?:Digit|Numpad)(\d)$/;
 
-const NO_HIGHLIGHTS: ReadonlyMap<number, CellHighlight> = new Map();
+const TONE_CLASS: Readonly<Record<SudokuTone, string | undefined>> = {
+  given: styles.cellGiven,
+  violating: styles.cellViolating,
+  hinted: styles.cellHinted,
+  entered: styles.cellEntered,
+  empty: undefined,
+};
 
 export interface BoardLook {
   readonly plainGrid?: string;
@@ -83,14 +93,14 @@ export function Board({
   const playable = useMemo(() => playableGivens(givens), [givens]);
   const wrong = useWrongCells("sudoku", solution, playable, entries, mistakes);
   const grid = mergedGrid(givens, entries);
-  const highlighting = spotlight.length === 0 && highlightSelection;
-  const highlights =
-    spotlight.length > 0
-      ? spotlightHighlights(spotlight)
-      : highlighting
-        ? selectionHighlights(grid, selected, layout)
-        : NO_HIGHLIGHTS;
-  const focus = highlighting ? noteFocus(grid, selected, locked) : null;
+  const { highlights, noted } = boardHighlights({
+    grid,
+    layout,
+    selected,
+    locked,
+    spotlight,
+    enabled: highlightSelection,
+  });
 
   useLayoutEffect(() => {
     const board = boardRef.current;
@@ -159,20 +169,25 @@ export function Board({
       {givens.map((given, index) => {
         const row = Math.floor(index / SIDE);
         const column = index % SIDE;
-        const value = given !== EMPTY ? given : (entries[index] ?? null);
-        const invalid = violating.has(index);
-        const isWrong = wrong.has(index);
+        const fixed = given !== EMPTY;
+        const value = fixed ? given : (entries[index] ?? null);
         const cellNotes = noteDigits(notes[index] ?? 0);
+        const cell = {
+          given: fixed,
+          value,
+          invalid: violating.has(index),
+          hinted: hintIndex === index,
+          wrong: wrong.has(index),
+          notes: cellNotes,
+          where: look?.where[index],
+        };
         return (
           <button
             key={index}
             type="button"
             className={cellClassName({
               look: look?.cells[index],
-              given: given !== EMPTY,
-              entered: given === EMPTY && value !== null,
-              hinted: hintIndex === index,
-              invalid,
+              tone: sudokuTone(cell),
               highlight: highlights.get(index) ?? null,
               selected: selected === index,
             })}
@@ -180,18 +195,9 @@ export function Board({
             data-cell-index={index}
             tabIndex={tabbable === index ? 0 : -1}
 
-            aria-disabled={given !== EMPTY}
+            aria-disabled={fixed}
 
-            aria-label={cellAria(
-              row + 1,
-              column + 1,
-              look?.where[index],
-              given,
-              value,
-              invalid,
-              isWrong,
-              cellNotes,
-            )}
+            aria-label={sudokuCellLabel(index, cell)}
 
             onFocus={() => onSelect(index)}
 
@@ -209,7 +215,7 @@ export function Board({
                   cellNotes.includes(digit) ? (
                     <span
                       key={digit}
-                      className={digit === focus ? styles.noteMatch : undefined}
+                      className={digit === noted ? styles.noteMatch : undefined}
                     >
                       {digit}
                     </span>
@@ -219,7 +225,7 @@ export function Board({
                 )}
               </span>
             ) : null}
-            {isWrong ? <WrongMark /> : null}
+            {cell.wrong ? <WrongMark /> : null}
           </button>
         );
       })}
@@ -269,29 +275,16 @@ function cellPlacement(
 
 function cellClassName(state: {
   readonly look: string | undefined;
-  readonly given: boolean;
-  readonly entered: boolean;
-  readonly hinted: boolean;
-  readonly invalid: boolean;
+  readonly tone: SudokuTone;
   readonly highlight: CellHighlight | null;
   readonly selected: boolean;
 }): string {
-  const tone = state.invalid
-    ? [styles.cellViolating]
-    : state.hinted
-      ? [styles.cellHinted]
-      : [
-          state.entered
-            ? styles.cellEntered
-            : state.given
-              ? styles.cellGiven
-              : undefined,
-          highlightClassName(state.highlight),
-        ];
+  const { tone } = state;
   return [
     styles.cell,
     state.look,
-    ...tone,
+    TONE_CLASS[tone],
+    highlightClassName(toneHighlight(tone, state.highlight)),
     state.selected ? styles.cellSelected : undefined,
   ]
     .filter(Boolean)
@@ -309,26 +302,6 @@ function highlightClassName(
     case null:
       return undefined;
   }
-}
-
-function cellAria(
-  row: number,
-  column: number,
-  where: string | undefined,
-  given: number | undefined,
-  value: number | null,
-  invalid: boolean,
-  wrong: boolean,
-  notes: readonly SudokuDigit[],
-): string {
-  const copy = messages.games.sudoku.play;
-  const label = invalid
-    ? copy.cellInvalidAria(row, column, value, where)
-    : given !== undefined && given !== EMPTY
-      ? copy.cellGivenAria(row, column, given, where)
-      : copy.cellAria(row, column, value, where);
-  const named = notes.length > 0 ? copy.cellNotesAria(label, notes) : label;
-  return wrong ? messages.play.wrongCell(named) : named;
 }
 
 function codeDigit(code: string): string {

@@ -157,6 +157,7 @@ describe("T-LINT-S525: what the app's free play may not import", () => {
     "@miolos/play/api/client",
     "@miolos/play/telemetry/client",
     "@miolos/play/binairo/use-binairo-play",
+    "@miolos/play/sudoku/use-sudoku-play",
     "@miolos/db",
     "posthog-js",
     "../../../../packages/play/src/platform",
@@ -183,6 +184,8 @@ describe("T-LINT-S525: what the app's free play may not import", () => {
 
   it.each([
     "@miolos/play/free-play/use-free-binairo-board",
+    "@miolos/play/free-play/use-free-sudoku-board",
+    "@miolos/play/sudoku/hint",
     "@miolos/play/settings/settings",
     "@miolos/games/binairo",
     "../play/play-frame",

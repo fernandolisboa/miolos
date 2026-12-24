@@ -1,0 +1,9 @@
+import { devCopy } from "./copy";
+
+export const devScreens = [
+  { name: "galeria", label: devCopy.gallery },
+  { name: "motor", label: devCopy.engine },
+  { name: "atualizar", label: devCopy.update },
+  { name: "partida", label: devCopy.game },
+  { name: "partida-sudoku", label: devCopy.sudokuGame },
+] as const;

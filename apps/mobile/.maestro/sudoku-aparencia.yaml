@@ -1,0 +1,105 @@
+# The fixed Sudoku (src/dev/partida-sudoku.tsx), for one screen size and theme.
+appId: app.miolos
+---
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Sudoku
+
+# A digit, a digit that repeats, and notes with one that matches the selected 2.
+- tapOn:
+    id: "cell-10"
+- tapOn: "escrever 6"
+- assertVisible:
+    id: "cell-10"
+    text: "linha 2, coluna 2: 6"
+- tapOn:
+    id: "cell-72"
+- tapOn: "escrever 5"
+- assertVisible:
+    id: "cell-72"
+    text: "linha 9, coluna 1: 5 — esta célula repete um número"
+- tapOn:
+    id: "cell-20"
+- tapOn: "Rascunho"
+- tapOn: "anotar 1"
+- tapOn: "anotar 2"
+- tapOn: "anotar 4"
+- assertVisible:
+    id: "cell-20"
+    text: "linha 3, coluna 3: vazia, rascunho 1, 2, 4"
+- tapOn: "Rascunho"
+- tapOn:
+    id: "cell-14"
+    text: "linha 2, coluna 6: 2.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-jogo
+
+- tapOn:
+    id: "cell-72"
+- tapOn: "apagar a célula selecionada"
+- assertVisible:
+    id: "cell-72"
+    text: "linha 9, coluna 1: vazia"
+- scrollUntilVisible:
+    element: "Usar dica.*"
+    direction: DOWN
+- tapOn: "Usar dica.*"
+- assertVisible: "Usar dica — 2 disponíveis"
+- assertVisible:
+    id: "cell-66"
+    text: "linha 8, coluna 4: 7"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-dica
+
+- scrollUntilVisible:
+    element: "Variante: Clássico. Trocar a variante"
+    direction: UP
+- tapOn: "Variante: Clássico. Trocar a variante"
+- assertVisible: "Preencha a grade.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-variante
+- tapOn: "Variante: Diagonal"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+      text: "linha 1, coluna 1, na diagonal: vazia"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-diagonal
+- tapOn: "Variante: Diagonal. Trocar a variante"
+- tapOn: "Variante: Formas"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+      text: "linha 1, coluna 1, região 1: vazia"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-formas
+
+# Difícil never comes here, and the pickers still answer.
+- tapOn: "Nível: Difícil"
+- assertVisible: "Preparando o puzzle…"
+- assertNotVisible:
+    id: "cell-0"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-preparando
+- tapOn: "Nível: Leve"
+- extendedWaitUntil:
+    visible:
+      id: "cell-40"
+    timeout: 30000
+- tapOn:
+    id: "cell-0"
+- tapOn: "escrever 8"
+- tapOn:
+    id: "cell-40"
+- tapOn: "escrever 8"
+- tapOn:
+    id: "cell-80"
+- tapOn: "escrever 3"
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-fim
