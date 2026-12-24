@@ -7,6 +7,12 @@ import {
   LEVEL_WEEKDAYS,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import {
+  useFreeQueens,
+  type FreeQueensDeps,
+  type FreeQueensPuzzle,
+} from "@miolos/play/free-play/use-free-queens";
+import { useQueensBoard } from "@miolos/play/queens/use-queens-board";
 import { useState } from "react";
 
 import {
@@ -15,18 +21,12 @@ import {
   queensReadouts,
 } from "../queens/board-panel";
 import styles from "../queens/queens-board.module.css";
-import { useQueensBoard } from "../queens/use-queens-board";
 import { EndingStage } from "../play/ending-stage";
 import { levelChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
 import { FreePlaySolvedCard } from "./solved-card";
-import {
-  useFreeQueens,
-  type FreeQueensDeps,
-  type FreeQueensPuzzle,
-} from "./use-free-queens";
 
 export function QueensFreeScreen({ deps }: { readonly deps?: FreeQueensDeps }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);

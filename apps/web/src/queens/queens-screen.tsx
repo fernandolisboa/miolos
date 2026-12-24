@@ -2,10 +2,10 @@
 
 import type { DailyQueensResponse } from "@miolos/core";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 
 import { DailyScreen } from "../play/daily-screen";
 import { PlaySkeleton, PlayView } from "./play-view";
-import { useQueensPlay } from "./use-queens-play";
 
 export function QueensScreen({
   daily,

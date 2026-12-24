@@ -2,6 +2,8 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { hintGivens } from "@miolos/play/crossword/grid";
+import type { CrosswordCellValue } from "@miolos/play/crossword/state";
 import { solutionMarks } from "@miolos/play/nonogram/engine";
 import {
   nextBinaryHint,
@@ -11,8 +13,6 @@ import {
 import { playableGivens } from "@miolos/play/sudoku/engine";
 import { describe, expect, it } from "vitest";
 
-import { hintGivens } from "../src/crossword/grid";
-import type { CrosswordCellValue } from "../src/crossword/state";
 import { correctPartial, onEveryWeekday } from "./hint-boards";
 
 const SEEDS = [3, 29, 404, 20_260_913] as const;

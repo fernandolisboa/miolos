@@ -119,7 +119,7 @@ const replayCapableClientGroups = [
 const crosswordEngineGroup = {
   group: ["@miolos/games/crossword", "@miolos/games/crossword/*"],
   message:
-    "@miolos/games/crossword carries the whole lexicon: only apps/web/src/free-play/use-free-crossword.ts imports it, statically, so the lexicon ships on /modo-livre/cruzadinha alone (ADR-0088).",
+    "@miolos/games/crossword carries the whole lexicon: only packages/play/src/free-play/use-free-crossword.ts imports it, statically, so the lexicon ships on /modo-livre/cruzadinha alone (ADR-0088).",
 };
 
 const nonogramColorsGroup = {
@@ -415,7 +415,14 @@ const freePlayDynamicBannedModule = {
     "free play records nothing, fetches nothing, fires no telemetry, never touches the daily Termo, the streak, the day, the statistics, the medals, the attach flow, the onboarding flow or the push opt-in: dynamic import of the banned modules is banned too (ADR-0011, ADR-0008 rule 5, ADR-0046, ADR-0048, ADR-0050, ADR-0051, ADR-0052, ADR-0060, ADR-0061, ADR-0064, ADR-0069).",
 };
 
-const playEngines = ["binairo", "sudoku", "nonogram", "minesweeper", "termo"];
+const playEngines = [
+  "binairo",
+  "sudoku",
+  "nonogram",
+  "minesweeper",
+  "queens",
+  "termo",
+];
 
 const playWallImportPatterns = (engines = playEngines) => [
   {
@@ -732,6 +739,11 @@ export default tseslint.config(
     },
   },
   walledPlayEngine(
+    "crossword",
+    ["packages/play/src/free-play/use-free-crossword.ts"],
+    [coloredNonogramModulesGroup],
+  ),
+  walledPlayEngine(
     "sudoku-variants",
     ["packages/play/src/free-play/use-free-sudoku.ts"],
     [coloredNonogramModulesGroup],
@@ -858,23 +870,6 @@ export default tseslint.config(
             ...webClientImportPatterns,
             ...freePlayBannedModuleGroups,
             coloredNonogramModulesGroup,
-          ],
-          paths: webWallImportPaths,
-        },
-      ],
-    },
-  },
-  {
-    files: ["apps/web/src/free-play/use-free-crossword.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            ...webClientImportPatterns.filter(
-              (pattern) => pattern !== crosswordEngineGroup,
-            ),
-            ...freePlayBannedModuleGroups,
           ],
           paths: webWallImportPaths,
         },

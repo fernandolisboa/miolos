@@ -15,7 +15,7 @@
 3. **Maestro drives both platforms with the same flows** (`apps/mobile/.maestro`), pinned by version and digest in `scripts/maestro.sh`. It takes the screenshots an issue needs as evidence. A flow runs a second time only when the emulator dropped its adb link (`device offline`), a fault of the emulator that says nothing about the app; any other failure stands.
 4. **The engine check runs on the device.** `@miolos/games/golden` pins one result per generator and seed. The package's own tests and the app's *Motor* screen read the same table, and *Motor* adds the date formats our copy uses. One mismatch fails the job.
 5. **The app's bundle is scanned for the Termo answer list** (`scripts/check-bundle.mjs`), because an import ban cannot see a leak through a package.
-6. ***Galeria* and *Motor* exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
+6. ***Galeria*, *Motor* and *Atualizar* (a preview of the update screen) exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
 
 ## Consequences
 

@@ -1,11 +1,11 @@
-import { messages } from "@miolos/play/i18n";
-
 import {
   activeEntry,
   indexOf,
   type CrosswordClue,
   type CrosswordDirection,
-} from "./grid";
+} from "@miolos/play/crossword/grid";
+import { messages } from "@miolos/play/i18n";
+
 import styles from "./clues.module.css";
 
 const copy = messages.games.crossword.play;
@@ -21,10 +21,7 @@ export function ClueBar({
   readonly direction: CrosswordDirection;
   readonly size: number;
 }) {
-  const clue =
-    selected === null
-      ? undefined
-      : activeEntry(clues, selected, direction, size);
+  const clue = activeEntry(clues, selected, direction, size);
   return (
     <p role="status" className={styles.activeBar}>
       <span className={styles.activeText}>
@@ -59,10 +56,7 @@ export function ClueLists({
   readonly size: number;
   readonly onSelect: (index: number, direction: CrosswordDirection) => void;
 }) {
-  const active =
-    selected === null
-      ? undefined
-      : activeEntry(clues, selected, direction, size);
+  const active = activeEntry(clues, selected, direction, size);
 
   return (
     <div className={styles.lists}>

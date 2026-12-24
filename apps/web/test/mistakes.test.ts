@@ -22,6 +22,11 @@ import {
   initColoredNonogramState,
 } from "@miolos/play/colored-nonogram/state";
 import {
+  CROSSWORD_MISTAKES,
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+} from "@miolos/play/crossword/state";
+import {
   initNonogramPlayState,
   nonogramReducers,
   type NonogramPlayAction,
@@ -55,17 +60,12 @@ import {
 import { describe, expect, it } from "vitest";
 
 import {
-  CROSSWORD_MISTAKES,
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-} from "../src/crossword/state";
-import {
   autoCrossingReducer,
   initQueensPlayState,
   QUEENS_MISTAKES,
   queensPlayReducer,
   type QueensPlayAction,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-16";
 const SEED = 20_261_016;

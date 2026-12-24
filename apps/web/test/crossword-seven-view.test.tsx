@@ -1,3 +1,4 @@
+import { useCrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
 import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -8,7 +9,6 @@ import {
   CrosswordBoardView,
   crosswordReadouts,
 } from "../src/crossword/board-view";
-import { useCrosswordBoard } from "../src/crossword/use-crossword-board";
 import { SEVEN_DAILY } from "./crossword-seven";
 
 vi.mock("next/navigation", () => ({

@@ -1,25 +1,25 @@
 import { dailyCrosswordResponseSchema } from "@miolos/core";
-import { messages } from "@miolos/play/i18n";
-import fc from "fast-check";
-import { describe, expect, it } from "vitest";
-
 import {
   activeEntry,
   entryCells,
   type CrosswordClue,
   type CrosswordDirection,
-} from "../src/crossword/grid";
+} from "@miolos/play/crossword/grid";
 import {
   crosswordHintExplanation,
   nextCrosswordHint,
-} from "../src/crossword/hint";
+} from "@miolos/play/crossword/hint";
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,
   type CrosswordCellValue,
   type CrosswordPlayAction,
   type CrosswordPlayState,
-} from "../src/crossword/state";
+} from "@miolos/play/crossword/state";
+import { messages } from "@miolos/play/i18n";
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+
 import { SEVEN_DAILY } from "./crossword-seven";
 
 const copy = messages.games.crossword.play;

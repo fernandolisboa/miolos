@@ -16,6 +16,12 @@ import {
   type PlayState,
 } from "@miolos/play/binairo/state";
 import {
+  crosswordPlayReducer,
+  initCrosswordPlayState,
+  type CrosswordPlayAction,
+  type CrosswordPlayState,
+} from "@miolos/play/crossword/state";
+import {
   initNonogramPlayState,
   nonogramReducers,
   type NonogramPlayAction,
@@ -33,18 +39,12 @@ import {
 import { describe, expect, it } from "vitest";
 
 import {
-  crosswordPlayReducer,
-  initCrosswordPlayState,
-  type CrosswordPlayAction,
-  type CrosswordPlayState,
-} from "../src/crossword/state";
-import {
   autoCrossingReducer,
   initQueensPlayState,
   queensPlayReducer,
   type QueensPlayAction,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 
 const DATE = "2026-10-15";
 const UNDO: UndoAction = { type: "undo" };

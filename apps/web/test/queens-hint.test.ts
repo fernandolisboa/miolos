@@ -11,14 +11,17 @@ import {
 } from "@miolos/games/queens";
 import { describe, expect, it } from "vitest";
 
-import { nextQueensHint, queensHintExplanation } from "../src/queens/hint";
+import {
+  nextQueensHint,
+  queensHintExplanation,
+} from "@miolos/play/queens/hint";
 import {
   initQueensPlayState,
   queensPlayReducer,
   type QueensCellValue,
   type QueensPlayAction,
   type QueensPlayState,
-} from "../src/queens/state";
+} from "@miolos/play/queens/state";
 import { correctPartial, onEveryWeekday } from "./hint-boards";
 
 const PUZZLES: readonly QueensPuzzle[] = onEveryWeekday(8, (seed, weekday) =>

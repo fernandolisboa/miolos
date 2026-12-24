@@ -1,3 +1,4 @@
+import type { CrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
 import { DailyPlayChrome } from "../play/daily-chrome";
@@ -7,7 +8,6 @@ import {
   crosswordReadouts,
 } from "./board-view";
 import { pageClassName } from "./size-classes";
-import type { CrosswordPlay } from "./use-crossword-play";
 
 export function PlayView({
   play,

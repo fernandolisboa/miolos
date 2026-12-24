@@ -6,7 +6,7 @@ import { platform, type HttpRequest, type HttpResponse } from "../platform";
 export function apiBaseUrl(absence: string): string | undefined {
   const url = platform().http.baseUrl();
   if (!url) {
-    console.error(`NEXT_PUBLIC_API_URL is unset: ${absence}`);
+    console.error(`the API URL is unset: ${absence}`);
     return undefined;
   }
   return url;

@@ -15,13 +15,14 @@ import {
 import { webSources, withoutComments } from "./ts-source";
 
 const FREE_PLAY_PROBE = "apps/web/src/free-play/eslint-probe.ts";
-const CROSSWORD_IMPORTER = "apps/web/src/free-play/use-free-crossword.ts";
+const CROSSWORD_IMPORTER = "packages/play/src/free-play/use-free-crossword.ts";
 const TONES_IMPORTER = "packages/play/src/free-play/use-free-nonogram.ts";
 const VARIANTS_IMPORTER = "packages/play/src/free-play/use-free-sudoku.ts";
 const FREE_POOL_IMPORTER = "packages/play/src/free-play/use-free-termo.ts";
 const COLORED_IMPORTER =
   "packages/play/src/free-play/use-free-colored-nonogram.ts";
 const PLAY_IMPORTERS = [
+  [CROSSWORD_IMPORTER, "@miolos/games/crossword"],
   [VARIANTS_IMPORTER, "@miolos/games/sudoku-variants"],
   [TONES_IMPORTER, "@miolos/games/nonogram-colors"],
   [FREE_POOL_IMPORTER, "@miolos/games/termo-free"],
@@ -130,9 +131,9 @@ const DAILY_LIFECYCLE = [
   "apps/web/src/termo/termo-screen.tsx",
   "packages/play/src/termo/guess-client.ts",
   "apps/web/src/termo/termo-conclusion.tsx",
-  "apps/web/src/crossword/use-crossword-play.ts",
+  "packages/play/src/crossword/use-crossword-play.ts",
   "apps/web/src/crossword/crossword-screen.tsx",
-  "apps/web/src/queens/use-queens-play.ts",
+  "packages/play/src/queens/use-queens-play.ts",
   "apps/web/src/queens/queens-screen.tsx",
   "packages/play/src/minesweeper/daily-state.ts",
   "packages/play/src/minesweeper/daily-record.ts",
@@ -259,11 +260,10 @@ describe("every specifier free play's runtime graph writes passes the real wall 
 
     expect({
       banned: await wallVerdictOn(FREE_PLAY_PROBE, specifiers),
-      bannedAtImporter: await wallVerdictOn(CROSSWORD_IMPORTER, specifiers),
       playImporters,
       reachesStylesheet: specifiers.includes("../play/screen.module.css"),
       reachesCore: specifiers.includes("@miolos/core"),
-      doorsAreCaught: await wallVerdictOn(CROSSWORD_IMPORTER, [
+      doorsAreCaught: await wallVerdictOn(FREE_PLAY_PROBE, [
         ...specifiers,
         "../termo/termo-screen",
         "@miolos/play/streak/streak-client",
@@ -277,12 +277,6 @@ describe("every specifier free play's runtime graph writes passes the real wall 
         "no-restricted-imports: @miolos/games/sudoku-variants",
         "no-restricted-imports: @miolos/games/termo-free",
       ],
-      bannedAtImporter: [
-        "no-restricted-imports: @miolos/games/colored-nonogram",
-        "no-restricted-imports: @miolos/games/nonogram-colors",
-        "no-restricted-imports: @miolos/games/sudoku-variants",
-        "no-restricted-imports: @miolos/games/termo-free",
-      ],
       playImporters: PLAY_IMPORTERS.map(() => ({
         writesItsEngine: true,
         banned: [],
@@ -291,6 +285,7 @@ describe("every specifier free play's runtime graph writes passes the real wall 
       reachesCore: true,
       doorsAreCaught: [
         "no-restricted-imports: @miolos/games/colored-nonogram",
+        "no-restricted-imports: @miolos/games/crossword",
         "no-restricted-imports: @miolos/games/nonogram-colors",
         "no-restricted-imports: @miolos/games/sudoku-variants",
         "no-restricted-imports: @miolos/games/termo-free",
