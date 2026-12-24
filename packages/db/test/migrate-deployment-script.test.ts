@@ -11,7 +11,6 @@ function run(databaseUrl: string): { status: number | null; stderr: string } {
   return spawnSync(process.execPath, [script], {
     env: { ...process.env, DATABASE_URL_UNPOOLED: databaseUrl },
     encoding: "utf8",
-    timeout: 20_000,
   });
 }
 
@@ -29,6 +28,5 @@ describe("the deploy's migration script", () => {
       expect(stderr).not.toContain("s3cret");
       expect(status).toBe(1);
     },
-    30_000,
   );
 });

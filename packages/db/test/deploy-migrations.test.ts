@@ -49,7 +49,7 @@ beforeAll(async () => {
   db = drizzle(client, {
     logger: { logQuery: (query) => queries.push(query) },
   });
-}, 30_000);
+}, 15_000);
 
 afterAll(async () => {
   await client.close();
@@ -264,5 +264,5 @@ describe("migrateDeployment: the target guard", () => {
     }
     expect(runMigrations).not.toHaveBeenCalled();
     await plain.close();
-  }, 30_000);
+  }, 15_000);
 });
