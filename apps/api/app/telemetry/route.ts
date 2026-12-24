@@ -7,6 +7,7 @@ import {
   isJsonContentType,
   preflightResponse,
 } from "../../src/cors";
+import { parseJsonBody } from "../../src/http/json-body";
 import { errorResponse } from "../../src/http/responses";
 import { getDb } from "../../src/db";
 import { crossSiteRefused } from "../../src/session/origin-guard";
@@ -42,13 +43,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     return dropResponse();
   }
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return errorResponse(400, "invalid-body");
-  }
-  const parsed = telemetryRelayRequestSchema.safeParse(raw);
+  const parsed = await parseJsonBody(request, telemetryRelayRequestSchema);
   if (!parsed.success) {
     return errorResponse(400, "invalid-body");
   }

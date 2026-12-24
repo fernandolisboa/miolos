@@ -3,14 +3,11 @@ import type { NextRequest } from "next/server";
 
 import { isJsonContentType } from "../cors";
 import { getDb } from "../db";
+import { parseJsonBody, type BodySchema } from "./json-body";
 import { errorResponse } from "./responses";
 import { crossSiteRefused } from "../session/origin-guard";
 import { presentedToken } from "../session/presented";
 import { requireUserId } from "../session/service";
-
-export type BodySchema<T> = {
-  safeParse(raw: unknown): { success: true; data: T } | { success: false };
-};
 
 export async function writePreamble<T>(
   request: NextRequest,
@@ -45,13 +42,7 @@ export async function writePreamble<T>(
     return { failure: errorResponse(401, "no-session") };
   }
 
-  let raw: unknown;
-  try {
-    raw = await request.json();
-  } catch {
-    return { failure: errorResponse(400, "invalid-body") };
-  }
-  const parsed = schema.safeParse(raw);
+  const parsed = await parseJsonBody(request, schema);
   if (!parsed.success) {
     return { failure: errorResponse(400, "invalid-body") };
   }

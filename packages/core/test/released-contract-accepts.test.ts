@@ -115,6 +115,48 @@ const RESPONSES: readonly {
     fine: true,
   },
   {
+    change: "a bare field that became nullable",
+    released: z.string(),
+    today: z.string().nullable(),
+    fine: false,
+  },
+  {
+    change: "a bare field no longer null",
+    released: z.string().nullable(),
+    today: z.string(),
+    fine: true,
+  },
+  {
+    change: "the same bare nullable",
+    released: z.string().nullable(),
+    today: z.string().nullable(),
+    fine: true,
+  },
+  {
+    change: "a nullable that lost its bound",
+    released: z.string().min(1).nullable(),
+    today: z.string().nullable(),
+    fine: false,
+  },
+  {
+    change: "a nullable that gained a bound",
+    released: z.string().nullable(),
+    today: z.string().min(1).nullable(),
+    fine: true,
+  },
+  {
+    change: "one primitive fewer in a wide union",
+    released: z.union([z.string().min(1), z.number()]).nullable(),
+    today: z.number().nullable(),
+    fine: true,
+  },
+  {
+    change: "any value where the app reads a type",
+    released: z.string().nullable(),
+    today: z.unknown(),
+    fine: false,
+  },
+  {
     change: "a new union member",
     released: z.discriminatedUnion("game", [
       z.object({ game: z.literal("termo") }),
@@ -159,6 +201,42 @@ const RESPONSES: readonly {
     change: "a tuple with a tail",
     released: z.tuple([statCount]),
     today: z.tuple([statCount], statCount),
+    fine: false,
+  },
+  {
+    change: "a tuple whose last item became optional",
+    released: z.tuple([statCount, statCount]),
+    today: z.tuple([statCount, statCount.optional()]),
+    fine: false,
+  },
+  {
+    change: "a tuple whose second item fell into the tail",
+    released: z.tuple([z.string(), z.number().optional()], z.string()),
+    today: z.tuple([z.string()], z.string()),
+    fine: false,
+  },
+  {
+    change: "a tuple with an item of another type",
+    released: z.tuple([z.string(), z.string()]),
+    today: z.tuple([z.string(), z.number()]),
+    fine: false,
+  },
+  {
+    change: "a tuple read as an array of its items",
+    released: z.array(z.string()),
+    today: z.tuple([z.string(), z.string()]),
+    fine: true,
+  },
+  {
+    change: "a tuple read as an array of another type",
+    released: z.array(z.string()),
+    today: z.tuple([z.string(), z.number()]),
+    fine: false,
+  },
+  {
+    change: "an array where the app reads a tuple",
+    released: z.tuple([z.string()]),
+    today: z.array(z.string()),
     fine: false,
   },
   {

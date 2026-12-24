@@ -10,10 +10,8 @@ import type { NextRequest } from "next/server";
 import { adminState } from "../../../src/admin/state";
 import { corsHeaders, preflightResponse } from "../../../src/cors";
 import { errorResponse } from "../../../src/http/responses";
-import {
-  writePreamble,
-  type BodySchema,
-} from "../../../src/http/write-preamble";
+import type { BodySchema } from "../../../src/http/json-body";
+import { writePreamble } from "../../../src/http/write-preamble";
 import { webOriginUnset } from "../../../src/http/web-origin-unset";
 import { cookieToken } from "../../../src/session/presented";
 

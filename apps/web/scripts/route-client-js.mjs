@@ -8,7 +8,7 @@ const NEXT_DIR = ".next";
 const STATS = join(NEXT_DIR, "diagnostics", "route-bundle-stats.json");
 const CHUNKS = join(NEXT_DIR, "static", "chunks");
 
-const MAX_HOME_BYTES = 830 * 1024;
+const MAX_HOME_BYTES = 662 * 1024;
 
 const MAX_DELTA_BYTES = 48 * 1024;
 

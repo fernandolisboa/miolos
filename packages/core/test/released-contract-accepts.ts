@@ -13,7 +13,14 @@ export function jsonSchemaOf(
 
 type Rule = (reader: JsonSchema, writer: JsonSchema) => boolean;
 
-const branchesOf = ({ anyOf, oneOf }: JsonSchema) => anyOf ?? oneOf ?? [];
+const typesOf = ({ type = [] }: JsonSchema) => [type].flat();
+
+const branchesOf = (schema: JsonSchema): JsonSchema[] =>
+  schema.anyOf ??
+  schema.oneOf ??
+  (Array.isArray(schema.type)
+    ? schema.type.map((type) => ({ ...schema, type }))
+    : []);
 
 const valuesOf = ({ enum: values, const: value }: JsonSchema) =>
   values ?? (value === undefined ? [] : [value]);
@@ -47,6 +54,20 @@ const everyProperty: Rule = (reader, writer) =>
     ),
   ) && accepts(undeclaredOf(reader), undeclaredOf(writer));
 
+const everyItem: Rule = (reader, writer) => {
+  const { prefixItems: read = [], items: readRest = true } = reader;
+  const { prefixItems: written = [], items: writtenRest = true } = writer;
+  if (Array.isArray(readRest) || Array.isArray(writtenRest)) {
+    return false;
+  }
+  const longest = read.length > written.length ? read : written;
+  return (
+    longest.every((_, i) =>
+      accepts(read[i] ?? readRest, written[i] ?? writtenRest),
+    ) && accepts(readRest, writtenRest)
+  );
+};
+
 const RULES: Readonly<Record<string, Rule>> = {
   anyOf: anyBranch,
   oneOf: anyBranch,
@@ -55,8 +76,12 @@ const RULES: Readonly<Record<string, Rule>> = {
   enum: listedValues,
 
   type: (reader, writer) =>
-    reader.type === writer.type ||
-    (reader.type === "number" && writer.type === "integer"),
+    typesOf(writer).length > 0 &&
+    typesOf(writer).every(
+      (type) =>
+        typesOf(reader).includes(type) ||
+        (type === "integer" && typesOf(reader).includes("number")),
+    ),
 
   minimum: ({ minimum }, writer) =>
     Number(writer.minimum) >= Number(minimum) ||
@@ -73,16 +98,8 @@ const RULES: Readonly<Record<string, Rule>> = {
 
   minItems: atLeast("minItems"),
   maxItems: atMost("maxItems"),
-  items: ({ items = true }, { items: written = true }) =>
-    !Array.isArray(items) && !Array.isArray(written) && accepts(items, written),
-  // zod refuses a tuple of another length, and its JSON Schema does not say so.
-  prefixItems: ({ prefixItems = [], items }, writer) =>
-    items === undefined &&
-    writer.items === undefined &&
-    writer.prefixItems?.length === prefixItems.length &&
-    writer.prefixItems.every((item, i) =>
-      accepts(prefixItems[i] ?? false, item),
-    ),
+  items: everyItem,
+  prefixItems: everyItem,
 
   properties: everyProperty,
   additionalProperties: everyProperty,
