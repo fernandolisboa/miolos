@@ -93,7 +93,7 @@ function fakeEmail(ok = true): {
   return { send, calls };
 }
 
-function fakePush(result: SendResult = { ok: true }): {
+function fakePush(result: SendResult = "sent"): {
   send: NudgeSend;
   calls: string[];
 } {
@@ -114,6 +114,7 @@ function tick(
     today: TODAY,
     hour,
     sendPush,
+    sendNative: {},
     sendEmail,
   });
 }
@@ -173,10 +174,7 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
     await insertCompletion(userId, daysBack(1));
 
     const email = fakeEmail();
-    const result = await tick(
-      fakePush({ ok: false, statusCode: 410 }).send,
-      email.send,
-    );
+    const result = await tick(fakePush("gone").send, email.send);
 
     expect(result.push.pruned).toBe(1);
     expect(result.email.sent).toBe(1);
@@ -214,7 +212,7 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
     const userId = await createUserWithoutEmail();
     await insertCompletion(userId, daysBack(1));
 
-    const push = fakePush({ ok: false, statusCode: 410 });
+    const push = fakePush("gone");
     for (const hour of [HOUR, HOUR + 1, HOUR + 2]) {
       await subscribe(userId);
       await tick(push.send, fakeEmail().send, hour);
@@ -224,10 +222,7 @@ describe("runNotifyTick — the email arm (#199, ADR-0083)", () => {
   });
 
   it("T-API-S393: only a player whose every endpoint died is handed to the email arm; one who turns push off as the push goes out is not", async () => {
-    for (const result of [
-      { ok: true },
-      { ok: false, statusCode: 500 },
-    ] satisfies SendResult[]) {
+    for (const result of ["sent", "failed"] satisfies SendResult[]) {
       await ctx.db.execute(sql`truncate table users cascade`);
       const userId = await createReminderUser("ana@example.org");
       await subscribe(userId);

@@ -79,7 +79,7 @@ describe("the migration's constraints (ADR-0006 guard, ADR-0052)", () => {
       "daily_puzzles",
       "hint_grants",
       "medal_grants",
-
+      "native_push_tokens",
       "notification_sends",
 
       "push_subscriptions",
