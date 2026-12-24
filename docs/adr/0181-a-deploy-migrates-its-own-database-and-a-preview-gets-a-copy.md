@@ -13,7 +13,7 @@ Fernando ran every migration by hand, once against another app's database by mis
 2. **Each preview gets a Neon branch**, a copy of production, through the Vercel integration. The web app keeps its read-only role there: only the host of `WEB_DATABASE_URL` changes.
 3. **The script asks the database which one it is.** Production must be Miolos's production endpoint, a preview must be any other endpoint of the Miolos project, and anything else refuses. The endpoint, not the branch: a Neon restore changes the branch id and keeps the endpoint.
 4. **It refuses a migration Drizzle would skip.** Drizzle applies only files newer than the last one recorded, so one generated early and merged late is skipped in silence. The check runs before anything is applied.
-5. **Preview copies are deleted** by `neon-preview-cleanup.yml` when the PR closes; a daily run takes those over 1 day old with no open PR, and all over 5 days, before the copy's buffer runs dry. Dependabot branches get no deploy.
+5. **Preview copies are deleted** by `neon-preview-cleanup.yml` once its PR is closed, on the next push to `main`, which a merge is; a daily run also takes those over 1 day old with no open PR, and all over 5 days, before the copy's buffer runs dry. Dependabot branches get no deploy.
 
 ## Rules for a migration
 
@@ -32,6 +32,6 @@ Fernando ran every migration by hand, once against another app's database by mis
 - Previews spend the same 100 compute hours a month as production, and at 100 production stops. The daily run goes red above 85. The way out is to untick *Preview* on the Neon connection: previews then refuse to build.
 - A copy holds players' data, behind the Vercel login, and keeps an account deleted in production for up to 5 more days.
 - The guard stops mistakes, not malice: Neon copies role passwords to a branch, so a preview's owner password also opens production, as it did before.
-- `NEON_API_KEY` is limited to the Miolos project but can change its production database, so it lives in the GitHub environment `neon`, which only `main` can use. The cleanup therefore runs on `pull_request_target` and checks out nothing.
+- `NEON_API_KEY` is limited to the Miolos project but can change its production database, so it lives in the GitHub environment `neon`, which only `main` can use. The cleanup therefore runs on pushes to `main` and checks out nothing. Not on `pull_request_target`: GitHub blocks that event in public repositories since 2026-12-02.
 - If production ever moves to another endpoint, `PRODUCTION_ENDPOINT_ID` changes in the same step, or deploys refuse.
 - A preview's web app still calls the API that `NEXT_PUBLIC_API_URL` names, not its own.
