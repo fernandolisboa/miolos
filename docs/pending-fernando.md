@@ -125,7 +125,7 @@ Accumulated across handoffs 024, 026, 028, 034; none ever marked done. One sessi
   - **Verify:** say the longest wait, and what felt slow or wrong, on #482, or "tudo certo".
   - **Blocks:** nothing now. No phone has run it yet: the wait on a slow phone is an estimate.
 - New 2026-12-24 (#486): **Cruzadinha in the app, on a real phone.** It waits for #494 too, so do it together with Binairo.
-  - **Do:** open *Modo livre*, then Cruzadinha. (1) Type a long word fast with two thumbs. (2) Open *Pistas*, then scroll with a finger that starts on the keyboard. (3) Turn on TalkBack or VoiceOver and type a word: one double tap on a key must write one letter.
+  - **Do:** open *Modo livre*, then Cruzadinha. (1) Type a long word fast with two thumbs. (2) Open *Pistas*, then scroll with a finger that starts on the keyboard, once far and once just a little. Then flick the page and stop it with a finger on a key. No letter may appear. (3) Turn on TalkBack or VoiceOver and type a word: one double tap on a key must write one letter.
   - **Verify:** say what was lost, typed twice or silent on #486, or "tudo certo".
   - **Blocks:** nothing now. CI has no phone, so no finger has typed on it yet.
 - New 2026-10-14 (#300): on a real iPhone and Android phone, in Ajustes turn on *Número fixo com toque duplo*, double-tap a Sudoku keypad digit: it stays pressed, the page does not zoom, and each tap on a cell writes it.

@@ -11,16 +11,15 @@ import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
-import { ClueRowSkeleton } from "../crossword/clue-panel";
-import { cellBox, CrosswordSkeleton } from "../crossword/crossword-board";
-import { CrosswordKeyboardSkeleton } from "../crossword/crossword-keyboard";
-import { crosswordFit, CrosswordView } from "../crossword/crossword-view";
-import { useBoardHaptics } from "../play/board-haptics";
-import { EndingStage } from "../play/ending-stage";
-import { PlayFrame } from "../play/play-frame";
+import { CrosswordSkeleton } from "../crossword/crossword-board";
+import {
+  CrosswordRowsSkeleton,
+  CrosswordView,
+} from "../crossword/crossword-view";
+import { cellBox, crosswordLayout } from "../crossword/layout";
+import { FreeBoard } from "./free-board";
 import { generateCrosswordOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
-import { FreePlaySolvedCard } from "./solved-card";
 
 const OFF_THREAD: FreeCrosswordDeps = { generate: generateCrosswordOffThread };
 
@@ -50,14 +49,9 @@ export function CrosswordFreeScreen({
       choices={choices}
       failed={phase.kind === "failed"}
       onRetry={regenerate}
-      fit={crosswordFit(size)}
+      fit={crosswordLayout(size).fit}
       cellBox={cellBox(size)}
-      rows={
-        <>
-          <ClueRowSkeleton />
-          <CrosswordKeyboardSkeleton />
-        </>
-      }
+      rows={<CrosswordRowsSkeleton />}
     >
       {(side) => <CrosswordSkeleton side={side} size={size} />}
     </PendingBoard>
@@ -74,39 +68,23 @@ function CrosswordFreeBoard({
   readonly onNext: () => void;
 }) {
   const board = useFreeCrosswordBoard(puzzle);
-  useBoardHaptics(board.state);
 
   return (
-    <EndingStage
-      over={board.state.status === "solved"}
-      won
-      ending={() => (
-        <FreePlaySolvedCard
-          game="crossword"
-          choices={choices}
-          onAgain={onNext}
-        />
-      )}
+    <FreeBoard
+      game="crossword"
+      choices={choices}
+      state={board.state}
+      readouts={{
+        progress: messages.games.crossword.play.progressShort(
+          board.filled,
+          board.total,
+        ),
+        hint: crosswordHint(board),
+        ...board.edits,
+      }}
+      onNext={onNext}
     >
-      {(glowing) => (
-        <PlayFrame
-          game="crossword"
-          choices={choices}
-          state={{
-            kind: "playing",
-            readouts: {
-              progress: messages.games.crossword.play.progressShort(
-                board.filled,
-                board.total,
-              ),
-              hint: crosswordHint(board),
-              ...board.edits,
-            },
-          }}
-        >
-          <CrosswordView board={board} glowing={glowing} />
-        </PlayFrame>
-      )}
-    </EndingStage>
+      {(glowing) => <CrosswordView board={board} glowing={glowing} />}
+    </FreeBoard>
   );
 }

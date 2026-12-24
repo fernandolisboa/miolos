@@ -1,5 +1,14 @@
 import type { Box } from "@miolos/play/play/hint-card-place";
 
+export const clamp = (low: number, size: number, high: number) =>
+  Math.min(high, Math.max(low, size));
+
+export const gridPoints = (size: number) =>
+  Array.from({ length: size * size }, (_unused, index) => ({
+    x: index % size,
+    y: Math.floor(index / size),
+  }));
+
 export interface SquareGrid {
   readonly cell: number;
   readonly cellAt: (x: number, y: number) => number | null;

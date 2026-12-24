@@ -3,7 +3,7 @@ import type { Choice } from "@miolos/play/free-play/choice";
 import { messages, routes } from "@miolos/play/i18n";
 import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
 import { hintLabel, hintsLeft } from "@miolos/play/play/hint-allowance";
-import type { HintReadout } from "@miolos/play/play/hint-readout";
+import type { HintControl } from "@miolos/play/play/hint-readout";
 import type { BoardEdits } from "@miolos/play/play/undo";
 import { durations, easeSettle, radii, spacing } from "@miolos/ui/tokens";
 import {
@@ -35,10 +35,7 @@ export type PlayGame = Exclude<Game, "termo">;
 
 export interface PlayReadouts extends BoardEdits {
   readonly progress: string;
-  readonly hint: HintReadout & {
-    readonly ready: boolean;
-    readonly onReveal: () => void;
-  };
+  readonly hint: HintControl;
 }
 
 const fade = {

@@ -6,7 +6,7 @@ import {
   type HintReason,
   type LogicalHint,
 } from "../play/grid-hint";
-import { hintReadout, type HintReadout } from "../play/hint-readout";
+import { hintReadout, type HintControl } from "../play/hint-readout";
 
 import {
   activeEntry,
@@ -103,10 +103,7 @@ export function crosswordHint({
   state,
   hintReady,
   revealHint,
-}: CrosswordBoard): HintReadout & {
-  readonly ready: boolean;
-  readonly onReveal: () => void;
-} {
+}: CrosswordBoard): HintControl {
   return {
     ...hintReadout(
       state.hint,

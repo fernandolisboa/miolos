@@ -9,17 +9,14 @@ import { GestureDetector } from "react-native-gesture-handler";
 
 import { useBoardTouch } from "../play/board-touch";
 import { CARD_EDGE } from "../play/board-well";
-import { SkeletonCell } from "../play/cell-parts";
-import { squareGrid } from "../play/square-grid";
+import { SkeletonCells } from "../play/cell-parts";
+import { gridPoints, squareGrid } from "../play/square-grid";
 import { useWinWave } from "../play/win-wave";
 import { BinairoCell } from "./binairo-cell";
 
 const GAP = 3;
 
-const CELLS = Array.from({ length: BINAIRO_SIZE ** 2 }, (_unused, index) => ({
-  x: index % BINAIRO_SIZE,
-  y: Math.floor(index / BINAIRO_SIZE),
-}));
+const CELLS = gridPoints(BINAIRO_SIZE);
 
 const boardGrid = (side: number) => squareGrid(BINAIRO_SIZE, GAP, side);
 
@@ -134,10 +131,7 @@ export function BinairoSkeleton({ side }: { readonly side: number }) {
 
   return (
     <View style={{ width: side, height: side }}>
-      {CELLS.map((_, index) => {
-        const { left, top } = boxOf(index);
-        return <SkeletonCell key={index} left={left} top={top} size={cell} />;
-      })}
+      <SkeletonCells count={CELLS.length} cell={cell} boxOf={boxOf} />
     </View>
   );
 }

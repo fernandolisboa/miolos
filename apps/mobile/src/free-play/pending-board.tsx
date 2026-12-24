@@ -1,4 +1,3 @@
-import { spacing } from "@miolos/ui/tokens";
 import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 
@@ -35,14 +34,7 @@ export function PendingBoard({
       ) : (
         <>
           <BoardWell game={game} overlay={<GeneratingNote />} {...well} />
-          {rows === undefined ? null : (
-            <View
-              aria-hidden
-              style={{ gap: spacing[2], marginTop: spacing[2] }}
-            >
-              {rows}
-            </View>
-          )}
+          {rows === undefined ? null : <View aria-hidden>{rows}</View>}
         </>
       )}
     </PlayFrame>

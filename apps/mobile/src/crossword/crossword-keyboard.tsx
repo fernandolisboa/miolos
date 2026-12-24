@@ -4,7 +4,6 @@ import { radii, spacing } from "@miolos/ui/tokens";
 import { memo, useCallback } from "react";
 import { Text, View } from "react-native";
 
-import { cellAccess } from "../play/cell-access";
 import { useTheme } from "../theme";
 import { KeyGlyph } from "../ui/key-glyph";
 import { TapKey } from "../ui/tap-key";
@@ -14,12 +13,6 @@ const KEY_ROWS = qwertySlots(["erase"]);
 const KEY_HEIGHT = 44;
 const LETTER = 8.9;
 const HALF_GAP = spacing[1] / 2;
-
-export const PANEL = {
-  alignSelf: "center",
-  width: "100%",
-  maxWidth: 350,
-} as const;
 
 const copy = messages.games.crossword.play.keyboard;
 
@@ -40,7 +33,7 @@ export function CrosswordKeyboardSkeleton() {
 
 function Rows({ writers }: { readonly writers: Writers | null }) {
   return (
-    <View style={[PANEL, { gap: spacing[1] }]}>
+    <View style={{ gap: spacing[1] }}>
       {KEY_ROWS.map((row, at) => (
         <View
           key={at}
@@ -87,14 +80,9 @@ const Key = memo(function Key({
   return (
     <TapKey
       testID={`key-${id}`}
+      label={id === "erase" ? copy.eraseAria : copy.letterAria(id)}
       onTap={write}
       style={slotStyle(slot)}
-      {...cellAccess({
-        label: id === "erase" ? copy.eraseAria : copy.letterAria(id),
-        actions: [],
-        onActivate: write,
-        onAction: () => undefined,
-      })}
     >
       {(pressed) => <Face id={id} pressed={pressed} />}
     </TapKey>

@@ -34,7 +34,7 @@ One thing worth starting now, because it has waiting time: the store accounts fo
 
 **Sudoku in the app** (#482, ADR-0174): `src/free-play/sudoku-free-screen.tsx` over `useFreeSudokuBoard`, which the site uses too. **A game with no stroke, or with variants, copies this one:** a `Pressable` per cell (`src/sudoku/sudoku-cell.tsx`), its own geometry, a keypad under the board and the *Variante* and rules sheets held by the screen, above the switch from waiting to playing. Its generation runs in short turns on three workers (`generateSudokuOffThread`); a game with a long wait does the same. `PARTIDA_SUDOKU` (`src/dev/partida-sudoku.tsx`) is the fixed game the flows play: to see the same board on the site, make `crypto.getRandomValues` write 482. `useCellWriters` gives the daily (#488) the same accessibility writes.
 
-**Cruzadinha in the app** (#486, ADR-0186): `src/free-play/crossword-free-screen.tsx` over `useFreeCrosswordBoard`, which the site uses too; the board, clues and keyboard are `src/crossword/`, reusable by the daily. **A typed game copies this:** one Gesture Handler tap per key (`src/ui/tap-key.tsx`), never a `Pressable`, and the caret is announced by hand.
+**Cruzadinha in the app** (#486, ADR-0186): `src/free-play/crossword-free-screen.tsx` over `useFreeCrosswordBoard`, which the site uses too; the board, clues and keyboard are `src/crossword/`, reusable by the daily. **A typed game copies this:** one Gesture Handler tap per key (`src/ui/tap-key.tsx`), never a `Pressable`, and the caret is announced by hand. On Android a scroll does not fail such a tap; `TapKey` drops it. Every free board in the app goes through `src/free-play/free-board.tsx`.
 
 ## Traps
 

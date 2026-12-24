@@ -18,10 +18,12 @@ import {
 import { AccessibilityInfo, StyleSheet, type TextStyle } from "react-native";
 import { GestureHandlerRootView, State } from "react-native-gesture-handler";
 
-import { crosswordFit, CrosswordView } from "../src/crossword/crossword-view";
+import { CrosswordView } from "../src/crossword/crossword-view";
+import { crosswordLayout } from "../src/crossword/layout";
 import { nativePlatform } from "../src/platform/native-platform";
 import { boardSide } from "../src/play/board-well";
 import { cellAccess } from "../src/play/cell-access";
+import { Desk } from "../src/ui/desk";
 import { touchKey, typeKeys } from "./key-touch";
 import { label, styleOf, tap } from "./sudoku-helpers";
 
@@ -59,7 +61,11 @@ let state: CrosswordPlayState;
 function Play({ size }: { readonly size: 5 | 7 }) {
   const board = useFreeCrosswordBoard(puzzles[size]);
   state = board.state;
-  return <CrosswordView board={board} glowing={false} />;
+  return (
+    <Desk>
+      <CrosswordView board={board} glowing={false} />
+    </Desk>
+  );
 }
 
 const layout = (width = 358, height = 602) =>
@@ -136,7 +142,7 @@ describe("the native Cruzadinha", () => {
   ] as const)(
     "T-MOB-S801a a %ix board's card in %o is as the site's",
     (size, well, side) => {
-      expect(boardSide(well, 0, crosswordFit(size))).toBeCloseTo(side);
+      expect(boardSide(well, 0, crosswordLayout(size).fit)).toBeCloseTo(side);
     },
   );
 
@@ -184,6 +190,16 @@ describe("the native Cruzadinha", () => {
       { translateX: 0 },
       { translateY: 0 },
     ]);
+  });
+
+  it("T-MOB-S816 a tap during which the page was grabbed writes nothing", async () => {
+    await open();
+    await touchKey("u", State.BEGAN);
+    await fireEvent(screen.getByTestId("desk"), "scrollBeginDrag");
+    await touchKey("u", State.ACTIVE, State.END);
+    expect(state.entries.every((entry) => entry === null)).toBe(true);
+    await type("n");
+    expect(state.entries[0]).toBe("n");
   });
 
   it("T-MOB-S807 sinks a key while it is held, and takes a reader's double tap", async () => {
@@ -237,6 +253,25 @@ describe("the native Cruzadinha", () => {
     await type("n");
     await erase();
     expect(said.mock.lastCall).toEqual([name(1, null)]);
+  });
+
+  it("T-MOB-S817 tells a reader of an erased letter, and of a wrong one", async () => {
+    writeSettings({
+      ...settingsFrom(null),
+      games: {
+        ...settingsFrom(null).games,
+        crossword: { ...settingsFrom(null).games.crossword, showErrors: true },
+      },
+    });
+    await render(<Play size={5} />, { wrapper: GestureHandlerRootView });
+    await layout();
+    await type("q");
+    await tap(0);
+    expect(said.mock.lastCall).toEqual([
+      expect.stringContaining(messages.play.wrongCell(name(0, "q"))),
+    ]);
+    await erase();
+    expect(said.mock.lastCall).toEqual([name(0, null)]);
   });
 
   it("T-MOB-S810 a keystroke redraws the cells it changes and no key", async () => {

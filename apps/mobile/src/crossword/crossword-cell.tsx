@@ -10,8 +10,7 @@ import { glow } from "../play/glow";
 import { WrongMark } from "../play/wrong-mark";
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
-
-export const GAP = 3;
+import { GAP } from "./layout";
 
 function cellLook(
   palette: Palette,
@@ -63,6 +62,7 @@ export const CrosswordCell = memo(function CrosswordCell({
   top,
   size,
   fontSize,
+  numberAbove,
   number,
   value,
   blocked,
@@ -79,6 +79,7 @@ export const CrosswordCell = memo(function CrosswordCell({
   readonly top: number;
   readonly size: number;
   readonly fontSize: number;
+  readonly numberAbove: boolean;
   readonly number: number | null;
   readonly value: string | null;
   readonly blocked: boolean;
@@ -117,8 +118,6 @@ export const CrosswordCell = memo(function CrosswordCell({
   const look = cellLook(palette, { selected, hinted, active });
   const shine =
     glowDelay === null ? null : glow(palette, "crossword", glowDelay);
-  // Seven across leaves no room beside the number, so the letter sits under it.
-  const low = columns === 7;
 
   return (
     <Pressable
@@ -138,7 +137,9 @@ export const CrosswordCell = memo(function CrosswordCell({
           style={[
             { flex: 1 },
             ...cellFace({ look, pressed, reduced, shine }),
-            low ? { justifyContent: "flex-end", paddingBottom: 1 } : null,
+            numberAbove
+              ? { justifyContent: "flex-end", paddingBottom: 1 }
+              : null,
           ]}
         >
           {look.tint === null ? null : <CellTint color={look.tint} />}
@@ -149,10 +150,10 @@ export const CrosswordCell = memo(function CrosswordCell({
                 type.button,
                 {
                   position: "absolute",
-                  top: low ? 1 : 2,
-                  left: low ? 3 : 4,
-                  fontSize: low ? 9 : 10,
-                  lineHeight: low ? 11 : 12,
+                  top: numberAbove ? 1 : 2,
+                  left: numberAbove ? 3 : 4,
+                  fontSize: numberAbove ? 9 : 10,
+                  lineHeight: numberAbove ? 11 : 12,
                   color: look.number,
                 },
                 shine?.ink,

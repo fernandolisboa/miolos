@@ -1,4 +1,4 @@
-import { clueBarText } from "@miolos/play/crossword/cell-view";
+import { clueBarText, clueListText } from "@miolos/play/crossword/cell-view";
 import {
   activeEntry,
   indexOf,
@@ -79,7 +79,7 @@ export function ClueLists({
                       );
                     }}
                   >
-                    {copy.clueLabel(clue.number, clue.direction)} — {clue.clue}
+                    {clueListText(clue)}
                   </button>
                 </li>
               ))}

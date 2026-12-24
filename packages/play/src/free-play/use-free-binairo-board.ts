@@ -11,7 +11,7 @@ import {
   useBinairoControls,
   type BinairoControls,
 } from "../binairo/use-binairo-controls";
-import { hintReadout, type HintReadout } from "../play/hint-readout";
+import { hintReadout, type HintControl } from "../play/hint-readout";
 import { usePlayReducer } from "../play/mistakes";
 import { countFilled } from "../play/progress";
 import type { FreeBinairoPuzzle } from "./use-free-binairo";
@@ -19,10 +19,7 @@ import type { FreeBinairoPuzzle } from "./use-free-binairo";
 export function useFreeBinairoBoard(puzzle: FreeBinairoPuzzle): {
   readonly state: PlayState;
   readonly controls: BinairoControls;
-  readonly hint: HintReadout & {
-    readonly ready: boolean;
-    readonly onReveal: () => void;
-  };
+  readonly hint: HintControl;
   readonly filled: number;
   readonly total: number;
 } {

@@ -43,3 +43,6 @@ export function clueBarText(
     ? null
     : `${copy.clueLabel(clue.number, clue.direction)} · ${clue.clue}`;
 }
+
+export const clueListText = (clue: CrosswordClue): string =>
+  `${copy.clueLabel(clue.number, clue.direction)} — ${clue.clue}`;

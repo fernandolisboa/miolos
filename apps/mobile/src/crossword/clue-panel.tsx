@@ -1,4 +1,4 @@
-import { clueBarText } from "@miolos/play/crossword/cell-view";
+import { clueBarText, clueListText } from "@miolos/play/crossword/cell-view";
 import {
   activeEntry,
   indexOf,
@@ -12,10 +12,10 @@ import { Pressable, Text, useWindowDimensions, View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
-import { PANEL } from "./crossword-keyboard";
 
 const copy = messages.games.crossword.play;
 const LINE_HEIGHT = 19.5;
+const BORDER = 1.5;
 const MEDIUM = "InstrumentSans-600";
 
 export function CluePanel({
@@ -67,20 +67,20 @@ function ClueRow({
   const { palette } = useTheme();
   const { fontScale } = useWindowDimensions();
   const box = {
-    borderWidth: 1.5,
+    borderWidth: BORDER,
     borderColor: palette.line,
     borderRadius: radii.base,
   } as const;
 
   return (
-    <View style={[PANEL, { flexDirection: "row", gap: spacing[2] }]}>
+    <View style={{ flexDirection: "row", gap: spacing[2] }}>
       <View
         testID="clue-bar"
         style={[
           box,
           {
             flex: 1,
-            height: 2 * LINE_HEIGHT * fontScale + 19,
+            height: 2 * (LINE_HEIGHT * fontScale + spacing[2] + BORDER),
             paddingVertical: spacing[2],
             paddingHorizontal: spacing[3],
             backgroundColor: palette.paperTint,
@@ -136,10 +136,7 @@ function ClueList({
   ] as const;
 
   return (
-    <View
-      testID="clue-list"
-      style={[PANEL, { gap: spacing[4], marginTop: spacing[2] }]}
-    >
+    <View testID="clue-list" style={{ gap: spacing[4] }}>
       <Text
         accessibilityRole="header"
         style={[...heading, { textTransform: "uppercase" }]}
@@ -167,7 +164,7 @@ function ClueList({
                   style={{
                     paddingVertical: spacing[1],
                     paddingHorizontal: spacing[2],
-                    borderWidth: 1.5,
+                    borderWidth: BORDER,
                     borderRadius: radii.base,
                     borderColor: current
                       ? palette.accentCrossword
@@ -188,7 +185,7 @@ function ClueList({
                       current ? { fontFamily: MEDIUM } : null,
                     ]}
                   >
-                    {`${copy.clueLabel(clue.number, clue.direction)} — ${clue.clue}`}
+                    {clueListText(clue)}
                   </Text>
                 </Pressable>
               );
