@@ -21,7 +21,6 @@ async function main(): Promise<void> {
     throw new Error("Could not connect to the database", { cause: error });
   }
   try {
-    await client.query("set statement_timeout = '3min'");
     const db = drizzle({ client });
     await migrateDeployment(db, {
       environment: process.env.VERCEL_ENV,

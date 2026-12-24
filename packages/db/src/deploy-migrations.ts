@@ -77,9 +77,10 @@ export async function migrateDeployment(
   await assertTarget(db, environment);
 
   // The lock lives until the session closes, so the caller must close it.
-  await db.execute(sql`select set_config('lock_timeout', '2min', false)`);
+  await db.execute(sql`select set_config('lock_timeout', '10min', false)`);
   await db.execute(sql`select pg_advisory_lock(516)`);
   await db.execute(sql`select set_config('lock_timeout', '10s', false)`);
+  await db.execute(sql`select set_config('statement_timeout', '3min', false)`);
 
   const files = readMigrationFiles({ migrationsFolder });
   const tags = readTags(migrationsFolder);

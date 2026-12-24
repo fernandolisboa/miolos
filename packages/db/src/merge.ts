@@ -6,6 +6,7 @@ import {
   completions,
   hintGrants,
   medalGrants,
+  nativePushTokens,
   pushSubscriptions,
   sessions,
   users,
@@ -129,6 +130,11 @@ export async function mergeAccounts(
     .update(pushSubscriptions)
     .set({ userId: winnerId })
     .where(eq(pushSubscriptions.userId, loserId));
+
+  await db
+    .update(nativePushTokens)
+    .set({ userId: winnerId })
+    .where(eq(nativePushTokens.userId, loserId));
 
   await db.execute(sql`
     delete from completions w

@@ -3,7 +3,7 @@ name: Neon preview cleanup
 permissions:
   pull-requests: read
 on:
-  pull_request:
+  pull_request_target:
     types: [closed]
   schedule:
     - cron: "15 8 * * *"
@@ -11,38 +11,39 @@ on:
 defaults:
   run:
     shell: bash
-env:
-  NEON_PROJECT: https://console.neon.tech/api/v2/projects/blue-bread-01069226
-  NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
 jobs:
   cleanup:
-    # Dependabot and fork runs get no secrets, and neither has a preview database.
+    # Neither Dependabot nor a fork has a preview database.
     if: >-
-      github.event_name != 'pull_request' ||
+      github.event_name != 'pull_request_target' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
+    environment: neon
     timeout-minutes: 10
+    env:
+      NEON_PROJECT: https://console.neon.tech/api/v2/projects/blue-bread-01069226
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
     steps:
       - name: Require the Neon API key
         run: |
           if [ -z "$NEON_API_KEY" ]; then
-            echo "::error::The repository secret NEON_API_KEY is not set, so old preview databases are not deleted."
+            echo "::error::The secret NEON_API_KEY of the environment neon is not set, so old preview databases are not deleted."
             exit 1
           fi
       - name: Delete old preview databases
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
-          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           # The key goes through stdin, so it is never in the process list.
           neon() { curl -sS --max-time 60 -H @- "$@" <<< "Authorization: Bearer $NEON_API_KEY"; }
 
           branches="$(neon -f "$NEON_PROJECT/branches?limit=10000" |
             jq -ce '[.branches[] | select((.default or .primary or .protected) | not)]')"
-          if [ "$EVENT" = pull_request ]; then
+          if [ "$EVENT" = pull_request_target ]; then
             doomed="$(jq -r --arg name "preview/$HEAD_REF" \
               '.[] | select(.name == $name) | [.id, .name] | @tsv' <<< "$branches")"
           else
@@ -61,7 +62,12 @@ jobs:
           status=0
           while IFS=$'\t' read -r id name; do
             [ -n "$id" ] || continue
-            code="$(neon -o /dev/null -w '%{http_code}' -X DELETE "$NEON_PROJECT/branches/$id")" || code=none
+            # Neon answers 423 while another operation runs on the project.
+            for _ in 1 2 3 4 5 6; do
+              code="$(neon -o /dev/null -w '%{http_code}' -X DELETE "$NEON_PROJECT/branches/$id")" || code=none
+              [ "$code" = 423 ] || break
+              sleep 10
+            done
             case "$code" in
               2?? | 404) echo "Deleted $name ($code)" ;;
               *)
@@ -72,12 +78,12 @@ jobs:
           done <<< "$doomed"
           exit "$status"
       - name: Check the month's compute hours
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && env.NEON_API_KEY != '' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request_target' && env.NEON_API_KEY != '' }}
         run: |
           used="$(curl -fsS --max-time 60 -H @- "$NEON_PROJECT" <<< "Authorization: Bearer $NEON_API_KEY" |
             jq -e '.project.compute_time_seconds | numbers | floor')"
           echo "Neon compute this month: $((used / 3600)) of 100 CU-hours"
-          if [ "$used" -gt 306000 ]; then
+          if [ "$used" -gt $((85 * 3600)) ]; then
             echo "::error::Neon has used more than 85 of the free plan's 100 CU-hours this month, and at 100 production stops. Untick Preview on the Neon connection of miolos-api and miolos-web in Vercel to stop preview databases."
             exit 1
           fi

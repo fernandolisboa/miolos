@@ -14,7 +14,7 @@ import {
   deleteSubscription,
   upsertSubscription,
 } from "../../../src/push/service";
-import { captureEvent, runAfterResponse } from "../../../src/telemetry/capture";
+import { reportOptIn } from "../../../src/telemetry/opt-in";
 
 export const dynamic = "force-dynamic";
 
@@ -48,15 +48,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     }
 
     if (inserted) {
-      const { db, userId } = context;
-      runAfterResponse(() =>
-        captureEvent({
-          db,
-          distinctId: userId,
-          event: "notification_opt_in",
-          properties: {},
-        }),
-      );
+      reportOptIn(context.db, context.userId);
     }
 
     return Response.json(

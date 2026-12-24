@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  apnsErrorSchema,
+  fcmAccessTokenResponseSchema,
+  fcmErrorSchema,
+  fcmServiceAccountSchema,
+  nativePushTokenSchema,
   notificationsDismissResponseSchema,
   notificationsDismissSchema,
   notificationsStateResponseSchema,
@@ -202,5 +207,90 @@ describe("pushNudgePayloadSchema (#146, ADR-0064 decision 6)", () => {
     expect(pushNudgePayloadSchema.safeParse({ title: "Miolos" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("nativePushTokenSchema (#480, ADR-0170)", () => {
+  const accepts = (body: unknown) =>
+    nativePushTokenSchema.safeParse(body).success;
+
+  it("T-CORE-S321: an iOS token is lowercase hex pairs of any length and an Android token is URL-safe text; anything else, over 1024 characters or beside an unknown key is refused", () => {
+    const ios = "0af9".repeat(16);
+    const android = "dQw4w9:APA91b_x-Y";
+    for (const accepted of [
+      { platform: "ios", token: ios },
+      { platform: "ios", token: "0a" },
+      { platform: "ios", token: "ab".repeat(512) },
+      { platform: "android", token: android },
+      { platform: "android", token: "a".repeat(1024) },
+    ]) {
+      expect(nativePushTokenSchema.parse(accepted)).toEqual(accepted);
+    }
+
+    for (const token of [
+      "",
+      "0AF9",
+      "0af",
+      "0af9/../x",
+      "0af9\n",
+      android,
+      "ab".repeat(513),
+    ]) {
+      expect(accepts({ platform: "ios", token }), token).toBe(false);
+    }
+    for (const token of ["", "a/b", "a b", "a\n", "á", "a".repeat(1025)]) {
+      expect(accepts({ platform: "android", token }), token).toBe(false);
+    }
+
+    expect(accepts({ platform: "web", token: ios })).toBe(false);
+    expect(accepts({ token: ios })).toBe(false);
+    expect(accepts({ platform: "ios" })).toBe(false);
+    expect(accepts({ platform: "ios", token: ios, sandbox: true })).toBe(false);
+  });
+});
+
+describe("what Apple and Google send back (#480, ADR-0170)", () => {
+  it("T-CORE-S322: the service account is read from its JSON text, a refusal never quotes it, and the answers tolerate fields we do not use", () => {
+    const account = {
+      project_id: "miolos",
+      client_email: "push@miolos.iam.gserviceaccount.com",
+      private_key: "-----BEGIN PRIVATE KEY-----\nsegredo\n",
+    };
+    expect(
+      fcmServiceAccountSchema.parse(
+        JSON.stringify({ type: "service_account", ...account }),
+      ),
+    ).toEqual(account);
+
+    for (const text of [
+      "segredo",
+      '{"private_key": segredo}',
+      JSON.stringify({ ...account, project_id: "" }),
+      JSON.stringify({ private_key: "segredo" }),
+    ]) {
+      const refused = fcmServiceAccountSchema.safeParse(text);
+      expect(refused.success, text).toBe(false);
+      expect(String(refused.error)).not.toContain("segredo");
+    }
+
+    expect(
+      fcmAccessTokenResponseSchema.parse({ access_token: "ya29", scope: "x" }),
+    ).toEqual({ access_token: "ya29" });
+    expect(
+      fcmAccessTokenResponseSchema.safeParse({ access_token: "" }).success,
+    ).toBe(false);
+
+    expect(
+      apnsErrorSchema.parse({ reason: "Unregistered", timestamp: 1 }),
+    ).toEqual({ reason: "Unregistered" });
+    expect(apnsErrorSchema.safeParse({}).success).toBe(false);
+
+    expect(
+      fcmErrorSchema.parse({
+        error: { details: [{ errorCode: "UNREGISTERED" }, {}] },
+      }).error.details,
+    ).toEqual([{ errorCode: "UNREGISTERED" }, {}]);
+    expect(fcmErrorSchema.parse({ error: {} }).error.details).toEqual([]);
+    expect(fcmErrorSchema.safeParse("Not Found").success).toBe(false);
   });
 });

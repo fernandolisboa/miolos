@@ -196,7 +196,7 @@ describe("migrateDeployment: applying", () => {
     expect(logged).not.toContainEqual(expect.stringContaining("applied"));
   });
 
-  it("T-DB-S451: it waits 2 min for the advisory lock, then runs the migrations holding it under a 10 s lock_timeout", async () => {
+  it("T-DB-S451: it waits 10 min for the advisory lock, then runs the migrations holding it under a 10 s lock_timeout and a 3 min statement_timeout", async () => {
     await connectTo(PROJECT, PRODUCTION_ENDPOINT);
     await writeMigrations(FIRST);
     let during: string[] = [];
@@ -204,12 +204,13 @@ describe("migrateDeployment: applying", () => {
     await deploy("production", async () => {
       during = await names(
         `select current_setting('lock_timeout') as name
+         union all select current_setting('statement_timeout')
          union all select locktype from pg_locks where locktype = 'advisory' and granted`,
       );
     });
 
-    expect(during).toEqual(["10s", "advisory"]);
-    const wait = queries.findIndex((query) => query.includes("'2min'"));
+    expect(during).toEqual(["10s", "3min", "advisory"]);
+    const wait = queries.findIndex((query) => query.includes("'10min'"));
     const lock = queries.findIndex((query) => query.includes("advisory_lock"));
     const ledger = queries.findIndex((query) =>
       query.includes("__drizzle_migrations"),

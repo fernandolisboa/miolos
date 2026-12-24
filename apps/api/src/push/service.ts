@@ -1,55 +1,79 @@
+import type { NativePushPlatform, NativePushToken } from "@miolos/core";
 import { eq, pushSubscriptions, sql, users, type Db } from "@miolos/db";
+import { nativePushTokens } from "@miolos/db/user";
 
 export const PUSH_SUBSCRIPTION_CEILING = 10;
 
-export async function upsertSubscription(
-  db: Db,
-  init: {
-    userId: string;
-    endpoint: string;
-    p256dh: string;
-    auth: string;
-  },
-): Promise<{ stored: boolean; inserted: boolean }> {
-  const held = await db
-    .select({ endpoint: pushSubscriptions.endpoint })
-    .from(pushSubscriptions)
-    .where(
-      sql`${pushSubscriptions.endpoint} = ${init.endpoint}
-            and ${pushSubscriptions.userId} = ${init.userId}::uuid`,
-    )
-    .limit(1);
+type Stored = { stored: boolean; inserted: boolean };
 
-  const inserted = await db
-    .insert(pushSubscriptions)
+// `details` fills the columns between user_id and created_at, in table order.
+async function storeUnderCeiling(
+  db: Db,
+  table: typeof pushSubscriptions | typeof nativePushTokens,
+  key: typeof pushSubscriptions.endpoint | typeof nativePushTokens.token,
+  row: { id: string; userId: string; details: Record<string, string> },
+): Promise<Stored> {
+  const alreadyHeld = sql`exists (
+    select 1 from ${table}
+    where ${key} = ${row.id} and ${table.userId} = ${row.userId}::uuid
+  )`;
+  const details = Object.values(row.details).map(
+    (value) => sql`${value}::text`,
+  );
+
+  const upsert = db
+    .insert(table)
     .select(
-      sql`select ${init.endpoint}::text, ${init.userId}::uuid, ${init.p256dh}::text, ${init.auth}::text, now()
+      sql`select ${row.id}::text, ${row.userId}::uuid, ${sql.join(details, sql`, `)}, now()
         where (
-          select count(*) from ${pushSubscriptions}
-          where ${pushSubscriptions.userId} = ${init.userId}::uuid
+          select count(*) from ${table}
+          where ${table.userId} = ${row.userId}::uuid
         ) < ${PUSH_SUBSCRIPTION_CEILING}
-        or exists (
-          select 1 from ${pushSubscriptions}
-          where ${pushSubscriptions.endpoint} = ${init.endpoint}::text
-            and ${pushSubscriptions.userId} = ${init.userId}::uuid
-        )`,
+        or ${alreadyHeld}`,
     )
     .onConflictDoUpdate({
-      target: pushSubscriptions.endpoint,
+      target: key,
       set: {
-        userId: init.userId,
-        p256dh: init.p256dh,
-        auth: init.auth,
-
+        ...row.details,
+        userId: row.userId,
         createdAt: sql`case
-          when ${pushSubscriptions.userId} = ${init.userId}
-          then ${pushSubscriptions.createdAt}
+          when ${table.userId} = ${row.userId}
+          then ${table.createdAt}
           else now() end`,
       },
-    })
-    .returning();
-  const stored = inserted.length > 0;
-  return { stored, inserted: stored && held.length === 0 };
+    });
+  // A subquery in RETURNING reads the table as it was before this statement.
+  const { rows } = await db.execute(
+    sql`${upsert.getSQL()} returning ${alreadyHeld} as already_held`,
+  );
+  return {
+    stored: rows.length > 0,
+    inserted: rows[0]?.["already_held"] === false,
+  };
+}
+
+export function upsertSubscription(
+  db: Db,
+  init: { userId: string; endpoint: string; p256dh: string; auth: string },
+): Promise<Stored> {
+  const { endpoint, userId, p256dh, auth } = init;
+  return storeUnderCeiling(db, pushSubscriptions, pushSubscriptions.endpoint, {
+    id: endpoint,
+    userId,
+    details: { p256dh, auth },
+  });
+}
+
+export function upsertNativeToken(
+  db: Db,
+  userId: string,
+  { platform, token }: NativePushToken,
+): Promise<Stored> {
+  return storeUnderCeiling(db, nativePushTokens, nativePushTokens.token, {
+    id: token,
+    userId,
+    details: { platform },
+  });
 }
 
 export async function listSubscriptions(
@@ -63,7 +87,9 @@ export async function listSubscriptions(
       auth: pushSubscriptions.auth,
     })
     .from(pushSubscriptions)
-    .where(eq(pushSubscriptions.userId, userId));
+    .where(eq(pushSubscriptions.userId, userId))
+    .orderBy(sql`${pushSubscriptions.createdAt} desc`)
+    .limit(PUSH_SUBSCRIPTION_CEILING);
 }
 
 export async function pruneSubscription(
@@ -84,6 +110,36 @@ export async function deleteSubscription(
     sql`${pushSubscriptions.endpoint} = ${endpoint}
           and ${pushSubscriptions.userId} = ${userId}`,
   );
+}
+
+export async function listNativeTokens(
+  db: Db,
+  userId: string,
+): Promise<{ platform: NativePushPlatform; token: string }[]> {
+  return db
+    .select({
+      platform: nativePushTokens.platform,
+      token: nativePushTokens.token,
+    })
+    .from(nativePushTokens)
+    .where(eq(nativePushTokens.userId, userId))
+    .orderBy(sql`${nativePushTokens.createdAt} desc`);
+}
+
+export async function pruneNativeToken(db: Db, token: string): Promise<void> {
+  await db.delete(nativePushTokens).where(eq(nativePushTokens.token, token));
+}
+
+export async function deleteNativeToken(
+  db: Db,
+  userId: string,
+  token: string,
+): Promise<void> {
+  await db
+    .delete(nativePushTokens)
+    .where(
+      sql`${nativePushTokens.token} = ${token} and ${nativePushTokens.userId} = ${userId}`,
+    );
 }
 
 export async function getPushAccountState(
