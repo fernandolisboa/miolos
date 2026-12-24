@@ -34,9 +34,9 @@ import {
 import chrome from "../src/play/screen.module.css";
 import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { GameSettings } from "../src/settings/game-settings";
-import { solutionDigits } from "../src/sudoku/engine";
-import type { SudokuDigit } from "../src/sudoku/state";
-import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),

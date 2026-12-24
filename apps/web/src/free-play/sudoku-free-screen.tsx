@@ -5,34 +5,30 @@ import {
   DEFAULT_FREE_PLAY_LEVEL,
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
+import { namedHint } from "@miolos/play/free-play/sudoku-layout";
+import {
+  useFreeSudoku,
+  type FreeSudokuDeps,
+  type FreeSudokuPuzzle,
+} from "@miolos/play/free-play/use-free-sudoku";
 import { messages } from "@miolos/play/i18n";
-import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
-import { hintAllowed } from "@miolos/play/play/hint-allowance";
 import { usePlayReducer } from "@miolos/play/play/mistakes";
 import { countFilled } from "@miolos/play/play/progress";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-
-import { BoardCard } from "../play/board-card";
-import { hintReadout } from "../play/hint-readout";
-import { Board, BoardSkeleton } from "../sudoku/board";
-import { mergedGrid, playableGivens } from "../sudoku/engine";
-import { sudokuHintExplanation } from "../sudoku/hint";
-import { Keypad, KeypadSkeleton } from "../sudoku/keypad";
+import { mergedGrid, playableGivens } from "@miolos/play/sudoku/engine";
+import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
 import {
   initSudokuPlayState,
   sudokuMistakes,
   sudokuPlayReducer,
-} from "../sudoku/state";
+} from "@miolos/play/sudoku/state";
+import { useSudokuInput } from "@miolos/play/sudoku/use-sudoku-input";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+
+import { BoardCard } from "../play/board-card";
+import { hintReadout } from "../play/hint-readout";
+import { Board, BoardSkeleton } from "../sudoku/board";
+import { Keypad, KeypadSkeleton } from "../sudoku/keypad";
 import boardStyles from "../sudoku/sudoku-board.module.css";
-import { useSudokuInput } from "../sudoku/use-sudoku-input";
 import { EndingStage } from "../play/ending-stage";
 import type { Choice } from "./choice";
 import { levelChoice, variantChoice } from "./choice-picker";
@@ -40,12 +36,7 @@ import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
 import { FreePlaySolvedCard } from "./solved-card";
-import { namedHint, PLAIN_LOOK, sudokuLook } from "./sudoku-layout";
-import {
-  useFreeSudoku,
-  type FreeSudokuDeps,
-  type FreeSudokuPuzzle,
-} from "./use-free-sudoku";
+import { PLAIN_LOOK, sudokuLook } from "./sudoku-layout";
 import { VariantMenu } from "./variant-menu";
 import { VariantTrigger } from "./variant-trigger";
 
@@ -137,12 +128,7 @@ function SudokuFreeBoard({
     mistakeRules,
   );
   const look = useMemo(() => sudokuLook(puzzle.layout), [puzzle.layout]);
-  const allowance = useFreeHintsPerPuzzle();
-
-  const stateRef = useRef(state);
-  useEffect(() => {
-    stateRef.current = state;
-  });
+  const input = useSudokuInput(state, dispatch, puzzle.solution);
 
   useEffect(() => {
     dispatch({ type: "restore", record: undefined, now: Date.now() });
@@ -150,26 +136,6 @@ function SudokuFreeBoard({
 
   const { reason, units } = namedHint(state.hint.reason, puzzle.layout);
   const filled = countFilled(playableGivens(state.givens), state.entries);
-  const hintReady = hintAllowed(state, allowance);
-
-  const {
-    cleanNotes,
-    selectCell,
-    moveSelection,
-    enterDigit,
-    toggleNote,
-    toggleNoting,
-    clearCell,
-    lock,
-    edits,
-  } = useSudokuInput(state, dispatch);
-
-  const revealHint = useCallback(() => {
-    if (!hintAllowed(stateRef.current, allowance)) {
-      return;
-    }
-    dispatch({ type: "use-hint", solution: puzzle.solution, cleanNotes });
-  }, [dispatch, puzzle.solution, allowance, cleanNotes]);
 
   return (
     <EndingStage
@@ -200,20 +166,20 @@ function SudokuFreeBoard({
             progressLong: copy.progressLong(filled, TOTAL_CELLS),
             hint: {
               ...hintReadout(state.hint, sudokuHintExplanation(reason, units)),
-              ready: hintReady,
-              onReveal: revealHint,
+              ready: input.hintReady,
+              onReveal: input.revealHint,
             },
-            ...edits,
+            ...input.edits,
           },
         }}
       >
         <BoardCard
           below={
             <Keypad
-              lock={lock}
+              lock={input.lock}
               grid={mergedGrid(state.givens, state.entries)}
               noting={state.noting}
-              onToggleNoting={toggleNoting}
+              onToggleNoting={input.toggleNoting}
             />
           }
         >
@@ -226,17 +192,17 @@ function SudokuFreeBoard({
             mistakes={state.mistakes}
             notes={state.notes}
             selected={state.selected}
-            locked={lock.locked}
+            locked={input.lock.locked}
             violating={state.violating}
             hintIndex={state.hint.lastIndex}
             spotlight={state.hint.spotlight}
-            onSelect={selectCell}
-            onMove={moveSelection}
-            onDigit={enterDigit}
-            onNote={toggleNote}
-            onToggleNoting={toggleNoting}
-            onClear={clearCell}
-            onTapCell={lock.tapCell}
+            onSelect={input.selectCell}
+            onMove={input.moveSelection}
+            onDigit={input.enterDigit}
+            onNote={input.toggleNote}
+            onToggleNoting={input.toggleNoting}
+            onClear={input.clearCell}
+            onTapCell={input.lock.tapCell}
           />
         </BoardCard>
       </FreePlayChrome>

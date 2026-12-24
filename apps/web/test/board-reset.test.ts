@@ -35,13 +35,13 @@ import {
   queensPlayReducer,
   type QueensPlayState,
 } from "../src/queens/state";
-import { solutionDigits } from "../src/sudoku/engine";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
 import {
   initSudokuPlayState,
   sudokuPlayReducer,
   type SudokuPlayAction,
   type SudokuPlayState,
-} from "../src/sudoku/state";
+} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

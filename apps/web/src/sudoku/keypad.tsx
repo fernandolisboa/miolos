@@ -1,12 +1,17 @@
 import type { SudokuGrid } from "@miolos/games/sudoku";
 import { messages } from "@miolos/play/i18n";
+import {
+  DIGITS,
+  digitTally,
+  placedCount,
+  type DigitTally,
+} from "@miolos/play/sudoku/engine";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
+import type { DigitLock } from "@miolos/play/sudoku/use-digit-lock";
 
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import { KeyGlyph } from "../play/key-glyph";
-import { DIGITS, digitTally, placedCount, type DigitTally } from "./engine";
-import type { SudokuDigit } from "./state";
 import styles from "./sudoku-board.module.css";
-import type { DigitLock } from "./use-digit-lock";
 
 const TALLY_CLASS: Readonly<Record<DigitTally, string | undefined>> = {
   open: undefined,

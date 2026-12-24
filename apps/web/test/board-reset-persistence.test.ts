@@ -15,7 +15,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useNonogramPlay } from "../src/nonogram/use-nonogram-play";
-import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),

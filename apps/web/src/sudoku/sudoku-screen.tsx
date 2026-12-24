@@ -2,10 +2,10 @@
 
 import type { DailySudokuResponse } from "@miolos/core";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 import { DailyScreen } from "../play/daily-screen";
 import { PlaySkeleton, PlayView } from "./play-view";
-import { useSudokuPlay } from "./use-sudoku-play";
 
 export function SudokuScreen({
   daily,

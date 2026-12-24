@@ -16,9 +16,10 @@ import {
   selectionHighlights,
   solutionDigits,
   solvedDigits,
-  track,
-} from "../src/sudoku/engine";
-import type { SudokuCellValue, SudokuDigit } from "../src/sudoku/state";
+} from "@miolos/play/sudoku/engine";
+import type { SudokuCellValue, SudokuDigit } from "@miolos/play/sudoku/state";
+
+import { track } from "../src/sudoku/track";
 
 const PUZZLE = generateDailySudoku({ seed: 20_260_801, weekday: 1 });
 

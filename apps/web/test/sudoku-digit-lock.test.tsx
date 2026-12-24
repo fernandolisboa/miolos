@@ -16,9 +16,9 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { solutionDigits } from "../src/sudoku/engine";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
-import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { flushGeneration } from "./free-generation";
 
 vi.mock("@miolos/play/play/sync", () => ({

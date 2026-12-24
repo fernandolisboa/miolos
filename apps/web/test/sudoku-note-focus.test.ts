@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { noteFocus } from "../src/sudoku/notes";
-import type { SudokuDigit } from "../src/sudoku/state";
+import { noteFocus } from "@miolos/play/sudoku/notes";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
 
 const BLANK: readonly number[] = Array.from({ length: 81 }, () => 0);
 const SELECTED = 40;

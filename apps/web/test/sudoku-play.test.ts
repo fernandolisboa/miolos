@@ -12,9 +12,9 @@ import {
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { solutionDigits } from "../src/sudoku/engine";
-import type { SudokuDigit } from "../src/sudoku/state";
-import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { freeHintSteps } from "./free-hints";
 
 const sync = vi.hoisted(() => ({

@@ -20,7 +20,7 @@ import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import { useFreeCrossword } from "../src/free-play/use-free-crossword";
 import { useFreeNonogram } from "../src/free-play/use-free-nonogram";
 import { useFreeQueens } from "../src/free-play/use-free-queens";
-import { useFreeSudoku } from "../src/free-play/use-free-sudoku";
+import { useFreeSudoku } from "@miolos/play/free-play/use-free-sudoku";
 import { solutionMarks } from "../src/nonogram/engine";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
 import wrongMark from "../src/play/wrong-mark.module.css";
