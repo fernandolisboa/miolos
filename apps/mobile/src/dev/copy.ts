@@ -1,6 +1,7 @@
 export const devCopy = {
   gallery: "Galeria",
   engine: "Motor",
+  update: "Atualizar",
   engineRunning: "Rodando…",
   enginePassed: "Tudo certo",
   engineResult: (passed: number, total: number) =>

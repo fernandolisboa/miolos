@@ -9,6 +9,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@miolos/core": "workspace:*",
     "@miolos/games": "workspace:*",
     "@miolos/play": "workspace:*",
     "@miolos/ui": "workspace:*",

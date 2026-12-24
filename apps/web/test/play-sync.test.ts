@@ -345,7 +345,7 @@ describe("flushPendingCompletions", () => {
 
     const nonogram = pendingNonogramRecord();
     writePlayRecord(nonogram);
-    await flushPendingCompletions(nonogram);
+    void flushPendingCompletions(nonogram);
     expect(completionCalls(fetchMock)).toHaveLength(1);
 
     release();

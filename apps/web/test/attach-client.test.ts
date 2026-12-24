@@ -49,7 +49,7 @@ describe("attach-client (T-WEB-S361)", () => {
       Array.from(
         { length: 5 },
         () =>
-          "NEXT_PUBLIC_API_URL is unset: attach calls skipped, the prompt stays absent",
+          "the API URL is unset: attach calls skipped, the prompt stays absent",
       ),
     );
   });
