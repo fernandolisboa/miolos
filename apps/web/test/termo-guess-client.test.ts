@@ -33,7 +33,7 @@ const sessionCalls = (fetchMock: ReturnType<typeof stubSessionFetch>) =>
 
 async function freshClient() {
   vi.resetModules();
-  return await import("../src/termo/guess-client");
+  return await import("@miolos/play/termo/guess-client");
 }
 
 beforeEach(() => {

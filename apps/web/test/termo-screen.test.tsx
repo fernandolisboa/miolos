@@ -41,11 +41,11 @@ import sharedStyles from "../src/play/screen.module.css";
 import { Board } from "../src/termo/board";
 import { Keyboard, KeyboardSkeleton } from "../src/termo/keyboard";
 import { PlaySkeleton, PlayView } from "../src/termo/play-view";
-import { initTermoPlayState, termoPlayReducer } from "../src/termo/state";
+import { initTermoPlayState, termoPlayReducer } from "@miolos/play/termo/state";
 import styles from "../src/termo/termo-board.module.css";
 import { TermoScreen } from "../src/termo/termo-screen";
-import type { TermoPlayAction, TermoPlayState } from "../src/termo/types";
-import type { TermoPlay } from "../src/termo/types";
+import type { TermoPlayAction, TermoPlayState } from "@miolos/play/termo/types";
+import type { TermoPlay } from "@miolos/play/termo/types";
 import {
   bodyOf,
   boardFloor,
@@ -62,7 +62,7 @@ const sync = vi.hoisted(() => ({
 vi.mock("@miolos/play/play/sync", () => sync);
 
 const guessClient = vi.hoisted(() => ({ postGuesses: vi.fn() }));
-vi.mock("../src/termo/guess-client", () => guessClient);
+vi.mock("@miolos/play/termo/guess-client", () => guessClient);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

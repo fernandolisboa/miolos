@@ -7,13 +7,6 @@ import {
   type TermoVariant,
 } from "@miolos/games/termo";
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
-import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
-import {
-  useFreeGeneration,
-  type FreeGame,
-  type FreeGeneration,
-  type FreeGenerationDeps,
-} from "@miolos/play/free-play/use-free-generation";
 import { useCallback } from "react";
 
 import { freeTermoPlayReducer } from "../termo/state";
@@ -24,6 +17,13 @@ import type {
   TermoVerdict,
 } from "../termo/types";
 import { useTermoBoard } from "../termo/use-termo-board";
+import { FREE_PLAY_DATE } from "./catalog";
+import {
+  useFreeGeneration,
+  type FreeGame,
+  type FreeGeneration,
+  type FreeGenerationDeps,
+} from "./use-free-generation";
 
 export interface FreeTermoPuzzle {
   readonly seed: number;

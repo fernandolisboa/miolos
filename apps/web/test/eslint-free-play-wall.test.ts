@@ -39,11 +39,12 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S10: termo/guess-client and both session-bootstrap shapes are banned from free play, clean from a daily path", async () => {
     const doors = [
-      "../termo/guess-client",
+      "@miolos/play/termo/guess-client",
       "@miolos/play/session/bootstrap",
       "../components/session-bootstrap",
     ];
     for (const door of doors) {
+      expect(resolveSpecifier(FREE_PATH, door), door).not.toBeNull();
       const source = [
         `import * as banned from "${door}";`,
         "",
@@ -939,19 +940,26 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
   });
 
-  it("T-LINT-S64: free play reaches termo/ only through the modules it reuses: the daily Termo modules and any new termo/ module red, static and dynamic", async () => {
+  it("T-LINT-S64: free play reaches termo/ only through the modules it reuses: the daily Termo modules and any new termo/ module red, static and dynamic, in the app and in the package", async () => {
+    const daily = [
+      "../termo/termo-screen",
+      "../termo/termo-conclusion",
+      "@miolos/play/termo/use-termo-play",
+      "@miolos/play/termo/guess-client",
+    ];
+    for (const door of daily) {
+      expect(resolveSpecifier(FREE_PATH, door), door).not.toBeNull();
+    }
     const doors: [string, string][] = [];
-    for (const name of [
-      "termo-screen",
-      "use-termo-play",
-      "guess-client",
-      "termo-conclusion",
-      "new-thing",
+    for (const door of [
+      ...daily,
+      "../termo/new-thing",
+      "@miolos/play/termo/new-thing",
     ]) {
       doors.push(
-        [FREE_PATH, `import "../termo/${name}";\n`],
-        [FREE_PATH, `export const load = () => import("../termo/${name}");\n`],
-        [ROUTE_PATH, `import "../../../src/termo/${name}";\n`],
+        [FREE_PATH, `import "${door}";\n`],
+        [FREE_PATH, `export const load = () => import("${door}");\n`],
+        [ROUTE_PATH, `import "${door.replace(/^\.\./, "../../../src")}";\n`],
       );
     }
     doors.push(
@@ -980,19 +988,23 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     ).toEqual([]);
   });
 
-  it("T-LINT-S71: the reused termo/ modules lint clean from free play", async () => {
-    for (const name of [
-      "board",
-      "keyboard",
-      "play-view",
-      "state",
-      "types",
-      "use-termo-board",
-      "termo-board.module.css",
+  it("T-LINT-S71: the reused termo/ modules lint clean from free play, in the app and in the package", async () => {
+    for (const door of [
+      "../termo/board",
+      "../termo/keyboard",
+      "../termo/play-view",
+      "@miolos/play/termo/key-rows",
+      "@miolos/play/termo/state",
+      "@miolos/play/termo/types",
+      "@miolos/play/termo/use-termo-board",
+      "../termo/termo-board.module.css",
     ]) {
+      if (!door.endsWith(".css")) {
+        expect(resolveSpecifier(FREE_PATH, door), door).not.toBeNull();
+      }
       for (const [path, source] of [
-        [FREE_PATH, `import "../termo/${name}";\n`],
-        [ROUTE_PATH, `import "../../../src/termo/${name}";\n`],
+        [FREE_PATH, `import "${door}";\n`],
+        [ROUTE_PATH, `import "${door.replace(/^\.\./, "../../../src")}";\n`],
       ] as const) {
         expect
           .soft(wallHits(await lintProbe(path, source)), `${source} @ ${path}`)
@@ -1133,6 +1145,55 @@ describe("the picture tones are walled to free play's Nonogram hook (T-LINT-S284
   });
 });
 
+describe("the free Termo pool is walled to free play's Termo hook (T-LINT-S545)", () => {
+  const EXEMPT = "packages/play/src/free-play/use-free-termo.ts";
+  const STATIC =
+    'import { drawFreeTermoWords } from "@miolos/games/termo-free";\n\nexport const draw = drawFreeTermoWords;\n';
+  const DYNAMIC =
+    'export const load = () => import("@miolos/games/termo-free");\n';
+  const ELSEWHERE = [
+    FREE_PATH,
+    ROUTE_PATH,
+    DAILY_PATH,
+    "apps/web/app/termo/page.tsx",
+    "apps/web/src/termo/eslint-probe.ts",
+    "apps/web/src/free-play/use-free-termo.ts",
+    "packages/play/src/free-play/eslint-probe.ts",
+    "packages/play/src/termo/eslint-probe.ts",
+  ];
+
+  it("clean statically at the hook alone, red at every other free-play and daily path, red dynamically everywhere", async () => {
+    expect(wallHits(await lintProbe(EXEMPT, STATIC))).toEqual([]);
+    for (const path of ELSEWHERE) {
+      expect
+        .soft(ruleIds(await lintProbe(path, STATIC)), path)
+        .toContain("no-restricted-imports");
+    }
+    for (const path of [EXEMPT, ...ELSEWHERE]) {
+      expect
+        .soft(ruleIds(await lintProbe(path, DYNAMIC)), path)
+        .toContain("no-restricted-syntax");
+    }
+  });
+
+  it("the hook still reaches no record module, no daily hook, no guess client and no other walled engine", async () => {
+    for (const door of [
+      "../play/sync",
+      "../termo/use-termo-play",
+      "../termo/guess-client",
+      "@miolos/games/crossword",
+      "@miolos/games/nonogram-colors",
+      "@miolos/games/sudoku-variants",
+      "@miolos/games/colored-nonogram",
+      "@miolos/games/termo-answers",
+    ]) {
+      expect
+        .soft(ruleIds(await lintProbe(EXEMPT, `import "${door}";\n`)), door)
+        .toContain("no-restricted-imports");
+    }
+  });
+});
+
 describe("the coloured Nonogram engine is walled to its chunk, statically and dynamically (T-LINT-S72)", () => {
   const STATIC =
     'import { generateColoredNonogram } from "@miolos/games/colored-nonogram";\n\nexport const make = generateColoredNonogram;\n';
@@ -1239,6 +1300,7 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
       ["packages/play/src/free-play/eslint-probe.ts", [state, sibling]],
       ["packages/play/src/free-play/use-free-nonogram.ts", [state, sibling]],
       ["packages/play/src/free-play/use-free-sudoku.ts", [state, sibling]],
+      ["packages/play/src/free-play/use-free-termo.ts", [state, sibling]],
       ["packages/play/src/free-play/use-free-crossword.ts", [state, sibling]],
     ] as const) {
       for (const door of doors) {

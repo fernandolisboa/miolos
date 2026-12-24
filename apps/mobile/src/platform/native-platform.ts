@@ -41,6 +41,7 @@ export const nativePlatform: Platform = {
   },
   lifecycle: {
     isVisible: () => AppState.currentState === "active",
+    isOnline: () => true,
     listen: (event, listener) => {
       const wanted = reports[event];
       if (wanted === undefined) {

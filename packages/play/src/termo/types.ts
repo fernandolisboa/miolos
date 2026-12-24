@@ -3,14 +3,7 @@ import type {
   TermoBoardStatus,
   TileStates,
 } from "@miolos/games/termo";
-import type {
-  ArchivePlayChrome,
-  LifecycleAction,
-  PlayCore,
-} from "@miolos/play/play/types";
-
-import type { ReactNode } from "react";
-
+import type { LifecycleAction, PlayCore } from "../play/types";
 import type { HeldReason } from "./guess-client";
 
 export interface TermoJudgedRow {
@@ -75,11 +68,3 @@ export interface TermoPlay {
   readonly submit: () => void;
   readonly retry: () => void;
 }
-
-export type TermoChrome = Omit<ArchivePlayChrome, "note"> & {
-  readonly note?: ArchivePlayChrome["note"];
-  readonly topTag?: string;
-  readonly picker?: ReactNode;
-  readonly rules?: string;
-  readonly pageClassName?: string;
-};

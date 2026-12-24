@@ -26,6 +26,7 @@ describe("the platform before anything installs one", () => {
       "no platform is installed",
     );
     expect(lifecycle.isVisible()).toBe(true);
+    expect(lifecycle.isOnline()).toBe(true);
     storage.onExternalChange(listener)();
     lifecycle.listen("focus", listener)();
     expect(listener).not.toHaveBeenCalled();

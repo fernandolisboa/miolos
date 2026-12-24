@@ -16,7 +16,7 @@ import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useTermoPlay } from "../src/termo/use-termo-play";
+import { useTermoPlay } from "@miolos/play/termo/use-termo-play";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),

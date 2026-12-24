@@ -7,8 +7,8 @@ import type {
 } from "@miolos/play/play/play-record";
 import { describe, expect, it } from "vitest";
 
-import { initTermoPlayState, termoPlayReducer } from "../src/termo/state";
-import type { TermoPlayAction, TermoPlayState } from "../src/termo/types";
+import { initTermoPlayState, termoPlayReducer } from "@miolos/play/termo/state";
+import type { TermoPlayAction, TermoPlayState } from "@miolos/play/termo/types";
 
 const copy = messages.games.termo.play;
 

@@ -4,6 +4,7 @@ import type { DailyTermoResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
 import { elapsedMs } from "@miolos/play/play/timer";
+import { useTermoPlay } from "@miolos/play/termo/use-termo-play";
 
 import {
   ConclusionChunkFallback,
@@ -11,7 +12,6 @@ import {
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
 import { PlaySkeleton, PlayView } from "./play-view";
-import { useTermoPlay } from "./use-termo-play";
 
 const { Conclusion: TermoConclusion, preload: preloadTermoConclusion } =
   resilientConclusion(
