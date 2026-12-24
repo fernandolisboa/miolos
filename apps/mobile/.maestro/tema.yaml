@@ -11,8 +11,7 @@ appId: app.miolos
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${TEMA}-2
 - scrollUntilVisible:
-    element:
-      id: "gallery-play-title"
+    element: "Como jogar"
     direction: DOWN
     timeout: 90000
 - tapOn: "Como jogar"
