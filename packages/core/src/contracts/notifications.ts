@@ -57,3 +57,23 @@ export const notificationsDismissResponseSchema = z.object({
 export type NotificationsDismissResponse = z.infer<
   typeof notificationsDismissResponseSchema
 >;
+
+export const NATIVE_PUSH_PLATFORMS = ["ios", "android"] as const;
+export type NativePushPlatform = (typeof NATIVE_PUSH_PLATFORMS)[number];
+
+const nativeToken = z.string().max(1024);
+
+export const nativePushTokenSchema = z.discriminatedUnion("platform", [
+  z.strictObject({
+    platform: z.literal("ios"),
+    // The token becomes a URL path segment, so this check is the injection guard.
+    token: nativeToken.regex(/^(?:[0-9a-f]{2})+$/),
+  }),
+  z.strictObject({
+    platform: z.literal("android"),
+    token: nativeToken.regex(/^[A-Za-z0-9_:-]+$/),
+  }),
+]);
+export type NativePushToken = z.infer<typeof nativePushTokenSchema>;
+
+export const REMINDER_CHANNEL_ID = "streak-reminder";

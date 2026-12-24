@@ -31,5 +31,6 @@ export {
   consentEvents,
   hintGrants,
   medalGrants,
+  nativePushTokens,
   notificationSends,
 } from "./schema";

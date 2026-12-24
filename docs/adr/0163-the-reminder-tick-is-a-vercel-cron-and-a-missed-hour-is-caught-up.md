@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-12-24 (issue #32)
 **Supersedes in part:** [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md) decisions 6 (hour equality, per-channel ledger check) and 8 (GitHub Actions as the tick); [ADR-0068](./0068-the-dispatchers-operating-decisions.md) decision 5's "no catch-up pass exists" and its rejection of catch-up matching
 **Amends:** ADR-0068 decision 4 (POST); [ADR-0083](./0083-the-email-hedge-is-a-second-arm-of-the-one-tick.md) decision 3 (how the email arm reaches a pruned player)
+**Amended by:** [ADR-0170](./0170-native-push-is-two-more-transports-under-one-dispatcher.md) (#480) — decision 4: the push arm covers phones too, and "404/410 is dead" is now a rule per transport
 
 ## Context
 

@@ -1,3 +1,4 @@
+import { NATIVE_PUSH_PLATFORMS, type NativePushPlatform } from "@miolos/core";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -7,7 +8,12 @@ import {
   listPushNudgeCandidates,
   readTickInstant,
 } from "../src/notify";
-import { notificationSends, pushSubscriptions, users } from "../src/schema";
+import {
+  nativePushTokens,
+  notificationSends,
+  pushSubscriptions,
+  users,
+} from "../src/schema";
 import { createTestDb } from "../src/testing";
 
 let ctx: Awaited<ReturnType<typeof createTestDb>>;
@@ -43,6 +49,16 @@ async function subscribe(userId: string): Promise<void> {
     p256dh: "p",
     auth: "a",
   });
+}
+
+async function addPhone(
+  userId: string,
+  platform: NativePushPlatform,
+): Promise<void> {
+  endpointCounter += 1;
+  await ctx.db
+    .insert(nativePushTokens)
+    .values({ token: `token-${endpointCounter}`, userId, platform });
 }
 
 async function insertCompletion(init: {
@@ -200,6 +216,7 @@ describe("listPushNudgeCandidates — the at-risk conjunction (#146, ADR-0064 d6
     const found = await listPushNudgeCandidates(ctx.db, {
       today: TODAY,
       hour: 20,
+      nativePlatforms: [],
     });
     expect(found).toEqual([candidate]);
 
@@ -212,6 +229,7 @@ describe("listPushNudgeCandidates — the at-risk conjunction (#146, ADR-0064 d6
     const stillAtRisk = await listPushNudgeCandidates(ctx.db, {
       today: TODAY,
       hour: 20,
+      nativePlatforms: [],
     });
     expect(stillAtRisk).toContain(candidate);
   });
@@ -225,6 +243,7 @@ describe("listPushNudgeCandidates — the at-risk conjunction (#146, ADR-0064 d6
     const found = await listPushNudgeCandidates(ctx.db, {
       today: TODAY,
       hour: 20,
+      nativePlatforms: [],
     });
     expect(found).toEqual([candidate]);
   });
@@ -246,10 +265,18 @@ describe("listPushNudgeCandidates — the habitual hour (#146, ADR-0064 d1)", ()
     `);
     await insertCompletion({ userId: median, date: YESTERDAY, hour: 21 });
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 9 }),
+      await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 9,
+        nativePlatforms: [],
+      }),
     ).toEqual([median]);
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 8 }),
+      await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 8,
+        nativePlatforms: [],
+      }),
     ).toEqual([]);
     await claimNudgeSend(ctx.db, {
       userId: median,
@@ -266,10 +293,18 @@ describe("listPushNudgeCandidates — the habitual hour (#146, ADR-0064 d1)", ()
       minute: 40,
     });
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 21 }),
+      await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 21,
+        nativePlatforms: [],
+      }),
     ).toEqual([lateHabit]);
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
+      await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 20,
+        nativePlatforms: [],
+      }),
     ).toEqual([]);
   });
 
@@ -284,10 +319,18 @@ describe("listPushNudgeCandidates — the habitual hour (#146, ADR-0064 d1)", ()
     await insertCompletion({ userId: boundary, date: YESTERDAY, hour: 20 });
 
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 5 }),
+      await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 5,
+        nativePlatforms: [],
+      }),
     ).toEqual([boundary]);
     expect(
-      await listPushNudgeCandidates(ctx.db, { today: TODAY, hour: 4 }),
+      await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 4,
+        nativePlatforms: [],
+      }),
     ).toEqual([]);
   });
 });
@@ -321,10 +364,18 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
     await insertCompletion({ userId: doneToday, date: TODAY, hour: 9 });
 
     expect(
-      await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
+      await listEmailNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 20,
+        nativePlatforms: [],
+      }),
     ).toEqual([{ userId, email: "ana@example.org" }]);
     expect(
-      await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 19 }),
+      await listEmailNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 19,
+        nativePlatforms: [],
+      }),
     ).toEqual([]);
   });
 
@@ -333,7 +384,7 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
     await subscribe(userId);
     await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
 
-    const args = { today: TODAY, hour: 20 };
+    const args = { today: TODAY, hour: 20, nativePlatforms: [] };
     expect(await listEmailNudgeCandidates(ctx.db, args)).toEqual([]);
     expect(await listPushNudgeCandidates(ctx.db, args)).toEqual([userId]);
   });
@@ -354,7 +405,11 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
     }
 
     expect(
-      await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
+      await listEmailNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 20,
+        nativePlatforms: [],
+      }),
     ).toEqual([]);
   });
 
@@ -376,7 +431,11 @@ describe("listEmailNudgeCandidates — the email hedge (#199, ADR-0083)", () => 
     });
 
     expect(
-      await listEmailNudgeCandidates(ctx.db, { today: TODAY, hour: 20 }),
+      await listEmailNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 20,
+        nativePlatforms: [],
+      }),
     ).toEqual([]);
   });
 });
@@ -392,7 +451,7 @@ describe("a missed habitual hour is caught up (#32, ADR-0163)", () => {
     const pushHours: number[] = [];
     const emailHours: number[] = [];
     for (let hour = 0; hour < 24; hour += 1) {
-      const args = { today: TODAY, hour };
+      const args = { today: TODAY, hour, nativePlatforms: [] };
       if ((await listPushNudgeCandidates(ctx.db, args)).includes(pushed)) {
         pushHours.push(hour);
       }
@@ -413,7 +472,7 @@ describe("a missed habitual hour is caught up (#32, ADR-0163)", () => {
         await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
         await claimNudgeSend(ctx.db, { userId, date: YESTERDAY, channel });
       }
-      const args = { today: TODAY, hour: 21 };
+      const args = { today: TODAY, hour: 21, nativePlatforms: [] };
       expect(await listPushNudgeCandidates(ctx.db, args)).toEqual([pushed]);
       expect(await listEmailNudgeCandidates(ctx.db, args)).toHaveLength(1);
 
@@ -432,7 +491,12 @@ describe("a missed habitual hour is caught up (#32, ADR-0163)", () => {
       await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
       await claimNudgeSend(ctx.db, { userId, date: TODAY, channel: "push" });
     }
-    const args = { today: TODAY, hour: 20, unreachedByPush: [unreached] };
+    const args = {
+      today: TODAY,
+      hour: 20,
+      nativePlatforms: [],
+      unreachedByPush: [unreached],
+    };
 
     expect(await listEmailNudgeCandidates(ctx.db, args)).toEqual([
       { userId: unreached, email: "a@example.org" },
@@ -444,6 +508,71 @@ describe("a missed habitual hour is caught up (#32, ADR-0163)", () => {
       channel: "email",
     });
     expect(await listEmailNudgeCandidates(ctx.db, args)).toEqual([]);
+  });
+});
+
+describe("a phone is a push endpoint while its platform is on (#480, ADR-0170)", () => {
+  const PLATFORM_SETS: NativePushPlatform[][] = [
+    [],
+    ["ios"],
+    ["android"],
+    [...NATIVE_PUSH_PLATFORMS],
+  ];
+
+  async function seedPlayers(): Promise<Record<string, string>> {
+    const players: Record<string, string> = {};
+    for (const [name, endpoints] of Object.entries({
+      none: [],
+      web: ["web"],
+      ios: ["ios", "ios"],
+      android: ["android"],
+      all: ["web", "web", "ios", "android"],
+    } satisfies Record<string, ("web" | NativePushPlatform)[]>)) {
+      const userId = await createReminderUser(`${name}@example.org`);
+      players[userId] = name;
+      await insertCompletion({ userId, date: YESTERDAY, hour: 20 });
+      for (const endpoint of endpoints) {
+        await (endpoint === "web"
+          ? subscribe(userId)
+          : addPhone(userId, endpoint));
+      }
+    }
+    return players;
+  }
+
+  const reached = {
+    "": ["all", "web"],
+    ios: ["all", "ios", "web"],
+    android: ["all", "android", "web"],
+    "ios,android": ["all", "android", "ios", "web"],
+  };
+
+  it("T-DB-S246: a push candidate appears once however many endpoints it has, and only through a subscription or a platform that is on", async () => {
+    const players = await seedPlayers();
+    for (const nativePlatforms of PLATFORM_SETS) {
+      const found = await listPushNudgeCandidates(ctx.db, {
+        today: TODAY,
+        hour: 20,
+        nativePlatforms,
+      });
+      expect(found.map((id) => players[id]).sort()).toEqual(
+        reached[nativePlatforms.join() as keyof typeof reached],
+      );
+    }
+  });
+
+  it("T-DB-S247: the email reader finds exactly the consent holders the push reader does not, for every set of platforms", async () => {
+    const players = await seedPlayers();
+    for (const nativePlatforms of PLATFORM_SETS) {
+      const args = { today: TODAY, hour: 20, nativePlatforms };
+      const pushed = await listPushNudgeCandidates(ctx.db, args);
+      const emailed = (await listEmailNudgeCandidates(ctx.db, args)).map(
+        ({ userId }) => userId,
+      );
+      expect([...pushed, ...emailed].sort()).toEqual(
+        Object.keys(players).sort(),
+      );
+    }
   });
 });
 

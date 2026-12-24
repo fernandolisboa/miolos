@@ -1,9 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { pushSubscriptions, users } from "../src/schema";
+import { nativePushTokens, pushSubscriptions, users } from "../src/schema";
 import { createTestDb } from "../src/testing";
-import { thrownBy } from "./fixtures";
+import { messages, thrownBy } from "./fixtures";
 
 let ctx: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -124,5 +124,59 @@ describe("users.push_prompt_dismissed_at (migration 0007, #145, ADR-0064)", () =
       .from(users)
       .where(eq(users.id, userId));
     expect(rows).toEqual([{ pushPromptDismissedAt: null }]);
+  });
+});
+
+describe("native_push_tokens (migration 0019, #480, ADR-0170)", () => {
+  it("T-DB-S244: the token is the primary key, the platform check and the user index reached the database, and deleting the account deletes its tokens", async () => {
+    const columns = await ctx.db.execute(
+      sql`select column_name, is_nullable, data_type
+            from information_schema.columns
+           where table_schema = 'public' and table_name = 'native_push_tokens'
+           order by column_name`,
+    );
+    expect(columns.rows.map((row) => Object.values(row))).toEqual([
+      ["created_at", "NO", "timestamp with time zone"],
+      ["platform", "NO", "text"],
+      ["token", "NO", "text"],
+      ["user_id", "NO", "uuid"],
+    ]);
+
+    const indexes = await ctx.db.execute(
+      sql`select indexname from pg_indexes
+           where tablename = 'native_push_tokens' order by indexname`,
+    );
+    expect(indexes.rows.map((row) => row["indexname"])).toEqual([
+      "native_push_tokens_pkey",
+      "native_push_tokens_user_id_idx",
+    ]);
+
+    const userId = await createUser();
+    const bystander = await createUser();
+    await ctx.db.insert(nativePushTokens).values([
+      { token: "0a", userId, platform: "ios" },
+      { token: "a:b", userId, platform: "android" },
+      { token: "0b", userId: bystander, platform: "ios" },
+    ]);
+
+    const duplicate = await thrownBy(
+      ctx.db
+        .insert(nativePushTokens)
+        .values({ token: "0a", userId: bystander, platform: "ios" }),
+    );
+    expect(messages(duplicate)).toContain("native_push_tokens_pkey");
+    const unknownPlatform = await thrownBy(
+      ctx.db.execute(
+        sql`insert into native_push_tokens (token, user_id, platform)
+            values ('0c', ${userId}, 'web')`,
+      ),
+    );
+    expect(messages(unknownPlatform)).toContain(
+      "native_push_tokens_platform_check",
+    );
+
+    await ctx.db.delete(users).where(eq(users.id, userId));
+    const left = await ctx.db.select().from(nativePushTokens);
+    expect(left.map((row) => row.token)).toEqual(["0b"]);
   });
 });

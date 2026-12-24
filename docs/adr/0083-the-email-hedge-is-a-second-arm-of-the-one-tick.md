@@ -2,6 +2,7 @@
 
 **Status:** Accepted — 2026-09-24 (issue #199)
 **Amended by:** [ADR-0163](./0163-the-reminder-tick-is-a-vercel-cron-and-a-missed-hour-is-caught-up.md) — decision 3: any ledger row now blocks both arms, so the push arm hands a player with no live endpoint to the email arm by id
+**Amended by:** [ADR-0170](./0170-native-push-is-two-more-transports-under-one-dispatcher.md) (#480) — decision 2: a native platform with no key is off without a 503; web push and email are still both required
 **Depends on:** [ADR-0012](./0012-minimal-lgpd-ships-with-email-attach.md), [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md), [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md)
 **Amends:** [ADR-0068](./0068-the-dispatchers-operating-decisions.md) decisions 4 and 5, and its consequence that the push reader stays untouched; [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md) decision 11, by discharging its revisit trigger
 
