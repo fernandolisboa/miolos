@@ -19,7 +19,7 @@ The lexicon also spells all 49 accented Termo answer canonicals, so the single-w
 
 ## Decision
 
-1. **One static importer.** `packages/play/src/free-play/use-free-crossword.ts` is the only module that imports `@miolos/games/crossword`, and only statically. ESLint exempts that one file from the crossword ban; a dynamic `import()` stays banned everywhere. The engine output is projected to the daily wire shape by `projectCrosswordDaily` in `@miolos/core`, which the server's strip also uses.
+1. **One static importer.** `packages/play/src/free-play/use-free-crossword.ts` is the only module that imports `@miolos/games/crossword`, and only statically. ESLint exempts that one file from the crossword ban; a dynamic `import()` stays banned everywhere. The engine output is projected to the daily wire shape by `projectCrossword` in `@miolos/core`, which the server's strip also uses.
 2. **No level.** The engine has no difficulty axis (ADR-0085 decision 6). The free crossword's state is `{seed}`; the route shows no level picker.
 3. **Bundle markers.** The lexicon clue `Calculadora de bolinhas` must appear in the chunks only `/modo-livre/cruzadinha` loads, and in no other chunk on disk. The Termo tripwire becomes adjacent answer-list pairs (`então\nagora`, `mamãe\nconta`, `época\ncarne`, with the escaped `\n` the minifier keeps). The lexicon stores words as separate literals and cannot spell a pair. The validation pair `zurre\nzurro` is expected in daily scope as the positive control for that encoding.
 
