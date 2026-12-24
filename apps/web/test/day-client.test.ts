@@ -1,7 +1,7 @@
 import { HINTS_PER_PUZZLE_CEILING } from "@miolos/core";
+import { fetchDayTruth } from "@miolos/play/day/day-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchDayTruth } from "../src/day/day-client";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";

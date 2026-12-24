@@ -1,18 +1,18 @@
 import type { NonogramSize } from "@miolos/core";
 import { placedClues, type NonogramClues } from "@miolos/games/nonogram";
+import { messages } from "@miolos/play/i18n";
+import type { Press } from "@miolos/play/play/brush";
+import type { MistakeState } from "@miolos/play/play/mistakes";
+import { useSettings } from "@miolos/play/settings/settings";
 import { Fragment, memo, useMemo } from "react";
 
-import { messages } from "../i18n";
-import type { Press } from "../play/brush";
 import spotlightStyles from "../play/spotlight.module.css";
 import {
   cellProps,
   useBinaryBoard,
   type CellWiring,
 } from "../play/use-binary-board";
-import type { MistakeState } from "../play/mistakes";
 import { WrongMark } from "../play/wrong-mark";
-import { useSettings } from "../settings/settings";
 import {
   SIZE_CLASS,
   columnRailId,

@@ -1,10 +1,5 @@
 import type { Game } from "@miolos/core";
-import { render, screen, waitFor } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { archiveGameRoute, messages } from "../src/i18n";
-import { ConclusionView } from "../src/play/conclusion-view";
+import { archiveGameRoute, messages } from "@miolos/play/i18n";
 import {
   writePlayRecord,
   type BinairoPlayRecord,
@@ -15,16 +10,21 @@ import {
   type QueensPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, screen, waitFor } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ConclusionView } from "../src/play/conclusion-view";
 import type { ShareSubject } from "../src/play/share-text";
 import { absoluteUrl } from "../src/site-origin";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: () => () => undefined,
   flushPendingCompletions: () => Promise.resolve(),
 }));
-vi.mock("../src/streak/use-streak", () => ({ useStreak: () => null }));
-vi.mock("../src/stats/use-stats", () => ({ useStats: () => null }));
+vi.mock("@miolos/play/streak/use-streak", () => ({ useStreak: () => null }));
+vi.mock("@miolos/play/stats/use-stats", () => ({ useStats: () => null }));
 
 const composed = vi.hoisted(() =>
   vi.fn<(subject: unknown, options: { readonly url: string }) => void>(),

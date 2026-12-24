@@ -2,17 +2,18 @@ import { type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 
 import { FREE_HINTS_PER_PUZZLE, type Game } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
+import type { BoardEdits } from "@miolos/play/play/undo";
+import { useSettings } from "@miolos/play/settings/settings";
 
 import { Wordmark } from "../components/brand-mark";
 import { lazyChunk } from "../components/lazy-chunk";
-import { messages } from "../i18n";
-import { useSettings } from "../settings/settings";
 import {
   GameSettingsButton,
   GameSettingsPlaceholder,
 } from "../settings/settings-dialog";
 import { accentVars } from "./accent";
-import { useFreeHintsPerPuzzle } from "./free-hints";
 import { MistakeMarks } from "./mistake-marks";
 import { PlayTitle, type PlayTitleNote } from "./play-title";
 import {
@@ -23,7 +24,6 @@ import {
 import screen from "./screen.module.css";
 import { TimerReadout } from "./timer-readout";
 import { UndoControl, UndoPlaceholder } from "./undo-control";
-import type { BoardEdits } from "./undo";
 
 export type PlayChromeGame = Exclude<Game, "termo">;
 

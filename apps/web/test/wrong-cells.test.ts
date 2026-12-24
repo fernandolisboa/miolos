@@ -2,12 +2,16 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import {
+  nextBinaryHint,
+  nextHint,
+  wrongCells,
+} from "@miolos/play/play/grid-hint";
 import { describe, expect, it } from "vitest";
 
 import { hintGivens } from "../src/crossword/grid";
 import type { CrosswordCellValue } from "../src/crossword/state";
 import { solutionMarks } from "../src/nonogram/engine";
-import { nextBinaryHint, nextHint, wrongCells } from "../src/play/grid-hint";
 import { playableGivens } from "../src/sudoku/engine";
 import { correctPartial, onEveryWeekday } from "./hint-boards";
 

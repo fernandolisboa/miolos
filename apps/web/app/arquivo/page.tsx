@@ -1,4 +1,5 @@
 import { listArchivedDays, listArchivedMonths } from "@miolos/db";
+import { messages, routes } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 
 import {
@@ -6,7 +7,6 @@ import {
   NEWEST_MONTH_ROW_WINDOW,
 } from "../../src/archive/calendar";
 import { getDb } from "../../src/db";
-import { messages, routes } from "../../src/i18n";
 import { ArchiveIndexView } from "./index-view";
 
 export const dynamic = "force-dynamic";

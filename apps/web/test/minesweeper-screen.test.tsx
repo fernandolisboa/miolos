@@ -1,13 +1,13 @@
 import { MINESWEEPER_LEVELS, layMines } from "@miolos/games/minesweeper";
+import { messages, routes } from "@miolos/play/i18n";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import MinesweeperPage from "../app/modo-livre/campo-minado/page";
 import { MinesweeperFreeScreen } from "../src/free-play/minesweeper-free-screen";
-import { messages, routes } from "../src/i18n";
 import { minesweeperFreeMessages } from "../src/minesweeper/free-messages";
 import { minesweeperMessages } from "../src/minesweeper/messages";
-import { readSettings, writeSettings } from "../src/settings/settings";
 
 const copy = {
   ...messages.games.minesweeper.play,

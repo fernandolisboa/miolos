@@ -1,4 +1,11 @@
 import { solveQueens } from "@miolos/games/queens";
+import { useFreeBinairo } from "@miolos/play/free-play/use-free-binairo";
+import { messages } from "@miolos/play/i18n";
+import {
+  readSettings,
+  writeSettings,
+  type SettingsGame,
+} from "@miolos/play/settings/settings";
 import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,21 +17,14 @@ import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { useFreeBinairo } from "../src/free-play/use-free-binairo";
 import { useFreeCrossword } from "../src/free-play/use-free-crossword";
 import { useFreeNonogram } from "../src/free-play/use-free-nonogram";
 import { useFreeQueens } from "../src/free-play/use-free-queens";
 import { useFreeSudoku } from "../src/free-play/use-free-sudoku";
-import { messages } from "../src/i18n";
 import { solutionMarks } from "../src/nonogram/engine";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
 import wrongMark from "../src/play/wrong-mark.module.css";
 import { QueensScreen } from "../src/queens/queens-screen";
-import {
-  readSettings,
-  writeSettings,
-  type SettingsGame,
-} from "../src/settings/settings";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
 import binairoStyles from "../src/binairo/binairo-screen.module.css";
 import queensStyles from "../src/queens/queens-board.module.css";
@@ -35,7 +35,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn((record?: unknown) => Promise.resolve(record)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

@@ -1,8 +1,9 @@
+import type { PlayState } from "@miolos/play/binairo/state";
+import type { BinairoControls } from "@miolos/play/binairo/use-binairo-controls";
+
 import { BoardCard } from "../play/board-card";
 import { Controls } from "./controls";
 import { Grid } from "./grid";
-import type { PlayState } from "./state";
-import type { BinairoControls } from "./use-binairo-controls";
 
 export function BoardPanel({
   state,

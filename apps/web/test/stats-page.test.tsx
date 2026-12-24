@@ -3,16 +3,16 @@ import {
   TIMED_GAMES,
   type StatsCalendarResponse,
 } from "@miolos/core";
-import { render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import StatsPage from "../app/estatisticas/page";
 import {
   formatElapsed,
   formatLongDate,
   formatMonth,
   messages,
-} from "../src/i18n";
+} from "@miolos/play/i18n";
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import StatsPage from "../app/estatisticas/page";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const clients = vi.hoisted(() => ({
@@ -20,7 +20,7 @@ const clients = vi.hoisted(() => ({
   fetchStatsCalendar: vi.fn(),
   fetchFullDays: vi.fn(),
 }));
-vi.mock("../src/stats/stats-client", () => clients);
+vi.mock("@miolos/play/stats/stats-client", () => clients);
 
 const medalsClient = vi.hoisted(() => ({
   fetchMedals: vi.fn(),

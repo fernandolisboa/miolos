@@ -1,5 +1,6 @@
 import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
 import { PICTURE_TONES } from "@miolos/games/nonogram-colors";
+import { messages } from "@miolos/play/i18n";
 import { describe, expect, it } from "vitest";
 
 import { coloredCopy, runLabel, toneName } from "../src/colored-nonogram/copy";
@@ -7,7 +8,6 @@ import {
   coloredHintExplanation,
   nextColoredHint,
 } from "../src/colored-nonogram/hint";
-import { messages } from "../src/i18n";
 
 const PUZZLE = generateColoredNonogram(20_260_801, 10);
 const { clues, solution } = PUZZLE;

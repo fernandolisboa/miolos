@@ -1,12 +1,12 @@
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-import type { FreePlayLevel } from "../src/free-play/catalog";
+import type { FreePlayLevel } from "@miolos/play/free-play/catalog";
 import {
   useFreeGeneration,
   type FreeGame,
   type FreePhase,
-} from "../src/free-play/use-free-generation";
+} from "@miolos/play/free-play/use-free-generation";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { flushGeneration } from "./free-generation";
 
 interface StubPuzzle {

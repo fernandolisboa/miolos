@@ -11,13 +11,15 @@ import { generateBinairo, solveBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
-import { describe, expect, it } from "vitest";
-
 import {
   initPlayState,
   playReducer,
   type PlayState,
-} from "../src/binairo/state";
+} from "@miolos/play/binairo/state";
+import { hintAllowed } from "@miolos/play/play/hint-allowance";
+import { resetBoard, type ResetAction } from "@miolos/play/play/reset-board";
+import { describe, expect, it } from "vitest";
+
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,
@@ -28,8 +30,6 @@ import {
   nonogramReducers,
   type NonogramPlayState,
 } from "../src/nonogram/state";
-import { hintAllowed } from "../src/play/hint-allowance";
-import { resetBoard, type ResetAction } from "../src/play/reset-board";
 import {
   initQueensPlayState,
   queensPlayReducer,

@@ -9,9 +9,9 @@ import {
   DIAGONAL_LAYOUT,
   generateSudokuVariant,
 } from "@miolos/games/sudoku-variants";
+import type { UndoAction } from "@miolos/play/play/undo";
 import { describe, expect, it } from "vitest";
 
-import type { UndoAction } from "../src/play/undo";
 import { selectionHighlights } from "../src/sudoku/engine";
 import {
   initSudokuPlayState,

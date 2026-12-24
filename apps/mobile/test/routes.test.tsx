@@ -1,5 +1,6 @@
 import { renderRouter, screen } from "expo-router/testing-library";
 
+import config from "../app.config";
 import NotFound from "../src/app/+not-found";
 import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
@@ -31,6 +32,10 @@ describe("dev screens", () => {
   it("T-MOB-S21 sends an unknown link to the hub", async () => {
     await renderRouter(routes, { initialUrl: "/nada" });
     expect(screen).toHavePathname("/");
+  });
+
+  it("T-MOB-S21a leaves Expo's own sitemap screen out", () => {
+    expect(config.plugins).toContainEqual(["expo-router", { sitemap: false }]);
   });
 
   it("T-MOB-S16 are linked from the hub with the flag", async () => {

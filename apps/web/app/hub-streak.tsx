@@ -1,7 +1,8 @@
 "use client";
 
-import { messages } from "../src/i18n";
-import { useStreak } from "../src/streak/use-streak";
+import { messages } from "@miolos/play/i18n";
+import { useStreak } from "@miolos/play/streak/use-streak";
+
 import styles from "./page.module.css";
 
 export function HubStreak() {

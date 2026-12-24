@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailySudokuResponse } from "@miolos/core";
+import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import { DailyScreen } from "../play/daily-screen";
-import { useServerDayClaim } from "../play/day-state";
 import { PlaySkeleton, PlayView } from "./play-view";
 import { useSudokuPlay } from "./use-sudoku-play";
 

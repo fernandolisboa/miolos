@@ -1,12 +1,12 @@
 import { MAX_GUESSES, WORD_LENGTH } from "@miolos/games/termo";
+import { formatLongDate, messages, routes } from "@miolos/play/i18n";
+import { isShortcut } from "@miolos/play/play/grid-selection";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 
 import { Wordmark } from "../components/brand-mark";
-import { formatLongDate, messages, routes } from "../i18n";
 import { accentVars } from "../play/accent";
 import { BoardCard } from "../play/board-card";
-import { isShortcut } from "../play/grid-selection";
 import { InfoTip, InfoTipSkeleton } from "../play/info-tip";
 import { PlayTitle } from "../play/play-title";
 import screen from "../play/screen.module.css";

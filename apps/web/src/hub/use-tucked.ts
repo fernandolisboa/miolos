@@ -1,6 +1,7 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { useServerDoneGames } from "@miolos/play/play/day-state";
 import {
   createContext,
   useContext,
@@ -9,7 +10,6 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { useServerDoneGames } from "../play/day-state";
 import { mirrorServerDone } from "./server-done";
 import { endSettling, scriptedTuck, tuckedGames } from "./tuck";
 

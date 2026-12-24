@@ -3,14 +3,14 @@ import {
   type ColoredNonogramClues,
   type ColoredNonogramStep,
 } from "@miolos/games/colored-nonogram";
+import { messages } from "@miolos/play/i18n";
+import type { Revealed } from "@miolos/play/play/grid-hint";
 
-import { messages } from "../i18n";
 import {
   nextPictureHint,
   pictureHintExplanation,
   type PictureHintReason,
 } from "../nonogram/hint";
-import type { Revealed } from "../play/grid-hint";
 import { coloredCopy, runLabel, toneName } from "./copy";
 
 export type ColoredHintReason = PictureHintReason<ColoredNonogramStep>;

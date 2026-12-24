@@ -5,11 +5,10 @@ import {
   type MinesweeperState,
   type MinesweeperStatus,
 } from "@miolos/games/minesweeper";
-
 import {
   MINESWEEPER_ENTRIES,
   type MinesweeperPlayRecord,
-} from "../play/play-record";
+} from "@miolos/play/play/play-record";
 
 export function startedGame(daily: DailyMinesweeperResponse): MinesweeperState {
   const field = minesweeperField(

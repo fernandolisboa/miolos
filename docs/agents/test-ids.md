@@ -10,7 +10,7 @@ Named tests carry an id in their `it(...)` title (or, for a whole-suite regressi
 T-<AREA>-[S]<n>[<letter>]
 ```
 
-- **`<AREA>`** — `CORE`, `DB`, `API`, `WEB`, `UI`, `MOB`, `LINT`: `packages/core`, `packages/db`, `apps/api`, `apps/web`, `packages/ui`, `apps/mobile`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
+- **`<AREA>`** — `CORE`, `DB`, `PLAY`, `API`, `WEB`, `UI`, `MOB`, `LINT`: `packages/core`, `packages/db`, `packages/play`, `apps/api`, `apps/web`, `packages/ui`, `apps/mobile`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
 - **`[S]`** — the series letter. Bare is the first series; `S` is the current one.
 - **`<n>`** — allocated by the plan that introduces the test. A plan reserves a contiguous per-area range up front and states it.
 - **`[<letter>]`** — a sibling of an id that already landed (`T-API-9b`, `T-DB-9a…9e`). Use it rather than a fresh number when the new assertion belongs to the same claim.
@@ -40,12 +40,15 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S241`    | `S240`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S420`    | `S418`         | `T-API-16`            |
-| `T-WEB`  | `S1114`   | `S1113`        | `T-WEB-23`            |
+| `T-PLAY` | `S7`      | `S6`           | never used            |
+| `T-WEB`  | `S1155`   | `S1154`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S24`     | `S23`          | never used            |
 | `T-LINT` | `S136`    | `S135`         | `T-LINT-10`           |
 
-#477 (the Expo app's foundation, ADR-0165, ADR-0172) opened two areas. **`T-UI-S1`/`S2`** (`tokens.test.ts`: the committed `tokens.css` is what the generator writes; both palettes hold the same names). **`T-MOB-S1…S16`** cover the primitives, the theme choice, the engine check on Node and the development routes, and **`S17…S20`** (`fonts.test.ts`) the embedded fonts: digests, static files named by PostScript name, the optical size, and the three lists agreeing; **`S21`** an unknown link going to the hub, **`S22`** the development-screens flag, **`S23`** the dark palette. **`T-LINT-S134`/`S135`** (`eslint-mobile-wall.test.ts`) are the app's import wall and its ban on colour literals; `S74…S133` were left for sibling threads. Moved, not re-aimed: `T-WEB-S753` imports `BRAIN` from `@miolos/ui/brand-mark`. Widened: `T-WEB-S322` also bans `posthog-react-native` and expects the app's manifest.
+#477 (the Expo app's foundation, ADR-0165, ADR-0172) opened two areas. **`T-UI-S1`/`S2`** (`tokens.test.ts`: the committed `tokens.css` is what the generator writes; both palettes hold the same names). **`T-MOB-S1…S16`** cover the primitives, the theme choice, the engine check on Node and the development routes, and **`S17…S20`** (`fonts.test.ts`) the embedded fonts: digests, static files named by PostScript name, the optical size, and the three lists agreeing; **`S21`** an unknown link going to the hub (`S21a`: no Expo sitemap screen), **`S22`** the development-screens flag, **`S23`** the dark palette. **`T-LINT-S134`/`S135`** (`eslint-mobile-wall.test.ts`) are the app's import wall and its ban on colour literals; `S124…S133` are **burned**. Moved, not re-aimed: `T-WEB-S753` imports `BRAIN` from `@miolos/ui/brand-mark`. Widened: `T-WEB-S322` also bans `posthog-react-native` and expects the app's manifest.
+
+#476 (the shared play logic moves to `packages/play`, ADR-0167) opened the area **`T-PLAY`** and spent **`T-PLAY-S1`**, **`S1a`** and **`S2`** (`platform.test.ts`: the inert default, what reads and writes do on it, the install), **`S3…S5`** (`binairo-day.test.ts`, no DOM: the stored key and JSON, one post and the settled record, the restore), **`S6`** (`format.test.ts`: `joinList` reads as `Intl.ListFormat` does), **`T-LINT-S114…S123`** (`eslint-play-wall.test.ts`: the allowlist, the server-only names, `import()` and `require()`, the globals, free play's bans in the package, normal form, the React hooks rules, the deep path from `apps/web`, `instrumentation-client.ts`, the `Intl` constructors Hermes lacks) and **`T-WEB-S1154`** (`web-platform.test.ts`: `instrumentation-client.ts` installs the web platform). Re-aimed in place: `T-WEB-S363`, `S374` and `S397` (the environment, the network and storage are read through the ports; `S374` gains a control), `S136` (the storage port is banned beside `localStorage`), and by path only `S214`, `S244`, `S351`, `S352`, `S354`, `S364a`, `S375`, `S405`, `S1052` and the tests that scan the moved files; `S322` also looks for the new manifest. The free-play and OG lint probes write `@miolos/play/…` for the modules that moved. `T-WEB-S1114…S1153` and `T-LINT-S74…S113` were left to the branches open in parallel.
 
 #475 (API sessions for the installed apps, ADR-0166) reserved **`T-API-S410…S419`** and **`T-CORE-S240`**, and spent **`T-CORE-S240`** (`native-session-contract.test.ts`: both native schemas require a well-formed token; the web's strict confirm schema refuses one) and **`T-API-S410…S418`** in `native-session.test.ts`: `S410` an app plays a day with the bearer alone, `S411` the mint (body only, `no-store`, no cookie, CORS or preflight, 403 cross-site), `S412` `POST /session` with a known, unknown or malformed bearer, `S413` the header beats the cookie and never falls back, `S414` the web's session body has exactly two keys, `S415` no preflight grants `Authorization`, `S416` every `/admin` route and method, found by `readdir`, refuses a bearer, `S417` the bearer confirm, `S418` the files allowed to read the session cookie. `T-API-S419` is **burned**, unspent. Retitled in place: `T-API-S184` (token responses send `no-store` too). Its range started 20 above the frontier to leave room for #32, which spent `T-API-S390…S393`; `T-API-S394…S409` and `T-CORE-S220…S239` are **burned**, unspent.
 
@@ -255,13 +258,13 @@ relative path into `packages/games/src` is now banned across `apps/web`.
 path red, and `S64` pins the free-play Termo allow-list (below).
 
 - **`T-WEB-S374`** (`free-play-graph.test.ts`) — the value graph of every
-  free-play file reaches no I/O module (beyond `localStorage` in
-  `apps/web/src/settings/settings.ts`, ADR-0102) and nothing in `packages/db/src` or
+  free-play file reaches no I/O module (beyond the storage port in
+  `packages/play/src/settings/settings.ts`, ADR-0102, ADR-0167) and nothing in `packages/db/src` or
   `packages/games/src/termo-answers` (since #333; it reaches the free pool and
   none of the daily Termo modules); `termo-screen`'s graph lists exactly the five I/O
   modules, which pins the token list to the tree.
 - **`T-WEB-S375`** — every bare specifier any graph member writes, and the
-  relative specifiers of its `apps/web` members, pass the real config at a free-play path, both wall rules read.
+  relative specifiers of its `apps/web` and `packages/play` members, pass the real config at a free-play path, both wall rules read.
 - **`T-WEB-S376`** (`screen-chrome.test.tsx`) — the chrome imports `next/link`.
 - **`T-WEB-S377`** — `resolveSpecifier` follows the `node_modules` symlink,
   throws on a code extension, returns null for CSS.

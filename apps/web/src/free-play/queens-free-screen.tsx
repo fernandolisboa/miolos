@@ -2,6 +2,11 @@
 
 import type { QueensSize } from "@miolos/core";
 import { QUEENS_WEEKDAY_CRITERIA } from "@miolos/games/queens";
+import {
+  DEFAULT_FREE_PLAY_LEVEL,
+  LEVEL_WEEKDAYS,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
 import { useState } from "react";
 
 import {
@@ -12,11 +17,6 @@ import {
 import styles from "../queens/queens-board.module.css";
 import { useQueensBoard } from "../queens/use-queens-board";
 import { EndingStage } from "../play/ending-stage";
-import {
-  DEFAULT_FREE_PLAY_LEVEL,
-  LEVEL_WEEKDAYS,
-  type FreePlayLevel,
-} from "./catalog";
 import { levelChoice } from "./choice-picker";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";

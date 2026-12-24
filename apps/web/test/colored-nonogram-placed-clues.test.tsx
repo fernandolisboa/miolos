@@ -3,14 +3,14 @@ import {
   coloredRuns,
   type ColoredNonogramClues,
 } from "@miolos/games/colored-nonogram";
+import { messages } from "@miolos/play/i18n";
+import { NO_MISTAKES } from "@miolos/play/play/mistakes";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ColoredBoard } from "../src/colored-nonogram/board";
 import styles from "../src/colored-nonogram/colored-board.module.css";
-import { messages } from "../src/i18n";
 import boardStyles from "../src/nonogram/nonogram-board.module.css";
-import { NO_MISTAKES } from "../src/play/mistakes";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const TONES = [

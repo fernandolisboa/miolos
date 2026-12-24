@@ -1,10 +1,14 @@
 "use client";
 
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
+import { useServerDayClaim } from "@miolos/play/play/day-state";
+import type {
+  ConclusionPicture,
+  ConclusionResult,
+} from "@miolos/play/play/types";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
+
 import { ConclusionView, PictureFigure } from "../play/conclusion-view";
-import { useServerDayClaim } from "../play/day-state";
-import type { ConclusionPicture, ConclusionResult } from "../play/types";
-import { useRecordSnapshot } from "../play/use-record-snapshot";
 
 export function NonogramConclusion({
   date,

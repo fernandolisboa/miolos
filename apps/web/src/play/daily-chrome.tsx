@@ -1,6 +1,7 @@
+import { formatLongDate, messages, routes } from "@miolos/play/i18n";
+import type { ArchivePlayChrome } from "@miolos/play/play/types";
 import type { ReactElement, ReactNode } from "react";
 
-import { formatLongDate, messages, routes } from "../i18n";
 import {
   PlayScreenChrome,
   type PlayChromeBack,
@@ -9,7 +10,6 @@ import {
   type PlayChromeStat,
   type PlayChromeState,
 } from "./screen-chrome";
-import type { ArchivePlayChrome } from "./types";
 
 const DAILY_PLAY_BACK: PlayChromeBack = {
   href: routes.home,

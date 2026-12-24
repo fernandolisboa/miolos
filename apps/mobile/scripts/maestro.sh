@@ -13,12 +13,16 @@ curl -fsSL -o "$tool/maestro.zip" \
 echo "$digest  $tool/maestro.zip" | shasum -a 256 -c -
 unzip -q "$tool/maestro.zip" -d "$tool"
 
-export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=1
+export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=true
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
-mkdir -p "$2"
-cd "$2"
 status=0
 for flow in galeria motor; do
-  "$tool/maestro/bin/maestro" test -e "PLATFORM=$1" "$flows/$flow.yaml" || status=1
+  "$tool/maestro/bin/maestro" test --test-output-dir "$2/$flow" \
+    -e "PLATFORM=$1" "$flows/$flow.yaml" || status=1
 done
+shots="$(find "$2" -name '*.png' | wc -l)"
+if [ "$shots" -lt 8 ]; then
+  echo "expected 8 screenshots, found $shots" >&2
+  status=1
+fi
 exit "$status"

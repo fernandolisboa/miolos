@@ -1,6 +1,5 @@
+import { locale, messages } from "@miolos/play/i18n";
 import type { MetadataRoute } from "next";
-
-import { locale, messages } from "../src/i18n";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

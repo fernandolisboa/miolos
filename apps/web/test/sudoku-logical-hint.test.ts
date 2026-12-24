@@ -6,9 +6,9 @@ import {
   type SudokuStep,
   type Weekday,
 } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
 import { describe, expect, it } from "vitest";
 
-import { messages } from "../src/i18n";
 import { mergedGrid, solutionDigits, solvedDigits } from "../src/sudoku/engine";
 import {
   nextSudokuHint,

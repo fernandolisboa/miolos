@@ -1,13 +1,13 @@
+import { messages } from "@miolos/play/i18n";
+import { settingsGames } from "@miolos/play/settings/settings";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { GameTabs } from "../app/ajustes/game-tabs";
-import { messages } from "../src/i18n";
 import { ACCENTS } from "../src/play/accent";
 import { GameSettings } from "../src/settings/game-settings";
 import groupStyles from "../src/settings/game-settings.module.css";
-import { settingsGames } from "../src/settings/settings";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const copy = messages.settings.games;

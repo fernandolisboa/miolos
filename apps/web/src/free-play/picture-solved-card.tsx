@@ -1,8 +1,9 @@
 "use client";
 
-import { messages } from "../i18n";
+import { messages } from "@miolos/play/i18n";
+import type { ConclusionPicture } from "@miolos/play/play/types";
+
 import { PictureArt } from "../play/picture-art";
-import type { ConclusionPicture } from "../play/types";
 import type { Choice } from "./choice";
 import styles from "./free-play.module.css";
 import { FreePlaySolvedCard } from "./solved-card";

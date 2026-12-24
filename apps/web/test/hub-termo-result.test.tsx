@@ -1,13 +1,13 @@
-import { render, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import HojePage from "../app/page";
-import { formatElapsed, messages, routes } from "../src/i18n";
+import { formatElapsed, messages, routes } from "@miolos/play/i18n";
 import {
   writePlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import HojePage from "../app/page";
 import { jsonResponse, urlOf } from "./fetch-stub";
 import { tileFor } from "./hub-tile";
 

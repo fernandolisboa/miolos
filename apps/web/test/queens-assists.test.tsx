@@ -4,15 +4,16 @@ import {
   type DailyQueensResponse,
 } from "@miolos/core";
 import { generateQueens, queensAttackedCells } from "@miolos/games/queens";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { messages } from "../src/i18n";
+import { messages } from "@miolos/play/i18n";
 import {
   queensPlayRecordSchema,
   readPlayRecord,
   type QueensPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import spotlightStyles from "../src/play/spotlight.module.css";
 import styles from "../src/queens/queens-board.module.css";
 import { QueensScreen } from "../src/queens/queens-screen";
@@ -24,9 +25,8 @@ import {
   type QueensPlayAction,
   type QueensPlayState,
 } from "../src/queens/state";
-import { readSettings, writeSettings } from "../src/settings/settings";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));

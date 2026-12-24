@@ -1,5 +1,6 @@
+import type { HintState } from "@miolos/play/play/types";
+
 import type { PlayChromeReadouts } from "./screen-chrome";
-import type { HintState } from "./types";
 
 export function hintReadout<R>(
   hint: HintState<R>,

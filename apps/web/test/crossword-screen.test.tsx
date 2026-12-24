@@ -3,11 +3,11 @@ import {
   FREE_HINTS_PER_PUZZLE,
   type DailyCrosswordResponse,
 } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import type { CrosswordPlayRecord } from "@miolos/play/play/play-record";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
-import type { CrosswordPlayRecord } from "../src/play/play-record";
 import boardStyles from "../src/crossword/crossword-board.module.css";
 import clueStyles from "../src/crossword/clues.module.css";
 import { CrosswordScreen } from "../src/crossword/crossword-screen";
@@ -23,7 +23,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({

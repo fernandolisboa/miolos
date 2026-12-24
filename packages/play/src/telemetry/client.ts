@@ -1,5 +1,7 @@
 import type { Game } from "@miolos/core";
 
+import { platform } from "../platform";
+
 let sessionReady = false;
 
 let buffered: { readonly game: Game; readonly date: string }[] = [];
@@ -31,7 +33,7 @@ export function postPuzzleStarted(game: Game, date: string): void {
 let warnedMissingApiUrl = false;
 
 function send(game: Game, date: string): void {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  const apiUrl = platform().http.baseUrl();
   if (!apiUrl) {
     if (!warnedMissingApiUrl) {
       warnedMissingApiUrl = true;
@@ -42,18 +44,19 @@ function send(game: Game, date: string): void {
     return;
   }
   try {
-    void fetch(`${apiUrl}/telemetry`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "content-type": "application/json" },
+    void platform()
+      .http.send(`${apiUrl}/telemetry`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
 
-      body: JSON.stringify({
-        event: "puzzle_started",
-        properties: { game, date },
-      }),
-      keepalive: true,
-    }).catch(() => {});
+        body: JSON.stringify({
+          event: "puzzle_started",
+          properties: { game, date },
+        }),
+        keepalive: true,
+      })
+      .catch(() => {});
   } catch {
-    // A stubbed or replaced `fetch` must not take the mount effect with it.
+    // A port that throws synchronously must not take the mount effect with it.
   }
 }

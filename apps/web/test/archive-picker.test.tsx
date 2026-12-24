@@ -1,3 +1,4 @@
+import { formatMonth, formatMonthShort, messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +8,6 @@ import {
   publishedYears,
   yearMonths,
 } from "../src/archive/calendar";
-import { formatMonth, formatMonthShort, messages } from "../src/i18n";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const copy = messages.archive.picker;

@@ -1,6 +1,7 @@
 import type { Game } from "@miolos/core";
 import { useCallback, useSyncExternalStore } from "react";
 
+import { platform } from "../platform";
 import { readPlayRecord, type PlayRecord } from "./play-record";
 
 export type RecordSnapshot =
@@ -45,10 +46,10 @@ export function subscribeToPlayRecords(onStoreChange: () => void): () => void {
     pruneStaleSnapshots();
     onStoreChange();
   }, 1000);
-  window.addEventListener("storage", onStoreChange);
+  const leaveStorage = platform().storage.onExternalChange(onStoreChange);
   return () => {
     clearInterval(interval);
-    window.removeEventListener("storage", onStoreChange);
+    leaveStorage();
   };
 }
 

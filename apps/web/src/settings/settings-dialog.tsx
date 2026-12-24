@@ -1,11 +1,11 @@
 "use client";
 
+import { messages } from "@miolos/play/i18n";
+import type { SettingsGame } from "@miolos/play/settings/settings";
 import { useEffect, useRef, useState } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
-import { messages } from "../i18n";
 import styles from "./settings-dialog.module.css";
-import type { SettingsGame } from "./settings";
 
 const copy = messages.settings.games.dialog;
 

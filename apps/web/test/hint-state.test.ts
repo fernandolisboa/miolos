@@ -9,15 +9,15 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { initPlayState, playReducer } from "@miolos/play/binairo/state";
+import { idleHint, spentHint, unlit } from "@miolos/play/play/hint-state";
+import type { HintState } from "@miolos/play/play/types";
 import { describe, expect, it } from "vitest";
 
-import { initPlayState, playReducer } from "../src/binairo/state";
 import {
   crosswordPlayReducer,
   initCrosswordPlayState,
 } from "../src/crossword/state";
-import { idleHint, spentHint, unlit } from "../src/play/hint-state";
-import type { HintState } from "../src/play/types";
 import { initNonogramPlayState, nonogramReducers } from "../src/nonogram/state";
 import { initQueensPlayState, queensPlayReducer } from "../src/queens/state";
 import { initSudokuPlayState, sudokuPlayReducer } from "../src/sudoku/state";

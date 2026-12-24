@@ -1,5 +1,11 @@
 import type { ProjectedGame } from "@miolos/core";
 import { getPublishedDaily, getTodayDaily, listArchivedDays } from "@miolos/db";
+import {
+  formatDayAndMonth,
+  formatLongDate,
+  formatMonth,
+  messages,
+} from "@miolos/play/i18n";
 import { ImageResponse } from "next/og";
 
 import {
@@ -8,12 +14,6 @@ import {
   parseArchiveMonth,
 } from "../archive/parse-params";
 import { getDb } from "../db";
-import {
-  formatDayAndMonth,
-  formatLongDate,
-  formatMonth,
-  messages,
-} from "../i18n";
 import { archiveCard, gameCard, CARD_HEIGHT, CARD_WIDTH } from "./card";
 import { ogCopy } from "./copy";
 import { FONTS } from "./fonts";

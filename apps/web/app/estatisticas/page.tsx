@@ -1,4 +1,5 @@
-import { messages } from "../../src/i18n";
+import { messages } from "@miolos/play/i18n";
+
 import { PageTopBar } from "../../src/components/page-top-bar";
 import styles from "./page.module.css";
 import { StatsView } from "./stats-view";

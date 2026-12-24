@@ -1,8 +1,8 @@
+import type { Press } from "@miolos/play/play/brush";
 import { fireEvent, render } from "@testing-library/react";
 import { useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Press } from "../src/play/brush";
 import { usePointerStroke } from "../src/play/use-pointer-stroke";
 import { installPointerStubs, stubElementFromPoint } from "./pointer";
 

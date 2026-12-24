@@ -1,17 +1,17 @@
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useMountFetch } from "../src/api/use-mount-fetch";
-import { webCodeOf, webSources } from "./ts-source";
+import { PLAY_SRC, webCodeOf, webSources } from "./ts-source";
 
 const VALUE = { settled: true };
 
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 
@@ -20,13 +20,13 @@ beforeEach(() => {
   bootstrapMock.ensureSession.mockImplementation(() => Promise.resolve());
 });
 
-const DECLARING_MODULE = "src/api/use-mount-fetch.ts";
+const DECLARING_MODULE = `${PLAY_SRC}/api/use-mount-fetch.ts`;
 
 describe("no caller can make useMountFetch refetch (T-WEB-S353)", () => {
   it("freezes both arguments at mount — inline arrows, an aliased import, and a changing prop all buy exactly one read", async () => {
     let reads = 0;
     const { useMountFetch: useRead } =
-      await import("../src/api/use-mount-fetch");
+      await import("@miolos/play/api/use-mount-fetch");
     const { rerender } = renderHook(
       ({ id }: { id: string }) =>
         useRead(
@@ -55,12 +55,12 @@ describe("the mint-first mount fetch has ONE owner (T-WEB-S351)", () => {
     );
 
     expect([...naming].sort()).toEqual([
-      "src/api/use-mount-fetch.ts",
+      `${PLAY_SRC}/api/use-mount-fetch.ts`,
+      `${PLAY_SRC}/day/day-truth.ts`,
+      `${PLAY_SRC}/play/sync.ts`,
+      `${PLAY_SRC}/session/bootstrap.ts`,
+      `${PLAY_SRC}/settings/account-sync.ts`,
       "src/components/session-bootstrap.tsx",
-      "src/day/day-truth.ts",
-      "src/play/sync.ts",
-      "src/session/bootstrap.ts",
-      "src/settings/account-sync.ts",
       "src/termo/guess-client.ts",
     ]);
   });
@@ -103,6 +103,10 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
       );
 
     expect(sites.map((site) => site.sourcePath).sort()).toEqual([
+      `${PLAY_SRC}/stats/use-full-days.ts`,
+      `${PLAY_SRC}/stats/use-stats-calendar.ts`,
+      `${PLAY_SRC}/stats/use-stats.ts`,
+      `${PLAY_SRC}/streak/use-streak.ts`,
       "app/admin/admin-config-section.tsx",
       "app/ajustes/account-section.tsx",
       "app/ajustes/google-section.tsx",
@@ -112,10 +116,6 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
       "src/medals/use-medals.ts",
       "src/onboarding/use-onboarding-state.ts",
       "src/push/use-push-state.ts",
-      "src/stats/use-full-days.ts",
-      "src/stats/use-stats-calendar.ts",
-      "src/stats/use-stats.ts",
-      "src/streak/use-streak.ts",
     ]);
     for (const site of sites) {
       for (const argument of site.args) {

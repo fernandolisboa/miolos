@@ -1,18 +1,18 @@
 import type { DailyBinairoResponse } from "@miolos/core";
 import { generateBinairo } from "@miolos/games/binairo";
+import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
+import { playRecordKey } from "@miolos/play/play/play-record";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BinairoScreen } from "../src/binairo/binairo-screen";
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
-import { LEVEL_WEEKDAYS } from "../src/free-play/catalog";
-import { messages } from "../src/i18n";
-import { playRecordKey } from "../src/play/play-record";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";
 import { installPointerStubs, stubElementFromPoint } from "./pointer";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve(undefined)),
 }));

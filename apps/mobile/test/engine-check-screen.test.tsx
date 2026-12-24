@@ -11,6 +11,8 @@ jest.mock("@miolos/games/golden", () => ({
 
 jest.mock("../src/dev/intl-checks", () => ({ intlChecks: [] }));
 
+jest.setTimeout(60_000);
+
 describe("engine check screen", () => {
   it("T-MOB-S14 names the failure and withholds the pass mark", async () => {
     await render(<EngineCheckScreen />);

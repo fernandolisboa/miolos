@@ -3,6 +3,7 @@
 import { GAMES, type DayResponse } from "@miolos/core";
 import { useSyncExternalStore } from "react";
 
+import { platform } from "../platform";
 import { ensureSession } from "../session/bootstrap";
 import { fetchDayTruth } from "./day-client";
 
@@ -97,7 +98,7 @@ function stopPoll(): void {
 }
 
 function onVisibilityChange(): void {
-  if (document.visibilityState === "visible") {
+  if (platform().lifecycle.isVisible()) {
     startPoll();
     refresh();
   } else {
@@ -105,14 +106,19 @@ function onVisibilityChange(): void {
   }
 }
 
+let stopListening: readonly (() => void)[] = [];
+
 function subscribe(onStoreChange: () => void): () => void {
   const wasEmpty = listeners.size === 0;
   listeners.add(onStoreChange);
   if (wasEmpty) {
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("focus", refresh);
-    window.addEventListener("online", refresh);
-    if (document.visibilityState === "visible") {
+    const { lifecycle } = platform();
+    stopListening = [
+      lifecycle.listen("visibility", onVisibilityChange),
+      lifecycle.listen("focus", refresh),
+      lifecycle.listen("online", refresh),
+    ];
+    if (lifecycle.isVisible()) {
       startPoll();
     }
     refresh();
@@ -120,9 +126,9 @@ function subscribe(onStoreChange: () => void): () => void {
   return () => {
     listeners.delete(onStoreChange);
     if (listeners.size === 0) {
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("online", refresh);
+      for (const stop of stopListening) {
+        stop();
+      }
       stopPoll();
     }
   };

@@ -1,8 +1,8 @@
 import { gameSettingsWriteSchema } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { messages } from "../src/i18n";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";
@@ -13,8 +13,8 @@ const session = vi.hoisted(() => ({
   ready: Promise.resolve(),
 }));
 
-vi.mock("../src/session/bootstrap", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../src/session/bootstrap")>()),
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
   ensureSession: () => session.ready,
 }));
 
@@ -74,9 +74,9 @@ function stubAccount(
 
 async function load() {
   vi.resetModules();
-  const settings = await import("../src/settings/settings");
-  const state = await import("../src/settings/sync-state");
-  const sync = await import("../src/settings/account-sync");
+  const settings = await import("@miolos/play/settings/settings");
+  const state = await import("@miolos/play/settings/sync-state");
+  const sync = await import("@miolos/play/settings/account-sync");
   return { ...settings, ...state, ...sync };
 }
 
@@ -301,7 +301,7 @@ describe("the root bootstrap starts sync only on a device that turned it on (T-W
     const on = stubAccount({ showClock: false });
     vi.resetModules();
     const fresh = await import("../src/components/session-bootstrap");
-    const { readSettings } = await import("../src/settings/settings");
+    const { readSettings } = await import("@miolos/play/settings/settings");
     render(<fresh.SessionBootstrap />);
     await vi.waitFor(() => {
       expect(readSettings().showClock).toBe(false);
@@ -413,7 +413,7 @@ describe("a change made while the session is minted is not lost to the account c
     const { SessionBootstrap } =
       await import("../src/components/session-bootstrap");
     const { readSettings, writeSettings } =
-      await import("../src/settings/settings");
+      await import("@miolos/play/settings/settings");
     render(<SessionBootstrap />);
     await vi.dynamicImportSettled();
 

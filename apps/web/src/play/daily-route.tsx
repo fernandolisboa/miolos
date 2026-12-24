@@ -1,11 +1,11 @@
 import type { DailyPuzzleResponse, ProjectedGame } from "@miolos/core";
 import { getTodayDaily } from "@miolos/db";
+import { messages } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { DailyUnavailable } from "../components/daily-unavailable";
 import { getDb } from "../db";
-import { messages } from "../i18n";
 import { ogCopy } from "../og/copy";
 import { OG_DEFAULTS } from "../og/defaults";
 

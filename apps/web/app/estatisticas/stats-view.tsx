@@ -6,14 +6,14 @@ import {
   type TimedGame,
   type TimedGameStats,
 } from "@miolos/core";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { timeBuckets } from "@miolos/play/stats/time-buckets";
+import { useFullDays } from "@miolos/play/stats/use-full-days";
+import { useStats } from "@miolos/play/stats/use-stats";
 
-import { formatElapsed, messages } from "../../src/i18n";
 import { MedalsSection } from "../../src/medals/medals-section";
 import { accentVars } from "../../src/play/accent";
-import { DAY_GAMES } from "../../src/play/day-games";
-import { timeBuckets } from "../../src/stats/time-buckets";
-import { useFullDays } from "../../src/stats/use-full-days";
-import { useStats } from "../../src/stats/use-stats";
 import styles from "./page.module.css";
 import { StatsCalendar } from "./stats-calendar";
 

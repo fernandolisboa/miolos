@@ -1,12 +1,12 @@
 import { FREE_HINTS_PER_PUZZLE } from "@miolos/core";
 import { generateSudokuVariant } from "@miolos/games/sudoku-variants";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import lookStyles from "../src/free-play/sudoku-look.module.css";
 import { useFreeSudoku } from "../src/free-play/use-free-sudoku";
-import { messages } from "../src/i18n";
 import boardStyles from "../src/sudoku/sudoku-board.module.css";
 import { flushGeneration } from "./free-generation";
 

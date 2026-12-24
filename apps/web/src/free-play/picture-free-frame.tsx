@@ -2,20 +2,23 @@
 
 import type { NonogramSize } from "@miolos/core";
 import type { NonogramClues } from "@miolos/games/nonogram";
+import {
+  NONOGRAM_LEVEL_SIZES,
+  type FreePlayLevel,
+} from "@miolos/play/free-play/catalog";
+import type { FreeGeneration } from "@miolos/play/free-play/use-free-generation";
+import { messages } from "@miolos/play/i18n";
+import type { HintState, LifecycleAction } from "@miolos/play/play/types";
+import type { BinaryGridControls } from "@miolos/play/play/use-binary-grid-controls";
 import { Fragment, useEffect, type ReactNode } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
-import { messages } from "../i18n";
 import { BoardSkeleton } from "../nonogram/board";
 import { ControlsSkeleton } from "../nonogram/controls";
 import { nonogramPageModifier } from "../nonogram/page-class";
 import { BoardCard } from "../play/board-card";
 import { EndingStage } from "../play/ending-stage";
 import { hintReadout } from "../play/hint-readout";
-import type { HintState, LifecycleAction } from "../play/types";
-import type { BinaryGridControls } from "../play/use-binary-grid-controls";
-import type { FreeGeneration } from "./use-free-generation";
-import { NONOGRAM_LEVEL_SIZES, type FreePlayLevel } from "./catalog";
 import type { Choice } from "./choice";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";

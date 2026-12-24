@@ -4,6 +4,12 @@ import {
   type DailySudokuResponse,
 } from "@miolos/core";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  playRecordKey,
+  type SudokuPlayRecord,
+} from "@miolos/play/play/play-record";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,10 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GamesSection } from "../app/ajustes/games-section";
 import { ArchiveSudokuScreen } from "../src/archive/sudoku-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import { formatElapsed, messages } from "../src/i18n";
-import { playRecordKey, type SudokuPlayRecord } from "../src/play/play-record";
 import wrongMark from "../src/play/wrong-mark.module.css";
-import { readSettings, writeSettings } from "../src/settings/settings";
 import { solutionDigits } from "../src/sudoku/engine";
 import { PlaySkeleton } from "../src/sudoku/play-view";
 import styles from "../src/sudoku/sudoku-board.module.css";
@@ -26,7 +29,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn((record?: unknown) => Promise.resolve(record)),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

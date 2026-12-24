@@ -9,9 +9,9 @@ const DATE = "2026-08-22";
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),
 }));
-vi.mock("../src/session/bootstrap", async (importOriginal) => {
+vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/session/bootstrap")>();
+    await importOriginal<typeof import("@miolos/play/session/bootstrap")>();
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 
@@ -45,7 +45,7 @@ function stubApi(day: () => Response) {
 }
 
 async function loadStore() {
-  return import("../src/day/day-truth");
+  return import("@miolos/play/day/day-truth");
 }
 
 async function flush(): Promise<void> {

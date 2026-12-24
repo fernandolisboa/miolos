@@ -1,12 +1,12 @@
 import type { SudokuGrid, SudokuLayout } from "@miolos/games/sudoku";
+import { messages } from "@miolos/play/i18n";
+import { isShortcut, keyMove } from "@miolos/play/play/grid-selection";
+import type { MistakeState } from "@miolos/play/play/mistakes";
+import { useSettings } from "@miolos/play/settings/settings";
 import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
 
-import { messages } from "../i18n";
-import { isShortcut, keyMove } from "../play/grid-selection";
-import type { MistakeState } from "../play/mistakes";
-import { useWrongCells } from "../play/use-wrong-cells";
+import { useWrongCells } from "@miolos/play/play/use-wrong-cells";
 import { WrongMark } from "../play/wrong-mark";
-import { useSettings } from "../settings/settings";
 import {
   DIGITS,
   mergedGrid,

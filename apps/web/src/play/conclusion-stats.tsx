@@ -1,10 +1,10 @@
 "use client";
 
 import { timeBucketIndex, type Game, type StatsResponse } from "@miolos/core";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import { timeBuckets } from "@miolos/play/stats/time-buckets";
+import { useStats } from "@miolos/play/stats/use-stats";
 
-import { formatElapsed, messages } from "../i18n";
-import { timeBuckets } from "../stats/time-buckets";
-import { useStats } from "../stats/use-stats";
 import { BLANK_VALUE } from "./blank-value";
 import styles from "./conclusion-view.module.css";
 

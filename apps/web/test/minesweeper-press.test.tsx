@@ -1,7 +1,7 @@
+import { pressOf, type Press } from "@miolos/play/play/brush";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { pressOf, type Press } from "../src/play/brush";
 import { useCellPress } from "../src/play/use-cell-press";
 import { installPointerStubs, stubElementFromPoint } from "./pointer";
 

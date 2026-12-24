@@ -1,19 +1,19 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { recordFor } from "@miolos/core";
-import type { ReactNode } from "react";
-
-import { AdSlot } from "../src/components/ad-slot";
-import { BrandMark, Wordmark } from "../src/components/brand-mark";
-import { GameThumbnail } from "../src/hub/game-thumbnail";
 import {
   locale,
   messages,
   routes,
   SAO_PAULO_TIME_ZONE,
   todaySaoPauloDate,
-} from "../src/i18n";
-import { DAY_GAMES } from "../src/play/day-games";
+} from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import type { ReactNode } from "react";
+
+import { AdSlot } from "../src/components/ad-slot";
+import { BrandMark, Wordmark } from "../src/components/brand-mark";
+import { GameThumbnail } from "../src/hub/game-thumbnail";
 import { HubAttach } from "./hub-attach";
 import { HubBoard } from "./hub-board";
 import { HubCardAction, HubProgress } from "./hub-day-state";

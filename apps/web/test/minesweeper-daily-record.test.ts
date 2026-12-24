@@ -2,11 +2,8 @@ import {
   DAILY_MINESWEEPER_SIZE,
   minesweeperCompletionRequestSchema,
 } from "@miolos/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-
-import { archiveCardStatus } from "../src/archive/card-status";
-import { readDayState } from "../src/play/day-state";
+import { messages } from "@miolos/play/i18n";
+import { readDayState } from "@miolos/play/play/day-state";
 import {
   ELAPSED_CAP_MS,
   isPlayedRecord,
@@ -15,9 +12,12 @@ import {
   writePlayRecord,
   type MinesweeperPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+
+import { archiveCardStatus } from "../src/archive/card-status";
 import { buildShareText } from "../src/play/share-text";
-import { messages } from "../src/i18n";
 
 const DATE = "2026-10-16";
 const CELLS = DAILY_MINESWEEPER_SIZE.rows * DAILY_MINESWEEPER_SIZE.columns;
@@ -154,7 +154,8 @@ describe("the Campo Minado record holds the board, the hit and nothing of the fi
       );
       vi.stubGlobal("fetch", fetchMock);
       vi.resetModules();
-      const { flushPendingCompletions } = await import("../src/play/sync");
+      const { flushPendingCompletions } =
+        await import("@miolos/play/play/sync");
       await flushPendingCompletions();
 
       const call = fetchMock.mock.calls.find((args) =>

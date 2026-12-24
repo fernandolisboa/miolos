@@ -15,19 +15,6 @@ allowBuilds:
   puppeteer: false
   sharp: true
   unrs-resolver: true
-# Next's own types import React's without declaring it, so they resolve to
-# whichever @types/react pnpm hoists. With two in the workspace that is a coin
-# toss; a declared peer gives each app's Next the app's own.
-packageExtensions:
-  next:
-    peerDependencies:
-      "@types/react": "*"
-      "@types/react-dom": "*"
-    peerDependenciesMeta:
-      "@types/react":
-        optional: true
-      "@types/react-dom":
-        optional: true
 # Supply-chain cooldown: seven days, up from pnpm 11's built-in 1440 (one day),
 # which applied here until now by default rather than by decision. pnpm holds a
 # published version at arm's length for this long before it may be resolved,

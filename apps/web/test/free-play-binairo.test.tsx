@@ -1,14 +1,14 @@
 import { generateBinairo } from "@miolos/games/binairo";
+import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
+import {
+  writePlayRecord,
+  type BinairoPlayRecord,
+} from "@miolos/play/play/play-record";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
-import { LEVEL_WEEKDAYS } from "../src/free-play/catalog";
-import { messages } from "../src/i18n";
-import {
-  writePlayRecord,
-  type BinairoPlayRecord,
-} from "../src/play/play-record";
 import { flushGeneration } from "./free-generation";
 import { spendFreeHints } from "./free-hints";
 import { installPointerStubs, stubElementFromPoint } from "./pointer";

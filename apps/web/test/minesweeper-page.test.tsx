@@ -4,11 +4,10 @@ import {
 } from "@miolos/core";
 import { collectKeys, FORBIDDEN_DAILY_KEYS } from "@miolos/core/testing";
 import { generateMinesweeperDaily } from "@miolos/games/minesweeper";
+import { messages } from "@miolos/play/i18n";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-
-import { messages } from "../src/i18n";
 
 const DATE = "2026-10-16";
 

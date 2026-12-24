@@ -1,14 +1,14 @@
 "use client";
 
 import type { DailyNonogramResponse } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import { useServerDayClaim } from "@miolos/play/play/day-state";
 
-import { messages } from "../i18n";
 import {
   ConclusionChunkFallback,
   resilientConclusion,
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
-import { useServerDayClaim } from "../play/day-state";
 import { submittedCells } from "./engine";
 import { PlaySkeleton, PlayView } from "./play-view";
 import { useNonogramPlay } from "./use-nonogram-play";

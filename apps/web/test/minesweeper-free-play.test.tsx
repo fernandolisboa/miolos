@@ -1,19 +1,19 @@
 import { GAMES } from "@miolos/core";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-
-import FreePlayIndexPage from "../app/modo-livre/page";
 import {
   freePlayRoutes,
   messages,
   playRoutes,
   routes,
   routeSlugs,
-} from "../src/i18n";
+} from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { readSettings } from "@miolos/play/settings/settings";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import FreePlayIndexPage from "../app/modo-livre/page";
 import { ACCENTS, accentVars } from "../src/play/accent";
-import { DAY_GAMES } from "../src/play/day-games";
 import { GameSettings } from "../src/settings/game-settings";
-import { readSettings } from "../src/settings/settings";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 describe("Campo Minado sits in both catalogues, the daily and free play (T-WEB-S928)", () => {

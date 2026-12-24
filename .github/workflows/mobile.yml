@@ -5,8 +5,8 @@ on:
   pull_request:
     paths:
       - "apps/mobile/**"
-      - "packages/games/**"
-      - "packages/ui/**"
+      - "packages/**"
+      - "!packages/db/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"

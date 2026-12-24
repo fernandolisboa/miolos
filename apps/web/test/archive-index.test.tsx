@@ -1,5 +1,6 @@
 import { GAMES, type Game } from "@miolos/core";
 import type { ArchivedDay } from "@miolos/db";
+import { formatLongDate, formatMonth, messages } from "@miolos/play/i18n";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,7 +9,6 @@ import {
   newestMonthCalendar,
   NEWEST_MONTH_ROW_WINDOW,
 } from "../src/archive/calendar";
-import { formatLongDate, formatMonth, messages } from "../src/i18n";
 
 const spies = vi.hoisted(() => ({
   stubDb: {},

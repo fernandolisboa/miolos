@@ -3,6 +3,7 @@ import {
   completionResponseSchema,
 } from "@miolos/core";
 
+import { platform, type HttpResponse } from "../platform";
 import {
   confirmSession,
   ensureSession,
@@ -117,19 +118,20 @@ export function startCompletionSync(): () => void {
     void flushPendingCompletions();
   };
   const onVisibility = () => {
-    if (document.visibilityState === "visible") {
+    if (platform().lifecycle.isVisible()) {
       void flushPendingCompletions();
     }
   };
 
-  window.addEventListener("online", onOnline);
-  document.addEventListener("visibilitychange", onVisibility);
+  const { lifecycle } = platform();
+  const stopOnline = lifecycle.listen("online", onOnline);
+  const stopVisibility = lifecycle.listen("visibility", onVisibility);
   consumers += 1;
   void flushPendingCompletions();
 
   return () => {
-    window.removeEventListener("online", onOnline);
-    document.removeEventListener("visibilitychange", onVisibility);
+    stopOnline();
+    stopVisibility();
     consumers -= 1;
     era += 1;
     if (consumers === 0) {
@@ -230,7 +232,7 @@ function bodyOf(
 
 async function acceptResponse(
   record: PlayRecord,
-  response: Response,
+  response: HttpResponse,
 ): Promise<boolean> {
   let stored;
   try {
@@ -272,10 +274,7 @@ function scheduleRetry(): void {
   retryTimer = setTimeout(() => {
     retryTimer = undefined;
 
-    if (
-      typeof document !== "undefined" &&
-      document.visibilityState !== "visible"
-    ) {
+    if (!platform().lifecycle.isVisible()) {
       return;
     }
     void flushPendingCompletions();

@@ -2,8 +2,7 @@ import {
   notificationsStateResponseSchema,
   type NotificationsStateResponse,
 } from "@miolos/core";
-
-import { apiDelete, apiGet, apiPost } from "../api/client";
+import { apiDelete, apiGet, apiPost } from "@miolos/play/api/client";
 
 const ABSENCE = "notification calls skipped, the card stays absent";
 

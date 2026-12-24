@@ -95,13 +95,17 @@ describe("T-LINT-S135: apps/mobile holds no colour literal", () => {
   it.each([
     'export const x = { backgroundColor: "white" };',
     "export const x = (a: number) => `rgba(0, 0, 0, ${a})`;",
+    'export const x = (d: boolean) => ({ color: d ? "white" : "transparent" });',
+    'export const x = <Raised shadowColor="white" />;',
+    'export const x = (d: boolean) => <Path fill={d ? "none" : "red"} />;',
   ])("bans %s", async (source) => {
     expect(await wallHits(source)).toEqual(["no-restricted-syntax"]);
   });
 
-  it("lets a transparent fill in", async () => {
-    expect(
-      await wallHits('export const x = { backgroundColor: "transparent" };'),
-    ).toEqual([]);
+  it.each([
+    'export const x = { backgroundColor: "transparent" };',
+    'export const x = <Path fill="none" />;',
+  ])("lets an absent colour in: %s", async (source) => {
+    expect(await wallHits(source)).toEqual([]);
   });
 });

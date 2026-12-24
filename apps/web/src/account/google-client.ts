@@ -3,8 +3,7 @@ import {
   accountUnlinkGoogleResponseSchema,
   type AccountGoogleResponse,
 } from "@miolos/core";
-
-import { apiBaseUrl, apiConfirm, apiGet } from "../api/client";
+import { apiBaseUrl, apiConfirm, apiGet } from "@miolos/play/api/client";
 
 const ABSENCE =
   "Google calls skipped, the settings screen hides the Google card";

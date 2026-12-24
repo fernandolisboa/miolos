@@ -75,6 +75,7 @@ describe("no session replay, and no client PostHog SDK (T-WEB-S322)", () => {
       join("packages", "core", "package.json"),
       join("packages", "db", "package.json"),
       join("packages", "games", "package.json"),
+      join("packages", "play", "package.json"),
       join("packages", "ui", "package.json"),
     ]) {
       expect(paths).toContain(expected);

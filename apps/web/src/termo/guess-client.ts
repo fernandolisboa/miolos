@@ -4,13 +4,13 @@ import {
   termoGuessResponseSchema,
 } from "@miolos/core";
 import type { TermoBoardStatus, TileStates } from "@miolos/games/termo";
-
-import { apiBaseUrl, postJson } from "../api/client";
+import { apiBaseUrl, postJson } from "@miolos/play/api/client";
+import type { HttpResponse } from "@miolos/play/platform";
 import {
   confirmSession,
   ensureSession,
   remintSession,
-} from "../session/bootstrap";
+} from "@miolos/play/session/bootstrap";
 
 export type HeldReason = "offline" | "server";
 
@@ -97,7 +97,7 @@ export async function postGuesses(
   return heldByStatus();
 }
 
-async function judgement(response: Response): Promise<GuessOutcome> {
+async function judgement(response: HttpResponse): Promise<GuessOutcome> {
   try {
     const parsed = termoGuessResponseSchema.parse(await response.json());
     return {
@@ -116,7 +116,7 @@ async function judgement(response: Response): Promise<GuessOutcome> {
 }
 
 async function refusalReason(
-  response: Response,
+  response: HttpResponse,
 ): Promise<"not-in-list" | "refused"> {
   try {
     const parsed = apiErrorResponseSchema.parse(await response.json());

@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef } from "react";
 
 import { MEDAL_DEFINITIONS } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 
-import { messages } from "../i18n";
 import { useTip } from "../play/use-tip";
 import { artOf } from "./art";
 import { medalCopy } from "./copy";

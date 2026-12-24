@@ -1,8 +1,8 @@
+import { messages } from "@miolos/play/i18n";
 import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { messages } from "../src/i18n";
 import tip from "../src/play/info-tip.module.css";
 import {
   PlayScreenChrome,

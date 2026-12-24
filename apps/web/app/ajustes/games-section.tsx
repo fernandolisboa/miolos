@@ -1,4 +1,5 @@
-import { messages } from "../../src/i18n";
+import { messages } from "@miolos/play/i18n";
+
 import { GameTabs } from "./game-tabs";
 import styles from "./page.module.css";
 import { SyncToggle } from "./sync-toggle";

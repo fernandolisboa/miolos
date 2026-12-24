@@ -1,8 +1,8 @@
 "use client";
 
 import type { OnboardingStateResponse } from "@miolos/core";
+import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 
-import { useMountFetch } from "../api/use-mount-fetch";
 import { fetchOnboardingState } from "./onboarding-client";
 
 export function useOnboardingState():

@@ -1,10 +1,6 @@
 "use client";
 
 import type { Game } from "@miolos/core";
-import Link from "next/link";
-import type { ReactNode } from "react";
-
-import { Wordmark } from "../components/brand-mark";
 import {
   formatElapsed,
   formatLongDate,
@@ -13,18 +9,22 @@ import {
   playRoutes,
   routes,
   type Route,
-} from "../i18n";
-import { useStreak } from "../streak/use-streak";
-import { accentVars } from "./accent";
-import { BLANK_VALUE } from "./blank-value";
-import styles from "./conclusion-view.module.css";
-import { DAY_GAMES } from "./day-games";
-import type { DayEntry } from "./day-state";
+} from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
+import type { DayEntry } from "@miolos/play/play/day-state";
 import type {
   ConclusionCopy,
   ConclusionOutcome,
   ConclusionResult,
-} from "./types";
+} from "@miolos/play/play/types";
+import { useStreak } from "@miolos/play/streak/use-streak";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { Wordmark } from "../components/brand-mark";
+import { accentVars } from "./accent";
+import { BLANK_VALUE } from "./blank-value";
+import styles from "./conclusion-view.module.css";
 
 export function playedOutcome(
   copy: ConclusionCopy,

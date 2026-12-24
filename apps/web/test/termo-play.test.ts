@@ -1,15 +1,15 @@
 import { termoGuessRequestSchema, type DailyTermoResponse } from "@miolos/core";
 import { isValidGuess, MAX_GUESSES } from "@miolos/games/termo";
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-
-import { messages } from "../src/i18n";
+import { messages } from "@miolos/play/i18n";
 import {
   playRecordKey,
   playRecordSchema,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+
 import { useTermoPlay } from "../src/termo/use-termo-play";
 import { jsonResponse } from "./fetch-stub";
 
@@ -17,7 +17,7 @@ const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("../src/play/sync", () => sync);
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const API_URL = "https://api.example.test";
 const DATE = "2026-07-30";

@@ -11,11 +11,14 @@ import {
 import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import { generateDailySudoku } from "@miolos/games/sudoku";
+import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  playRecordKey,
+  type SudokuPlayRecord,
+} from "@miolos/play/play/play-record";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { formatElapsed, messages } from "../src/i18n";
-import { playRecordKey, type SudokuPlayRecord } from "../src/play/play-record";
 import { solutionDigits } from "../src/sudoku/engine";
 import type { SudokuDigit } from "../src/sudoku/state";
 import { jsonResponse, urlOf } from "./fetch-stub";

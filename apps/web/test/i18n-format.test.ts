@@ -1,6 +1,9 @@
+import {
+  formatElapsed,
+  formatLongDate,
+  formatShortDate,
+} from "@miolos/play/i18n";
 import { afterEach, describe, expect, it } from "vitest";
-
-import { formatElapsed, formatLongDate, formatShortDate } from "../src/i18n";
 
 const originalTz = process.env.TZ;
 

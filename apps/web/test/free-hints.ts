@@ -1,7 +1,6 @@
 import { FREE_HINTS_PER_PUZZLE } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
 import { fireEvent, screen } from "@testing-library/react";
-
-import { messages } from "../src/i18n";
 
 export function spendFreeHints(): void {
   for (let left = FREE_HINTS_PER_PUZZLE; left > 0; left -= 1) {

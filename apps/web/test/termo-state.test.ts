@@ -1,9 +1,12 @@
 import type { DailyTermoResponse } from "@miolos/core";
 import { isValidGuess, MAX_GUESSES, WORD_LENGTH } from "@miolos/games/termo";
+import { messages } from "@miolos/play/i18n";
+import type {
+  PlayRecord,
+  TermoPlayRecord,
+} from "@miolos/play/play/play-record";
 import { describe, expect, it } from "vitest";
 
-import { messages } from "../src/i18n";
-import type { PlayRecord, TermoPlayRecord } from "../src/play/play-record";
 import { initTermoPlayState, termoPlayReducer } from "../src/termo/state";
 import type { TermoPlayAction, TermoPlayState } from "../src/termo/types";
 

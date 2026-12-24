@@ -1,3 +1,4 @@
+import { messages } from "@miolos/play/i18n";
 import {
   act,
   fireEvent,
@@ -8,7 +9,6 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TermoFreeScreen } from "../src/free-play/termo-free-screen";
-import { messages } from "../src/i18n";
 import { flushGeneration } from "./free-generation";
 
 const chunk = vi.hoisted(() => ({ asks: 0, failNext: true }));

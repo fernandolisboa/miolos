@@ -2,12 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Game } from "@miolos/core";
-import { render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { LateResult } from "../src/archive/late-result";
-import { archiveGameRoute, formatShortDate, messages } from "../src/i18n";
-import { ConclusionView } from "../src/play/conclusion-view";
+import { archiveGameRoute, formatShortDate, messages } from "@miolos/play/i18n";
 import {
   writePlayRecord,
   type BinairoPlayRecord,
@@ -18,15 +13,20 @@ import {
   type QueensPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { LateResult } from "../src/archive/late-result";
+import { ConclusionView } from "../src/play/conclusion-view";
 import { absoluteUrl } from "../src/site-origin";
 
-vi.mock("../src/play/sync", () => ({
+vi.mock("@miolos/play/play/sync", () => ({
   startCompletionSync: () => () => undefined,
   flushPendingCompletions: () => Promise.resolve(),
 }));
-vi.mock("../src/streak/use-streak", () => ({ useStreak: () => null }));
-vi.mock("../src/stats/use-stats", () => ({ useStats: () => null }));
+vi.mock("@miolos/play/streak/use-streak", () => ({ useStreak: () => null }));
+vi.mock("@miolos/play/stats/use-stats", () => ({ useStats: () => null }));
 
 const DATE = "2026-03-04";
 const ORIGIN = "https://miolos.app";

@@ -1,12 +1,6 @@
 "use client";
 
-import { useId } from "react";
-
-import choiceStyles from "../components/choice.module.css";
-import { Switch } from "../components/switch";
-import switchStyles from "../components/switch.module.css";
-import { messages } from "../i18n";
-import styles from "./game-settings.module.css";
+import { messages } from "@miolos/play/i18n";
 import {
   BINAIRO_FIRST_VALUES,
   NONOGRAM_LINE_CROSSES,
@@ -16,7 +10,13 @@ import {
   type LineCross,
   type Settings,
   type SettingsGame,
-} from "./settings";
+} from "@miolos/play/settings/settings";
+import { useId } from "react";
+
+import choiceStyles from "../components/choice.module.css";
+import { Switch } from "../components/switch";
+import switchStyles from "../components/switch.module.css";
+import styles from "./game-settings.module.css";
 
 const copy = messages.settings.games;
 

@@ -1,6 +1,6 @@
+import { messages } from "@miolos/play/i18n";
 import { BRAIN, BRAIN_LOBES, brandMarkCut } from "@miolos/ui/brand-mark";
 
-import { messages } from "../i18n";
 import styles from "./brand-mark.module.css";
 
 export function BrandMark({

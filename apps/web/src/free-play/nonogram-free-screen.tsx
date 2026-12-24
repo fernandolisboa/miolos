@@ -1,9 +1,16 @@
 "use client";
 
+import {
+  DEFAULT_FREE_PLAY_LEVEL,
+  NONOGRAM_VARIANTS,
+  type FreePlayLevel,
+  type NonogramVariant,
+} from "@miolos/play/free-play/catalog";
+import { messages } from "@miolos/play/i18n";
+import { SOLUTION_MISTAKES, usePlayReducer } from "@miolos/play/play/mistakes";
 import { useState } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
-import { messages } from "../i18n";
 import { Board } from "../nonogram/board";
 import { Controls } from "../nonogram/controls";
 import { countFilledCells, filledTarget } from "../nonogram/engine";
@@ -11,14 +18,7 @@ import { nonogramHintExplanation } from "../nonogram/hint";
 import { nonogramPageModifier } from "../nonogram/page-class";
 import { initNonogramPlayState, nonogramReducers } from "../nonogram/state";
 import { useNonogramControls } from "../nonogram/use-nonogram-controls";
-import { SOLUTION_MISTAKES, usePlayReducer } from "../play/mistakes";
 import { useLineCross } from "../nonogram/line-cross";
-import {
-  DEFAULT_FREE_PLAY_LEVEL,
-  NONOGRAM_VARIANTS,
-  type FreePlayLevel,
-  type NonogramVariant,
-} from "./catalog";
 import type { Choice } from "./choice";
 import { levelChoice, variantChoice } from "./choice-picker";
 import { ColoredGridIcon } from "./colored-grid-icon";

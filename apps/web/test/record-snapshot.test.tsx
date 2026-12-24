@@ -5,7 +5,6 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { GAMES, type Game } from "@miolos/core";
-
 import {
   writePlayRecord,
   type BinairoPlayRecord,
@@ -16,12 +15,14 @@ import {
   type QueensPlayRecord,
   type SudokuPlayRecord,
   type TermoPlayRecord,
-} from "../src/play/play-record";
+} from "@miolos/play/play/play-record";
 import {
   pruneStaleSnapshots,
   SNAPSHOT_STALE_MS,
   useRecordSnapshot,
-} from "../src/play/use-record-snapshot";
+} from "@miolos/play/play/use-record-snapshot";
+
+import { PLAY_SRC } from "./ts-source";
 
 const DATE = "2026-07-30";
 const OTHER_DATE = "2026-07-29";
@@ -246,7 +247,7 @@ function callSiteFiles(): string[] {
   const found: string[] = [];
   const declaringModule = join(
     APP_ROOT,
-    "src",
+    PLAY_SRC,
     "play",
     "use-record-snapshot.ts",
   );
@@ -266,6 +267,7 @@ function callSiteFiles(): string[] {
   };
   walk(join(APP_ROOT, "src"));
   walk(join(APP_ROOT, "app"));
+  walk(join(APP_ROOT, PLAY_SRC));
   return found.sort();
 }
 

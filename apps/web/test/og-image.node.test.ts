@@ -4,9 +4,6 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { GAMES, type Game } from "@miolos/core";
-import { ImageResponse } from "next/og";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
   formatDayAndMonth,
   formatLongDate,
@@ -14,7 +11,10 @@ import {
   messages,
   routeSlugs,
   todaySaoPauloDate,
-} from "../src/i18n";
+} from "@miolos/play/i18n";
+import { ImageResponse } from "next/og";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { ogCopy } from "../src/og/copy";
 import { FONTS } from "../src/og/fonts";
 import { closureFilesOf } from "./module-graph";
@@ -829,6 +829,8 @@ describe("the archive cards' trace shape cannot be simplified back (T-WEB-S336)"
         for (const forbidden of [
           "/src/play/",
           "/src/day/",
+          "@miolos/play/play/",
+          "@miolos/play/day/",
           "readDayState",
           "useDayTruth",
         ]) {

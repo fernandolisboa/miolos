@@ -1,4 +1,5 @@
-import { messages } from "../../../src/i18n";
+import { messages } from "@miolos/play/i18n";
+
 import { ConclusionView } from "../../../src/play/conclusion-view";
 import { dailyPage } from "../../../src/play/daily-route";
 
