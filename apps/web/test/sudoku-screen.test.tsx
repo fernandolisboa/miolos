@@ -29,12 +29,12 @@ import {
   mergedGrid,
   selectionHighlights,
   solutionDigits,
-  track,
-} from "../src/sudoku/engine";
-import { sudokuHintExplanation } from "../src/sudoku/hint";
-import type { SudokuDigit } from "../src/sudoku/state";
+} from "@miolos/play/sudoku/engine";
+import { sudokuHintExplanation } from "@miolos/play/sudoku/hint";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
 import styles from "../src/sudoku/sudoku-board.module.css";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
+import { track } from "../src/sudoku/track";
 import {
   bodyOf,
   boardFloor,

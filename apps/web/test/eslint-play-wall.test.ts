@@ -59,6 +59,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
         "@miolos/core",
         "@miolos/games",
         "@miolos/games/binairo",
+        "@miolos/games/sudoku",
         "../platform",
         "./catalog",
       ]) {
@@ -131,6 +132,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
       "clearInterval",
       "requestAnimationFrame",
       "cancelAnimationFrame",
+      "performance",
       "console",
       "Intl",
       "Date",
@@ -165,6 +167,7 @@ describe("packages/play imports only what a browser and a phone share (#476, ADR
       "play/use-record-snapshot",
       "session/bootstrap",
       "binairo/use-binairo-play",
+      "sudoku/use-sudoku-play",
       "streak/streak-client",
       "stats/stats-client",
       "day/day-truth",

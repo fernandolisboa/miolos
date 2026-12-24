@@ -4,15 +4,15 @@ import {
   type SudokuLayout,
   type SudokuStep,
 } from "@miolos/games/sudoku";
-import { messages } from "@miolos/play/i18n";
+
+import { messages } from "../i18n";
 import {
   nextHint,
   nextLogicalHint,
   toRowColumn,
   type HintReason,
   type LogicalHint,
-} from "@miolos/play/play/grid-hint";
-
+} from "../play/grid-hint";
 import { asDigit, mergedGrid, playableGivens } from "./engine";
 import type { SudokuCellValue, SudokuDigit } from "./state";
 

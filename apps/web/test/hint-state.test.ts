@@ -20,7 +20,10 @@ import {
 } from "../src/crossword/state";
 import { initNonogramPlayState, nonogramReducers } from "../src/nonogram/state";
 import { initQueensPlayState, queensPlayReducer } from "../src/queens/state";
-import { initSudokuPlayState, sudokuPlayReducer } from "../src/sudoku/state";
+import {
+  initSudokuPlayState,
+  sudokuPlayReducer,
+} from "@miolos/play/sudoku/state";
 
 const DATE = "2026-10-13";
 const SEED = 20_261_013;

@@ -17,9 +17,6 @@ export const DIGITS: readonly SudokuDigit[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export type CellHighlight = "unit" | "same-digit";
 
-export const track = (index: number): number =>
-  index + 1 + (index >= 3 ? 1 : 0) + (index >= 6 ? 1 : 0);
-
 export function mergedGrid(
   givens: SudokuGrid,
   entries: readonly SudokuCellValue[],

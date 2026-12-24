@@ -19,8 +19,8 @@ import {
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { solutionDigits } from "../src/sudoku/engine";
-import type { SudokuDigit } from "../src/sudoku/state";
+import { solutionDigits } from "@miolos/play/sudoku/engine";
+import type { SudokuDigit } from "@miolos/play/sudoku/state";
 import { jsonResponse, urlOf } from "./fetch-stub";
 
 const chunk = { loads: 0, settling: [] as Promise<unknown>[] };

@@ -28,7 +28,7 @@ import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import { UndoControl } from "../src/play/undo-control";
-import { useSudokuPlay } from "../src/sudoku/use-sudoku-play";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { flushGeneration } from "./free-generation";
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import lookStyles from "../src/free-play/sudoku-look.module.css";
-import { useFreeSudoku } from "../src/free-play/use-free-sudoku";
+import { useFreeSudoku } from "@miolos/play/free-play/use-free-sudoku";
 import boardStyles from "../src/sudoku/sudoku-board.module.css";
 import { flushGeneration } from "./free-generation";
 

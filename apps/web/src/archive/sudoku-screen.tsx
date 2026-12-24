@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailySudokuResponse } from "@miolos/core";
+import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 import { PlaySkeleton, PlayView } from "../sudoku/play-view";
-import { useSudokuPlay } from "../sudoku/use-sudoku-play";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 

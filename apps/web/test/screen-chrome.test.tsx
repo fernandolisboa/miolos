@@ -55,7 +55,7 @@ import {
   PlaySkeleton as SudokuSkeleton,
   PlayView as SudokuView,
 } from "../src/sudoku/play-view";
-import { initSudokuPlayState } from "../src/sudoku/state";
+import { initSudokuPlayState } from "@miolos/play/sudoku/state";
 import { stylesheet } from "./css-source";
 import { valueSpecifiersOf } from "./module-graph";
 import { withoutComments } from "./ts-source";

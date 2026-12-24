@@ -40,9 +40,11 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S241`    | `S240`         | never used            |
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S420`    | `S418`         | `T-API-16`            |
-| `T-PLAY` | `S7`      | `S6`           | never used            |
+| `T-PLAY` | `S128`    | `S127`         | never used            |
 | `T-WEB`  | `S1155`   | `S1154`        | `T-WEB-23`            |
 | `T-LINT` | `S124`    | `S123`         | `T-LINT-10`           |
+
+#478, first PR (Sudoku joins `packages/play`) spent **`T-PLAY-S127`** (`sudoku-day.test.ts`, no DOM: an open board's digits, notes and mistake under the stored key and JSON, and read back). It started 120 above the frontier because other threads were allocating at the same time; `T-PLAY-S7…S126` were never used and are not free. `T-LINT-S67a`, `S114`, `S117`, `S118` and `T-WEB-S375`, `S869` follow the files under the same ids.
 
 #476 (the shared play logic moves to `packages/play`, ADR-0167) opened the area **`T-PLAY`** and spent **`T-PLAY-S1`**, **`S1a`** and **`S2`** (`platform.test.ts`: the inert default, what reads and writes do on it, the install), **`S3…S5`** (`binairo-day.test.ts`, no DOM: the stored key and JSON, one post and the settled record, the restore), **`S6`** (`format.test.ts`: `joinList` reads as `Intl.ListFormat` does), **`T-LINT-S114…S123`** (`eslint-play-wall.test.ts`: the allowlist, the server-only names, `import()` and `require()`, the globals, free play's bans in the package, normal form, the React hooks rules, the deep path from `apps/web`, `instrumentation-client.ts`, the `Intl` constructors Hermes lacks) and **`T-WEB-S1154`** (`web-platform.test.ts`: `instrumentation-client.ts` installs the web platform). Re-aimed in place: `T-WEB-S363`, `S374` and `S397` (the environment, the network and storage are read through the ports; `S374` gains a control), `S136` (the storage port is banned beside `localStorage`), and by path only `S214`, `S244`, `S351`, `S352`, `S354`, `S364a`, `S375`, `S405`, `S1052` and the tests that scan the moved files; `S322` also looks for the new manifest. The free-play and OG lint probes write `@miolos/play/…` for the modules that moved. `T-WEB-S1114…S1153` and `T-LINT-S74…S113` were left to the branches open in parallel.
 
