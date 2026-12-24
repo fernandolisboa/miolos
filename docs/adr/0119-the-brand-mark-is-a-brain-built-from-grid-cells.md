@@ -2,6 +2,7 @@
 
 **Status:** Accepted — 2026-10-15
 **Amends:** [ADR-0112](./0112-the-grid-game-routes-bundle-budget-is-a-leak-tripwire.md) — the free-play budgets it and its amendments set are re-sized (decision 7 below).
+**Amended by:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md) (the drawing's data lives in `packages/ui/src/brand-mark.ts`; the app renders its own icons)
 
 ## Context
 

@@ -4,7 +4,7 @@ The target feeling: a hand-assembled puzzle notebook made with care — paper on
 
 Guide words: *editorial, warm, precise, adult, tactile, confident.*
 
-Chosen 2026-07-30 from the Claude Design exploration (variation F "Ateliê"); high-fidelity references live in [`docs/design/006-handoff-design-winner-atelie/`](./docs/design/006-handoff-design-winner-atelie/). Tokens live in [`packages/ui/tokens.css`](./packages/ui/tokens.css).
+Chosen 2026-07-30 from the Claude Design exploration (variation F "Ateliê"); high-fidelity references live in [`docs/design/006-handoff-design-winner-atelie/`](./docs/design/006-handoff-design-winner-atelie/). Token values live in [`packages/ui/src/tokens.ts`](./packages/ui/src/tokens.ts); the web reads the generated [`tokens.css`](./packages/ui/tokens.css) and the app reads the values.
 
 ## Color (light theme)
 

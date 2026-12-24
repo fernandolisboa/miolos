@@ -10,7 +10,7 @@ Named tests carry an id in their `it(...)` title (or, for a whole-suite regressi
 T-<AREA>-[S]<n>[<letter>]
 ```
 
-- **`<AREA>`** — `CORE`, `DB`, `API`, `WEB`, `LINT`: `packages/core`, `packages/db`, `apps/api`, `apps/web`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
+- **`<AREA>`** — `CORE`, `DB`, `API`, `WEB`, `UI`, `MOB`, `LINT`: `packages/core`, `packages/db`, `apps/api`, `apps/web`, `packages/ui`, `apps/mobile`, and the `apps/web/test/eslint-*-wall.test.ts` suites (one numbering across them: `eslint-db-wall.test.ts` was the area's only file until #28 added `eslint-free-play-wall.test.ts`). **`packages/games` carries no ids** — verified by grep, and new suites there keep it that way.
 - **`[S]`** — the series letter. Bare is the first series; `S` is the current one.
 - **`<n>`** — allocated by the plan that introduces the test. A plan reserves a contiguous per-area range up front and states it.
 - **`[<letter>]`** — a sibling of an id that already landed (`T-API-9b`, `T-DB-9a…9e`). Use it rather than a fresh number when the new assertion belongs to the same claim.
@@ -41,7 +41,11 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-DB`   | `S164`    | `S163`         | `T-DB-21`             |
 | `T-API`  | `S420`    | `S418`         | `T-API-16`            |
 | `T-WEB`  | `S1114`   | `S1113`        | `T-WEB-23`            |
-| `T-LINT` | `S74`     | `S73`          | `T-LINT-10`           |
+| `T-UI`   | `S3`      | `S2`           | never used            |
+| `T-MOB`  | `S21`     | `S20`          | never used            |
+| `T-LINT` | `S136`    | `S135`         | `T-LINT-10`           |
+
+#477 (the Expo app's foundation, ADR-0165, ADR-0172) opened two areas. **`T-UI-S1`/`S2`** (`tokens.test.ts`: the committed `tokens.css` is what the generator writes; both palettes hold the same names). **`T-MOB-S1…S16`** cover the primitives, the theme choice, the engine check on Node and the development routes, and **`S17…S20`** (`fonts.test.ts`) the embedded fonts: digests, static files named by PostScript name, the optical size, and the three lists agreeing. **`T-LINT-S134`/`S135`** (`eslint-mobile-wall.test.ts`) are the app's import wall and its ban on colour literals; `S74…S133` were left for sibling threads. Moved, not re-aimed: `T-WEB-S753` imports `BRAIN` from `@miolos/ui/brand-mark`.
 
 #475 (API sessions for the installed apps, ADR-0166) reserved **`T-API-S410…S419`** and **`T-CORE-S240`**, and spent **`T-CORE-S240`** (`native-session-contract.test.ts`: both native schemas require a well-formed token; the web's strict confirm schema refuses one) and **`T-API-S410…S418`** in `native-session.test.ts`: `S410` an app plays a day with the bearer alone, `S411` the mint (body only, `no-store`, no cookie, CORS or preflight, 403 cross-site), `S412` `POST /session` with a known, unknown or malformed bearer, `S413` the header beats the cookie and never falls back, `S414` the web's session body has exactly two keys, `S415` no preflight grants `Authorization`, `S416` every `/admin` route and method, found by `readdir`, refuses a bearer, `S417` the bearer confirm, `S418` the files allowed to read the session cookie. `T-API-S419` is **burned**, unspent. Retitled in place: `T-API-S184` (token responses send `no-store` too). Its range started 20 above the frontier to leave room for #32, which spent `T-API-S390…S393`; `T-API-S394…S409` and `T-CORE-S220…S239` are **burned**, unspent.
 

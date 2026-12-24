@@ -2,7 +2,9 @@
 
 Design tokens and primitives for the "Ateliê" visual system (see root [`DESIGN.md`](../../DESIGN.md) and the winning references in [`docs/design/006-handoff-design-winner-atelie/`](../../docs/design/006-handoff-design-winner-atelie/)).
 
-Currently only [`tokens.css`](./tokens.css) — landed ahead of the monorepo scaffold per the design pipeline ("tokens land in `packages/ui`"). Package wiring (`package.json`, exports, font loading, lint/typecheck) arrives with the M0 scaffolding ticket.
+- `src/tokens.ts`: the values, both themes. `pnpm --filter @miolos/ui generate:tokens` writes [`tokens.css`](./tokens.css) from them; never edit the CSS by hand.
+- `src/ink-on-accent.ts`: which paper each accent's label takes.
+- `src/brand-mark.ts`: the brand mark's outline and cells, drawn by both apps.
 
 Constraints that bind this package (CLAUDE.md invariants):
 

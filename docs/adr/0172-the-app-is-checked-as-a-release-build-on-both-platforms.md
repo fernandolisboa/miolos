@@ -1,0 +1,27 @@
+# ADR-0172 — The app is checked as a release build on both platforms
+
+**Status:** Accepted — 2026-12-24 (issue #477)
+**Depends on:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md)
+
+## Context
+
+`packages/games` promises that a seed gives the same puzzle everywhere, and until now only Node and browsers proved it. The app runs on Hermes, whose `Intl` is each platform's own. Unit tests run on Node, so they cannot see a missing font, a shrunk class or a different engine.
+
+## Decision
+
+1. **Two layers.** `jest-expo` with React Native Testing Library covers logic and semantics on Node, inside the usual gate. `.github/workflows/mobile.yml` builds the app and drives it on an Android emulator and an iOS simulator.
+2. **CI builds in release mode**, signed with the template's public debug key on Android and unsigned on iOS. A debug build loads its code from a development server and skips Hermes bytecode and R8, so it would check a different app from the one players get.
+3. **Maestro drives both platforms with the same flows** (`apps/mobile/.maestro`), pinned by version and digest in `scripts/maestro.sh`. It takes the screenshots an issue needs as evidence.
+4. **The engine check runs on the device.** `@miolos/games/golden` pins one result per generator and seed. The package's own tests and the app's *Motor* screen read the same table, and *Motor* adds the date formats our copy uses. One mismatch fails the job.
+5. ***Galeria* and *Motor* exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
+
+## Consequences
+
+- The workflow runs only when the app's inputs change, so it cannot be a required check: it would hang on every other PR. An agent merges only when it is green or did not run.
+- An intended change to a generator updates `packages/games/src/golden/index.ts` in the same PR.
+- The simulator and the emulator are not phones. Performance and haptics still need a device.
+
+## Rejected
+
+- **Detox or Appium:** both need more native setup than two flows earn.
+- **The Hermes command-line binary on Linux:** it would check the generators faster, and nothing about `Intl`, which each platform supplies.
