@@ -6,9 +6,9 @@ import {
   maxCustomMines,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
+import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
 import { useId, useState } from "react";
 
-import { minesweeperFreeMessages } from "../minesweeper/free-messages";
 import styles from "./minesweeper-free.module.css";
 
 const copy = minesweeperFreeMessages.custom;

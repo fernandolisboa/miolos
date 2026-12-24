@@ -1,10 +1,10 @@
 import type { MinesweeperState } from "@miolos/games/minesweeper";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
+import { cellView, type CellView } from "@miolos/play/minesweeper/view";
 import type { ReactNode } from "react";
 
 import { FlagGlyph, MineGlyph } from "./glyphs";
-import { minesweeperMessages } from "./messages";
 import styles from "./minefield.module.css";
-import { cellView, type CellView } from "./view";
 
 export function glyphOf(view: CellView): ReactNode {
   switch (view) {

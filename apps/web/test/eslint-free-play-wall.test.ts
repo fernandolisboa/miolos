@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { lintProbe, ruleIds, wallHits } from "./lint-probe";
+import { resolveSpecifier } from "./module-graph";
 
 vi.setConfig({ testTimeout: 40_000 });
 
@@ -1245,9 +1246,9 @@ describe("the coloured Nonogram engine is walled to its chunk, statically and dy
 
 describe("the daily Campo Minado is walled off free play, statically and dynamically (T-LINT-S73)", () => {
   const DAILY_DOORS = [
-    "../minesweeper/daily-state",
-    "../minesweeper/daily-record",
-    "../minesweeper/use-minesweeper-play",
+    "@miolos/play/minesweeper/daily-state",
+    "@miolos/play/minesweeper/daily-record",
+    "@miolos/play/minesweeper/use-minesweeper-play",
     "../minesweeper/minesweeper-screen",
     "../minesweeper/minesweeper-conclusion",
   ];
@@ -1256,6 +1257,20 @@ describe("the daily Campo Minado is walled off free play, statically and dynamic
     "apps/web/src/free-play/minesweeper-free-screen.tsx",
     "apps/web/app/modo-livre/campo-minado/page.tsx",
   ];
+
+  const SHARED_DOORS = [
+    "../minesweeper/minefield",
+    "../minesweeper/finished-minefield",
+    "@miolos/play/minesweeper/state",
+    "@miolos/play/minesweeper/use-minesweeper",
+    "@miolos/play/minesweeper/free-messages",
+  ];
+
+  it("every door probed is a file", () => {
+    for (const door of [...DAILY_DOORS, ...SHARED_DOORS]) {
+      expect.soft(resolveSpecifier(FREE_PATH, door), door).not.toBeNull();
+    }
+  });
 
   it("red from free play by static and dynamic import", async () => {
     for (const door of DAILY_DOORS) {
@@ -1282,13 +1297,7 @@ describe("the daily Campo Minado is walled off free play, statically and dynamic
   });
 
   it("the shared board and free-play state stay clean for free play", async () => {
-    for (const door of [
-      "../minesweeper/minefield",
-      "../minesweeper/finished-minefield",
-      "../minesweeper/state",
-      "../minesweeper/use-minesweeper",
-      "../minesweeper/free-messages",
-    ]) {
+    for (const door of SHARED_DOORS) {
       expect
         .soft(wallHits(await lintProbe(FREE_PATH, `import "${door}";\n`)), door)
         .toEqual([]);

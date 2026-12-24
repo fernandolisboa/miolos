@@ -4,15 +4,23 @@ import {
   MINESWEEPER_LEVELS,
   type MinesweeperSize,
 } from "@miolos/games/minesweeper";
+import type { BestTime } from "@miolos/play/free-play/minesweeper-store";
+import {
+  useFreeMinesweeper,
+  type MinesweeperDeps,
+} from "@miolos/play/free-play/use-free-minesweeper";
 import { formatElapsed, messages } from "@miolos/play/i18n";
+import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
+import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
+import type {
+  MinesweeperFreeLevel,
+  TapMode,
+} from "@miolos/play/minesweeper/state";
 import { useState, type ReactNode } from "react";
 
-import { minesweeperFreeMessages } from "../minesweeper/free-messages";
-import { minesweeperMessages } from "../minesweeper/messages";
 import { FinishedMinefield } from "../minesweeper/finished-minefield";
-import { Minefield, type TapMode } from "../minesweeper/minefield";
+import { Minefield } from "../minesweeper/minefield";
 import minefield from "../minesweeper/minefield.module.css";
-import type { MinesweeperFreeLevel } from "../minesweeper/state";
 import { TapModeToggle } from "../minesweeper/tap-mode";
 import { BoardCard } from "../play/board-card";
 import { EndingStage } from "../play/ending-stage";
@@ -20,13 +28,8 @@ import { TimerReadout } from "../play/timer-readout";
 import { choice, type Choice } from "./choice";
 import { FreePlayChrome } from "./chrome";
 import { MinesweeperSizeForm } from "./minesweeper-size-form";
-import type { BestTime } from "./minesweeper-store";
 import styles from "./minesweeper-free.module.css";
 import { FreePlaySolvedCard } from "./solved-card";
-import {
-  useFreeMinesweeper,
-  type MinesweeperDeps,
-} from "./use-free-minesweeper";
 
 const copy = minesweeperFreeMessages;
 
