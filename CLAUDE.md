@@ -156,7 +156,7 @@ ADRs matter more now, not less: they are where the "why" goes when it leaves the
 - **Zod validation at every boundary** — API contracts and anything crossing the client/server line are parsed, never cast.
 - `pnpm comments` — the selftest harness, then the comment budget ([ADR-0075](./docs/adr/0075-the-comment-budget-is-a-tool-not-a-rule.md)). Generated files report as skipped; vendored skills under `.claude/skills/` are not ours.
 - `pnpm --filter @miolos/web bundle-check` — per-route client-JS budgets and the leak markers, on the build CI just made ([ADR-0115](./docs/adr/0115-the-bundle-check-runs-in-the-ci-gate.md)). CI only: it needs `next build`.
-- **`Mobile` workflow** — a release build driven on an Android emulator and an iOS simulator, engine check included ([ADR-0172](./docs/adr/0172-the-app-is-checked-as-a-release-build-on-both-platforms.md)). It runs only when the app's inputs change (`apps/mobile`, the packages it imports, the lockfile), so GitHub does not require it: when it runs, both jobs must be green before a merge.
+- **`Mobile` workflow** — a release build driven on an Android emulator and an iOS simulator, engine check included ([ADR-0172](./docs/adr/0172-the-app-is-checked-as-a-release-build-on-both-platforms.md)). It runs only when the app's inputs change (`apps/mobile`, the packages it imports, the API it plays against, the lockfile), so GitHub does not require it: when it runs, every job must be green before a merge.
 - `npx impeccable detect` — required on any change that touches UI. Visual quality is a gate, not an aspiration.
 - Pre-commit (Husky + lint-staged + typecheck + comment budget + tests) must stay green. Never bypassed with `--no-verify`.
 
