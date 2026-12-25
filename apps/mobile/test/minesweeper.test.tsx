@@ -35,6 +35,7 @@ import {
 import type { ReactNode } from "react";
 import {
   AccessibilityInfo,
+  Dimensions,
   Keyboard,
   processColor,
   StyleSheet,
@@ -95,6 +96,7 @@ const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
 // What a 358 by 480 well gives Iniciante.
 const NINE = minefieldGrid(beginner, false, gridWidth(352));
 let grid = NINE;
+const window = Dimensions.get("window");
 
 const touch = (eventType: number, index: number) => {
   const { left, top } = grid.cells[index]!;
@@ -167,6 +169,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   jest.useRealTimers();
+  Dimensions.set({ window });
   jest.mocked(useColorScheme).mockReturnValue("light");
 });
 
@@ -211,7 +214,15 @@ describe.each([
     borderLeftWidth: 1,
     borderColor: mix("black", palette.cellOpen, 0.16),
   };
-  const place = { position: "absolute", left: 3, top: 4, width: 25 };
+  const place = {
+    position: "absolute",
+    left: 3,
+    top: 4,
+    width: 25,
+    height: 25,
+    alignItems: "center",
+    justifyContent: "center",
+  };
 
   it.each([
     ["hidden", covered],
@@ -232,7 +243,7 @@ describe.each([
     "T-MOB-S1002 gives %s its face and its bevel",
     async (view, face) => {
       const drawn = (await draw(view)).face;
-      expect(drawn).toMatchObject({ ...place, height: 25, ...face });
+      expect(drawn).toMatchObject({ ...place, ...face });
       expect("borderBottomWidth" in drawn).toBe("borderBottomWidth" in face);
     },
   );
@@ -262,6 +273,7 @@ describe.each([
         color: palette[`mine${view}`],
         fontFamily: "InstrumentSans-700",
         fontSize: 15,
+        lineHeight: 18,
         fontVariant: ["tabular-nums"],
       });
     },
@@ -274,7 +286,14 @@ describe.each([
         inside.queryAllByTestId(id),
       );
       const paths = drawn.flatMap((svg) => {
-        expect(svg.props).toMatchObject({ width: 18, height: 18 });
+        expect(svg.props).toMatchObject({
+          width: 18,
+          height: 18,
+          minX: 0,
+          minY: 0,
+          vbWidth: 24,
+          vbHeight: 24,
+        });
         return svg.queryAll((node) => "d" in node.props || "r" in node.props);
       });
       const text = inside.queryByText("?");
@@ -282,7 +301,7 @@ describe.each([
       return paths.length === 0
         ? text && flat(text.props.style).color
         : paths.map(({ props }) => ({
-            d: (props.d ?? `r${String(props.r)}`) as string,
+            d: (props.d ?? [props.cx, props.cy, props.r].join(" ")) as string,
             fill: painted(props.fill),
             stroke: painted(props.stroke),
             width: props.strokeWidth as unknown,
@@ -298,7 +317,7 @@ describe.each([
     ];
     const mine = [
       { d: MINE_GLYPHS.spikes, fill: null, stroke: ink, width: 2 },
-      { d: "r6", fill: ink, stroke: null },
+      { d: "12 12 6", fill: ink, stroke: null },
     ];
     expect(await parts("flag")).toEqual(flag);
     expect(await parts("wrongFlag")).toEqual([
@@ -442,6 +461,7 @@ describe("free Campo Minado", () => {
     await hold(2);
     expect(spoken()).toEqual([]);
     await fireEvent(cell(12), "accessibilityTap");
+    await fireEvent(cell(12), "accessibilityTap");
     await press(tapCopy.flag);
     await fireEvent(cell(4), "accessibilityTap");
     await fireEvent(cell(2), "accessibilityAction", {
@@ -449,8 +469,38 @@ describe("free Campo Minado", () => {
     });
     expect(spoken()).toEqual([
       "linha 2, coluna 4: 2 minas em volta",
+      "linha 2, coluna 4: 2 minas em volta",
       "linha 1, coluna 5: bandeira",
       "linha 1, coluna 3: fechada",
+    ]);
+
+    // The next field has a cell in the same place, and nobody touched it.
+    await fireEvent(cell(12), "accessibilityTap");
+    announce.mockClear();
+    await press(levelChip("intermediate"));
+    expect(spoken()).toEqual([]);
+  });
+
+  it("T-MOB-S1028 a reader hears how the game ended", async () => {
+    const spoken = () => announce.mock.calls.flat();
+    await open();
+    await fireEvent(cell(0), "accessibilityTap");
+    await fireEvent(cell(2), "accessibilityTap");
+    expect(spoken()).toEqual(["linha 1, coluna 1: vazia", "Não deu!"]);
+
+    await fireEvent.press(screen.getByText(solved.again.minesweeper));
+    await layout();
+    announce.mockClear();
+    for (const at of [0, 3, 80]) {
+      await fireEvent(cell(at), "accessibilityTap");
+    }
+    await wait(1200);
+    await wait(1000);
+    expect(spoken()).toEqual([
+      "linha 1, coluna 1: vazia",
+      "linha 1, coluna 4: 2 minas em volta",
+      "linha 9, coluna 9: 3 minas em volta",
+      "Resolvido!",
     ]);
   });
 
@@ -555,6 +605,59 @@ describe("free Campo Minado", () => {
     const rows = field("Linhas", "9 a 24");
     expect(rows).toHaveProp("value", "9");
     expect(rows).toHaveProp("keyboardType", "number-pad");
+    expect(rows).toHaveProp("selectTextOnFocus", true);
+    expect(flat(rows.props.style)).toEqual({
+      width: 64,
+      minHeight: 44,
+      paddingVertical: 0,
+      paddingHorizontal: 8,
+      backgroundColor: light.paperCard,
+      borderWidth: 1,
+      borderColor: light.line,
+      borderRadius: 6,
+      fontFamily: "InstrumentSans-600",
+      fontSize: 16,
+      fontVariant: ["tabular-nums"],
+      textAlign: "center",
+      color: light.ink,
+    });
+    const column = rows.parent!;
+    const form = column.parent!;
+    const caption = (text: string) =>
+      flat(within(form).getByText(text, hidden).props.style);
+    for (const [name, range] of [
+      ["Linhas", "9 a 24"],
+      ["Colunas", "9 a 30"],
+      ["Minas", "10 a 64"],
+    ] as const) {
+      expect(caption(name)).toMatchObject({
+        fontFamily: "InstrumentSans-600",
+        fontSize: 11,
+        lineHeight: 13,
+        textTransform: "uppercase",
+        color: light.ink2,
+      });
+      expect(caption(range)).toMatchObject({
+        fontFamily: "InstrumentSans-400",
+        fontSize: 12,
+        fontVariant: ["tabular-nums"],
+        color: light.ink2,
+      });
+    }
+    expect(flat(column.props.style)).toEqual({ alignItems: "center", gap: 4 });
+    expect(flat(form.props.style)).toEqual({
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "flex-start",
+      justifyContent: "center",
+      rowGap: 8,
+      columnGap: 12,
+      marginBottom: 16,
+    });
+    // Under the label's line and its gap, so it stands level with the inputs.
+    const [play] = form.children.slice(-1) as (typeof column)[];
+    expect(within(play!).getByText("Jogar")).toBeOnTheScreen();
+    expect(flat(play!.props.style)).toEqual({ marginTop: 13 + 4 });
     const edge = () => flat(rows.props.style).borderColor;
     expect(edge()).toBe(light.line);
     await fireEvent(rows, "focus");
@@ -598,6 +701,11 @@ describe("free Campo Minado", () => {
       flat(within(cell(at)).getByTestId("glow", hidden).props.style);
     expect(screen.getAllByTestId("glow", hidden)).toHaveLength(81);
     expect(spark(80)).toMatchObject({
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
       animationDelay: 0,
       animationDuration: 500,
       animationName: { "40%": { opacity: 1 } },
@@ -620,7 +728,11 @@ describe("free Campo Minado", () => {
     expect(flat(corner!.props.style).fontSize).toBeCloseTo(18.82, 1);
     expect(timer()).toHaveTextContent("00:03");
     const record = screen.getByText(best.isNew);
-    expect(flat(record.props.style).fontFamily).toBe("Fraunces-550i-20");
+    expect(flat(record.props.style)).toMatchObject({
+      fontFamily: "Fraunces-550i-20",
+      fontSize: 20,
+      color: light.ink,
+    });
     expect(flat(record.parent!.props.style)).toMatchObject({
       borderBottomWidth: 2,
       borderBottomColor: light.accentMinesweeper,
@@ -635,7 +747,25 @@ describe("free Campo Minado", () => {
     await tap(3);
     await tap(80);
     await wait(1200);
-    expect(screen.getByText(best.line("00:03"))).toBeOnTheScreen();
+    const line = screen.getByText(best.line("00:03"));
+    expect(flat(line.props.style)).toMatchObject({
+      fontFamily: "InstrumentSans-400",
+      fontSize: 14,
+      lineHeight: 21,
+      fontVariant: ["tabular-nums"],
+      color: light.ink2,
+    });
+    expect(flat(line.parent!.props.style)).toEqual({
+      alignItems: "center",
+      gap: 12,
+    });
+    expect(flat(timer().props.style)).toMatchObject({
+      fontFamily: "InstrumentSans-500",
+      fontSize: 20,
+      lineHeight: 24,
+      fontVariant: ["tabular-nums"],
+      color: light.ink,
+    });
     expect(readBestTime("beginner")).toBe(3);
   });
 
@@ -679,7 +809,15 @@ describe("free Campo Minado", () => {
     await press(levelChip("expert"));
     grid = minefieldGrid(expert, true, gridWidth(436));
     await tap(15);
+    await act(() => {
+      Dimensions.set({ window: { ...window, width: 390 } });
+    });
     await tap(expertFrom15().field!.mines.indexOf(true));
+    const [drawn] = screen.getByRole("image").children as [
+      ReturnType<typeof cell>,
+    ];
+    // What the card has inside at 390 dp, less the frame.
+    expect(flat(drawn.props.style).width).toBe(290);
     const faces = screen
       .getByRole("image")
       .queryAll((view) => flat(view.props.style).position === "absolute");
@@ -748,7 +886,11 @@ describe("free Campo Minado", () => {
 
   it("T-MOB-S1023 lays the field on its card, with a line between cells and room for the shadow", async () => {
     await open();
-    expect(styleById("board-well").minHeight).toBe(9 * 25 + 42);
+    expect(styleById("board-well")).toEqual({
+      flex: 1,
+      alignSelf: "stretch",
+      minHeight: 9 * 25 + 42,
+    });
     const field = screen.getByTestId("minefield");
     expect(flat(field.props.style)).toMatchObject({ width: 316, height: 316 });
     expect(flat(field.parent!.props.style)).toMatchObject({
@@ -768,6 +910,14 @@ describe("free Campo Minado", () => {
       backgroundColor: accentTint(light, "minesweeper", 0.2),
     });
     const scroll = screen.getByTestId("board-scroll").props;
+    expect(scroll.horizontal).toBe(true);
+    expect(flat(scroll.style)).toMatchObject({
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+    });
     expect(flat(scroll.contentContainerStyle)).toMatchObject({
       flexGrow: 1,
       alignItems: "center",
@@ -793,6 +943,10 @@ describe("free Campo Minado", () => {
     await tap(0);
     const digit = within(cell(1)).getByText("1");
     expect(flat(digit.props.style).fontSize).toBeCloseTo(0.6 * (width - 1));
+    await layout(700, 900);
+    expect(styleOf(1).width).toBeGreaterThan(41);
+    const largest = within(cell(1)).getByText("1");
+    expect(flat(largest.props.style).fontSize).toBe(24);
   });
 
   it("T-MOB-S1024 draws the switch 56 by 44, filled and inked for the one that is on", async () => {
@@ -800,6 +954,10 @@ describe("free Campo Minado", () => {
     const segment = (name: string) => screen.getByLabelText(name);
     const face = (name: string) =>
       flat(within(segment(name)).getByTestId("raised-face").props.style);
+    const shadow = (name: string) =>
+      within(segment(name))
+        .queryAllByTestId("raised-shadow")
+        .map((view) => flat(view.props.style));
     const ink = (name: string) =>
       segment(name)
         .queryAll((node) => painted(node.props.stroke) !== null)
@@ -818,10 +976,44 @@ describe("free Campo Minado", () => {
         backgroundColor: light.accentMinesweeper,
       });
       expect(face(idle).backgroundColor).toBeUndefined();
+      expect(shadow(active)).toMatchObject([
+        {
+          right: -3,
+          bottom: -3,
+          backgroundColor: accentTint(light, "minesweeper", 0.22),
+        },
+      ]);
+      expect(shadow(idle)).toEqual([]);
       expect(ink(active)).toEqual([on]);
       expect(ink(idle)).toEqual([off]);
     }
-    expect(within(segment(tapCopy.flag)).getByTestId("flag")).toBeOnTheScreen();
+    expect(
+      within(segment(tapCopy.flag)).getByTestId("flag").props,
+    ).toMatchObject({ width: 24, height: 24 });
+    const squares = segment(tapCopy.open)
+      .queryAll((node) => "x" in node.props)
+      .map(({ props }): unknown[] => [
+        props.x,
+        props.y,
+        props.width,
+        props.height,
+      ]);
+    expect(squares).toEqual([
+      [4.5, 4.5, 15, 15],
+      [9, 9, 6, 6],
+    ]);
+    const tray = segment(tapCopy.open).parent!;
+    expect(flat(tray.props.style)).toEqual({
+      flexDirection: "row",
+      alignSelf: "center",
+      gap: 4,
+      padding: 4,
+      borderWidth: 1.5,
+      borderColor: light.line,
+      borderRadius: 6,
+      backgroundColor: light.paperTint,
+    });
+    expect(flat(tray.parent!.props.style)).toEqual({ marginTop: 16 });
   });
 
   it("T-MOB-S1025 the fields the device flows play have the cells they name", async () => {

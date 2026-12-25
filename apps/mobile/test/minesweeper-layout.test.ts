@@ -34,8 +34,9 @@ describe("minefield layout", () => {
     ["Intermediário on a wide screen", intermediate, false, 700, 900, 676],
     ["Especialista, turned", expert, true, 358, 480, 436],
     ["a wide custom board", { rows: 9, columns: 30 }, false, 358, 480, 786],
+    ["a tall custom board", { rows: 24, columns: 9 }, false, 358, 713, 287],
   ])(
-    "T-MOB-S980 %s has a card of the site's width",
+    "T-MOB-S980 %s has a card as wide as its well's two sides allow",
     (_name, size, turned, width, height, side) => {
       expect(cardSide(drawnTracks(size, turned), { width, height })).toBe(side);
     },

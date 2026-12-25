@@ -9,9 +9,21 @@ export const CANCEL = 4;
 export function sendTouch(
   gesture: PanGesture | TapGesture,
   eventType: number,
-  { id = 0, x, y }: { id?: number; x: number; y: number },
+  {
+    id = 0,
+    x,
+    y,
+    absoluteX = x,
+    absoluteY = y,
+  }: {
+    id?: number;
+    x: number;
+    y: number;
+    absoluteX?: number;
+    absoluteY?: number;
+  },
 ) {
-  const at = { id, x, y, absoluteX: x, absoluteY: y };
+  const at = { id, x, y, absoluteX, absoluteY };
   return act(() => {
     gesture.detectorCallbacks.jsEventHandler?.({
       nativeEvent: {

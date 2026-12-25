@@ -32,7 +32,7 @@ const graph = [
 const bannedIn = (module: string) =>
   valueSpecifiersOf(module).filter((specifier) => BANNED.test(specifier));
 
-describe("native free play's runtime graph does no network or storage I/O beyond the settings' storage port (T-WEB-S1540)", () => {
+describe("native free play's runtime graph does no network or storage I/O beyond the storage port of the settings and the best times (T-WEB-S1540)", () => {
   it("no module on it does I/O or imports a native storage or fetch module", () => {
     expect({
       io: graph.filter((module) =>

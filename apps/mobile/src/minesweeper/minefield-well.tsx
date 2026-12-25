@@ -1,14 +1,12 @@
 import { use, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 
+import { BoardPaper } from "../play/board-paper";
 import { useMeasured } from "../play/use-measured";
-import { accentTint, useTheme } from "../theme";
-import { ScrollGrabs } from "../ui/desk";
-import { Raised } from "../ui/raised";
+import { ScrollGrabs, useScrollCounters } from "../ui/desk";
 import {
   CARD_PADDING,
   cardSide,
-  SHADOW,
   SHADOW_ROOM,
   wellMinHeight,
   type Tracks,
@@ -21,13 +19,9 @@ export function MinefieldWell({
   readonly tracks: Tracks;
   readonly children: (side: number) => ReactNode;
 }) {
-  const { palette } = useTheme();
   const { ref, size: well, onLayout } = useMeasured();
-  const grabsRef = use(ScrollGrabs);
+  const counters = useScrollCounters(use(ScrollGrabs));
   const side = well === null ? 0 : cardSide(tracks, well);
-  const count = () => {
-    grabsRef.current += 1;
-  };
 
   return (
     <View
@@ -45,8 +39,7 @@ export function MinefieldWell({
           testID="board-scroll"
           horizontal
           scrollEnabled={side > well.width - SHADOW_ROOM}
-          onScrollBeginDrag={count}
-          onMomentumScrollEnd={count}
+          {...counters}
           style={StyleSheet.absoluteFill}
           contentContainerStyle={{
             flexGrow: 1,
@@ -57,18 +50,9 @@ export function MinefieldWell({
           }}
         >
           <View testID="board-card" style={{ width: side }}>
-            <Raised
-              offset={SHADOW}
-              shadowColor={accentTint(palette, "minesweeper", 0.2)}
-              faceStyle={{
-                padding: CARD_PADDING,
-                backgroundColor: palette.paperCard,
-                borderWidth: 1,
-                borderColor: palette.line,
-              }}
-            >
+            <BoardPaper game="minesweeper" padding={CARD_PADDING}>
               {children(side)}
-            </Raised>
+            </BoardPaper>
           </View>
         </ScrollView>
       )}

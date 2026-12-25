@@ -60,6 +60,9 @@ export function useCellPress({
     return {
       disableReanimated: true,
       maxDuration: 60_000,
+      shouldCancelWhenOutside: false,
+      // On iOS a second finger's lift fails the tap this long after it.
+      maxDelay: 2 * HOLD_MS,
       onTouchesDown: ({ changedTouches: [touch] }: GestureTouchEvent) => {
         if (active.current !== null || touch === undefined) {
           return;

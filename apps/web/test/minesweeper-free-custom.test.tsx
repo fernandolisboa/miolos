@@ -8,6 +8,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import styles from "../src/free-play/minesweeper-free.module.css";
 import { MinesweeperFreeScreen } from "../src/free-play/minesweeper-free-screen";
 import minefield from "../src/minesweeper/minefield.module.css";
 import { bodyOf, decl, stylesheet } from "./css-source";
@@ -120,14 +121,20 @@ describe("a won level keeps its best time on the device, and the card says when 
       mount(seeds(SEED, NEXT_SEED, SEED));
 
       win(SEED, MINESWEEPER_LEVELS.beginner, 12_000);
-      expect(screen.getByText(copy.best.isNew)).toBeInTheDocument();
+      expect(screen.getByText(copy.best.isNew)).toHaveClass(
+        styles.bestTimeNew ?? "",
+        { exact: true },
+      );
       expect(screen.getByRole("timer")).toHaveTextContent("00:12");
       expect(stored()).toEqual({ best: { beginner: 12 } });
 
       again();
       win(NEXT_SEED, MINESWEEPER_LEVELS.beginner, 20_000);
       expect(screen.queryByText(copy.best.isNew)).not.toBeInTheDocument();
-      expect(screen.getByText(copy.best.line("00:12"))).toBeInTheDocument();
+      expect(screen.getByText(copy.best.line("00:12"))).toHaveClass(
+        styles.bestTime ?? "",
+        { exact: true },
+      );
       expect(stored()).toEqual({ best: { beginner: 12 } });
 
       again();

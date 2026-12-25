@@ -6,6 +6,7 @@ import {
   settingsFrom,
   writeSettings,
 } from "@miolos/play/settings/settings";
+import { light } from "@miolos/ui/tokens";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { use } from "react";
@@ -18,7 +19,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { cubicBezier, useReducedMotion } from "react-native-reanimated";
 
 import { nativePlatform } from "../src/platform/native-platform";
 import { BoardWell } from "../src/play/board-well";
@@ -506,25 +507,57 @@ describe("ending", () => {
     );
     const view = await render(stamp);
     const hidden = { includeHiddenElements: true };
-    expect(styleOf("stamp")).toMatchObject({
+    const rocked = (rotate: string, scale = 1) => ({
+      transform: [{ scale }, { rotate }],
+    });
+    expect(styleOf("stamp")).toEqual({
       transformOrigin: "50% 100%",
       animationDuration: 1500,
       animationName: {
-        "0%": { opacity: 0, transform: [{ scale: 1.6 }, { rotate: "0deg" }] },
-        "44%": { transform: [{ scale: 1 }, { rotate: "-4deg" }] },
-        "62%": { transform: [{ scale: 1 }, { rotate: "2.5deg" }] },
-        "80%": { transform: [{ scale: 1 }, { rotate: "-1deg" }] },
+        "0%": {
+          opacity: 0,
+          ...rocked("0deg", 1.6),
+          animationTimingFunction: cubicBezier(0.55, 0, 1, 0.45),
+        },
+        "26%": {
+          opacity: 1,
+          ...rocked("0deg"),
+          animationTimingFunction: "ease-out",
+        },
+        "44%": rocked("-4deg"),
+        "62%": rocked("2.5deg"),
+        "80%": rocked("-1deg"),
+        "100%": { opacity: 1, ...rocked("0deg") },
       },
     });
     const dust = screen.getAllByTestId("dust", hidden);
-    expect(dust).toHaveLength(4);
     // Unseen until it lands, and again once it has flown.
-    expect(flat(dust[0]!.props.style)).toMatchObject({
-      opacity: 0,
-      animationDelay: 390,
-      animationDuration: 500,
-    });
-    expect(flat(dust[0]!.props.style)).not.toHaveProperty("animationFillMode");
+    expect(dust.map((line) => flat(line.props.style))).toEqual(
+      ["165deg", "185deg", "355deg", "15deg"].map((rotate) => ({
+        position: "absolute",
+        bottom: "8%",
+        left: "50%",
+        width: "46%",
+        height: 2,
+        borderRadius: 1,
+        backgroundColor: light.ink2,
+        opacity: 0,
+        transformOrigin: "0% 50%",
+        animationDelay: 390,
+        animationDuration: 500,
+        animationTimingFunction: "ease-out",
+        animationName: {
+          from: {
+            opacity: 0.9,
+            transform: [{ rotate }, { translateX: "80%" }, { scaleX: 0.2 }],
+          },
+          to: {
+            opacity: 0,
+            transform: [{ rotate }, { translateX: "130%" }, { scaleX: 0.5 }],
+          },
+        },
+      })),
+    );
     expect(screen.queryByTestId("stamp-flourish-won", hidden)).toBeNull();
     await view.unmount();
 

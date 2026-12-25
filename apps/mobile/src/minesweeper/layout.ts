@@ -8,7 +8,6 @@ import type { Size } from "../play/use-measured";
 export type Tracks = Pick<MinesweeperSize, "rows" | "columns">;
 
 export const CARD_PADDING = 16;
-export const SHADOW = 5;
 export const SHADOW_ROOM = 6;
 export const FRAME = 1;
 const GAP = 1;
@@ -28,14 +27,12 @@ export const wellMinHeight = (rows: number) =>
 export function cardSide({ rows, columns }: Tracks, well: Size): number {
   const width = well.width - SHADOW_ROOM;
   const height = well.height - SHADOW_ROOM;
-  // The chrome does not shrink with the cells, so a wide card is taller than its share.
-  const fitting = ((height - CHROME + GAP) * columns) / rows + CHROME - GAP;
+  const pitch = (height - CHROME + GAP) / rows;
   return Math.max(
     columns * SMALLEST_PITCH + CHROME,
     Math.min(
       width,
-      (height * columns) / rows,
-      fitting,
+      columns * pitch + CHROME - GAP,
       Math.max(420, columns * LARGEST_PITCH + CHROME),
     ),
   );

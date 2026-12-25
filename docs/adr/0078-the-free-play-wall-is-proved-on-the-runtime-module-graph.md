@@ -10,6 +10,7 @@
 **Amended by:** [ADR-0150](./0150-free-play-campo-minado-keeps-a-best-time-per-level-and-offers-a-custom-size.md) (#425) — decision 1: `T-WEB-S374` exempts a second named store, `packages/play/src/free-play/minesweeper-store.ts`, for the platform's storage port alone.
 **Amended by:** [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) (#476) — decision 1: the graph starts from `packages/play/src/free-play` too; `T-WEB-S374` also counts a use of the platform's `http` or `storage` port as I/O, and the settings store it exempts is `packages/play/src/settings/settings.ts`, for the storage port alone; `T-WEB-S375` re-spells the package's relative specifiers as `@miolos/play/…`. Decision 3: normal form binds `packages/play/src` as well.
 **Amended by:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) (#479) — the graph proof covers `apps/mobile` free play too (`T-WEB-S1540`): no network or storage I/O beyond the settings port, and no `expo-sqlite`, `expo-file-system` or `expo/fetch`.
+**Amended by:** [ADR-0189](./0189-native-campo-minado-taps-one-grid-and-lets-the-page-scroll.md) (#485) — decision 1: the app's free play also reaches the Campo Minado store that ADR-0150 exempts.
 
 ## Context
 

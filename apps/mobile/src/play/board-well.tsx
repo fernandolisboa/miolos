@@ -3,8 +3,8 @@ import { radii, spacing } from "@miolos/ui/tokens";
 import { useContext, type ReactElement, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { accentTint, useTheme } from "../theme";
-import { Raised } from "../ui/raised";
+import { useTheme } from "../theme";
+import { BoardPaper } from "./board-paper";
 import { HintCard } from "./hint-card";
 import { HintContext } from "./hint-context";
 import type { PlayGame } from "./play-frame";
@@ -96,18 +96,9 @@ export function BoardWell({
               aria-hidden={waiting}
               style={{ width: side, transform: [{ rotate: TILT[game] }] }}
             >
-              <Raised
-                offset={5}
-                shadowColor={accentTint(palette, game, 0.2)}
-                faceStyle={{
-                  padding: PADDING,
-                  backgroundColor: palette.paperCard,
-                  borderWidth: 1,
-                  borderColor: palette.line,
-                }}
-              >
+              <BoardPaper game={game} padding={PADDING}>
                 {children(gridSide)}
-              </Raised>
+              </BoardPaper>
             </View>
             {waiting ? (
               <View

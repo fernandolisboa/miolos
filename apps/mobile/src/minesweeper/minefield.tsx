@@ -19,7 +19,6 @@ import {
 import { View, type ViewProps } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
-import { clamp } from "../play/square-grid";
 import { useAnnouncement } from "../play/use-announcement";
 import { useWinWave } from "../play/win-wave";
 import { useTheme } from "../theme";
@@ -130,7 +129,7 @@ export const Minefield = memo(function Minefield({
     read?.turn,
   );
 
-  const fontSize = clamp(14, grid.cell * 0.6, 24);
+  const fontSize = Math.min(grid.cell * 0.6, 24);
   return (
     <Frame>
       <GestureDetector gesture={gesture}>
