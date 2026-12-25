@@ -6,7 +6,7 @@ import { PlayPage } from "../play/play-page";
 import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { TERMO_LAYOUT } from "./layout";
 
-const { kicker, play } = messages.games.termo;
+const { play } = messages.games.termo;
 
 export function TermoFrame({
   variant,
@@ -25,7 +25,6 @@ export function TermoFrame({
 
   return (
     <PlayPage
-      kicker={kicker}
       picker={picker}
       progress={play.progressShort(used, maxGuesses)}
       progressLabel={play.progressLong(used, maxGuesses)}

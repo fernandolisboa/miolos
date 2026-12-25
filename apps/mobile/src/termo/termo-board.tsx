@@ -2,7 +2,7 @@ import { WORD_LENGTH, type TileState } from "@miolos/games/termo";
 import type { VariantBoard } from "@miolos/play/free-play/use-termo-variant";
 import { messages } from "@miolos/play/i18n";
 import { rowAria, rowLetter } from "@miolos/play/termo/row-view";
-import type { TermoDraft } from "@miolos/play/termo/state";
+import { EMPTY_DRAFT, type TermoDraft } from "@miolos/play/termo/state";
 import type { TermoJudgedRow } from "@miolos/play/termo/types";
 import { inkOnAccent } from "@miolos/ui/accents";
 import { durations, easeSettle, radii, type Palette } from "@miolos/ui/tokens";
@@ -26,7 +26,6 @@ const STAGGER = 60;
 export const REVEAL_MS = durations.fast + (WORD_LENGTH - 1) * STAGGER;
 
 const SLOTS = Array.from({ length: WORD_LENGTH }, (_unused, slot) => slot);
-const EMPTY = SLOTS.map(() => "");
 
 const settle: Settle = {
   transitionDuration: durations.fast,
@@ -61,8 +60,8 @@ function tileLook(palette: Palette, mark: Mark) {
         face: palette.paperTint,
         edge: palette.lineSoft,
         ink: palette.ink2,
-        line: "through",
-      } as const;
+        line: 0.5,
+      };
     case "empty":
       return { ...plain, edge: palette.line };
     default:
@@ -110,9 +109,7 @@ function TileLetter({
       letter={letter}
       size={fontSize}
       color={ink}
-      line={
-        line === null ? null : line === "under" ? 0.316 * fontSize + 5.9 : 0.5
-      }
+      line={line === "under" ? 0.316 * fontSize + 5.9 : line}
       {...motion}
     />
   );
@@ -282,7 +279,7 @@ function MirrorRow({
 }
 
 const NO_DRAFT: BoardDraft = {
-  draft: EMPTY,
+  draft: EMPTY_DRAFT,
   cursor: 0,
   pending: null,
   onSelect: () => undefined,

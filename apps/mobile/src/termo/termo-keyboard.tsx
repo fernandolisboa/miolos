@@ -110,9 +110,9 @@ function Key({
 }
 
 function keyView(id: string, states: KeyStates) {
-  const [only, ...others] = states;
-  if (only != null && others.length === 0) {
-    return { label: termoKeyAria(id, only), tile: only[id] };
+  const [first] = states;
+  if (states.length === 1 && first != null) {
+    return { label: termoKeyAria(id, first), tile: first[id] };
   }
   const { marks, struck } = splitKey(id, states);
   const label = splitKeyAria(id, marks);

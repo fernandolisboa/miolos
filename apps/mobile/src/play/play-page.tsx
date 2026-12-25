@@ -10,7 +10,7 @@ import { type } from "../ui/type";
 import { TimerReadout } from "./timer-readout";
 
 interface TopRowProps {
-  readonly kicker: string;
+  readonly kicker?: string;
   readonly picker?: ReactNode;
   readonly clock?: number | undefined;
   readonly progress?: string;

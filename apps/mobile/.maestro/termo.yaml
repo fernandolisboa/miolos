@@ -95,3 +95,74 @@ appId: app.miolos
 - assertVisible:
     id: "tile-0-0-0"
     text: "tentativa 1 de 6, sua vez, letra 1 de 5: vazia"
+
+# One look at a loss is enough: it is 54 slow taps.
+- scrollUntilVisible:
+    element: "Variante: Clássico. Trocar a variante"
+    direction: UP
+- tapOn: "Variante: Clássico. Trocar a variante"
+- tapOn: "Variante: Quarteto"
+- extendedWaitUntil:
+    visible:
+      id: "row-3-0"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "key-m"
+    direction: DOWN
+# Maestro calls a clipped key visible.
+- scroll
+- waitForAnimationToEnd
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: termo
+- startRecording:
+    path: ${PLATFORM}-termo-revelacao-quarteto
+    optional: true
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: manga
+- waitForAnimationToEnd
+- stopRecording:
+    optional: true
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: imune
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: anzol
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: raios
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: sutil
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: longe
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: fundo
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: cinza
+- extendedWaitUntil:
+    visible: "Não deu!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-termo-derrota
+- scrollUntilVisible:
+    element: "odeia"
+    direction: DOWN
+- assertVisible: "As palavras eram"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-termo-palavras

@@ -96,12 +96,12 @@ if [ "$platform" = android ]; then
     look "${size%x*}" claro
     look "${size%x*}" escuro
   done
-  expected=189
+  expected=183
 else
   # The iPhone 17 simulator, at its own size.
   look 402 claro
   look 402 escuro
-  expected=104
+  expected=102
 fi
 
 shots="$(find "$out" -name '*.png' -path '*takeScreenshot*' | wc -l)"

@@ -303,9 +303,7 @@ const termoModulesGroup = (allowed) => ({
   message: freeTermoMessage,
 });
 
-const freePlayTermoGroup = termoModulesGroup(freePlayTermoModules);
-
-const freePlayBannedModuleGroups = [
+const freePlayBansWith = (termoModules) => [
   {
     group: [
       "**/play/sync",
@@ -360,7 +358,7 @@ const freePlayBannedModuleGroups = [
     message:
       "free play is generated on the client and reads no database at all — not even the wall-safe root entry (ADR-0011, ADR-0046).",
   },
-  freePlayTermoGroup,
+  termoModulesGroup(termoModules),
   {
     regex: "^(?!@miolos/games/termo/?$)(.*/)?termo/?$",
     message: freeTermoMessage,
@@ -421,6 +419,8 @@ const freePlayBannedModuleGroups = [
       "free play fetches nothing and mints no session: the shared authenticated mount fetch and the shared API client are banned from free play (ADR-0011, ADR-0046, ADR-0048).",
   },
 ];
+
+const freePlayBannedModuleGroups = freePlayBansWith(freePlayTermoModules);
 
 const freePlayTermoModulePattern = freePlayTermoModules
   .map((name) => name.replaceAll(".", "\\."))
@@ -704,11 +704,7 @@ export default tseslint.config(
         {
           patterns: [
             ...mobileBannedImportPatterns,
-            ...freePlayBannedModuleGroups.map((banned) =>
-              banned === freePlayTermoGroup
-                ? termoModulesGroup(mobileFreePlayTermoModules)
-                : banned,
-            ),
+            ...freePlayBansWith(mobileFreePlayTermoModules),
             mobileFreePlayPorts,
           ],
           paths: mobileImportPaths,

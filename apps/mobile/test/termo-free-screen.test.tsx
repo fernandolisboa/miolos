@@ -142,6 +142,19 @@ describe("typing", () => {
     },
   );
 
+  it.each(["classico", "dueto"] as const)(
+    "T-MOB-S1111 a judged word renders its own row and the next, never an older one, on the %s board",
+    async (variant) => {
+      await open(variant);
+      await guess("termo");
+      await guess("manga");
+      jest.mocked(rowAria).mockClear();
+      await guess("fundo");
+      const rows = jest.mocked(rowAria).mock.calls.map(([{ row }]) => row);
+      expect([...new Set(rows)]).toEqual([2]);
+    },
+  );
+
   it("T-MOB-S1083 a word is shown waiting before it is shown judged", async () => {
     for (const variant of ["classico", "dueto"] as const) {
       await open(variant);

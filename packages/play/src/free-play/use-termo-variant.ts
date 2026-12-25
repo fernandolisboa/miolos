@@ -8,7 +8,7 @@ import {
   type KeyboardState,
   type TileState,
 } from "@miolos/games/termo";
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useLayoutEffect, useMemo, useReducer } from "react";
 
 import { messages } from "../i18n";
 import {
@@ -93,7 +93,10 @@ function judgedPending(
   word: string,
 ): TermoVariantState {
   const guesses = [...state.guesses, word];
-  const judged = judgeBoards(guesses, state.answers, state.maxGuesses);
+  const judged = keepRows(
+    state.judged,
+    judgeBoards(guesses, state.answers, state.maxGuesses),
+  );
   return {
     ...state,
     guesses,
@@ -105,6 +108,16 @@ function judgedPending(
       guesses.length,
       state.maxGuesses,
     ),
+  };
+}
+
+function keepRows(before: JudgedBoards, after: JudgedBoards): JudgedBoards {
+  return {
+    ...after,
+    boards: after.boards.map((board, index) => ({
+      ...board,
+      rows: board.rows.map((row, at) => before.boards[index]?.rows[at] ?? row),
+    })),
   };
 }
 
@@ -186,7 +199,7 @@ export function useTermoVariant(
     initTermoVariant(answers, maxGuesses),
   );
   const { judged, pending } = state;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (pending !== null) {
       dispatch({ type: "judged" });
     }

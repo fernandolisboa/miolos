@@ -26,11 +26,10 @@ import { cellBox } from "../sudoku/geometry";
 import { Keypad, KEYPAD_HEIGHT, KeypadSkeleton } from "../sudoku/keypad";
 import { SudokuBoard, SudokuSkeleton } from "../sudoku/sudoku-board";
 import type { OwnedRules } from "../ui/play-title";
-import { RulesSheet } from "../ui/rules-sheet";
 import { FreeBoard } from "./free-board";
 import { generateSudokuOffThread, stopSudokuOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
-import { VariantSheet, VariantTrigger } from "./variant-picker";
+import { useVariantSheets } from "./variant-picker";
 
 const OFF_THREAD: FreeSudokuDeps = { generate: generateSudokuOffThread };
 const BELOW = spacing[4] + KEYPAD_HEIGHT;
@@ -44,7 +43,6 @@ export function SudokuFreeScreen({
 }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);
   const [variant, setVariant] = useState<SudokuVariant>("classic");
-  const [sheet, setSheet] = useState<"variant" | "rules" | null>(null);
   const input = useMemo(() => ({ level, variant }), [level, variant]);
   const { phase, regenerate } = useFreeSudoku(input, deps);
   useEffect(() => stopSudokuOffThread, []);
@@ -56,26 +54,12 @@ export function SudokuFreeScreen({
     variant,
     setVariant,
   );
-  const rules = variantCopy.rules[variant];
+  const { frame, sheets } = useVariantSheets({
+    game: "sudoku",
+    choice: variantPick,
+    rules: variantCopy.rules[variant],
+  });
   const plain = variant === "irregular";
-  const ownedRules = {
-    open: sheet === "rules",
-    onOpen: () => {
-      setSheet("rules");
-    },
-  };
-  const closeSheet = () => {
-    setSheet(null);
-  };
-  const picker = (
-    <VariantTrigger
-      name={choiceLabel(variantPick)}
-      open={sheet === "variant"}
-      onPress={() => {
-        setSheet("variant");
-      }}
-    />
-  );
 
   return (
     <>
@@ -84,8 +68,7 @@ export function SudokuFreeScreen({
           key={boardKey(phase)}
           choices={choices}
           variantPick={variantPick}
-          picker={picker}
-          rules={ownedRules}
+          {...frame}
           puzzle={phase.puzzle}
           onNext={regenerate}
         />
@@ -93,8 +76,7 @@ export function SudokuFreeScreen({
         <PendingBoard
           game="sudoku"
           choices={choices}
-          picker={picker}
-          rules={ownedRules}
+          {...frame}
           failed={phase.kind === "failed"}
           onRetry={regenerate}
           below={<KeypadSkeleton />}
@@ -104,19 +86,7 @@ export function SudokuFreeScreen({
           {(side) => <SudokuSkeleton side={side} plain={plain} />}
         </PendingBoard>
       )}
-      <VariantSheet
-        game="sudoku"
-        choice={variantPick}
-        rules={rules}
-        visible={sheet === "variant"}
-        onClose={closeSheet}
-      />
-      <RulesSheet
-        visible={sheet === "rules"}
-        text={rules}
-        accent="sudoku"
-        onClose={closeSheet}
-      />
+      {sheets}
     </>
   );
 }

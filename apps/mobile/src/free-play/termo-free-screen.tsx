@@ -3,7 +3,7 @@ import {
   type TermoBoardStatus,
   type TermoVariant,
 } from "@miolos/games/termo";
-import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
+import type { Choice } from "@miolos/play/free-play/choice";
 import { termoVariantChoice } from "@miolos/play/free-play/termo-variant-choice";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import {
@@ -27,40 +27,27 @@ import {
 } from "../termo/termo-view";
 import { useTermoHaptics } from "../termo/use-termo-haptics";
 import type { OwnedRules } from "../ui/play-title";
-import { RulesSheet } from "../ui/rules-sheet";
 import { FreePlayErrorCard } from "./error-card";
 import { FreePlaySolvedCard } from "./solved-card";
-import { VariantSheet, VariantTrigger } from "./variant-picker";
+import { useVariantSheets } from "./variant-picker";
 
 const variantRules = messages.freePlay.variant.rules;
 
 export function TermoFreeScreen({ deps }: { readonly deps?: FreeTermoDeps }) {
   const [variant, setVariant] = useState<TermoVariant>("classico");
-  const [sheet, setSheet] = useState<"variant" | "rules" | null>(null);
   const { phase, regenerate } = useFreeTermo(variant, deps);
 
   const choice = termoVariantChoice(variant, setVariant);
-  const closeSheet = () => {
-    setSheet(null);
-  };
-  const frame = {
-    variant,
-    rules: {
-      open: sheet === "rules",
-      onOpen: () => {
-        setSheet("rules");
-      },
-    },
-    picker: (
-      <VariantTrigger
-        name={choiceLabel(choice)}
-        open={sheet === "variant"}
-        onPress={() => {
-          setSheet("variant");
-        }}
-      />
-    ),
-  };
+  const { frame: sheetFrame, sheets } = useVariantSheets({
+    game: "termo",
+    choice,
+    rules: variantRules[variant],
+    ownRules:
+      variant === "classico"
+        ? messages.games.termo.play.rules
+        : variantRules[variant],
+  });
+  const frame = { ...sheetFrame, variant };
 
   return (
     <>
@@ -83,23 +70,7 @@ export function TermoFreeScreen({ deps }: { readonly deps?: FreeTermoDeps }) {
           )}
         </TermoFrame>
       )}
-      <VariantSheet
-        game="termo"
-        choice={choice}
-        rules={variantRules[variant]}
-        visible={sheet === "variant"}
-        onClose={closeSheet}
-      />
-      <RulesSheet
-        visible={sheet === "rules"}
-        text={
-          variant === "classico"
-            ? messages.games.termo.play.rules
-            : variantRules[variant]
-        }
-        accent="termo"
-        onClose={closeSheet}
-      />
+      {sheets}
     </>
   );
 }

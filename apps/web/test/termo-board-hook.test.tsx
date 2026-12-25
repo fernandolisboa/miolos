@@ -1,11 +1,17 @@
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
 import { useFreeTermoBoard } from "@miolos/play/free-play/use-free-termo";
-import { act, renderHook } from "@testing-library/react";
+import { useTermoVariant } from "@miolos/play/free-play/use-termo-variant";
+import { freeTermoPlayReducer } from "@miolos/play/termo/state";
+import type { TermoJudge } from "@miolos/play/termo/types";
+import { useTermoBoard } from "@miolos/play/termo/use-termo-board";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { useLayoutEffect } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const [WORD = ""] = drawFreeTermoWords(20_261_015, 1);
 const WORDS = ["abaco", "banho"];
+
+type Verdict = Awaited<ReturnType<TermoJudge>>;
 
 function watch() {
   const commits: {
@@ -65,5 +71,64 @@ describe("the Termo board hook judges what the latest state holds", () => {
         used: row,
       });
     }
+  });
+
+  it.each([
+    ["Clássico", () => useFreeTermoBoard(WORD)],
+    ["a variant", () => useTermoVariant([WORD, "banho"], 7)],
+  ])(
+    "T-PLAY-S1288: a letter that waits while %s holds the word starts the next one",
+    async (_name, useBoard) => {
+      let tapped = false;
+      const { result } = renderHook(() => {
+        const play = useBoard();
+        if (play.state.pending !== null && !tapped) {
+          tapped = true;
+          setImmediate(() => {
+            play.type("m");
+          });
+        }
+        return play;
+      });
+
+      vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+      for (const letter of "abaco") {
+        result.current.type(letter);
+      }
+      result.current.submit();
+      await waitFor(() => {
+        expect(result.current.state.guesses).toHaveLength(1);
+        expect(result.current.state.draft.join("")).toBe("m");
+      });
+      vi.unstubAllGlobals();
+    },
+  );
+
+  it("T-PLAY-S1289: a retry in the same commit as the verdict that held the word judges it again", async () => {
+    const answers: ((action: Verdict) => void)[] = [];
+    const judge = vi.fn(
+      () =>
+        new Promise<Verdict>((resolve) => {
+          answers.push(resolve);
+        }),
+    );
+    const { result } = renderHook(
+      () => useTermoBoard("2026-12-25", judge, freeTermoPlayReducer).play,
+    );
+    act(() => {
+      for (const letter of "abaco") {
+        result.current.type(letter);
+      }
+      result.current.submit();
+    });
+    expect(judge).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      answers[0]?.({ type: "held", reason: "offline" });
+      await new Promise((resolve) => setTimeout(resolve));
+      result.current.retry();
+    });
+
+    expect(judge).toHaveBeenCalledTimes(2);
   });
 });

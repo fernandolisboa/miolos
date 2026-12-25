@@ -1,8 +1,8 @@
 import { deriveKeyboardState } from "@miolos/games/termo";
 import {
   useCallback,
-  useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useMemo,
   useReducer,
   type Dispatch,
@@ -22,8 +22,9 @@ export function useTermoBoard(
   const judgePending = useEffectEvent((word: string) => {
     void Promise.resolve(judge(state, word)).then(dispatch);
   });
-  // `noticeNonce` moves on every submit, so the same word sent again is judged again.
-  useEffect(() => {
+  // A layout effect: a letter already waiting to be typed must find the word judged.
+  // `noticeNonce` is there for a retry batched with the verdict that held the word.
+  useLayoutEffect(() => {
     if (pending !== null && !held) {
       judgePending(pending);
     }
