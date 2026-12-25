@@ -25,14 +25,20 @@ run() {
     -e "PLATFORM=$platform" "${@:3}" "$flows/$2.yaml"
 }
 
+# A fault of the device that says nothing about the app: the emulator drops its
+# adb link, or the simulator loses its touch screen while a finger is down, and
+# the app then gets a cancelled touch instead of a tap. See ADR-0172.
+device_fault() {
+  grep -rqsE "device offline|digitizer did disappear.* touching;" "$out/$1"
+}
+
 status=0
 attempt() {
   run "$@" && return
-  # The emulator drops its adb link now and then and Maestro does not reconnect.
-  # Only that failure earns a second try.
-  if grep -rqs "device offline" "$out/$1"; then
+  if device_fault "$1"; then
+    echo "$1: the device failed, not the app; running it once more"
     rm -rf "${out:?}/$1"
-    adb wait-for-device
+    [ "$platform" = ios ] || adb wait-for-device
     run "$@" && return
   fi
   status=1
