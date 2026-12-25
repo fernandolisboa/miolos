@@ -6,6 +6,7 @@
 **Amended by:** [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decisions 2 and 5: a board with no stroke uses a `Pressable` per cell, so its page scrolls from the board.
 **Amended by:** [ADR-0186](./0186-native-cruzadinha-types-with-its-own-keys.md) (#486) — decision 5: a block of the Cruzadinha is not a button, and its letter cells have no write actions (the keys write); the cell type consequence: its letters reach 32 px.
 **Amended by:** [ADR-0189](./0189-native-campo-minado-taps-one-grid-and-lets-the-page-scroll.md) (#485) — decisions 2 and 4: Campo Minado's board is one gesture that only watches the finger, with the 350 ms timer inside it, not `useBoardTouch`, so the page scrolls from it; the storage consequence: free play also writes Campo Minado's best times and last custom size.
+**Amended by:** [ADR-0190](./0190-native-termo-judges-a-row-in-place-and-draws-its-words-on-the-js-thread.md) (#487) — decision 5: a Termo row that takes no touch is one element, not five buttons.
 
 ## Context
 

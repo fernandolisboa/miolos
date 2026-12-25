@@ -47,12 +47,14 @@ describe("native free play's runtime graph does no network or storage I/O beyond
         "apps/mobile/src/queens/queens-board.tsx",
         "apps/mobile/src/settings/settings-sheet.tsx",
         "apps/mobile/src/sudoku/sudoku-board.tsx",
+        "apps/mobile/src/termo/termo-board.tsx",
         "packages/games/src/binairo/index.ts",
         "packages/games/src/queens/index.ts",
         "packages/play/src/colored-nonogram/use-free-colored-nonogram-board.ts",
         "packages/play/src/free-play/use-free-minesweeper.ts",
         "packages/play/src/free-play/use-free-nonogram-board.ts",
         "packages/play/src/free-play/use-free-sudoku-board.ts",
+        "packages/play/src/free-play/use-termo-variant.ts",
         "packages/play/src/settings/settings.ts",
         "packages/play/src/sudoku/hint.ts",
       ].filter((module) => !graph.includes(module)),
@@ -67,6 +69,33 @@ describe("native free play's runtime graph does no network or storage I/O beyond
     expect(
       ["index", "modo-livre/index", "modo-livre/cruzadinha"].map(reaches),
     ).toEqual([false, false, true]);
+  });
+
+  it("keeps Termo's words off the hub and the index, and the answers off every route (T-WEB-S2012)", () => {
+    const reaches = (route: string) => {
+      const closure = valueClosureOf(`apps/mobile/src/app/${route}.tsx`);
+      return [
+        "packages/games/src/termo/words.generated.ts",
+        "packages/games/src/termo-free/pool.generated.ts",
+      ].map((module) => closure.has(module));
+    };
+    expect(
+      ["index", "modo-livre/index", "modo-livre/termo"].map(reaches),
+    ).toEqual([
+      [false, false],
+      [false, false],
+      [true, true],
+    ]);
+
+    const app = "apps/mobile/src/app";
+    const answers = readdirSync(join(REPO_ROOT, app), { recursive: true })
+      .map(String)
+      .filter((file) => /\.tsx?$/.test(file))
+      .flatMap((file) => [...valueClosureOf(`${app}/${file}`)])
+      .filter((module) =>
+        module.startsWith("packages/games/src/termo-answers/"),
+      );
+    expect(answers).toEqual([]);
   });
 
   it("sees each banned specifier", () => {

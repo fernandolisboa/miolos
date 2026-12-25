@@ -1,0 +1,97 @@
+# Words drawn from the free pool, then the fixed game won and dealt again.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+# Only the list has this line. The hub has a "Partida de Termo" button.
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Termo.*"
+    direction: DOWN
+- tapOn: ".*Termo.*"
+- extendedWaitUntil:
+    visible:
+      id: "tile-0-0-0"
+    timeout: 60000
+
+# Two choices in a row: the boards that come are the last one's.
+- tapOn: "Variante: Clássico. Trocar a variante"
+- tapOn: "Variante: Quarteto"
+- tapOn: "Variante: Quarteto. Trocar a variante"
+- tapOn: "Variante: Dueto"
+- extendedWaitUntil:
+    visible:
+      id: "row-1-0"
+      text: "palavra 2 de 2, tentativa 1 de 7, sua vez"
+    timeout: 30000
+- assertNotVisible:
+    id: "row-2-0"
+- scrollUntilVisible:
+    element:
+      id: "key-m"
+    direction: DOWN
+# Maestro calls a clipped key visible.
+- scroll
+- waitForAnimationToEnd
+- tapOn:
+    id: "key-a"
+- assertVisible:
+    id: "tile-0-0-0"
+    text: "letra 1 de 5: a"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-termo-da-lista
+
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Termo
+- scrollUntilVisible:
+    element:
+      id: "key-m"
+    direction: DOWN
+# Maestro calls a clipped key visible.
+- scroll
+- waitForAnimationToEnd
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: termo
+- assertVisible:
+    id: "row-0-0"
+    text: "tentativa 1 de 6: t .*"
+# The only sight of the reveal: a photo cannot show it. No recorder, no failure.
+- startRecording:
+    path: ${PLATFORM}-termo-revelacao
+    optional: true
+- runFlow:
+    file: palavra.yaml
+    env:
+      PALAVRA: imune
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- stopRecording:
+    optional: true
+- assertVisible: "imune"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-termo-fim
+- scrollUntilVisible:
+    element: "Mais uma"
+    direction: DOWN
+# Maestro calls a clipped button visible.
+- scroll
+- tapOn: "Mais uma"
+- extendedWaitUntil:
+    visible:
+      id: "tile-0-0-0"
+    timeout: 30000
+- assertVisible:
+    id: "tile-0-0-0"
+    text: "tentativa 1 de 6, sua vez, letra 1 de 5: vazia"

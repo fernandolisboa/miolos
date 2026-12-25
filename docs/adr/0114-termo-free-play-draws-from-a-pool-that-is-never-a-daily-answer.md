@@ -7,6 +7,7 @@
 **Amended by:** [ADR-0135](./0135-termo-free-play-offers-dueto-and-quarteto.md) (#374) — decision 1: `drawFreeTermoWord(seed)` became `drawFreeTermoWords(seed, count)`, N distinct pool words; its first word for a seed is the old draw. [ADR-0152](./0152-the-termo-guess-dictionary-is-vero-plus-the-frozen-ime-forms.md) (#427) — decision 1: the pool also leaves out every `content/termo/excluded.txt` row.
 **Superseded in part by:** [ADR-0147](./0147-a-termo-answer-may-return-after-365-days.md) (#200) — the reserve: its 226 words joined the answer list, and the pool is the lexicon guesses that are not an answer. [ADR-0153](./0153-termo-answers-and-the-free-pool-split-the-common-words.md) (#427 PR B) — decision 1: the pool is the common words not in `answers.csv` and not excluded, so the lexicon no longer feeds it; and decision 5.3: the marker is `álamo\nalças`.
 **Amended by:** [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) (#478) — the pool has one importer, `packages/play/src/free-play/use-free-termo.ts`; ESLint bans it, static and dynamic, everywhere else in `packages/play` and in `apps/web` source; decision 4: the allow-list gains `key-rows` and covers `packages/play/src/termo` too.
+**Amended by:** [ADR-0190](./0190-native-termo-judges-a-row-in-place-and-draws-its-words-on-the-js-thread.md) (#487) — decision 4: the allow-list gains `row-view`, and the app's free play has its own list, which adds the app's `termo/` modules.
 
 ## Context
 

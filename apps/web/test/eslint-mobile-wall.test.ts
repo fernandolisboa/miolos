@@ -161,6 +161,13 @@ describe("T-LINT-S525: what the app's free play may not import", () => {
     "@miolos/db",
     "posthog-js",
     "../../../../packages/play/src/platform",
+    "@miolos/play/termo/use-termo-play",
+    "@miolos/play/termo/guess-client",
+    "../termo/termo-screen",
+    "../termo/use-termo-play",
+    "../termo/board",
+    "../termo/termo-board.module.css",
+    "../termo",
   ])("bans %s", async (specifier) => {
     for (const file of FREE_PLAY) {
       expect
@@ -191,6 +198,18 @@ describe("T-LINT-S525: what the app's free play may not import", () => {
     "../play/play-frame",
     "../play/haptics",
     "../ui/button",
+    "../termo/layout",
+    "../termo/termo-board",
+    "../termo/termo-frame",
+    "../termo/termo-keyboard",
+    "../termo/termo-view",
+    "../../termo/termo-well",
+    "../termo/use-termo-haptics",
+    "@miolos/play/termo/key-rows",
+    "@miolos/play/termo/row-view",
+    "@miolos/play/termo/state",
+    "@miolos/play/termo/types",
+    "@miolos/play/termo/use-termo-board",
     "expo-router",
   ])("lets %s in", async (specifier) => {
     for (const file of FREE_PLAY) {

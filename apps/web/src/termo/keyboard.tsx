@@ -1,6 +1,11 @@
 import type { KeyboardState, TileState } from "@miolos/games/termo";
 import { messages } from "@miolos/play/i18n";
-import { TERMO_KEY_ROWS } from "@miolos/play/termo/key-rows";
+import {
+  pressTermoKey,
+  TERMO_KEY_ROWS,
+  termoKeyAria,
+  type TermoKeyHandlers,
+} from "@miolos/play/termo/key-rows";
 import { memo, type ReactNode, type RefObject } from "react";
 
 import { KeyGlyph } from "../play/key-glyph";
@@ -18,13 +23,7 @@ const KEY_STATE_CLASS = {
   absent: styles.keyAbsent,
 } satisfies Record<TileState, string | undefined>;
 
-export interface KeyHandlers {
-  readonly onLetter: (letter: string) => void;
-  readonly onEnter: () => void;
-  readonly onErase: () => void;
-}
-
-export interface KeyboardProps extends KeyHandlers {
+export interface KeyboardProps extends TermoKeyHandlers {
   readonly state: KeyboardState;
 
   readonly activeKeyRef: RefObject<HTMLButtonElement | null>;
@@ -43,10 +42,10 @@ export const Keyboard = memo(function Keyboard({
       column,
       span,
       label: labelFor(id),
-      ariaLabel: ariaFor(id, state),
+      ariaLabel: termoKeyAria(id, state),
       className: keyClassName(id, state),
       onActivate: () => {
-        activateKey(id, { onLetter, onEnter, onErase });
+        pressTermoKey(id, { onLetter, onEnter, onErase });
       },
     })),
   }));
@@ -86,32 +85,9 @@ function keyClassName(id: string, state: KeyboardState): string | undefined {
     : `${styles.key} ${KEY_STATE_CLASS[tile]}`;
 }
 
-export function activateKey(id: string, handlers: KeyHandlers): void {
-  if (id === "enter") {
-    handlers.onEnter();
-  } else if (id === "erase") {
-    handlers.onErase();
-  } else {
-    handlers.onLetter(id);
-  }
-}
-
 export function labelFor(id: string): ReactNode {
   if (id === "enter") {
     return <KeyGlyph name="enter" />;
   }
   return id === "erase" ? <KeyGlyph name="backspace" /> : id;
-}
-
-export function ariaFor(id: string, state: KeyboardState): string {
-  if (id === "enter") {
-    return copy.enterAria;
-  }
-  if (id === "erase") {
-    return copy.eraseAria;
-  }
-  const tile = state[id];
-  return tile === undefined
-    ? copy.letterAria(id)
-    : copy.letterStateAria(id, tile);
 }

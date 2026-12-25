@@ -19,6 +19,7 @@ import {
   type TermoDraft,
   type TermoDraftAction,
 } from "../termo/state";
+import { termoKeyAria } from "../termo/key-rows";
 
 const copy = messages.games.termo.play;
 const variantCopy = messages.freePlay.variant;
@@ -169,6 +170,12 @@ export function splitKey(
     marks,
     struck: open.length > 0 && open.every((mark) => mark === "absent"),
   };
+}
+
+export function splitKeyAria(id: string, marks: readonly KeyMark[]): string {
+  return id === "enter" || id === "erase"
+    ? termoKeyAria(id, {})
+    : variantCopy.letterAria(id, marks);
 }
 
 export function useTermoVariant(

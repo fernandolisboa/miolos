@@ -2,19 +2,14 @@ import { deriveKeyboardState } from "@miolos/games/termo";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useReducer,
-  useRef,
   type Dispatch,
 } from "react";
 
 import { initTermoPlayState, type TermoPlayReducer } from "./state";
-import type {
-  TermoJudge,
-  TermoPlay,
-  TermoPlayAction,
-  TermoPlayState,
-} from "./types";
+import type { TermoJudge, TermoPlay, TermoPlayAction } from "./types";
 
 export function useTermoBoard(
   date: string,
@@ -23,27 +18,16 @@ export function useTermoBoard(
 ): { readonly play: TermoPlay; readonly dispatch: Dispatch<TermoPlayAction> } {
   const [state, dispatch] = useReducer(reduce, date, initTermoPlayState);
 
-  const stateRef = useRef<TermoPlayState>(state);
-  useEffect(() => {
-    stateRef.current = state;
+  const { pending, held, noticeNonce } = state;
+  const judgePending = useEffectEvent((word: string) => {
+    void Promise.resolve(judge(state, word)).then(dispatch);
   });
-
-  const arm = useCallback(
-    (action: Extract<TermoPlayAction, { type: "submit" | "retry" }>) => {
-      const current = stateRef.current;
-      const next = reduce(current, action);
-      if (next === current) {
-        return;
-      }
-      stateRef.current = next;
-      dispatch(action);
-
-      if (next.pending !== null) {
-        void Promise.resolve(judge(next, next.pending)).then(dispatch);
-      }
-    },
-    [judge, reduce],
-  );
+  // `noticeNonce` moves on every submit, so the same word sent again is judged again.
+  useEffect(() => {
+    if (pending !== null && !held) {
+      judgePending(pending);
+    }
+  }, [pending, held, noticeNonce]);
 
   const type = useCallback((letter: string) => {
     dispatch({ type: "type", letter });
@@ -58,12 +42,12 @@ export function useTermoBoard(
   }, []);
 
   const submit = useCallback(() => {
-    arm({ type: "submit" });
-  }, [arm]);
+    dispatch({ type: "submit" });
+  }, []);
 
   const retry = useCallback(() => {
-    arm({ type: "retry" });
-  }, [arm]);
+    dispatch({ type: "retry" });
+  }, []);
 
   const keyboardState = useMemo(
     () => deriveKeyboardState(state.guesses),

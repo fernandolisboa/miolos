@@ -1,18 +1,18 @@
 import { messages } from "@miolos/play/i18n";
-import { qwertySlots, type KeySlot } from "@miolos/play/play/qwerty";
-import { radii, spacing } from "@miolos/ui/tokens";
+import { qwertySlots } from "@miolos/play/play/qwerty";
+import { radii } from "@miolos/ui/tokens";
 import { memo, useCallback } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type ViewStyle } from "react-native";
 
 import { useTheme } from "../theme";
 import { KeyGlyph } from "../ui/key-glyph";
+import { KeyRows } from "../ui/key-rows";
 import { TapKey } from "../ui/tap-key";
 import { type } from "../ui/type";
 
 const KEY_ROWS = qwertySlots(["erase"]);
 const KEY_HEIGHT = 44;
 const LETTER = 8.9;
-const HALF_GAP = spacing[1] / 2;
 
 const copy = messages.games.crossword.play.keyboard;
 
@@ -33,39 +33,26 @@ export function CrosswordKeyboardSkeleton() {
 
 function Rows({ writers }: { readonly writers: Writers | null }) {
   return (
-    <View style={{ gap: spacing[1] }}>
-      {KEY_ROWS.map((row, at) => (
-        <View key={at} style={{ flexDirection: "row" }}>
-          <View
-            style={{ width: `${(((row[0]?.column ?? 1) - 1) / 2) * LETTER}%` }}
-          />
-          {row.map((slot) =>
-            writers === null ? (
-              <View key={slot.id} style={slotStyle(slot)}>
-                <Face id={slot.id} pressed={false} />
-              </View>
-            ) : (
-              <Key key={slot.id} slot={slot} {...writers} />
-            ),
-          )}
-        </View>
-      ))}
-    </View>
+    <KeyRows rows={KEY_ROWS} letterWidth={LETTER}>
+      {(id, style) =>
+        writers === null ? (
+          <View style={style}>
+            <Face id={id} pressed={false} />
+          </View>
+        ) : (
+          <Key id={id} style={style} {...writers} />
+        )
+      }
+    </KeyRows>
   );
 }
 
-const slotStyle = ({ id }: KeySlot) =>
-  ({
-    ...(id === "erase" ? { flex: 1 } : { width: `${LETTER}%` }),
-    paddingHorizontal: HALF_GAP,
-  }) as const;
-
-const Key = memo(function Key({
-  slot,
+function Key({
+  id,
+  style,
   onLetter,
   onErase,
-}: Writers & { readonly slot: KeySlot }) {
-  const { id } = slot;
+}: Writers & { readonly id: string; readonly style: ViewStyle }) {
   const write = useCallback(() => {
     if (id === "erase") {
       onErase();
@@ -79,12 +66,12 @@ const Key = memo(function Key({
       testID={`key-${id}`}
       label={id === "erase" ? copy.eraseAria : copy.letterAria(id)}
       onTap={write}
-      style={slotStyle(slot)}
+      style={style}
     >
       {(pressed) => <Face id={id} pressed={pressed} />}
     </TapKey>
   );
-});
+}
 
 function Face({
   id,
