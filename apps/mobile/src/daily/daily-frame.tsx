@@ -51,11 +51,13 @@ export function HeldRules({
   );
 }
 
+export const useDailyRules = () => use(DailyRules);
+
 export function DailyFrame(
   frame: Pick<
     ComponentProps<typeof PlayFrame>,
     "game" | "clock" | "state" | "children"
   >,
 ) {
-  return <PlayFrame {...frame} back={TO_HOJE} rules={use(DailyRules)} />;
+  return <PlayFrame {...frame} back={TO_HOJE} rules={useDailyRules()} />;
 }

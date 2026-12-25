@@ -12,7 +12,9 @@ import { answers, open } from "./open-screen";
 
 const load = <T extends object>(path: string) => jest.requireActual<T>(path);
 
-const PAGES: Record<Exclude<Game, "termo">, () => ComponentType> = {
+const PAGES: Record<Game, () => ComponentType> = {
+  termo: () =>
+    load<typeof import("../src/app/termo")>("../src/app/termo").default,
   binairo: () =>
     load<typeof import("../src/app/binairo")>("../src/app/binairo").default,
   sudoku: () =>
@@ -43,7 +45,7 @@ export const record: Route = ({ body }) => {
 };
 
 export const openDaily = (
-  puzzle: Exclude<DailyPuzzleResponse, { game: "termo" }>,
+  puzzle: DailyPuzzleResponse,
   routes: Record<string, Route> = {},
   options: Partial<Parameters<typeof open>[0]> = {},
 ) =>

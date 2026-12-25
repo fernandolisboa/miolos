@@ -6,6 +6,7 @@ import {
   routes,
 } from "@miolos/play/i18n";
 import type {
+  ConclusionAnswer,
   ConclusionOutcome,
   ConclusionResult,
 } from "@miolos/play/play/types";
@@ -17,6 +18,7 @@ import { Text, View } from "react-native";
 
 import { copy } from "../copy";
 import { ResultCard, ResultLine } from "../play/result-card";
+import { RevealedWords } from "../play/revealed-words";
 import { useAnnouncement } from "../play/use-announcement";
 import { useStreak } from "../streak/streak";
 import { useTheme } from "../theme";
@@ -30,12 +32,14 @@ export function DailyEnding({
   date,
   result,
   outcome,
+  answer,
   fresh,
 }: {
   readonly game: Game;
   readonly date: string;
   readonly result: ConclusionResult;
   readonly outcome: ConclusionOutcome | undefined;
+  readonly answer: ConclusionAnswer | undefined;
   readonly fresh: boolean;
 }) {
   const { palette } = useTheme();
@@ -61,6 +65,12 @@ export function DailyEnding({
       <ResultLine>
         {freePlay.solved.modeLine(name, formatLongDate(date))}
       </ResultLine>
+      {answer === undefined ? null : (
+        <RevealedWords
+          lead={`${answer.result} ${answer.lead}`}
+          words={[answer.canonical]}
+        />
+      )}
       <StreakSlot>
         {sync === "recorded" ? (
           <StreakLine />
@@ -80,9 +90,11 @@ export function DailyEnding({
 export function ElsewhereEnding({
   game,
   claim,
+  outcome,
 }: {
   readonly game: Game;
   readonly claim: DayGameState;
+  readonly outcome: ConclusionOutcome | undefined;
 }) {
   const { palette } = useTheme();
   const { body, ...titles } = copy.daily.elsewhere;
@@ -91,12 +103,11 @@ export function ElsewhereEnding({
   const { elapsedMs, hintsUsed } = claim;
   const elapsed =
     elapsedMs === undefined ? undefined : formatElapsed(elapsedMs);
-  const detail = [
-    elapsed,
-    hintsUsed === undefined ? undefined : conclusion.hints(hintsUsed),
-  ]
-    .filter((part) => part !== undefined)
-    .join(" · ");
+  const detail =
+    outcome?.detail ??
+    [elapsed, hintsUsed === undefined ? undefined : conclusion.hints(hintsUsed)]
+      .filter((part) => part !== undefined)
+      .join(" · ");
   useAnnouncement(title);
 
   return (
@@ -115,9 +126,10 @@ export function ElsewhereEnding({
       {detail === "" ? null : (
         <ResultDetail
           said={
-            elapsed === undefined || hintsUsed === undefined
+            outcome?.aria ??
+            (elapsed === undefined || hintsUsed === undefined
               ? undefined
-              : conclusion.stampAria(games[game].name, elapsed, hintsUsed)
+              : conclusion.stampAria(games[game].name, elapsed, hintsUsed))
           }
         >
           {detail}

@@ -1,5 +1,7 @@
 import type { DayResponse, Game } from "@miolos/core";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { evaluateGuess } from "@miolos/games/termo";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { THUMBNAILS } from "@miolos/play/hub/thumbnails";
 import { messages, playRoutes } from "@miolos/play/i18n";
 import { dark, light } from "@miolos/ui/tokens";
@@ -11,26 +13,42 @@ import { join } from "node:path";
 
 import { alpha } from "../src/theme";
 import { aDay, NOON_TODAY, TODAY, YESTERDAY } from "./a-day";
-import { bearerOf, never, noAnswer, reply, type Route, type Sent } from "./api";
+import {
+  bearerOf,
+  held,
+  never,
+  noAnswer,
+  reply,
+  type Route,
+  type Sent,
+} from "./api";
+import { statsOf } from "./a-stats";
 import { finishedGame } from "./finished-game";
 import type { launch } from "./launch";
 import { answers, flat, hidden, inks, open, wait } from "./open-screen";
 
 const mockFlags = { devScreens: false };
-const mockNative: Game[] = [];
 
 jest.setTimeout(60_000);
 jest.mock("../src/dev/flags", () => ({ flags: mockFlags }));
-jest.mock("../src/daily/native-dailies", () => ({
-  NATIVE_DAILIES: mockNative,
-}));
 
 const streakOf = (streak: number) =>
   answers({ date: TODAY, streak, todayCounts: streak > 0 });
 
-function nativeGames(...games: readonly Game[]) {
-  mockNative.splice(0, mockNative.length, ...games);
-}
+const left = (...games: readonly Game[]): DayResponse =>
+  aDay(
+    TODAY,
+    Object.fromEntries(
+      DAY_GAMES.filter((game) => !games.includes(game)).map((game) => [
+        game,
+        { status: "completed" },
+      ]),
+    ),
+  );
+const cardsBut = (...games: readonly Game[]) =>
+  DAY_GAMES.filter((game) => !games.includes(game)).map(
+    (game) => `card-${game}`,
+  );
 
 let theme: "light" | "dark";
 const openHoje = (
@@ -61,7 +79,6 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOON_TODAY });
   jest.clearAllMocks();
   mockFlags.devScreens = false;
-  nativeGames("binairo");
   jest.mocked(useIsFocused).mockReturnValue(true);
   theme = "light";
 });
@@ -74,8 +91,8 @@ describe("the cards", () => {
   it.each([1, 2, 3, 4, 5, 6, 7])(
     "T-MOB-S1167 %i cards go two to a row, and an odd last one takes a whole row",
     async (count) => {
-      nativeGames(...DAY_GAMES.slice(0, count));
-      await openHoje({ "/day": answers(aDay(TODAY)) });
+      const day = left(...DAY_GAMES.slice(0, count));
+      await openHoje({ "/day": answers(day) }, day);
 
       const rows = screen.getAllByTestId("card-row");
       const perRow = rows.map(
@@ -113,8 +130,8 @@ describe("the cards", () => {
   );
 
   it("T-MOB-S1167a the tilt follows the card's place, and a lone card leans half as much", async () => {
-    nativeGames("termo", "binairo", "queens");
-    await openHoje({ "/day": answers(aDay(TODAY)) });
+    const day = left("termo", "binairo", "queens");
+    await openHoje({ "/day": answers(day) }, day);
     const tilts = ["termo", "binairo", "queens"].map((game) => {
       const card = screen.getByTestId(`card-${game}`);
       const tape = within(card).getByTestId("tape", hidden);
@@ -149,17 +166,17 @@ describe("the cards", () => {
     },
   );
 
-  it("T-MOB-S1168 links only to dailies that have a screen, and to all of them", () => {
-    const { NATIVE_DAILIES } = jest.requireActual<
-      typeof import("../src/daily/native-dailies")
-    >("../src/daily/native-dailies");
+  it("T-MOB-S1168 deals every game of the day, and each one has a screen", async () => {
+    await openHoje({ "/day": answers(aDay(TODAY)) });
+    expect(cards()).toEqual(cardsBut());
     const screens = readdirSync(join(__dirname, "../src/app")).map((file) =>
       file.replace(".tsx", ""),
     );
-    const built = DAY_GAMES.filter((game) =>
-      screens.includes(playRoutes[game].slice(1)),
+    expect(screens).toEqual(
+      expect.arrayContaining(
+        DAY_GAMES.map((game) => playRoutes[game].slice(1)),
+      ),
     );
-    expect([...NATIVE_DAILIES].sort()).toEqual([...built].sort());
   });
 });
 
@@ -170,10 +187,9 @@ describe("Feitos hoje", () => {
   });
 
   it("T-MOB-S1169 lists what was done when Hoje opened, with its time and stamp", async () => {
-    nativeGames("sudoku", "binairo", "minesweeper");
     await openHoje({ "/day": answers(done) }, done);
 
-    expect(cards()).toEqual(["card-sudoku"]);
+    expect(cards()).toEqual(cardsBut("binairo", "minesweeper"));
     expect(doneRows()).toEqual(["done-binairo", "done-minesweeper"]);
     const won = screen.getByRole("link", {
       name: "Binairo concluído em 04:12",
@@ -205,14 +221,14 @@ describe("Feitos hoje", () => {
     await refreshDay(aDay(TODAY));
     const row = screen.getByRole("link", { name: "Binairo" });
     expect(within(row).queryByText("Feito")).toBeNull();
-    expect(doneRows()).toEqual(["done-binairo"]);
+    expect(doneRows()).toEqual(["done-binairo", "done-minesweeper"]);
   });
 
   it("T-MOB-S1170 a game done while Hoje is in front stays in its place", async () => {
     const { refreshDay } = await openHoje({ "/day": answers(aDay(TODAY)) });
     await refreshDay(done);
 
-    expect(cards()).toEqual(["card-binairo"]);
+    expect(cards()).toEqual(cardsBut());
     expect(doneRows()).toEqual([]);
     const stamp = screen.getByRole("link", {
       name: "Binairo concluído em 04:12",
@@ -230,13 +246,12 @@ describe("Feitos hoje", () => {
     jest.mocked(useIsFocused).mockReturnValue(false);
     await redraw();
     await refreshDay(done);
-    expect(doneRows()).toEqual(["done-binairo"]);
+    expect(doneRows()).toEqual(["done-binairo", "done-minesweeper"]);
 
     jest.mocked(useIsFocused).mockReturnValue(true);
     await redraw();
-    expect(cards()).toEqual([]);
-    expect(screen.queryByTestId("cards")).toBeNull();
-    expect(doneRows()).toEqual(["done-binairo"]);
+    expect(cards()).toEqual(cardsBut("binairo", "minesweeper"));
+    expect(doneRows()).toEqual(["done-binairo", "done-minesweeper"]);
   });
 
   it("T-MOB-S1170b a new day deals every card again, with Hoje in front", async () => {
@@ -249,11 +264,154 @@ describe("Feitos hoje", () => {
       { "/day": answers(yesterday) },
       yesterday,
     );
-    expect(doneRows()).toEqual(["done-binairo"]);
+    expect(doneRows()).toEqual(["done-binairo", "done-minesweeper"]);
 
     await refreshDay(aDay(TODAY));
-    expect(cards()).toEqual(["card-binairo"]);
+    expect(cards()).toEqual(cardsBut());
     expect(doneRows()).toEqual([]);
+  });
+});
+
+describe("the guesses of a done Termo", () => {
+  const won = aDay(TODAY, { termo: { status: "completed" } });
+  const tries = "Termo concluído em 3 de 6 tentativas";
+  const chip = (id: string) =>
+    within(screen.getByTestId(id)).getByRole("link").props
+      .accessibilityLabel as string;
+
+  it("T-MOB-S1236 are on the card and on the row, from one answer of the server", async () => {
+    const { api, refreshDay, redraw } = await openHoje({
+      "/day": answers(aDay(TODAY)),
+      "/stats": answers(statsOf(3)),
+    });
+    expect(api.to("/stats")).toHaveLength(0);
+    await refreshDay(won);
+    const card = within(screen.getByTestId("card-termo"));
+    expect(card.getByText("3/6")).toBeOnTheScreen();
+    expect(chip("card-termo")).toBe(tries);
+
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    await redraw();
+    const row = within(screen.getByTestId("done-termo"));
+    expect(row.getByText("3/6")).toBeOnTheScreen();
+    expect(chip("done-termo")).toBe(tries);
+    expect(api.to("/stats")).toHaveLength(1);
+  });
+
+  it("T-MOB-S1236a wait for the server to hold the game, and for its answer", async () => {
+    const answer = held();
+    const { api, refreshDay } = await openHoje(
+      { "/day": answers(aDay(TODAY)), "/stats": answer.route },
+      aDay(TODAY),
+      (app) => {
+        app.writePlayRecord({
+          v: 1,
+          game: "termo",
+          date: TODAY,
+          guesses: [
+            { guess: "termo", tiles: [...evaluateGuess("termo", "termo")] },
+          ],
+          answer: "termo",
+          outcome: "won",
+          elapsedMs: 61_000,
+          hintsUsed: 0,
+          concluded: true,
+          pendingSync: false,
+          syncOutcome: "recorded",
+        });
+      },
+    );
+    const row = () => within(screen.getByTestId("done-termo"));
+    expect(row().getByText("Feito")).toBeOnTheScreen();
+    expect(chip("done-termo")).toBe("Termo concluído");
+    expect(row().queryByText(BLANK_VALUE)).toBeNull();
+    expect(api.to("/stats")).toHaveLength(0);
+
+    await refreshDay(won);
+    expect(row().getByText(BLANK_VALUE)).toBeOnTheScreen();
+    answer.resolve(reply(200, statsOf(3)));
+    await wait();
+    expect(row().getByText("3/6")).toBeOnTheScreen();
+  });
+
+  it("T-MOB-S1236b are asked for again when the network returns and on the next visit", async () => {
+    const { api, refreshDay, redraw } = await openHoje(
+      { "/day": noAnswer, "/stats": noAnswer },
+      won,
+    );
+    expect(chip("done-termo")).toBe("Termo concluído");
+    expect(screen.queryByText(BLANK_VALUE)).toBeNull();
+    expect(api.to("/stats")).toHaveLength(0);
+
+    api.routes["/stats"] = () => reply(500, {});
+    await refreshDay(won);
+    expect(api.to("/stats")).toHaveLength(1);
+    expect(chip("done-termo")).toBe("Termo concluído");
+    expect(screen.queryByText(BLANK_VALUE)).toBeNull();
+
+    api.routes["/stats"] = answers(statsOf(3));
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    await redraw();
+    await wait();
+    expect(chip("done-termo")).toBe(tries);
+  });
+
+  it("T-MOB-S1236f are asked for again when only they were lost with the network", async () => {
+    const { api } = await openHoje(
+      {
+        "/day": answers(won),
+        "/stats": noAnswer,
+        "/app/status": answers({ updateRequired: false }),
+      },
+      won,
+    );
+    expect(chip("done-termo")).toBe("Termo concluído");
+    api.routes["/stats"] = answers(statsOf(3));
+    await wait(5_000);
+    expect(chip("done-termo")).toBe(tries);
+    expect(api.to("/stats")).toHaveLength(2);
+  });
+
+  it("T-MOB-S1236c stay in place when the network goes", async () => {
+    const { api, app } = await openHoje(
+      { "/day": answers(won), "/stats": answers(statsOf(3)) },
+      won,
+    );
+    api.routes["/day"] = noAnswer;
+    await act(() => {
+      app.refreshServerDay();
+    });
+    await wait();
+    expect(screen.getByText(/^Sem conexão\./)).toBeOnTheScreen();
+    expect(chip("done-termo")).toBe(tries);
+  });
+
+  it("T-MOB-S1236d are neither asked for nor shown after a loss", async () => {
+    const lost = aDay(TODAY, { termo: { status: "played" } });
+    const { api } = await openHoje(
+      { "/day": answers(lost), "/stats": answers(statsOf(null)) },
+      lost,
+    );
+    expect(chip("done-termo")).toBe("Termo jogado");
+    expect(api.to("/stats")).toHaveLength(0);
+  });
+
+  it("T-MOB-S1236e are not lost to an older request that fails late", async () => {
+    const slow = held();
+    const { api, redraw } = await openHoje(
+      { "/day": answers(won), "/stats": slow.route },
+      won,
+    );
+    api.routes["/stats"] = answers(statsOf(3));
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    await redraw();
+    await wait();
+    expect(chip("done-termo")).toBe(tries);
+
+    slow.resolve(reply(500, {}));
+    await wait();
+    expect(chip("done-termo")).toBe(tries);
+    expect(api.to("/stats")).toHaveLength(2);
   });
 });
 
@@ -445,18 +603,28 @@ describe("the header", () => {
 
 it("T-MOB-S1172b every word on the dark Hoje is in the dark theme's ink, at the site's size", async () => {
   theme = "dark";
-  nativeGames("binairo", "sudoku");
+  const { games } = left("binairo");
   const day = aDay(TODAY, {
+    ...games,
     sudoku: { status: "completed", elapsedMs: 61_000 },
+    minesweeper: { status: "played" },
   });
-  await openHoje({ "/day": answers(day), "/streak": streakOf(2) }, day);
+  await openHoje(
+    {
+      "/day": answers(day),
+      "/streak": streakOf(2),
+      "/stats": answers(statsOf(3)),
+    },
+    day,
+  );
   const { ink, ink2, accentApp, paperDesk } = dark;
   expect(inks()).toEqual([
     ["Miolos", ink, 28],
     [messages.brand.tagline, ink2, 12],
     ["sexta-feira,", ink, 19],
     ["25 de dezembro de 2026", ink, 19],
-    ["1 de 7 concluídos", ink2, 12],
+    ["5 de 7 concluídos", ink2, 12],
+    ["Dia Cheio", ink, 11],
     ["2", accentApp, 30],
     ["sequência", accentApp, 11],
     ["Lógica", ink2, 11],
@@ -464,9 +632,20 @@ it("T-MOB-S1172b every word on the dark Hoje is in the dark theme's ink, at the 
     [messages.games.binairo.description, ink2, 13],
     ["Jogar", paperDesk, 14],
     ["Feitos hoje", ink2, 11],
+    ["Termo", ink, 17],
+    ["3/6", ink2, 13],
+    ["Feito", ink, 11],
+    ["Cruzadinha", ink, 17],
+    ["Feito", ink, 11],
     ["Sudoku", ink, 17],
     ["01:01", ink2, 13],
     ["Feito", ink, 11],
+    ["Nonogram", ink, 17],
+    ["Feito", ink, 11],
+    ["Rainhas", ink, 17],
+    ["Feito", ink, 11],
+    ["Campo Minado", ink, 17],
+    ["Jogado", ink, 11],
     ["Sem fim", ink2, 11],
     ["Modo livre", ink, 22],
     [messages.hoje.links.freePlayLead, ink2, 13],
@@ -481,7 +660,7 @@ describe("the states of the day", () => {
     expect(said()).toEqual(["Buscando os jogos de hoje…"]);
     expect(within(screen.getByTestId("date")).queryByText(/./)).toBeNull();
     expect(flat(screen.getByTestId("date")).minHeight).toBe(48);
-    expect(cards()).toEqual(["card-binairo"]);
+    expect(cards()).toEqual(cardsBut());
     expect(screen.queryByRole("link", { name: "Jogar Binairo" })).toBeNull();
     expect(screen.queryByText(/de 7 concluídos/)).toBeNull();
   });
@@ -537,7 +716,7 @@ describe("the states of the day", () => {
         screen.getByRole("button", { name: "Tentar de novo" }),
       );
       await wait();
-      expect(cards()).toEqual(["card-binairo"]);
+      expect(cards()).toEqual(cardsBut());
       expect(screen.queryByTestId("message-card")).toBeNull();
     },
   );
@@ -569,7 +748,7 @@ describe("the first visit", () => {
     expect(api.to("/onboarding/seen")).toMatchObject([
       { method: "POST", body: {} },
     ]);
-    expect(cards()).toEqual(["card-binairo"]);
+    expect(cards()).toEqual(cardsBut());
 
     await close();
     api.routes["/onboarding/state"] = answers({ show: false });
@@ -678,7 +857,7 @@ describe("the foot of the page", () => {
     expect(flat(door.parent!)).toEqual({ marginTop: 32 });
     await fireEvent.press(door);
     expect(router.push).toHaveBeenLastCalledWith("/modo-livre");
-    expect(screen.getAllByRole("link")).toHaveLength(2);
+    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 1);
     const sheets = screen.getByTestId("free-play-mark", hidden).children;
     expect(
       sheets.map((sheet) => flat(sheet as typeof door).backgroundColor),

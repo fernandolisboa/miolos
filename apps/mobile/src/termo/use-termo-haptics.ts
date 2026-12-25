@@ -1,17 +1,12 @@
-import type { TermoBoardStatus } from "@miolos/games/termo";
-import type { TermoVariantState } from "@miolos/play/free-play/use-termo-variant";
 import { useEffect, useRef } from "react";
 
 import { feel } from "../play/haptics";
+import type { TermoGame } from "./termo-view";
 
-export function useTermoHaptics(
-  {
-    draft,
-    notice,
-    noticeNonce,
-  }: Pick<TermoVariantState, "draft" | "notice" | "noticeNonce">,
-  status: TermoBoardStatus,
-): void {
+export function useTermoHaptics({
+  state: { draft, pending, notice, noticeNonce },
+  status,
+}: Pick<TermoGame, "state" | "status">): void {
   const felt = useRef({ draft, noticeNonce, status });
 
   useEffect(() => {
@@ -19,10 +14,23 @@ export function useTermoHaptics(
     felt.current = { draft, noticeNonce, status };
     if (status !== before.status) {
       feel(status === "won" ? "won" : "wrong");
-    } else if (notice !== null && noticeNonce !== before.noticeNonce) {
+    } else if (
+      notice !== null &&
+      pending === null &&
+      noticeNonce !== before.noticeNonce
+    ) {
       feel("wrong");
     } else if (draft !== before.draft) {
       feel("tick");
     }
-  }, [draft, notice, noticeNonce, status]);
+  }, [draft, pending, notice, noticeNonce, status]);
+}
+
+export function TermoHaptics({
+  game,
+}: {
+  readonly game: Pick<TermoGame, "state" | "status">;
+}): null {
+  useTermoHaptics(game);
+  return null;
 }

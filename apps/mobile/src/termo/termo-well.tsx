@@ -6,13 +6,16 @@ import { StyleSheet, View } from "react-native";
 import { BoardPaper } from "../play/board-paper";
 import { boardSide } from "../play/board-well";
 import { useMeasured } from "../play/use-measured";
+import { WaitingNote } from "../play/waiting-note";
 import { TERMO_LAYOUT } from "./layout";
 
 export function TermoWell({
   variant,
+  note,
   children,
 }: {
   readonly variant: TermoVariant;
+  readonly note?: string | undefined;
   readonly children: (side: number) => ReactNode;
 }) {
   const { ref, size: well, onLayout } = useMeasured();
@@ -46,6 +49,7 @@ export function TermoWell({
               {children(side)}
             </BoardPaper>
           </View>
+          {note === undefined ? null : <WaitingNote>{note}</WaitingNote>}
         </View>
       )}
     </View>

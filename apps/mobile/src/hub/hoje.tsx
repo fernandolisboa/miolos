@@ -1,8 +1,8 @@
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { useDayState } from "@miolos/play/play/day-state";
 import { View } from "react-native";
 
 import { copy } from "../copy";
-import { NATIVE_DAILIES } from "../daily/native-dailies";
 import { FailureCard } from "../day/failure-card";
 import { retryKnownDay, useKnownDay, type KnownDay } from "../day/known-day";
 import { Notice } from "../day/notice";
@@ -36,7 +36,7 @@ function WaitingHub() {
 
   return (
     <HubPage meta={<MetaText>{copy.daily.loadingDay}</MetaText>}>
-      <CardGrid games={NATIVE_DAILIES} />
+      <CardGrid games={DAY_GAMES} />
     </HubPage>
   );
 }

@@ -22,6 +22,7 @@ import Sudoku from "../src/app/sudoku";
 import Nonogram from "../src/app/nonogram";
 import Queens from "../src/app/rainhas";
 import Minesweeper from "../src/app/campo-minado";
+import Termo from "../src/app/termo";
 import DevScreens from "../src/app/telas";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
@@ -52,6 +53,7 @@ const routes = {
   nonogram: Nonogram,
   rainhas: Queens,
   "campo-minado": Minesweeper,
+  termo: Termo,
   telas: DevScreens,
   galeria: Gallery,
   motor: Engine,
@@ -144,6 +146,7 @@ describe("the daily", () => {
     ["Nonogram", "/nonogram"],
     ["Rainhas", "/rainhas"],
     ["Campo Minado", "/campo-minado"],
+    ["Termo", "/termo"],
   ])(
     "T-MOB-S1186a %s opens from its card and comes back to Hoje",
     async (name, path) => {

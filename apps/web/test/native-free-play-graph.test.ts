@@ -78,12 +78,12 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       valueClosureOf(`apps/mobile/src/app/${route}.tsx`).has(
         "packages/games/src/crossword/lexicon.generated.ts",
       );
-    expect([...WORDLESS, "modo-livre/cruzadinha"].filter(reaches)).toEqual([
-      "modo-livre/cruzadinha",
-    ]);
+    expect(
+      [...WORDLESS, "termo", "modo-livre/cruzadinha"].filter(reaches),
+    ).toEqual(["modo-livre/cruzadinha"]);
   });
 
-  it("keeps Termo's words off the hub, the dailies and the index, and the answers off every route (T-WEB-S2012)", () => {
+  it("gives Termo's guess list to its two routes, its free pool to free play alone, and the answers to none (T-WEB-S2012)", () => {
     const reaches = (route: string) => {
       const closure = valueClosureOf(`apps/mobile/src/app/${route}.tsx`);
       return [
@@ -91,8 +91,9 @@ describe("native free play's runtime graph does no network or storage I/O beyond
         "packages/games/src/termo-free/pool.generated.ts",
       ].map((module) => closure.has(module));
     };
-    expect([...WORDLESS, "modo-livre/termo"].map(reaches)).toEqual([
+    expect([...WORDLESS, "termo", "modo-livre/termo"].map(reaches)).toEqual([
       ...WORDLESS.map(() => [false, false]),
+      [true, false],
       [true, true],
     ]);
 

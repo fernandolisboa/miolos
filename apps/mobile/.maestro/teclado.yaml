@@ -1,0 +1,10 @@
+# Scrolls down to the Termo keyboard, as far as the page goes.
+appId: app.miolos
+---
+- scrollUntilVisible:
+    element:
+      id: "key-m"
+    direction: DOWN
+# Maestro calls a clipped key visible.
+- scroll
+- waitForAnimationToEnd

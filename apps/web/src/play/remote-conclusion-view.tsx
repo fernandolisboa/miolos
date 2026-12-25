@@ -1,13 +1,10 @@
 "use client";
 
-import {
-  TERMO_MAX_GUESSES,
-  type DayGameState,
-  type Game,
-  type StatsResponse,
-} from "@miolos/core";
+import type { DayGameState, Game } from "@miolos/core";
+import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { formatElapsed, messages } from "@miolos/play/i18n";
 import { useDayState } from "@miolos/play/play/day-state";
+import { termoOutcome } from "@miolos/play/play/termo-outcome";
 import type { ConclusionCopy } from "@miolos/play/play/types";
 import { useStats } from "@miolos/play/stats/use-stats";
 
@@ -60,7 +57,7 @@ export function RemoteConclusionView({
             <RemoteTermoStamp
               title={copy.title}
               played={played}
-              guesses={remoteTermoGuesses(stats, date)}
+              guesses={termoGuessesOn(stats, date)}
             />
           ) : playedStamp !== undefined ? (
             <OutcomeStamp outcome={playedStamp} />
@@ -94,18 +91,6 @@ export function RemoteConclusionView({
       />
     </main>
   );
-}
-
-function remoteTermoGuesses(
-  stats: StatsResponse | null | undefined,
-  date: string,
-): number | undefined {
-  return stats !== null &&
-    stats !== undefined &&
-    stats.date === date &&
-    stats.todayTermoGuesses !== null
-    ? stats.todayTermoGuesses
-    : undefined;
 }
 
 function RemoteShippedStamp({
@@ -160,22 +145,12 @@ function RemoteTermoStamp({
 }: {
   readonly title: string;
   readonly played: boolean;
-  readonly guesses: number | undefined;
+  readonly guesses: number | null;
 }) {
-  const copy = messages.games.termo.outcome;
   if (played) {
-    return (
-      <OutcomeStamp
-        outcome={{
-          state: "lost",
-          label: copy.lostLabel,
-          detail: copy.lostDetail(TERMO_MAX_GUESSES),
-          aria: copy.lostAria(TERMO_MAX_GUESSES),
-        }}
-      />
-    );
+    return <OutcomeStamp outcome={termoOutcome(null)} />;
   }
-  if (guesses === undefined) {
+  if (guesses === null) {
     return (
       <div
         className={styles.stamp}
@@ -183,19 +158,10 @@ function RemoteTermoStamp({
         aria-label={messages.conclusion.remote.stampBareAria(title)}
       >
         <span aria-hidden className={styles.stampLabel}>
-          {copy.wonLabel}
+          {messages.games.termo.outcome.wonLabel}
         </span>
       </div>
     );
   }
-  return (
-    <OutcomeStamp
-      outcome={{
-        state: "result",
-        label: copy.wonLabel,
-        detail: copy.wonDetail(guesses, TERMO_MAX_GUESSES),
-        aria: copy.wonAria(guesses, TERMO_MAX_GUESSES),
-      }}
-    />
-  );
+  return <OutcomeStamp outcome={termoOutcome(guesses)} />;
 }

@@ -23,13 +23,7 @@ appId: app.miolos
     timeout: 30000
 - assertNotVisible:
     id: "row-2-0"
-- scrollUntilVisible:
-    element:
-      id: "key-m"
-    direction: DOWN
-# Maestro calls a clipped key visible.
-- scroll
-- waitForAnimationToEnd
+- runFlow: teclado.yaml
 - tapOn:
     id: "key-a"
 - assertVisible:
@@ -42,13 +36,7 @@ appId: app.miolos
     file: partida.yaml
     env:
       PARTIDA: Partida de Termo
-- scrollUntilVisible:
-    element:
-      id: "key-m"
-    direction: DOWN
-# Maestro calls a clipped key visible.
-- scroll
-- waitForAnimationToEnd
+- runFlow: teclado.yaml
 - runFlow:
     file: palavra.yaml
     env:
@@ -96,13 +84,7 @@ appId: app.miolos
     visible:
       id: "row-3-0"
     timeout: 30000
-- scrollUntilVisible:
-    element:
-      id: "key-m"
-    direction: DOWN
-# Maestro calls a clipped key visible.
-- scroll
-- waitForAnimationToEnd
+- runFlow: teclado.yaml
 - runFlow:
     file: palavra.yaml
     env:

@@ -1,17 +1,11 @@
 "use client";
 
-import { MAX_GUESSES } from "@miolos/games/termo";
 import { messages } from "@miolos/play/i18n";
-import type {
-  ConclusionAnswer,
-  ConclusionOutcome,
-  ConclusionResult,
-} from "@miolos/play/play/types";
+import type { ConclusionResult } from "@miolos/play/play/types";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
+import { termoAnswer, termoOutcome } from "@miolos/play/play/termo-outcome";
 
 import { ConclusionView } from "../play/conclusion-view";
-
-const copy = messages.games.termo;
 
 export interface TermoOutcomeSource {
   readonly won: boolean;
@@ -46,51 +40,16 @@ export function TermoConclusion({
       : undefined;
 
   const source = fromRecord ?? live;
+  const wonIn = source?.won ? source.used : null;
 
   return (
     <ConclusionView
       game="termo"
       date={date}
-      copy={copy.conclusion}
+      copy={messages.games.termo.conclusion}
       result={result}
-      outcome={outcomeFor(source)}
-      answer={answerFor(source)}
+      outcome={source && termoOutcome(wonIn)}
+      answer={source && termoAnswer(wonIn, source.canonical)}
     />
   );
-}
-
-function outcomeFor(
-  source: TermoOutcomeSource | undefined,
-): ConclusionOutcome | undefined {
-  if (source === undefined) {
-    return undefined;
-  }
-  return source.won
-    ? {
-        state: "result",
-        label: copy.outcome.wonLabel,
-        detail: copy.outcome.wonDetail(source.used, MAX_GUESSES),
-        aria: copy.outcome.wonAria(source.used, MAX_GUESSES),
-      }
-    : {
-        state: "lost",
-        label: copy.outcome.lostLabel,
-        detail: copy.outcome.lostDetail(MAX_GUESSES),
-        aria: copy.outcome.lostAria(MAX_GUESSES),
-      };
-}
-
-function answerFor(
-  source: TermoOutcomeSource | undefined,
-): ConclusionAnswer | undefined {
-  if (source === undefined) {
-    return undefined;
-  }
-  return {
-    result: source.won
-      ? copy.dayWord.won(source.used, MAX_GUESSES)
-      : copy.dayWord.lost(MAX_GUESSES),
-    lead: copy.dayWord.lead,
-    canonical: source.canonical,
-  };
 }

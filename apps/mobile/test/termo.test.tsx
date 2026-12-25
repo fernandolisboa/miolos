@@ -512,6 +512,8 @@ describe("a Termo key", () => {
     async (variant, notice, gap) => {
       await open(variant);
       expect(styleById("notice")).toEqual({
+        flexDirection: "row",
+        gap: 8,
         alignItems: "center",
         justifyContent: "center",
         marginTop: 8,

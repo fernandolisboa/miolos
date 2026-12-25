@@ -2,7 +2,7 @@
 appId: app.miolos
 ---
 - extendedWaitUntil:
-    visible: "${JOGO} concluído em [0-9]+:[0-9]+, sem dicas"
+    visible: "${JOGO} concluído em ([0-9]+:[0-9]+, sem dicas|1 de 6 tentativas.)"
     timeout: 60000
 - extendedWaitUntil:
     visible: "sequência de 1 dia"

@@ -1,6 +1,12 @@
-# Hoje, the Binairo daily, its ending and the onboarding card, for one screen size and theme.
+# Hoje, the Binairo daily, its ending, the onboarding card and a Termo word
+# that waits for the network, for one screen size and theme.
 # clearKeychain: an iPhone keeps the account, whose Binairo the last run finished.
 appId: app.miolos
+onFlowComplete:
+  - runScript:
+      file: rede.js
+      env:
+        ESTADO: restored
 ---
 - launchApp:
     clearState: true
@@ -44,3 +50,16 @@ appId: app.miolos
     direction: DOWN
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-feito
+
+- scrollUntilVisible:
+    element: "Jogar Termo"
+    direction: UP
+- runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
+- runFlow: teclado.yaml
+- runScript: { file: rede.js, env: { ESTADO: cut } }
+- runFlow: { file: palavra.yaml, env: { PALAVRA: termo } }
+- extendedWaitUntil:
+    visible: "Tentar de novo"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-termo-sem-rede
