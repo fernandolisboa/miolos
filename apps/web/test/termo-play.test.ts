@@ -415,3 +415,24 @@ describe("the server's 422 invalid-guess on a profanity form says “não está 
     expect(result.current.activeRow).toBe(0);
   });
 });
+
+describe("a guess goes out once per submit (T-PLAY-S1282)", () => {
+  it("is not posted again while the clock ticks over a verdict on the network", async () => {
+    const fetchMock = stubSilence();
+    const { result } = renderHook(() => useTermoPlay(DAILY));
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+    await play(result, GUESSES[0]);
+    const armed = result.current.state;
+
+    await act(async () => {
+      vi.advanceTimersByTime(5_000);
+      await flush();
+    });
+
+    expect(result.current.state).not.toBe(armed);
+    expect(result.current.state.pending).toBe(GUESSES[0]);
+    expect(postedGuesses(fetchMock)).toEqual([[GUESSES[0]]]);
+  });
+});

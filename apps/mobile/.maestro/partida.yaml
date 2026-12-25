@@ -12,5 +12,5 @@ appId: app.miolos
 - tapOn: ${PARTIDA}
 - extendedWaitUntil:
     visible:
-      id: "cell-0"
+      id: "cell-0|tile-0-0-0"
     timeout: 60000

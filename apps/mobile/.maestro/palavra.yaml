@@ -1,0 +1,15 @@
+# Types ${PALAVRA} on the Termo keyboard and sends it.
+appId: app.miolos
+---
+- tapOn:
+    id: "key-${PALAVRA[0]}"
+- tapOn:
+    id: "key-${PALAVRA[1]}"
+- tapOn:
+    id: "key-${PALAVRA[2]}"
+- tapOn:
+    id: "key-${PALAVRA[3]}"
+- tapOn:
+    id: "key-${PALAVRA[4]}"
+- tapOn:
+    id: "key-enter"

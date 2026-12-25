@@ -19,10 +19,11 @@ const TILT: Readonly<Record<PlayGame, string>> = {
   minesweeper: "0deg",
 };
 
-interface Fit {
+export interface Fit {
   readonly floor: number;
   readonly aspect: number;
   readonly overhang?: number;
+  readonly max?: number;
 }
 
 const FIT: Fit = { floor: 280, aspect: 1 };
@@ -34,12 +35,12 @@ export const CARD_EDGE = 2 * INSET;
 export function boardSide(
   well: Size,
   belowHeight: number,
-  { floor, aspect, overhang = 0 }: Fit = FIT,
+  { floor, aspect, overhang = 0, max = MAX_SIDE }: Fit = FIT,
 ): number {
   return Math.min(
     well.width,
     Math.max(well.height - belowHeight - overhang, floor) * aspect,
-    MAX_SIDE,
+    max,
   );
 }
 

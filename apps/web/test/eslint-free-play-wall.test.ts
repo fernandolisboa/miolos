@@ -994,6 +994,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
       "../termo/keyboard",
       "../termo/play-view",
       "@miolos/play/termo/key-rows",
+      "@miolos/play/termo/row-view",
       "@miolos/play/termo/state",
       "@miolos/play/termo/types",
       "@miolos/play/termo/use-termo-board",
@@ -1011,6 +1012,24 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
           .toEqual([]);
       }
     }
+    for (const door of [
+      "../termo/layout",
+      "../termo/termo-board",
+      "../termo/termo-view",
+      "../termo/use-termo-haptics",
+    ]) {
+      expect
+        .soft(wallHits(await lintProbe(FREE_PATH, `import "${door}";\n`)), door)
+        .toHaveLength(1);
+    }
+    expect(
+      wallHits(
+        await lintProbe(
+          "packages/play/src/free-play/eslint-probe.ts",
+          'import "../termo/termo-board";\n',
+        ),
+      ),
+    ).toHaveLength(1);
   });
 
   it("T-LINT-S67: packages/play's use-free-crossword.ts alone may import @miolos/games/crossword statically; any other free-play or daily path, a dynamic import, the record and daily modules and every other walled engine stay red", async () => {

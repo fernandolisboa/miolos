@@ -5,6 +5,7 @@
 **Amends:** [ADR-0111](./0111-cruzadinha-free-play-offers-5x5-or-7x7.md) decision 4 (a build is async); [ADR-0131](./0131-sudoku-free-play-offers-diagonal-and-formas.md) decision 1 (a second file imports the variant engine); [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) decision 3 (the offline flow is Android only)
 **Amended by:** [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md) (#482) — decision 1: Sudoku races three runtimes; its jobs are short turns, so a new level waits for one turn at most. *Motor*'s freeze check covers Sudoku too, apart from Binairo.
 **Amended by:** [ADR-0189](./0189-native-campo-minado-taps-one-grid-and-lets-the-page-scroll.md) (#485) — decision 1: Campo Minado deals on the JS thread, in about a millisecond.
+**Amended by:** [ADR-0190](./0190-native-termo-judges-a-row-in-place-and-draws-its-words-on-the-js-thread.md) (#487) — decision 1: Termo draws its words on the JS thread, which holds its dictionary anyway.
 
 ## Context
 

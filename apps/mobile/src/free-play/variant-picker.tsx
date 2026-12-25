@@ -1,16 +1,72 @@
 import type { Game } from "@miolos/core";
-import type { Choice } from "@miolos/play/free-play/choice";
+import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
 import { messages } from "@miolos/play/i18n";
 import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { ChoiceChips } from "../play/choice-chips";
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
+import { RulesSheet } from "../ui/rules-sheet";
 import { SheetFrame } from "../ui/sheet-frame";
 import { type } from "../ui/type";
 
 const TAG_HEIGHT = 36;
+
+export function useVariantSheets({
+  game,
+  choice,
+  rules,
+  ownRules = rules,
+}: {
+  readonly game: Game;
+  readonly choice: Choice;
+  readonly rules: string;
+  readonly ownRules?: string;
+}) {
+  const [sheet, setSheet] = useState<"variant" | "rules" | null>(null);
+  const close = () => {
+    setSheet(null);
+  };
+
+  return {
+    frame: {
+      picker: (
+        <VariantTrigger
+          name={choiceLabel(choice)}
+          open={sheet === "variant"}
+          onPress={() => {
+            setSheet("variant");
+          }}
+        />
+      ),
+      rules: {
+        open: sheet === "rules",
+        onOpen: () => {
+          setSheet("rules");
+        },
+      },
+    },
+    sheets: (
+      <>
+        <VariantSheet
+          game={game}
+          choice={choice}
+          rules={rules}
+          visible={sheet === "variant"}
+          onClose={close}
+        />
+        <RulesSheet
+          visible={sheet === "rules"}
+          text={ownRules}
+          accent={game}
+          onClose={close}
+        />
+      </>
+    ),
+  };
+}
 
 export function VariantTrigger({
   name,

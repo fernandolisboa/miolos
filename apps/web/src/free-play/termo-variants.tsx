@@ -2,7 +2,7 @@
 
 import { TERMO_VARIANTS, type TermoVariant } from "@miolos/games/termo";
 import { FREE_PLAY_DATE } from "@miolos/play/free-play/catalog";
-import { variantChoice } from "@miolos/play/free-play/choice";
+import { termoVariantChoice } from "@miolos/play/free-play/termo-variant-choice";
 import { useTermoVariant } from "@miolos/play/free-play/use-termo-variant";
 import { messages } from "@miolos/play/i18n";
 import { useRef } from "react";
@@ -23,8 +23,6 @@ import { VariantMenu } from "./variant-menu";
 
 const copy = messages.freePlay.variant;
 
-const VARIANTS = Object.keys(TERMO_VARIANTS) as readonly TermoVariant[];
-
 export function TermoVariantMenu({
   id,
   value,
@@ -37,7 +35,7 @@ export function TermoVariantMenu({
   return (
     <VariantMenu
       id={id}
-      choice={variantChoice(VARIANTS, copy, value, onChange)}
+      choice={termoVariantChoice(value, onChange)}
       rules={copy.rules[value]}
     />
   );
@@ -74,7 +72,7 @@ export function TermoVariants({
       ending={() => (
         <FreePlaySolvedCard
           game="termo"
-          choices={[variantChoice(VARIANTS, copy, variant, onVariant)]}
+          choices={[termoVariantChoice(variant, onVariant)]}
           words={words}
           lost={judged.status === "lost"}
           onAgain={onNext}

@@ -1,6 +1,7 @@
 import { MAX_GUESSES, WORD_LENGTH, type TileState } from "@miolos/games/termo";
 import { messages } from "@miolos/play/i18n";
 import { isShortcut } from "@miolos/play/play/grid-selection";
+import { rowAria, rowLetter } from "@miolos/play/termo/row-view";
 import type { TermoJudgedRow } from "@miolos/play/termo/types";
 import {
   memo,
@@ -60,8 +61,17 @@ export const Board = memo(function Board({
   refocusRef,
 }: BoardProps) {
   const ownRefocusRef = useRef(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // The word can be judged before the held row is painted. Reading a size makes
+  // the browser compute that row's style, or the reveal has nothing to start from.
+  useLayoutEffect(() => {
+    if (pending !== null) {
+      gridRef.current?.getBoundingClientRect();
+    }
+  }, [pending]);
+
   return (
-    <div className={styles.grid} role="group" aria-label={label}>
+    <div ref={gridRef} className={styles.grid} role="group" aria-label={label}>
       {rowIndexes(maxGuesses).map((row) => {
         const judged = guesses[row];
         const held = row === heldRow && pending !== null ? pending : null;
@@ -91,13 +101,7 @@ export const Board = memo(function Board({
             key={row}
             className={styles.row}
             role="group"
-            aria-label={
-              judged !== undefined
-                ? copy.rowAria(row + 1, maxGuesses, judged.guess, judged.tiles)
-                : held !== null
-                  ? copy.rowHeldAria(row + 1, maxGuesses, held)
-                  : copy.rowEmptyAria(row + 1, maxGuesses)
-            }
+            aria-label={rowAria({ row, maxGuesses, judged, held })}
           >
             {SLOT_INDEXES.map((slot) => (
               <div
@@ -110,7 +114,7 @@ export const Board = memo(function Board({
                   undefined
                 }
               >
-                {letterAt(judged, held, slot)}
+                {rowLetter(judged, held, slot)}
               </div>
             ))}
           </div>
@@ -300,15 +304,4 @@ function editableClassName(letter: string, caret: boolean): string {
   const typed = letter === "" ? "" : ` ${styles.tileTyped ?? ""}`;
   const caretClass = caret ? ` ${styles.tileCaret ?? ""}` : "";
   return `${styles.tile ?? ""} ${styles.tileEditable ?? ""}${typed}${caretClass}`;
-}
-
-function letterAt(
-  judged: TermoJudgedRow | undefined,
-  held: string | null,
-  slot: number,
-): string {
-  if (judged !== undefined) {
-    return judged.guess.charAt(slot);
-  }
-  return held === null ? "" : held.charAt(slot);
 }

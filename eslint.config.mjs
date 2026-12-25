@@ -268,21 +268,42 @@ const webTableNameTemplate = {
     "apps/web must not name the buffer tables: raw SQL through @miolos/db's re-exported `sql` / `.execute()` bypasses the published-predicate wall (ADR-0024 amendment, named #18 duty).",
 };
 
-const freePlayTermoModules = [
-  "board",
+const sharedTermoModules = [
   "key-rows",
-  "keyboard",
-  "play-view",
+  "row-view",
   "state",
   "types",
   "use-termo-board",
+];
+
+const freePlayTermoModules = [
+  ...sharedTermoModules,
+  "board",
+  "keyboard",
+  "play-view",
   "termo-board.module.css",
 ];
 
-const freeTermoMessage =
-  "free Termo reuses only the Termo engine and the board, keyboard, key rows, view, state and board hook; the daily Termo modules judge on the server and record the day (ADR-0046, ADR-0114).";
+const mobileFreePlayTermoModules = [
+  ...sharedTermoModules,
+  "layout",
+  "termo-board",
+  "termo-frame",
+  "termo-keyboard",
+  "termo-view",
+  "termo-well",
+  "use-termo-haptics",
+];
 
-const freePlayBannedModuleGroups = [
+const freeTermoMessage =
+  "free Termo reuses only the Termo engine and the board, keyboard, key rows, row names, view, state and board hook; the daily Termo modules judge on the server and record the day (ADR-0046, ADR-0114).";
+
+const termoModulesGroup = (allowed) => ({
+  group: ["**/termo/**", ...allowed.map((name) => `!**/termo/${name}`)],
+  message: freeTermoMessage,
+});
+
+const freePlayBansWith = (termoModules) => [
   {
     group: [
       "**/play/sync",
@@ -337,13 +358,7 @@ const freePlayBannedModuleGroups = [
     message:
       "free play is generated on the client and reads no database at all — not even the wall-safe root entry (ADR-0011, ADR-0046).",
   },
-  {
-    group: [
-      "**/termo/**",
-      ...freePlayTermoModules.map((name) => `!**/termo/${name}`),
-    ],
-    message: freeTermoMessage,
-  },
+  termoModulesGroup(termoModules),
   {
     regex: "^(?!@miolos/games/termo/?$)(.*/)?termo/?$",
     message: freeTermoMessage,
@@ -404,6 +419,8 @@ const freePlayBannedModuleGroups = [
       "free play fetches nothing and mints no session: the shared authenticated mount fetch and the shared API client are banned from free play (ADR-0011, ADR-0046, ADR-0048).",
   },
 ];
+
+const freePlayBannedModuleGroups = freePlayBansWith(freePlayTermoModules);
 
 const freePlayTermoModulePattern = freePlayTermoModules
   .map((name) => name.replaceAll(".", "\\."))
@@ -687,7 +704,7 @@ export default tseslint.config(
         {
           patterns: [
             ...mobileBannedImportPatterns,
-            ...freePlayBannedModuleGroups,
+            ...freePlayBansWith(mobileFreePlayTermoModules),
             mobileFreePlayPorts,
           ],
           paths: mobileImportPaths,

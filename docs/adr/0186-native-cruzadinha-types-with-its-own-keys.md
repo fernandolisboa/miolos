@@ -4,6 +4,7 @@
 **Depends on:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md), [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md), [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md)
 **Amends:** [ADR-0088](./0088-cruzadinha-free-play-ships-the-lexicon-on-its-own-route.md) decision 1 (the app's worker and its development screens import the lexicon engine too); [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) decision 5 (a block is not a button, and a letter cell has no write actions) and its consequence on cell type size (letters reach 32 px); [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) decision 6 (*Partida de Cruzadinha* joins the development screens); [ADR-0174](./0174-native-sudoku-taps-cells-and-races-three-workers.md)'s consequence on *Motor* (its freeze check makes 20 Cruzadinhas of 7×7 too); [ADR-0030](./0030-grid-games-are-composite-widgets-one-tab-stop-roving-focus.md) decision 5 (in the Cruzadinha a letter with nothing selected is written, on the site too)
 **Amended by:** [ADR-0189](./0189-native-campo-minado-taps-one-grid-and-lets-the-page-scroll.md) (#485) — decision 2: `Desk` also counts the end of a glide, so a key pressed then writes nothing.
+**Amended by:** [ADR-0190](./0190-native-termo-judges-a-row-in-place-and-draws-its-words-on-the-js-thread.md) (#487) — decision 7: Termo's letters reach 34 dp in the same cut.
 
 ## Context
 

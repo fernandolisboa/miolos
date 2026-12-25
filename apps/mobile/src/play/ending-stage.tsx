@@ -8,11 +8,13 @@ import { GLOW_MS } from "./glow";
 export function EndingStage({
   over,
   won,
+  lead = 0,
   ending,
   children,
 }: {
   readonly over: boolean;
   readonly won: boolean;
+  readonly lead?: number;
   readonly ending: () => ReactNode;
   readonly children: (glowing: boolean) => ReactNode;
 }): ReactElement {
@@ -26,11 +28,11 @@ export function EndingStage({
     if (!glowing) {
       return;
     }
-    const timer = setTimeout(finish, ENDING_SPREAD_MS + GLOW_MS);
+    const timer = setTimeout(finish, lead + ENDING_SPREAD_MS + GLOW_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [glowing, finish]);
+  }, [glowing, finish, lead]);
 
   if (over && !glowing) {
     return <>{ending()}</>;

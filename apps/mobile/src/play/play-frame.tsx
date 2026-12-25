@@ -1,6 +1,6 @@
 import type { Game } from "@miolos/core";
 import type { Choice } from "@miolos/play/free-play/choice";
-import { messages, routes } from "@miolos/play/i18n";
+import { messages } from "@miolos/play/i18n";
 import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
 import { hintLabel, hintsLeft } from "@miolos/play/play/hint-allowance";
 import type { HintControl } from "@miolos/play/play/hint-readout";
@@ -21,9 +21,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useTheme } from "../theme";
-import { BackLink } from "../ui/back-link";
 import { Button } from "../ui/button";
-import { Desk } from "../ui/desk";
 import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { type } from "../ui/type";
 import { ChoiceChips } from "./choice-chips";
@@ -31,7 +29,7 @@ import { ChoiceToggle } from "./choice-toggle";
 import { ControlsRow, type ResetCopy } from "./controls-row";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
-import { TimerReadout } from "./timer-readout";
+import { PlayPage } from "./play-page";
 import { useAnnouncement } from "./use-announcement";
 
 export type PlayGame = Exclude<Game, "termo">;
@@ -134,70 +132,59 @@ export function PlayFrame({
   );
 
   return (
-    <Desk>
-      <View
-        testID="play-frame"
-        onTouchStart={() => {
-          setClosed(used);
-        }}
-        style={{
-          flexGrow: 1,
-          paddingTop: spacing[3],
-          paddingHorizontal: spacing[4],
-          paddingBottom: spacing[5],
-        }}
-      >
-        <TopRow
-          kicker={kicker}
-          picker={picker}
-          clock={showClock ? clock : undefined}
-        />
-        <View style={{ marginTop: 13, marginBottom: 7 }}>
-          <PlayTitle
-            title={play.title}
-            rules={rules ?? play.rules}
-            rulesLabel={messages.play.rulesAria}
-            accent={game}
-          >
-            {mistakesLeft === null ? null : (
-              <View style={{ alignSelf: "center" }}>
-                <MistakeMarks left={mistakesLeft} accent={game} />
-              </View>
-            )}
-            <Text
-              style={[
-                type.note,
-                { color: palette.ink2, fontVariant: ["tabular-nums"] },
-              ]}
-            >
-              {readouts?.progress}
-            </Text>
-          </PlayTitle>
-        </View>
-        <Animated.View
-          testID="play-board"
-          // Android fades each layer alone without this, clipped to the bounds the
-          // side padding widens for the card's shadow.
-          needsOffscreenAlphaCompositing={frozen}
-          style={[
-            {
-              flex: 1,
-              marginHorizontal: -spacing[4],
-              paddingHorizontal: spacing[4],
-              opacity: 1,
-            },
-            frozen ? { opacity: 0.55, filter: [{ grayscale: 0.6 }] } : null,
-            reduced ? null : fade,
-          ]}
+    <PlayPage
+      kicker={kicker}
+      picker={picker}
+      clock={showClock ? clock : undefined}
+      onTouchStart={() => {
+        setClosed(used);
+      }}
+      title={
+        <PlayTitle
+          title={play.title}
+          rules={rules ?? play.rules}
+          rulesLabel={messages.play.rulesAria}
+          accent={game}
         >
-          <Choices game={game} choices={choices} />
-          <View style={{ flex: 1, justifyContent: "center" }}>
-            <HintContext value={note}>{children}</HintContext>
-          </View>
-        </Animated.View>
-        {controls}
-      </View>
-    </Desk>
+          {mistakesLeft === null ? null : (
+            <View style={{ alignSelf: "center" }}>
+              <MistakeMarks left={mistakesLeft} accent={game} />
+            </View>
+          )}
+          <Text
+            style={[
+              type.note,
+              { color: palette.ink2, fontVariant: ["tabular-nums"] },
+            ]}
+          >
+            {readouts?.progress}
+          </Text>
+        </PlayTitle>
+      }
+    >
+      <Animated.View
+        testID="play-board"
+        // Android fades each layer alone without this, clipped to the bounds the
+        // side padding widens for the card's shadow.
+        needsOffscreenAlphaCompositing={frozen}
+        style={[
+          {
+            flex: 1,
+            marginHorizontal: -spacing[4],
+            paddingHorizontal: spacing[4],
+            opacity: 1,
+          },
+          frozen ? { opacity: 0.55, filter: [{ grayscale: 0.6 }] } : null,
+          reduced ? null : fade,
+        ]}
+      >
+        <Choices game={game} choices={choices} />
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <HintContext value={note}>{children}</HintContext>
+        </View>
+      </Animated.View>
+      {controls}
+    </PlayPage>
   );
 }
 
@@ -213,39 +200,6 @@ const NO_HINT: HintControl = {
   ready: false,
   onReveal: () => undefined,
 };
-
-const TopRow = memo(function TopRow({
-  kicker,
-  picker,
-  clock,
-}: {
-  readonly kicker: string;
-  readonly picker: ReactNode;
-  readonly clock: number | undefined;
-}) {
-  const { palette } = useTheme();
-
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: spacing[3],
-      }}
-    >
-      <BackLink
-        href={routes.freePlay}
-        label={messages.freePlay.back}
-        accessibilityLabel={messages.freePlay.backToIndexAria}
-      />
-      {picker ?? (
-        <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
-      )}
-      {clock === undefined ? null : <TimerReadout elapsedMs={clock} />}
-    </View>
-  );
-});
 
 const Choices = memo(function Choices({
   game,

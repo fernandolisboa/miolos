@@ -101,6 +101,7 @@ describe("locked candidates under a variant layout (ADR-0130)", () => {
 });
 
 describe("regains (ADR-0184)", () => {
+  // ADR-0055: CI gate 57183 ms × 4 → 230_000.
   it("keeps a clue out exactly when the grid stays unique and within the tier", () => {
     const answers = { true: 0, false: 0 };
     fc.assert(
@@ -135,5 +136,5 @@ describe("regains (ADR-0184)", () => {
       { seed: FC_SEED, numRuns: 15 },
     );
     expect(Math.min(answers.true, answers.false)).toBeGreaterThan(200);
-  }, 60000);
+  }, 230000);
 });

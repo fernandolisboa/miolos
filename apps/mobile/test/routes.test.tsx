@@ -15,6 +15,7 @@ import QueensGame from "../src/app/partida-rainhas";
 import MinesweeperGame from "../src/app/partida-campo-minado";
 import SudokuGame from "../src/app/partida-sudoku";
 import CrosswordGame from "../src/app/partida-cruzadinha";
+import TermoGame from "../src/app/partida-termo";
 import { flags } from "../src/dev/flags";
 import { nativePlatform } from "../src/platform/native-platform";
 
@@ -35,6 +36,7 @@ const routes = {
   "partida-nonogram": NonogramGame,
   "partida-rainhas": QueensGame,
   "partida-campo-minado": MinesweeperGame,
+  "partida-termo": TermoGame,
   "+not-found": NotFound,
 };
 
@@ -59,12 +61,13 @@ describe("dev screens", () => {
     "/partida-nonogram",
     "/partida-rainhas",
     "/partida-campo-minado",
+    "/partida-termo",
   ])("T-MOB-S285 keeps %s away without the flag", async (route) => {
     flags.devScreens = false;
     await renderRouter(routes, { initialUrl: route });
     expect(screen).not.toHavePathname(route);
     expect(screen.queryByText(/^Partida/)).toBeNull();
-    expect(screen.queryByTestId("cell-0")).toBeNull();
+    expect(screen.queryByTestId(/^(cell|tile)-/)).toBeNull();
   });
 
   it("T-MOB-S21 sends an unknown link to the hub", async () => {
@@ -89,6 +92,7 @@ describe("dev screens", () => {
       "Partida de Nonogram",
       "Partida de Rainhas",
       "Partida de Campo Minado",
+      "Partida de Termo",
     ]) {
       expect(screen.getByRole("button", { name })).toBeOnTheScreen();
     }

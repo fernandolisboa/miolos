@@ -10,6 +10,7 @@ export const devCopy = {
   nonogramGame: "Partida de Nonogram",
   queensGame: "Partida de Rainhas",
   minesweeperGame: "Partida de Campo Minado",
+  termoGame: "Partida de Termo",
   engineRunning: "Rodando…",
   enginePassed: "Tudo certo",
   engineResult: (passed: number, total: number) =>

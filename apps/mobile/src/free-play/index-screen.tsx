@@ -1,3 +1,4 @@
+import { GAMES } from "@miolos/core";
 import { freePlayRoutes, messages, routes } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
 import { Text, View } from "react-native";
@@ -9,7 +10,6 @@ import { Desk } from "../ui/desk";
 import { PaperLink } from "../ui/paper-link";
 import { type } from "../ui/type";
 import { Wordmark } from "../ui/wordmark";
-import { NATIVE_GAMES } from "./native-games";
 
 const TILTS = [-0.4, 0.4, -0.3, 0.3, -0.4, 0.3, -0.3];
 const TAPE_TILTS = [-4, 3, -3, 4, -4, 3, -3];
@@ -55,7 +55,7 @@ export function FreePlayIndex() {
           </Text>
         </View>
         <View style={{ marginTop: 26, gap: spacing[4] }}>
-          {NATIVE_GAMES.map((game, index) => (
+          {GAMES.map((game, index) => (
             <PaperLink
               key={game}
               variant="game"
