@@ -55,7 +55,7 @@ jobs:
         with:
           name: android-app
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 1
+          retention-days: 3
           if-no-files-found: error
 
   android:
@@ -152,7 +152,7 @@ jobs:
         with:
           name: ios-app
           path: ${{ runner.temp }}/Miolos.zip
-          retention-days: 1
+          retention-days: 3
           if-no-files-found: error
 
   ios:

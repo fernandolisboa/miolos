@@ -37,14 +37,14 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 
 | Area     | Next free | Highest in use | Bare series closed at |
 | -------- | --------- | -------------- | --------------------- |
-| `T-CORE` | `S540`    | `S539`         | never used            |
-| `T-DB`   | `S701`    | `S700`         | `T-DB-21`             |
-| `T-API`  | `S1048`   | `S1047`        | `T-API-16`            |
-| `T-PLAY` | `S1400`   | `S1399`        | never used            |
-| `T-WEB`  | `S2182`   | `S2181`        | `T-WEB-23`            |
-| `T-UI`   | `S153`    | `S152`         | never used            |
-| `T-MOB`  | `S1260`   | `S1259`        | never used            |
-| `T-LINT` | `S696`    | `S695`         | `T-LINT-10`           |
+| `T-CORE` | `S540`    | `S389`         | never used            |
+| `T-DB`   | `S701`    | `S550`         | `T-DB-21`             |
+| `T-API`  | `S1048`   | `S1010`        | `T-API-16`            |
+| `T-PLAY` | `S1400`   | `S1289`        | never used            |
+| `T-WEB`  | `S2182`   | `S2013`        | `T-WEB-23`            |
+| `T-UI`   | `S153`    | `S2`           | never used            |
+| `T-MOB`  | `S1260`   | `S1142`        | never used            |
+| `T-LINT` | `S696`    | `S545`         | `T-LINT-10`           |
 
 #488 (Hoje, sessions and the dailies) reserved ranges for its four PRs, and the table above already stands past all of them: its plan names them on the issue. PR 1 (CI) spent **`T-API-S1008…S1010`** (`local-api.test.ts`: a full day through the local API, the cut network, the refusal to run in production or on Vercel) and **`T-MOB-S1140…S1142`** (`app-config.test.ts`: Android cleartext only for an `http://` API URL; `shards.test.ts`: every flow is in one list or is a sub-flow and every shard runs, and each shard's screenshot count adds up). The rest stays reserved for PRs 2 to 4.
 
