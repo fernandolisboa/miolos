@@ -143,7 +143,7 @@ describe("typing", () => {
   );
 
   it.each(["classico", "dueto"] as const)(
-    "T-MOB-S1111 a judged word renders its own row and the next, never an older one, on the %s board",
+    "T-MOB-S1111 a judged word renders no older row again on the %s board",
     async (variant) => {
       await open(variant);
       await guess("termo");

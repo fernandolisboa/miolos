@@ -6,7 +6,7 @@ import type { TermoJudge } from "@miolos/play/termo/types";
 import { useTermoBoard } from "@miolos/play/termo/use-termo-board";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useLayoutEffect } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const [WORD = ""] = drawFreeTermoWords(20_261_015, 1);
 const WORDS = ["abaco", "banho"];
@@ -29,6 +29,10 @@ function watch() {
   });
   return { result, commits };
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("the Termo board hook judges what the latest state holds", () => {
   it("T-PLAY-S1280: five letters and enter dispatched before any render submit the word", async () => {
@@ -100,7 +104,6 @@ describe("the Termo board hook judges what the latest state holds", () => {
         expect(result.current.state.guesses).toHaveLength(1);
         expect(result.current.state.draft.join("")).toBe("m");
       });
-      vi.unstubAllGlobals();
     },
   );
 

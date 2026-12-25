@@ -95,6 +95,36 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("the reveal has a style to start from", () => {
+  it.each([
+    ["Clássico", 1],
+    ["Dueto", 2],
+  ])(
+    "T-WEB-S2013 %s measures each board while the word is held",
+    async (variant, boards) => {
+      await renderScreen();
+      if (variant !== "Clássico") {
+        await choose(variant);
+      }
+      const held: number[] = [];
+      const measure = vi
+        .spyOn(Element.prototype, "getBoundingClientRect")
+        .mockImplementation(() => {
+          held.push(
+            screen.queryAllByRole("group", { name: /aguardando resposta$/ })
+              .length,
+          );
+          return new DOMRect();
+        });
+      await guess(misses(WORDS, 1)[0]!);
+      expect(measure).toHaveBeenCalled();
+      expect(held.filter((rows) => rows > 0)).toEqual(
+        Array.from({ length: boards }, () => boards),
+      );
+    },
+  );
+});
+
 describe("the variant reducer judges every open board with one draft (T-WEB-S890)", () => {
   const [one = "", two = ""] = WORDS;
   const start = initTermoVariant([one, two], 7);

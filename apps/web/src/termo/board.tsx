@@ -61,8 +61,17 @@ export const Board = memo(function Board({
   refocusRef,
 }: BoardProps) {
   const ownRefocusRef = useRef(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  // The word can be judged before the held row is painted. Reading a size makes
+  // the browser compute that row's style, or the reveal has nothing to start from.
+  useLayoutEffect(() => {
+    if (pending !== null) {
+      gridRef.current?.getBoundingClientRect();
+    }
+  }, [pending]);
+
   return (
-    <div className={styles.grid} role="group" aria-label={label}>
+    <div ref={gridRef} className={styles.grid} role="group" aria-label={label}>
       {rowIndexes(maxGuesses).map((row) => {
         const judged = guesses[row];
         const held = row === heldRow && pending !== null ? pending : null;
