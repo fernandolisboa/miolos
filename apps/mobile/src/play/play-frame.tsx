@@ -5,6 +5,7 @@ import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
 import { hintLabel, hintsLeft } from "@miolos/play/play/hint-allowance";
 import type { HintControl } from "@miolos/play/play/hint-readout";
 import type { BoardEdits } from "@miolos/play/play/undo";
+import { useSettings } from "@miolos/play/settings/settings";
 import { durations, easeSettle, radii, spacing } from "@miolos/ui/tokens";
 import {
   memo,
@@ -27,16 +28,21 @@ import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { type } from "../ui/type";
 import { ChoiceChips } from "./choice-chips";
 import { ChoiceToggle } from "./choice-toggle";
-import { ControlsRow } from "./controls-row";
+import { ControlsRow, type ResetCopy } from "./controls-row";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
+import { TimerReadout } from "./timer-readout";
 import { useAnnouncement } from "./use-announcement";
 
 export type PlayGame = Exclude<Game, "termo">;
 
-export interface PlayReadouts extends BoardEdits {
+export interface PlayReadouts
+  extends
+    Pick<BoardEdits, "mistakesLeft" | "onReset">,
+    Partial<Pick<BoardEdits, "onUndo" | "onRedo">> {
   readonly progress: string;
-  readonly hint: HintControl;
+  readonly hint: HintControl | null;
+  readonly resetCopy?: ResetCopy;
 }
 
 const fade = {
@@ -50,13 +56,15 @@ export function PlayFrame({
   choices,
   picker,
   rules,
+  clock,
   state,
   children,
 }: {
   readonly game: PlayGame;
   readonly choices: readonly Choice[];
   readonly picker?: ReactNode;
-  readonly rules?: OwnedRules | undefined;
+  readonly rules?: OwnedRules | string | undefined;
+  readonly clock?: number;
   readonly state:
     | { readonly kind: "playing"; readonly readouts: PlayReadouts }
     | { readonly kind: "generating" | "error" };
@@ -68,9 +76,13 @@ export function PlayFrame({
   const { kicker, play } = messages.games[game];
   const playing = state.kind === "playing";
   const readouts = playing ? state.readouts : null;
-  const { mistakesLeft, onUndo, onRedo, onReset } = readouts ?? NO_EDITS;
+  const { mistakesLeft, onUndo, onRedo, onReset, resetCopy } =
+    readouts ?? NO_EDITS;
   const frozen = mistakesLeft === 0;
+  const hintless = readouts?.hint === null;
   const { used, explain, cell, ready, onReveal } = readouts?.hint ?? NO_HINT;
+  const clocked = clock !== undefined;
+  const { showClock } = useSettings();
   const note = useMemo(
     () =>
       explain === null || cell === null || closed === used
@@ -83,11 +95,12 @@ export function PlayFrame({
     () => (
       <ControlsRow
         game={game}
-        edits={playing ? { onUndo, onRedo, onReset } : null}
+        clock={clocked}
+        edits={playing ? { onUndo, onRedo, onReset, resetCopy } : null}
       >
         {frozen ? (
           <FrozenLine />
-        ) : (
+        ) : hintless ? null : (
           <HintButton
             game={game}
             waiting={!playing}
@@ -98,7 +111,20 @@ export function PlayFrame({
         )}
       </ControlsRow>
     ),
-    [game, playing, onUndo, onRedo, onReset, frozen, used, ready, onReveal],
+    [
+      game,
+      clocked,
+      playing,
+      onUndo,
+      onRedo,
+      onReset,
+      resetCopy,
+      frozen,
+      hintless,
+      used,
+      ready,
+      onReveal,
+    ],
   );
 
   useAnnouncement(explain, used);
@@ -121,7 +147,11 @@ export function PlayFrame({
           paddingBottom: spacing[5],
         }}
       >
-        <TopRow kicker={kicker} picker={picker} />
+        <TopRow
+          kicker={kicker}
+          picker={picker}
+          clock={showClock ? clock : undefined}
+        />
         <View style={{ marginTop: 13, marginBottom: 7 }}>
           <PlayTitle
             title={play.title}
@@ -171,14 +201,12 @@ export function PlayFrame({
   );
 }
 
-const NO_EDITS: BoardEdits = {
+const NO_EDITS: Omit<PlayReadouts, "progress" | "hint"> = {
   mistakesLeft: null,
-  onUndo: null,
-  onRedo: null,
   onReset: null,
 };
 
-const NO_HINT: PlayReadouts["hint"] = {
+const NO_HINT: HintControl = {
   used: 0,
   explain: null,
   cell: null,
@@ -189,9 +217,11 @@ const NO_HINT: PlayReadouts["hint"] = {
 const TopRow = memo(function TopRow({
   kicker,
   picker,
+  clock,
 }: {
   readonly kicker: string;
   readonly picker: ReactNode;
+  readonly clock: number | undefined;
 }) {
   const { palette } = useTheme();
 
@@ -212,6 +242,7 @@ const TopRow = memo(function TopRow({
       {picker ?? (
         <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
       )}
+      {clock === undefined ? null : <TimerReadout elapsedMs={clock} />}
     </View>
   );
 });
@@ -254,7 +285,7 @@ function HintButton({
   used,
   ready,
   onReveal,
-}: Pick<PlayReadouts["hint"], "used" | "ready" | "onReveal"> & {
+}: Pick<HintControl, "used" | "ready" | "onReveal"> & {
   readonly game: PlayGame;
   readonly waiting: boolean;
 }) {

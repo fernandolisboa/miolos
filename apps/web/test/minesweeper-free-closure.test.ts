@@ -11,6 +11,9 @@ const FREE_MODULES = [
   "packages/play/src/free-play/minesweeper-store.ts",
   "packages/play/src/free-play/use-free-minesweeper.ts",
   "apps/web/src/free-play/minesweeper-size-form.tsx",
+  "packages/play/src/free-play/best-time-line.ts",
+  "packages/play/src/free-play/minesweeper-choice.ts",
+  "packages/play/src/free-play/use-size-form.ts",
   "packages/play/src/minesweeper/free-messages.ts",
 ];
 

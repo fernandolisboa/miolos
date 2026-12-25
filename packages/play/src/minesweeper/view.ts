@@ -1,5 +1,7 @@
 import type { MinesweeperState } from "@miolos/games/minesweeper";
 
+import { minesweeperMessages } from "./messages";
+
 export type CellView =
   "hidden" | "flag" | "question" | "mine" | "hit" | "wrongFlag" | number;
 
@@ -21,4 +23,24 @@ export function cellView(game: MinesweeperState, index: number): CellView {
     }
   }
   return mark ?? "hidden";
+}
+
+export function minesweeperCellLabel(
+  row: number,
+  column: number,
+  view: CellView,
+): string {
+  const { cell, cellAria } = minesweeperMessages;
+  if (typeof view === "number") {
+    return cellAria(row, column, view === 0 ? cell.empty : cell.count(view));
+  }
+  return cellAria(row, column, cell[view]);
+}
+
+export function transposed(
+  index: number,
+  rows: number,
+  columns: number,
+): number {
+  return (index % columns) * rows + Math.floor(index / columns);
 }

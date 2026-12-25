@@ -23,9 +23,17 @@ const routes = {
   "modo-livre/cruzadinha": () => <Text>pistas</Text>,
   "modo-livre/nonogram": () => <Text>figura</Text>,
   "modo-livre/rainhas": () => <Text>coroas</Text>,
+  "modo-livre/campo-minado": () => <Text>minas</Text>,
 };
 
-const NATIVE = ["Binairo", "Sudoku", "Nonogram", "Cruzadinha", "Rainhas"];
+const NATIVE = [
+  "Binairo",
+  "Sudoku",
+  "Nonogram",
+  "Cruzadinha",
+  "Rainhas",
+  "Campo Minado",
+];
 
 describe("free play index", () => {
   beforeAll(() => {
@@ -68,6 +76,7 @@ describe("free play index", () => {
     [/Cruzadinha/, "/modo-livre/cruzadinha"],
     [/Nonogram/, "/modo-livre/nonogram"],
     [/Rainhas/, "/modo-livre/rainhas"],
+    [/Campo Minado/, "/modo-livre/campo-minado"],
   ])("T-MOB-S690 the %s card opens %s", async (name, path) => {
     await renderRouter(routes, { initialUrl: "/modo-livre" });
     await userEvent.press(screen.getByRole("link", { name }));

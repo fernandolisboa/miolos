@@ -67,6 +67,7 @@ describe("embedded fonts", () => {
       "Fraunces-550-28": 1163,
       "Fraunces-550-30": 1161,
       "Fraunces-550-34": 1157,
+      "Fraunces-550i-20": 1127,
       "Fraunces-600-20": 1180,
       "Fraunces-600-22": 1178,
       "Fraunces-600-26": 1175,

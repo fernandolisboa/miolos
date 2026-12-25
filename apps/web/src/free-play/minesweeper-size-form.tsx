@@ -1,37 +1,13 @@
 "use client";
 
-import {
-  MINESWEEPER_CUSTOM_LIMITS,
-  customMinesweeperSize,
-  maxCustomMines,
-  type MinesweeperSize,
-} from "@miolos/games/minesweeper";
+import type { MinesweeperSize } from "@miolos/games/minesweeper";
+import { useSizeForm } from "@miolos/play/free-play/use-size-form";
 import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
-import { useId, useState } from "react";
+import { useId } from "react";
 
 import styles from "./minesweeper-free.module.css";
 
 const copy = minesweeperFreeMessages.custom;
-
-type Field = keyof MinesweeperSize;
-
-const FIELDS: readonly Field[] = ["rows", "columns", "mines"];
-
-function asText(size: MinesweeperSize): Record<Field, string> {
-  return {
-    rows: String(size.rows),
-    columns: String(size.columns),
-    mines: String(size.mines),
-  };
-}
-
-function clamped(values: Record<Field, string>): MinesweeperSize {
-  return customMinesweeperSize(
-    Number(values.rows),
-    Number(values.columns),
-    Number(values.mines),
-  );
-}
 
 export function MinesweeperSizeForm({
   size,
@@ -41,16 +17,7 @@ export function MinesweeperSizeForm({
   readonly onPlay: (size: MinesweeperSize) => void;
 }) {
   const id = useId();
-  const [values, setValues] = useState(() => asText(size));
-  const { rows, columns } = clamped(values);
-  const limits = {
-    rows: MINESWEEPER_CUSTOM_LIMITS.rows,
-    columns: MINESWEEPER_CUSTOM_LIMITS.columns,
-    mines: {
-      min: MINESWEEPER_CUSTOM_LIMITS.mines.min,
-      max: maxCustomMines(rows, columns),
-    },
-  };
+  const { fields, submit } = useSizeForm(size, onPlay);
 
   return (
     <form
@@ -59,32 +26,30 @@ export function MinesweeperSizeForm({
       className={styles.sizeForm}
       onSubmit={(event) => {
         event.preventDefault();
-        const next = clamped(values);
-        setValues(asText(next));
-        onPlay(next);
+        submit();
       }}
     >
-      {FIELDS.map((field) => (
-        <div key={field} className={styles.sizeField}>
-          <label htmlFor={`${id}-${field}`} className={styles.sizeLabel}>
-            {copy[field]}
+      {fields.map(({ key, label, value, min, max, range, set }) => (
+        <div key={key} className={styles.sizeField}>
+          <label htmlFor={`${id}-${key}`} className={styles.sizeLabel}>
+            {label}
           </label>
           <input
-            id={`${id}-${field}`}
+            id={`${id}-${key}`}
             className={styles.sizeInput}
             type="number"
             inputMode="numeric"
-            min={limits[field].min}
-            max={limits[field].max}
+            min={min}
+            max={max}
             step={1}
-            value={values[field]}
-            aria-describedby={`${id}-${field}-range`}
+            value={value}
+            aria-describedby={`${id}-${key}-range`}
             onChange={(event) => {
-              setValues({ ...values, [field]: event.target.value });
+              set(event.target.value);
             }}
           />
-          <span id={`${id}-${field}-range`} className={styles.sizeRange}>
-            {copy.range(limits[field].min, limits[field].max)}
+          <span id={`${id}-${key}-range`} className={styles.sizeRange}>
+            {range}
           </span>
         </div>
       ))}

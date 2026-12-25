@@ -43,6 +43,7 @@ CUTS = {
     "Fraunces-550-28": ("fraunces", {**FRAUNCES, "wght": 550, "opsz": 28}),
     "Fraunces-550-30": ("fraunces", {**FRAUNCES, "wght": 550, "opsz": 30}),
     "Fraunces-550-34": ("fraunces", {**FRAUNCES, "wght": 550, "opsz": 34}),
+    "Fraunces-550i-20": ("fraunces-italic", {**FRAUNCES, "wght": 550, "opsz": 20}),
     "Fraunces-600-20": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 20}),
     "Fraunces-600-22": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 22}),
     "Fraunces-600-26": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 26}),

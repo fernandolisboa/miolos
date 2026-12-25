@@ -16,28 +16,29 @@ export interface SquareGrid {
 }
 
 export function squareGrid(
-  size: number,
+  columns: number,
   gap: number,
   side: number,
+  rows = columns,
 ): SquareGrid {
-  const cell = (side - gap * (size - 1)) / size;
+  const cell = (side - gap * (columns - 1)) / columns;
   const pitch = cell + gap;
 
-  const track = (at: number): number | null => {
+  const track = (at: number, count: number): number | null => {
     const step = Math.floor(at / pitch);
-    return step >= 0 && step < size && at - step * pitch <= cell ? step : null;
+    return step >= 0 && step < count && at - step * pitch <= cell ? step : null;
   };
 
   return {
     cell,
     cellAt: (x, y) => {
-      const column = track(x);
-      const row = track(y);
-      return column === null || row === null ? null : row * size + column;
+      const column = track(x, columns);
+      const row = track(y, rows);
+      return column === null || row === null ? null : row * columns + column;
     },
     boxOf: (index) => {
-      const left = (index % size) * pitch;
-      const top = Math.floor(index / size) * pitch;
+      const left = (index % columns) * pitch;
+      const top = Math.floor(index / columns) * pitch;
       return { left, top, right: left + cell, bottom: top + cell };
     },
   };

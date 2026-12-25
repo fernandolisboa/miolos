@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Game } from "@miolos/core";
+import { MINE_GLYPHS } from "@miolos/ui/mine-glyphs";
 
 import { accentVars } from "../play/accent";
 import styles from "./game-thumbnail.module.css";
@@ -41,8 +42,8 @@ const MARKS: Record<Mark, ReactNode> = {
   ),
   flag: (
     <svg x="1.4" y="1.4" width="7.2" height="7.2" viewBox="0 0 24 24">
-      <path className={styles.pole} d="M8 4v16M5 20h8" />
-      <path className={styles.pennant} d="M8 4l10 4.5L8 13z" />
+      <path className={styles.pole} d={MINE_GLYPHS.pole} />
+      <path className={styles.pennant} d={MINE_GLYPHS.cloth} />
     </svg>
   ),
 };

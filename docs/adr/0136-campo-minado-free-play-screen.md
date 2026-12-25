@@ -6,6 +6,7 @@
 **Superseded in part by:** [ADR-0138](./0138-campo-minado-joins-the-catalogue-as-the-seventh-daily.md) (#389) — decision 1 and the Rejected *"Adding `minesweeper` to `GAMES`"*: Campo Minado is the seventh daily, so `FreePlayGame`, `FREE_PLAY_GAMES` and `DailyChromeGame` are gone. Decisions 2–7 stand.
 **Amended by:** [ADR-0140](./0140-the-campo-minado-chord-presses-and-fires-on-the-first-release.md) — decision 4: both buttons chord on the first release, and a held chord draws the cells it would open. [ADR-0141](./0141-a-left-press-sinks-one-cell-and-only-a-chord-sinks-the-block.md) — decision 4: a mouse left click on an open number does nothing; a tap still chords.
 **Amended by:** [ADR-0150](./0150-free-play-campo-minado-keeps-a-best-time-per-level-and-offers-a-custom-size.md) (#425) — decision 2 (*Personalizado* and *Jogar* deal without a confirm), decision 3 (a won level's time is kept on the device), decision 5 (a custom board never turns and scrolls sideways in its well) and the clause that this screen's copy lives in `minesweeper/messages.ts` (the level copy is `minesweeper/free-messages.ts`).
+**Amended by:** [ADR-0189](./0189-native-campo-minado-taps-one-grid-and-lets-the-page-scroll.md) (#485) — decision 6: the app speaks a cell's drawn row and column.
 
 ## Context
 

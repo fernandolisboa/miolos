@@ -12,6 +12,7 @@ import Engine from "../src/app/motor";
 import Game from "../src/app/partida";
 import NonogramGame from "../src/app/partida-nonogram";
 import QueensGame from "../src/app/partida-rainhas";
+import MinesweeperGame from "../src/app/partida-campo-minado";
 import SudokuGame from "../src/app/partida-sudoku";
 import CrosswordGame from "../src/app/partida-cruzadinha";
 import { flags } from "../src/dev/flags";
@@ -33,6 +34,7 @@ const routes = {
   "partida-cruzadinha": CrosswordGame,
   "partida-nonogram": NonogramGame,
   "partida-rainhas": QueensGame,
+  "partida-campo-minado": MinesweeperGame,
   "+not-found": NotFound,
 };
 
@@ -56,6 +58,7 @@ describe("dev screens", () => {
     "/partida-cruzadinha",
     "/partida-nonogram",
     "/partida-rainhas",
+    "/partida-campo-minado",
   ])("T-MOB-S285 keeps %s away without the flag", async (route) => {
     flags.devScreens = false;
     await renderRouter(routes, { initialUrl: route });
@@ -85,6 +88,7 @@ describe("dev screens", () => {
       "Partida de Cruzadinha",
       "Partida de Nonogram",
       "Partida de Rainhas",
+      "Partida de Campo Minado",
     ]) {
       expect(screen.getByRole("button", { name })).toBeOnTheScreen();
     }

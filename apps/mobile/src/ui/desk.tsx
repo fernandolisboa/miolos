@@ -11,13 +11,16 @@ export const ScrollGrabs = createContext<RefObject<number>>({ current: 0 });
 export function Desk({ children }: { readonly children: ReactNode }) {
   const { palette, dot } = useTheme();
   const grabs = useRef(0);
+  const count = () => {
+    grabs.current += 1;
+  };
 
   return (
     <ScrollView
       testID="desk"
-      onScrollBeginDrag={() => {
-        grabs.current += 1;
-      }}
+      keyboardShouldPersistTaps="handled"
+      onScrollBeginDrag={count}
+      onMomentumScrollEnd={count}
       style={{ backgroundColor: palette.paperDesk }}
       contentContainerStyle={{
         flexGrow: 1,

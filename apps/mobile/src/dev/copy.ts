@@ -9,6 +9,7 @@ export const devCopy = {
   crosswordGame: "Partida de Cruzadinha",
   nonogramGame: "Partida de Nonogram",
   queensGame: "Partida de Rainhas",
+  minesweeperGame: "Partida de Campo Minado",
   engineRunning: "Rodando…",
   enginePassed: "Tudo certo",
   engineResult: (passed: number, total: number) =>

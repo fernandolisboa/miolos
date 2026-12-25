@@ -8,6 +8,7 @@ import {
 } from "@miolos/play/settings/settings";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { use } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
@@ -27,7 +28,14 @@ import { squareGrid } from "../src/play/square-grid";
 import { Stamp } from "../src/play/stamp";
 import { SettingsSheet } from "../src/settings/settings-sheet";
 import { BackLink } from "../src/ui/back-link";
+import { Desk, ScrollGrabs } from "../src/ui/desk";
+import { Raised } from "../src/ui/raised";
 
+jest.mock("../src/ui/raised", () => {
+  const actual =
+    jest.requireActual<typeof import("../src/ui/raised")>("../src/ui/raised");
+  return { Raised: jest.fn(actual.Raised) };
+});
 jest.mock("../src/ui/back-link", () => {
   const actual = jest.requireActual<typeof import("../src/ui/back-link")>(
     "../src/ui/back-link",
@@ -64,21 +72,17 @@ const playing = (patch?: Partial<PlayReadouts>): FrameState => ({
 });
 
 const onLevel = jest.fn();
+const LEVELS = [levelChoice("medio", onLevel)];
 
 function Frame({
   state,
   ...top
 }: { readonly state: FrameState } & Pick<
   Parameters<typeof PlayFrame>[0],
-  "picker" | "rules"
+  "picker" | "rules" | "clock"
 >) {
   return (
-    <PlayFrame
-      game="binairo"
-      choices={[levelChoice("medio", onLevel)]}
-      state={state}
-      {...top}
-    >
+    <PlayFrame game="binairo" choices={LEVELS} state={state} {...top}>
       <BoardWell
         game="binairo"
         belowHeight={72}
@@ -215,6 +219,86 @@ describe("picker and rules", () => {
   });
 });
 
+describe("a game with a clock and no hint or undo", () => {
+  const { flags, dialog } = messages.settings.games;
+  const bare = () => {
+    const { mistakesLeft, onReset, progress } = readouts({
+      onReset: () => undefined,
+    });
+    return { mistakesLeft, onReset, progress, hint: null };
+  };
+  const RESET = messages.games.minesweeper.play.reset;
+  const state: FrameState = {
+    kind: "playing",
+    readouts: { ...bare(), resetCopy: RESET },
+  };
+
+  it("T-MOB-S995 draws no hint button and no undo pair, and resets in the game's words", async () => {
+    await render(<Frame state={state} rules="regras do app" />);
+    expect(screen.queryByText(copy.hint.short)).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.undo })).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.redo })).toBeNull();
+    await fireEvent.press(button(RESET.label));
+    expect(screen.getByText(RESET.question)).toBeOnTheScreen();
+    expect(button(RESET.cancel)).toBeOnTheScreen();
+    expect(button(RESET.label)).toBeOnTheScreen();
+    await fireEvent.press(button(RESET.cancel));
+    await fireEvent.press(button(copy.rulesAria));
+    expect(screen.getByText("regras do app")).toBeOnTheScreen();
+  });
+
+  it("T-MOB-S996 shows the clock after the kicker, until the player hides it", async () => {
+    await render(<Frame state={state} clock={65_400} />);
+    const timer = () => screen.queryByRole("timer");
+    expect(timer()).toHaveTextContent("01:05");
+    expect(timer()).toHaveProp("accessibilityLabel", copy.timerAria("01:05"));
+    expect(flat(timer()?.props.style)).toMatchObject({
+      fontFamily: "InstrumentSans-500",
+      fontSize: 20,
+      fontVariant: ["tabular-nums"],
+    });
+    const row = timer()!.parent!.children;
+    expect(row.at(-1)).toBe(timer());
+    expect(row.at(-2)).toHaveTextContent(messages.games.binairo.kicker);
+
+    await fireEvent.press(button(dialog.trigger));
+    await fireEvent.press(
+      screen.getByRole("switch", { name: flags.showClock.label }),
+    );
+    await fireEvent(screen.getByTestId("settings-modal"), "requestClose");
+    expect(timer()).toBeNull();
+  });
+
+  it("T-MOB-S997 a tick renders neither the controls row nor the chips again", async () => {
+    const view = await render(<Frame state={state} clock={0} />);
+    jest.mocked(Raised).mockClear();
+    await view.rerender(<Frame state={state} clock={1000} />);
+    expect(screen.getByText("00:01")).toBeOnTheScreen();
+    expect(Raised).not.toHaveBeenCalled();
+  });
+});
+
+describe("the desk", () => {
+  it("T-MOB-S998 lets a button work with the keyboard open, and counts a drag and the end of a glide", async () => {
+    let grabs = { current: 0 };
+    function Reader() {
+      grabs = use(ScrollGrabs);
+      return null;
+    }
+    await render(
+      <Desk>
+        <Reader />
+      </Desk>,
+    );
+    const desk = screen.getByTestId("desk");
+    expect(desk).toHaveProp("keyboardShouldPersistTaps", "handled");
+    await fireEvent(desk, "scrollBeginDrag");
+    expect(grabs.current).toBe(1);
+    await fireEvent(desk, "momentumScrollEnd");
+    expect(grabs.current).toBe(2);
+  });
+});
+
 describe("reset", () => {
   it("T-MOB-S274 asks first, and covers the row while it asks", async () => {
     const onReset = jest.fn();
@@ -345,7 +429,9 @@ describe("settings", () => {
   });
 
   it("T-MOB-S276b stacks a choice whose options are sentences", async () => {
-    await render(<SettingsSheet game="nonogram" onClose={() => undefined} />);
+    await render(
+      <SettingsSheet game="nonogram" clock={false} onClose={() => undefined} />,
+    );
     expect(
       flat(screen.getByLabelText(flags.lineCross.label).props.style)
         .flexDirection,
@@ -398,12 +484,53 @@ describe("ending", () => {
 
   it("T-MOB-S277c the stamp bursts only when motion is allowed", async () => {
     const burst = () =>
-      screen.queryByTestId("stamp-flourish", { includeHiddenElements: true });
-    const view = await render(<Stamp accent="binairo">Resolvido!</Stamp>);
+      screen.queryByTestId(/^stamp-flourish/, { includeHiddenElements: true });
+    const stamp = (
+      <Stamp accent="binairo" outcome="won">
+        Resolvido!
+      </Stamp>
+    );
+    const view = await render(stamp);
     expect(burst()).not.toBeNull();
     await view.unmount();
     jest.mocked(useReducedMotion).mockReturnValue(true);
-    await render(<Stamp accent="binairo">Resolvido!</Stamp>);
+    await render(stamp);
     expect(burst()).toBeNull();
+  });
+
+  it("T-MOB-S999 the losing stamp drops on its lower edge, rocks and raises four lines of dust", async () => {
+    const stamp = (
+      <Stamp accent="minesweeper" outcome="lost">
+        Não deu!
+      </Stamp>
+    );
+    const view = await render(stamp);
+    const hidden = { includeHiddenElements: true };
+    expect(styleOf("stamp")).toMatchObject({
+      transformOrigin: "50% 100%",
+      animationDuration: 1500,
+      animationName: {
+        "0%": { opacity: 0, transform: [{ scale: 1.6 }, { rotate: "0deg" }] },
+        "44%": { transform: [{ scale: 1 }, { rotate: "-4deg" }] },
+        "62%": { transform: [{ scale: 1 }, { rotate: "2.5deg" }] },
+        "80%": { transform: [{ scale: 1 }, { rotate: "-1deg" }] },
+      },
+    });
+    const dust = screen.getAllByTestId("dust", hidden);
+    expect(dust).toHaveLength(4);
+    // Unseen until it lands, and again once it has flown.
+    expect(flat(dust[0]!.props.style)).toMatchObject({
+      opacity: 0,
+      animationDelay: 390,
+      animationDuration: 500,
+    });
+    expect(flat(dust[0]!.props.style)).not.toHaveProperty("animationFillMode");
+    expect(screen.queryByTestId("stamp-flourish-won", hidden)).toBeNull();
+    await view.unmount();
+
+    writeSettings({ ...readSettings(), endAnimation: false });
+    await render(stamp);
+    expect(screen.queryAllByTestId("dust", hidden)).toHaveLength(0);
+    expect(styleOf("stamp")).not.toHaveProperty("animationName");
   });
 });

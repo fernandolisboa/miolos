@@ -7,3 +7,5 @@ export const FLICKS = Array.from({ length: 8 }, (_, index) => {
     top: Math.round(50 + Math.sin(radians) * 62),
   };
 });
+
+export const DUST = [165, 185, 355, 15];

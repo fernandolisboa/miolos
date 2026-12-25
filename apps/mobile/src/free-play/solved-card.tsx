@@ -13,15 +13,22 @@ import { Desk } from "../ui/desk";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 
+const MAX_WIDTH = 460;
+
+export const solvedCardRoom = (windowWidth: number) =>
+  Math.min(windowWidth - 2 * spacing[5], MAX_WIDTH) - 2 * spacing[7] - 2;
+
 export function FreePlaySolvedCard({
   game,
   choices,
   picture,
+  lost = false,
   onAgain,
 }: {
   readonly game: Game;
   readonly choices: readonly Choice[];
   readonly picture?: ReactNode;
+  readonly lost?: boolean;
   readonly onAgain: () => void;
 }) {
   const { palette } = useTheme();
@@ -34,7 +41,7 @@ export function FreePlaySolvedCard({
           style={{
             alignSelf: "center",
             width: "100%",
-            maxWidth: 460,
+            maxWidth: MAX_WIDTH,
             transform: [{ rotate: "-0.5deg" }],
           }}
         >
@@ -52,7 +59,9 @@ export function FreePlaySolvedCard({
             }}
           >
             <View style={{ marginVertical: spacing[8] }}>
-              <Stamp accent={game}>{copy.stamp}</Stamp>
+              <Stamp accent={game} outcome={lost ? "lost" : "won"}>
+                {lost ? copy.lostStamp : copy.stamp}
+              </Stamp>
             </View>
             <Text
               style={[

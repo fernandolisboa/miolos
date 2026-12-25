@@ -1,4 +1,5 @@
 import {
+  chordBlock,
   chordMinesweeper,
   cycleMinesweeperMark,
   newMinesweeperGame,
@@ -36,6 +37,18 @@ export function tapMove(
   mode: TapMode,
 ): "activate" | "mark" {
   return mode === "flag" && !game.open[index] ? "mark" : "activate";
+}
+
+export function sunkCells(
+  game: MinesweeperState,
+  index: number,
+  { chord, mode }: { readonly chord: boolean; readonly mode: TapMode },
+): readonly number[] {
+  const block = chordBlock(game, index);
+  if (chord) {
+    return block;
+  }
+  return mode === "flag" ? [] : block.filter((cell) => cell === index);
 }
 
 export type MinesweeperMove =

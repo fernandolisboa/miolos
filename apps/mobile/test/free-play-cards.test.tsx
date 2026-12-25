@@ -36,6 +36,31 @@ describe("free play cards", () => {
     expect(router.dismissTo).toHaveBeenLastCalledWith("/");
   });
 
+  it("T-MOB-S1000 a lost game's card says so and deals the next one", async () => {
+    const onAgain = jest.fn();
+    await render(
+      <FreePlaySolvedCard
+        game="minesweeper"
+        choices={[]}
+        lost
+        onAgain={onAgain}
+      />,
+    );
+    expect(
+      screen.getByText(messages.freePlay.solved.lostStamp),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(messages.freePlay.solved.stamp)).toBeNull();
+    expect(
+      screen.getAllByTestId("dust", { includeHiddenElements: true }),
+    ).toHaveLength(4);
+    await fireEvent.press(
+      screen.getByRole("button", {
+        name: messages.freePlay.solved.again.minesweeper,
+      }),
+    );
+    expect(onAgain).toHaveBeenCalledTimes(1);
+  });
+
   it("T-MOB-S279a the error card retries", async () => {
     const onRetry = jest.fn();
     await render(<FreePlayErrorCard game="binairo" onRetry={onRetry} />);

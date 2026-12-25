@@ -1,6 +1,6 @@
 "use client";
 
-import { FLICKS } from "@miolos/play/play/flicks";
+import { DUST, FLICKS } from "@miolos/play/play/flicks";
 import { useSettings } from "@miolos/play/settings/settings";
 import { useContext, type CSSProperties, type ReactNode } from "react";
 
@@ -16,7 +16,7 @@ const FLICK_STYLES = FLICKS.map(
     }) satisfies CSSProperties,
 );
 
-const DUST = [165, 185, 355, 15].map(
+const DUST_STYLES = DUST.map(
   (degrees) => ({ "--angle": `${String(degrees)}deg` }) satisfies CSSProperties,
 );
 
@@ -45,7 +45,7 @@ export function EndingFlourish({
               ))}
             </>
           ) : (
-            DUST.map((style, index) => (
+            DUST_STYLES.map((style, index) => (
               <span key={index} className={styles.dust} style={style} />
             ))
           )}
