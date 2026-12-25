@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Runs the flows in .maestro against the app on the booted device.
-#   scripts/maestro.sh <android|ios> <output folder>
+# Runs one shard of .maestro/shards.json against the app on the booted device.
+#   scripts/maestro.sh <android|ios> <shard> <output folder>
 set -euo pipefail
 
 platform="$1"
-out="$2"
+shard="$2"
+out="$3"
 version=2.13.0
 digest=ccc536679ed35e3a84b7e9e5c364f2371204c291fb331fec8c00e3e496dda5ff
 flows="$(cd "$(dirname "$0")/../.maestro" && pwd)"
+expected="$(jq -er --arg p "$platform" --arg s "$shard" '.screens[$p][$s]' "$flows/shards.json")"
 tool="$(mktemp -d)"
 
 curl -fsSL -o "$tool/maestro.zip" \
@@ -44,6 +46,10 @@ attempt() {
     run "$@" && return
   fi
   status=1
+}
+
+list() {
+  jq -r --arg list "$1" '.[$list][]' "$flows/shards.json"
 }
 
 # <claro|escuro>
@@ -84,32 +90,65 @@ inside_bars() {
   echo "inside the system bars: $1x$2 dp (screen ${width}x$((height + bars)) px at 320 dpi, status $top px, navigation $bottom px)"
 }
 
-# <size> <claro|escuro>
-look() {
-  theme "$2"
-  for flow in aparencia sudoku-aparencia nonogram-aparencia cruzadinha-aparencia rainhas-aparencia campo-minado-aparencia termo-aparencia; do
-    attempt "$flow-$1-$2" "$flow" -e "SIZE=$1" -e "TEMA=$2"
+# <size>
+looks() {
+  local tema flow
+  for tema in claro escuro; do
+    theme "$tema"
+    for flow in $(list aparencia); do
+      attempt "$flow-$1-$tema" "$flow" -e "SIZE=$1" -e "TEMA=$tema"
+    done
   done
 }
 
-for flow in galeria motor atualizar reiniciar sudoku nonogram cruzadinha rainhas campo-minado termo; do
-  attempt "$flow" "$flow"
+mkdir -p "$out"
+log="$out/local-api.log"
+node "$flows/../../api/scripts/local-api.ts" > "$log" 2>&1 &
+api=$!
+cleanup() {
+  kill "$api" 2> /dev/null || true
+  if [ "$platform" = android ]; then
+    adb shell wm size reset
+    adb shell wm density reset
+  fi
+}
+trap cleanup EXIT
+for _ in $(seq 60); do
+  grep -q "^local API on " "$log" && break
+  kill -0 "$api" 2> /dev/null || break
+  sleep 1
 done
+grep -q "^local API on " "$log" || { cat "$log" >&2; exit 1; }
 
-if [ "$platform" = android ]; then
-  attempt sem-rede sem-rede
-  trap 'adb shell wm size reset; adb shell wm density reset' EXIT
-  for size in 390x844 360x640; do
-    inside_bars "${size%x*}" "${size#*x}"
-    look "${size%x*}" claro
-    look "${size%x*}" escuro
-  done
-  expected=183
-else
-  # The iPhone 17 simulator, at its own size.
-  look 402 claro
-  look 402 escuro
-  expected=102
+case "$platform-$shard" in
+  *-jogos)
+    for flow in $(list jogos); do
+      attempt "$flow" "$flow"
+    done
+    if [ "$platform" = android ]; then
+      for flow in $(list android); do
+        attempt "$flow" "$flow"
+      done
+    fi
+    ;;
+  android-390)
+    inside_bars 390 844
+    looks 390
+    ;;
+  android-360)
+    inside_bars 360 640
+    looks 360
+    ;;
+  ios-aparencia)
+    # The iPhone 17 simulator, at its own size.
+    looks 402
+    ;;
+esac
+
+# The build may point somewhere else, or the platform may refuse plain http.
+if ! grep -q "^GET /app/status 200$" "$log"; then
+  echo "the app never reached the local API" >&2
+  status=1
 fi
 
 shots="$(find "$out" -name '*.png' -path '*takeScreenshot*' | wc -l)"

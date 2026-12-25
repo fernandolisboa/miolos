@@ -1,5 +1,6 @@
 import { dark, light } from "@miolos/ui/tokens";
 import type { ExpoConfig } from "expo/config";
+import { AndroidConfig, withAndroidManifest } from "expo/config-plugins";
 
 const images = "./assets/images";
 
@@ -78,4 +79,14 @@ const config: ExpoConfig = {
   ],
 };
 
-export default config;
+const apiUrl = process.env.EXPO_PUBLIC_API_URL as string | undefined;
+
+// Only a build pointed at a plain-http API, which no store build is, needs it.
+export default apiUrl?.startsWith("http://")
+  ? withAndroidManifest(config, (mod) => {
+      AndroidConfig.Manifest.getMainApplicationOrThrow(mod.modResults).$[
+        "android:usesCleartextTraffic"
+      ] = "true";
+      return mod;
+    })
+  : config;

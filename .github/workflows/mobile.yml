@@ -6,7 +6,9 @@ on:
     paths:
       - "apps/mobile/**"
       - "packages/**"
-      - "!packages/db/**"
+      - "apps/api/app/**"
+      - "apps/api/src/**"
+      - "apps/api/scripts/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -24,9 +26,11 @@ env:
   EXPO_PUBLIC_DEV_SCREENS: "1"
 
 jobs:
-  android:
+  android-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
+    env:
+      EXPO_PUBLIC_API_URL: http://10.0.2.2:3001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
@@ -47,6 +51,33 @@ jobs:
         run: |
           pnpm exec expo export --platform android --no-bytecode --no-minify --output-dir "$RUNNER_TEMP/js"
           node scripts/check-bundle.mjs "$RUNNER_TEMP/js"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: android-app
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  android:
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [jogos, "390", "360"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@miolos/api..."
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: android-app
+          path: ${{ runner.temp }}/app
       - name: Boot an emulator
         timeout-minutes: 15
         env:
@@ -69,19 +100,21 @@ jobs:
       - name: Run the flows
         working-directory: apps/mobile
         run: |
-          "$ANDROID_HOME/platform-tools/adb" install android/app/build/outputs/apk/release/app-release.apk
-          scripts/maestro.sh android "$RUNNER_TEMP/screens"
+          "$ANDROID_HOME/platform-tools/adb" install "$RUNNER_TEMP/app/app-release.apk"
+          scripts/maestro.sh android "${{ matrix.shard }}" "$RUNNER_TEMP/screens"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
-          name: android
+          name: android-${{ matrix.shard }}
           path: |
             ${{ runner.temp }}/screens
             ${{ runner.temp }}/emulator.log
 
-  ios:
+  ios-build:
     runs-on: macos-26
-    timeout-minutes: 120
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_API_URL: http://localhost:3001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
@@ -99,17 +132,60 @@ jobs:
             -configuration Release -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$RUNNER_TEMP/build" \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet
+      # The Keychain refuses an app with no application identifier. A simulator
+      # build carries its entitlements in a section of the binary, not in the
+      # signature, so both places are read.
+      - name: Check that the app has an application identifier
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/Miolos.app"
+          segedit "$app/Miolos" -extract __TEXT __entitlements "$RUNNER_TEMP/section.plist" || true
+          codesign -d --entitlements - --xml "$app" > "$RUNNER_TEMP/signature.plist" || true
+          found="$(cat "$RUNNER_TEMP/section.plist" "$RUNNER_TEMP/signature.plist" 2> /dev/null || true)"
+          echo "entitlements found: ${found:-none}"
+          grep -q "<key>application-identifier</key>" <<< "$found"
+      - name: Zip the app, keeping its permissions
+        run: |
+          ditto -c -k --keepParent \
+            "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/Miolos.app" "$RUNNER_TEMP/Miolos.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-app
+          path: ${{ runner.temp }}/Miolos.zip
+          retention-days: 1
+          if-no-files-found: error
+
+  ios:
+    needs: ios-build
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [jogos, aparencia]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@miolos/api..."
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ios-app
+          path: ${{ runner.temp }}/app
       - name: Run the flows
         working-directory: apps/mobile
         run: |
+          ditto -x -k "$RUNNER_TEMP/app/Miolos.zip" "$RUNNER_TEMP/app"
           device="$(xcrun simctl list devices available --json |
             jq -r '[.devices[][] | select(.name == "iPhone 17")][0].udid')"
           xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/Miolos.app"
-          scripts/maestro.sh ios "$RUNNER_TEMP/screens"
+          xcrun simctl install "$device" "$RUNNER_TEMP/app/Miolos.app"
+          scripts/maestro.sh ios "${{ matrix.shard }}" "$RUNNER_TEMP/screens"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
-          name: ios
+          name: ios-${{ matrix.shard }}
           path: ${{ runner.temp }}/screens
