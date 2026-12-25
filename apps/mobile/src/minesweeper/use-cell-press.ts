@@ -1,9 +1,9 @@
 import type { Point } from "@miolos/play/play/point";
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import {
-  useTapGesture,
+  useManualGesture,
   type GestureTouchEvent,
-  type TapGesture,
+  type ManualGesture,
 } from "react-native-gesture-handler";
 
 import { ScrollGrabs } from "../ui/desk";
@@ -28,7 +28,7 @@ export function useCellPress({
   readonly cellAt: (x: number, y: number) => number | null;
   readonly onTap: (index: number) => void;
   readonly onHold: (index: number) => void;
-}): { readonly gesture: TapGesture; readonly held: number | null } {
+}): { readonly gesture: ManualGesture; readonly held: number | null } {
   const grabs = use(ScrollGrabs);
   const active = useRef<Press | null>(null);
   const [held, setHeld] = useState<number | null>(null);
@@ -40,7 +40,8 @@ export function useCellPress({
     [],
   );
 
-  // One config for as long as its inputs hold: each new one crosses to native.
+  // Not a tap: on Android the lift that ends a tap never reaches a scroll view that
+  // the finger moved, and one left past its edge redraws without end.
   const config = useMemo(() => {
     const spend = (press: Press) => {
       clearTimeout(press.timer);
@@ -52,17 +53,12 @@ export function useCellPress({
       active.current = null;
       setHeld(null);
     };
-    // Android's scroll view takes a touch without failing the tap.
     const scrolled = (press: Press) => press.grabs !== grabs.current;
     const followed = ({ changedTouches }: GestureTouchEvent) =>
       changedTouches.find(({ id }) => id === active.current?.finger);
 
     return {
       disableReanimated: true,
-      maxDuration: 60_000,
-      shouldCancelWhenOutside: false,
-      // On iOS a second finger's lift fails the tap this long after it.
-      maxDelay: 2 * HOLD_MS,
       onTouchesDown: ({ changedTouches: [touch] }: GestureTouchEvent) => {
         if (active.current !== null || touch === undefined) {
           return;
@@ -112,5 +108,5 @@ export function useCellPress({
     };
   }, [cellAt, onTap, onHold, grabs]);
 
-  return { gesture: useTapGesture(config), held };
+  return { gesture: useManualGesture(config), held };
 }

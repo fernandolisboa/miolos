@@ -30,6 +30,9 @@ function faces({ cellCover, cellOpen, accentApp }: Palette) {
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderColor: mix("black", cellOpen, 0.16),
+    // After a border of one opaque colour, Android draws a view's next bevel hollow.
+    borderBottomColor: "transparent",
+    borderRightColor: "transparent",
   };
   return {
     covered: {

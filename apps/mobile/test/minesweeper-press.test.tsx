@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react-native";
 import type { ReactNode } from "react";
-import type { TapGestureConfig } from "react-native-gesture-handler";
+import type { ManualGestureConfig } from "react-native-gesture-handler";
 
 import { useCellPress } from "../src/minesweeper/use-cell-press";
 import { squareGrid } from "../src/play/square-grid";
@@ -8,16 +8,16 @@ import { ScrollGrabs } from "../src/ui/desk";
 import { CANCEL, DOWN, MOVE, sendTouch, UP } from "./touch";
 
 // The library turns Reanimated off by itself under Jest, so the ask is read here.
-let mockAsked: TapGestureConfig[] = [];
+let mockAsked: ManualGestureConfig[] = [];
 jest.mock("react-native-gesture-handler", () => {
   const actual = jest.requireActual<
     typeof import("react-native-gesture-handler")
   >("react-native-gesture-handler");
   return {
     ...actual,
-    useTapGesture: (config: TapGestureConfig) => {
+    useManualGesture: (config: ManualGestureConfig) => {
       mockAsked.push({ ...config });
-      return actual.useTapGesture(config);
+      return actual.useManualGesture(config);
     },
   };
 });
@@ -62,6 +62,11 @@ afterEach(() => {
 });
 
 describe("cell press", () => {
+  it("T-MOB-S1030 only watches the finger, so the scroll view gets its lift", async () => {
+    const { gesture } = await board();
+    expect(gesture().type).toBe("ManualGestureHandler");
+  });
+
   it("T-MOB-S985 a tap sinks its cell and opens it on the lift", async () => {
     const { log, touch, held } = await board();
     await touch(DOWN, 60);
@@ -211,13 +216,6 @@ describe("cell press", () => {
     await touch(UP, 20);
     await rerender({});
     expect(gesture().config).toBe(before);
-    // A finger may leave the board, and a second one may lift, before 350 ms.
-    expect(before).toMatchObject({
-      maxDurationMs: 60_000,
-      maxDelayMs: 700,
-      shouldCancelWhenOutside: false,
-    });
-    expect(before).not.toHaveProperty("maxDist");
     expect(mockAsked[0]).toHaveProperty("disableReanimated", true);
   });
 });

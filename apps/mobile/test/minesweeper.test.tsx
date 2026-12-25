@@ -42,7 +42,7 @@ import {
   useColorScheme,
   type ViewStyle,
 } from "react-native";
-import type { TapGesture } from "react-native-gesture-handler";
+import type { ManualGesture } from "react-native-gesture-handler";
 
 import { copy } from "../src/copy";
 import {
@@ -58,10 +58,10 @@ import { accentTint, mix } from "../src/theme";
 import { Raised } from "../src/ui/raised";
 import { CANCEL, DOWN, sendTouch, UP } from "./touch";
 
-let mockGesture: TapGesture;
+let mockGesture: ManualGesture;
 jest.mock("react-native-gesture-handler", () => ({
   ...jest.requireActual<object>("react-native-gesture-handler"),
-  GestureDetector: (props: { gesture: TapGesture; children: ReactNode }) => {
+  GestureDetector: (props: { gesture: ManualGesture; children: ReactNode }) => {
     mockGesture = props.gesture;
     return props.children;
   },
@@ -214,6 +214,8 @@ describe.each([
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderColor: mix("black", palette.cellOpen, 0.16),
+    borderBottomColor: "transparent",
+    borderRightColor: "transparent",
   };
   const place = {
     position: "absolute",

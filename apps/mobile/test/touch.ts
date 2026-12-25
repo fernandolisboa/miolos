@@ -1,5 +1,5 @@
 import { act } from "@testing-library/react-native";
-import type { PanGesture, TapGesture } from "react-native-gesture-handler";
+import type { ManualGesture, PanGesture } from "react-native-gesture-handler";
 
 export const DOWN = 1;
 export const MOVE = 2;
@@ -7,7 +7,7 @@ export const UP = 3;
 export const CANCEL = 4;
 
 export function sendTouch(
-  gesture: PanGesture | TapGesture,
+  gesture: ManualGesture | PanGesture,
   eventType: number,
   {
     id = 0,

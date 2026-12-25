@@ -42,7 +42,7 @@ One thing worth starting now, because it has waiting time: the store accounts fo
 
 **Nonogram in the app** (#483): Clássico and Cores are one board, `src/nonogram/picture-board.tsx`, over `useFreeNonogramBoard` and `useFreeColoredNonogramBoard`, which the site uses too. To see the flows' boards on the site, fill `crypto.getRandomValues` with 483.
 
-**Campo Minado in the app** (#485, ADR-0189): `src/free-play/minesweeper-free-screen.tsx` over `useFreeMinesweeper`; the board is `src/minesweeper/`, reusable by the daily. **A board bigger than the screen copies this:** one tap gesture over the grid that drops a press when a scroll view took the touch, and its own well. The frame now takes a clock, no hint, no undo and a game's own reset words. To see the flows' fields on the site, fill `crypto.getRandomValues` with 3863: Iniciante is won with cells 0, 3 and 80.
+**Campo Minado in the app** (#485, ADR-0189): `src/free-play/minesweeper-free-screen.tsx` over `useFreeMinesweeper`; the board is `src/minesweeper/`, reusable by the daily. **A board bigger than the screen copies this:** one `Manual` gesture over the grid that drops a press when a scroll view took the touch (a Gesture Handler tap keeps the lift from the scroll view on Android), and its own well. The frame now takes a clock, no hint, no undo and a game's own reset words. To see the flows' fields on the site, fill `crypto.getRandomValues` with 3863: Iniciante is won with cells 0, 3 and 80.
 
 ## Traps
 
