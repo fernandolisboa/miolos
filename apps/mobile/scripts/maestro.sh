@@ -28,11 +28,12 @@ run() {
 }
 
 # Prints the log line of a fault that says nothing about the app: the emulator
-# dropped its adb link, or the simulator missed the end of a touch and cancelled
-# it. "touching" matters: a digitizer also disappears after every good touch.
-# See ADR-0172.
+# dropped its adb link, the simulator missed the end of a touch and cancelled it,
+# or it was too slow for Maestro's driver, which then dies. "touching" matters: a
+# digitizer also disappears after every good touch. See ADR-0172.
 device_fault() {
-  grep -rhsE -m1 "device offline|digitizer did disappear.* touching;" "$out/$1" |
+  local driver="testHttpServer\] : Failed to get (list of active applications|screenshot):"
+  grep -rhsE -m1 "device offline|digitizer did disappear.* touching;|$driver" "$out/$1" |
     cut -c1-300
 }
 
