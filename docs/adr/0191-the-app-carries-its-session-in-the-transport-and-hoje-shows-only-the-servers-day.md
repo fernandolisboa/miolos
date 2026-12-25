@@ -17,7 +17,7 @@ The app has no cookie and no page load. It keeps its own token, stays open for d
 5. **The server decides the day** (`day/known-day.ts`). The last `/day` answer is stored and shown with its own date, and a line says so once a read has failed. At a cold start, a phone clock that disagrees with it makes Hoje wait for the server; the clock never chooses a date.
 6. **A puzzle once opened reopens offline, only while Hoje is on its day.** One slot per game, parsed on read. No prefetch: it would be seven requests on each launch, for games most players do not open.
 7. **A board open at midnight stays,** with a line and a link to today's. It never swaps by itself, and a game done elsewhere stays done.
-8. **A visit to Hoje is a focus.** It stays mounted under a game, so *Feitos hoje* is split again when it comes back to the front or when the date changes, and otherwise never while the player looks at it.
+8. **A visit to Hoje is a focus.** It stays mounted under a game, so *Feitos hoje* is split again when it comes back to the front or when the date changes, and otherwise never while the player looks at it. The onboarding card asks once per launch.
 9. **After every record that settles, the day and the streak are read again,** also for yesterday's game, which changes the streak and not today's day. A new date or a new account clears the number first.
 
 ## Consequences

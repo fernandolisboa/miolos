@@ -2,7 +2,7 @@
 appId: app.miolos
 ---
 - extendedWaitUntil:
-    visible: "Modo livre"
+    visible: "puzzles de raciocínio, novos todo dia"
     timeout: 60000
 - longPressOn: "Miolos"
 - extendedWaitUntil:

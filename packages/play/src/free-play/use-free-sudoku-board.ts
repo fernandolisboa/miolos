@@ -43,11 +43,7 @@ export function useFreeSudokuBoard(puzzle: FreeSudokuPuzzle): {
   return {
     state,
     input,
-    hint: {
-      ...hintReadout(state.hint, sudokuHintExplanation(reason, units)),
-      ready: input.hintReady,
-      onReveal: input.revealHint,
-    },
+    hint: hintReadout(state.hint, sudokuHintExplanation(reason, units), input),
     filled: countFilled(playableGivens(state.givens), state.entries),
     total: state.givens.length,
   };

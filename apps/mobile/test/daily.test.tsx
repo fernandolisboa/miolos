@@ -1,4 +1,4 @@
-import type { CompletionRequest, DailyBinairoResponse } from "@miolos/core";
+import type { DailyBinairoResponse } from "@miolos/core";
 import { generateBinairo } from "@miolos/games/binairo";
 import { messages } from "@miolos/play/i18n";
 import type { BinairoPlayRecord } from "@miolos/play/play/play-record";
@@ -10,7 +10,8 @@ import Storage from "expo-sqlite/kv-store";
 import { accentTint } from "../src/theme";
 import { aDay, NOON_TODAY, TODAY, YESTERDAY } from "./a-day";
 import { never, noAnswer, reply, type Route } from "./api";
-import { answers, felt, flat, hidden, inks, open, wait } from "./open-screen";
+import { cell, measure, openDaily, record, write } from "./open-daily";
+import { answers, felt, flat, hidden, inks, wait } from "./open-screen";
 
 jest.setTimeout(60_000);
 
@@ -40,52 +41,11 @@ const finished = (date: string): BinairoPlayRecord => ({
   syncOutcome: "recorded",
 });
 
-const record: Route = ({ body }) => {
-  const { date, elapsedMs, hintsUsed } = body as CompletionRequest & {
-    date: string;
-  };
-  return reply(200, {
-    game: "binairo",
-    date,
-    outcome: "won",
-    onTime: true,
-    recorded: true,
-    elapsedMs,
-    hintsUsed,
-  });
-};
-
-const online = {
-  "/day": answers(aDay(TODAY)),
-  "/daily/binairo": answers(puzzle(TODAY)),
-  "/completions": record,
-  "/streak": answers({ date: TODAY, streak: 3, todayCounts: true }),
-  "/hints": answers({ freeHintsPerPuzzle: 3 }),
-};
-
 const openBinairo = (
   routes: Record<string, Route> = {},
-  options: Partial<Parameters<typeof open>[0]> = {},
-) =>
-  open({
-    page: () =>
-      jest.requireActual<typeof import("../src/binairo/binairo-daily")>(
-        "../src/binairo/binairo-daily",
-      ).BinairoDaily,
-    ...options,
-    routes: { ...online, ...routes },
-  });
+  options?: Parameters<typeof openDaily>[2],
+) => openDaily(puzzle(TODAY), routes, options);
 
-const cell = (index: number) => screen.getByTestId(`cell-${index}`);
-const write = (index: number, actionName: string) =>
-  fireEvent(cell(index), "accessibilityAction", {
-    nativeEvent: { actionName },
-  });
-async function measure() {
-  await fireEvent(screen.getByTestId("board-well"), "layout", {
-    nativeEvent: { layout: { x: 0, y: 0, width: 340, height: 480 } },
-  });
-}
 async function finish() {
   await measure();
   await write(first, "1");
@@ -165,7 +125,7 @@ describe("getting today's puzzle", () => {
         screen.getByRole("link", { name: messages.play.backAria }),
       ).toBeOnTheScreen();
 
-      api.routes["/daily/binairo"] = online["/daily/binairo"];
+      api.routes["/daily/binairo"] = answers(puzzle(TODAY));
       await fireEvent.press(
         screen.getByRole("button", { name: "Tentar de novo" }),
       );
@@ -182,7 +142,7 @@ describe("getting today's puzzle", () => {
     ).toBeOnTheScreen();
     expect(api.to("/daily/binairo")).toHaveLength(0);
 
-    api.routes["/day"] = online["/day"];
+    api.routes["/day"] = answers(aDay(TODAY));
     await fireEvent.press(
       screen.getByRole("button", { name: "Tentar de novo" }),
     );
@@ -199,7 +159,7 @@ describe("getting today's puzzle", () => {
     });
     expect(screen.getByTestId("message-card")).toBeOnTheScreen();
 
-    api.routes["/daily/binairo"] = online["/daily/binairo"];
+    api.routes["/daily/binairo"] = answers(puzzle(TODAY));
     await refreshDay(aDay(TODAY));
     await measure();
     expect(cell(first)).toBeOnTheScreen();
@@ -234,7 +194,7 @@ describe("a day that is over", () => {
     await write(first, "1");
     expect(screen.queryByTestId("notice")).toBeNull();
 
-    api.routes["/daily/binairo"] = online["/daily/binairo"];
+    api.routes["/daily/binairo"] = answers(puzzle(TODAY));
     await refreshDay(aDay(TODAY));
     const line = "Virou o dia! Este puzzle é de 24 de dezembro.";
     expect(screen.getByText(line)).toBeOnTheScreen();

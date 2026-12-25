@@ -569,6 +569,13 @@ describe("free Nonogram", () => {
     });
     expect(drawn("hairlines")).toBeOnTheScreen();
     expect(screen.getAllByText("0", hidden)).toHaveLength(20);
+    const { crossAria, fillAria } = play.controls;
+    for (const name of [crossAria, fillAria]) {
+      expect(screen.getByLabelText(name, hidden)).toHaveProp(
+        "accessibilityState",
+        { checked: false },
+      );
+    }
 
     await waitFor(() => {
       expect(waits).toHaveBeenCalledTimes(1);

@@ -1,4 +1,4 @@
-# Hoje, the Binairo daily and its ending, for one screen size and theme.
+# Hoje, the Binairo daily, its ending and the onboarding card, for one screen size and theme.
 # clearKeychain: an iPhone keeps the account, whose Binairo the last run finished.
 appId: app.miolos
 ---
@@ -13,6 +13,9 @@ appId: app.miolos
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje
+- scrollUntilVisible:
+    element: "Jogar Binairo"
+    direction: DOWN
 - tapOn: "Jogar Binairo"
 - extendedWaitUntil:
     visible:
@@ -33,8 +36,11 @@ appId: app.miolos
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-binairo-fim
 - tapOn: "Voltar para Hoje"
-- extendedWaitUntil:
-    visible: "Feitos hoje"
-    timeout: 30000
+- scrollUntilVisible:
+    element: "Binairo concluído em [0-9]+:[0-9]+"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Entendi"
+    direction: DOWN
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-feito

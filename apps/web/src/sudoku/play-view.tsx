@@ -43,14 +43,11 @@ export function PlayView({
             TOTAL_CELLS,
           ),
           progressLong: copy.progressLong(play.filled, TOTAL_CELLS),
-          hint: {
-            ...hintReadout(
-              state.hint,
-              sudokuHintExplanation(state.hint.reason),
-            ),
-            ready: play.hintReady,
-            onReveal: play.revealHint,
-          },
+          hint: hintReadout(
+            state.hint,
+            sudokuHintExplanation(state.hint.reason),
+            play,
+          ),
           ...play.edits,
         },
       }}

@@ -74,8 +74,8 @@ describe("HubAttach dismissal (T-WEB-S136)", () => {
       "app/hub-attach.tsx",
       "src/attach/attach-form.tsx",
       "app/vincular/attach-confirm.tsx",
-      "src/onboarding/onboarding-client.ts",
-      "src/onboarding/use-onboarding-state.ts",
+      `${PLAY_SRC}/onboarding/onboarding-client.ts`,
+      `${PLAY_SRC}/onboarding/use-onboarding-state.ts`,
       "app/hub-onboarding.tsx",
 
       "src/push/push-client.ts",

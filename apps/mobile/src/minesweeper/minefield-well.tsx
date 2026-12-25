@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { BoardPaper } from "../play/board-paper";
 import { useMeasured } from "../play/use-measured";
+import { WaitingNote } from "../play/waiting-note";
 import { ScrollGrabs, useScrollCounters } from "../ui/desk";
 import {
   CARD_PADDING,
@@ -14,9 +15,11 @@ import {
 
 export function MinefieldWell({
   tracks,
+  note,
   children,
 }: {
   readonly tracks: Tracks;
+  readonly note?: string;
   readonly children: (side: number) => ReactNode;
 }) {
   const { ref, size: well, onLayout } = useMeasured();
@@ -50,10 +53,17 @@ export function MinefieldWell({
             paddingBottom: SHADOW_ROOM,
           }}
         >
-          <View testID="board-card" style={{ width: side }}>
-            <BoardPaper game="minesweeper" padding={CARD_PADDING}>
-              {children(side)}
-            </BoardPaper>
+          <View>
+            <View
+              testID="board-card"
+              aria-hidden={note !== undefined}
+              style={{ width: side }}
+            >
+              <BoardPaper game="minesweeper" padding={CARD_PADDING}>
+                {children(side)}
+              </BoardPaper>
+            </View>
+            {note === undefined ? null : <WaitingNote>{note}</WaitingNote>}
           </View>
         </ScrollView>
       )}

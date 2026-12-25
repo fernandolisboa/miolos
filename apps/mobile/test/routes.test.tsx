@@ -17,6 +17,11 @@ import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
 import Binairo from "../src/app/binairo";
+import Crossword from "../src/app/cruzadinha";
+import Sudoku from "../src/app/sudoku";
+import Nonogram from "../src/app/nonogram";
+import Queens from "../src/app/rainhas";
+import Minesweeper from "../src/app/campo-minado";
 import DevScreens from "../src/app/telas";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
@@ -42,6 +47,11 @@ const routes = {
   _layout: Layout,
   index: Home,
   binairo: Binairo,
+  cruzadinha: Crossword,
+  sudoku: Sudoku,
+  nonogram: Nonogram,
+  rainhas: Queens,
+  "campo-minado": Minesweeper,
   telas: DevScreens,
   galeria: Gallery,
   motor: Engine,
@@ -60,7 +70,6 @@ beforeEach(() => {
   process.env.EXPO_PUBLIC_API_URL = API_URL;
   fakeApi({
     "/day": () => reply(200, aDay(todaySaoPauloDate(new Date()))),
-    "/daily/binairo": () => reply(404, {}),
   });
 });
 
@@ -128,15 +137,25 @@ describe("dev screens", () => {
 });
 
 describe("the daily", () => {
-  it("T-MOB-S1186a opens from its card and comes back to Hoje", async () => {
-    await renderRouter(routes);
-    await fireEvent.press(
-      await screen.findByRole("link", { name: "Jogar Binairo" }),
-    );
-    expect(screen).toHavePathname("/binairo");
-    await fireEvent.press(await screen.findByText(messages.play.back));
-    expect(screen).toHavePathname("/");
-  });
+  it.each([
+    ["Binairo", "/binairo"],
+    ["Cruzadinha", "/cruzadinha"],
+    ["Sudoku", "/sudoku"],
+    ["Nonogram", "/nonogram"],
+    ["Rainhas", "/rainhas"],
+    ["Campo Minado", "/campo-minado"],
+  ])(
+    "T-MOB-S1186a %s opens from its card and comes back to Hoje",
+    async (name, path) => {
+      await renderRouter(routes);
+      await fireEvent.press(
+        await screen.findByRole("link", { name: `Jogar ${name}` }),
+      );
+      expect(screen).toHavePathname(path);
+      await fireEvent.press(await screen.findByText(messages.play.back));
+      expect(screen).toHavePathname("/");
+    },
+  );
 
   it("T-MOB-S1186b moves a game done behind it to Feitos hoje, for real", async () => {
     const today = todaySaoPauloDate(new Date());

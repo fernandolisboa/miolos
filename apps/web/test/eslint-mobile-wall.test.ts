@@ -262,6 +262,7 @@ describe("T-LINT-S657: free play cannot reach the session, the day or a daily", 
     "../day/known-day",
     "../daily/daily-puzzle",
     "../daily",
+    "../sudoku/sudoku-daily",
     "../streak/streak",
     "@miolos/play/day/day-truth",
   ])("bans %s", async (specifier) => {

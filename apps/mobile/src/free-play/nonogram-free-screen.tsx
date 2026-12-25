@@ -1,4 +1,3 @@
-import { COLORED_PICTURE_RULES } from "@miolos/play/colored-nonogram/marks";
 import { useFreeColoredNonogramBoard } from "@miolos/play/colored-nonogram/use-free-colored-nonogram-board";
 import {
   DEFAULT_FREE_PLAY_LEVEL,
@@ -24,28 +23,15 @@ import {
 import { useFreeNonogramBoard } from "@miolos/play/free-play/use-free-nonogram-board";
 import type { PictureReadouts } from "@miolos/play/free-play/use-free-picture-board";
 import { messages } from "@miolos/play/i18n";
-import { NONOGRAM_PICTURE_RULES } from "@miolos/play/nonogram/marks";
-import { usePictureMarks } from "@miolos/play/nonogram/use-picture-marks";
-import {
-  Fragment,
-  useMemo,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
-import { useWindowDimensions, View } from "react-native";
+import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 
-import {
-  BRUSH_HEIGHT,
-  ColoredBrushes,
-  ClassicBrushes,
-} from "../nonogram/brush-toggle";
 import { ColoredGridIcon } from "../nonogram/colored-grid-icon";
-import { cellBox, pictureFit } from "../nonogram/geometry";
+import {
+  ClassicWell,
+  ColoredWell,
+  useNonogramPending,
+} from "../nonogram/nonogram-well";
 import { PictureArt } from "../nonogram/picture-art";
-import { PictureBoard, PictureSkeleton } from "../nonogram/picture-board";
-import { coloredRails, emptyRails, classicRails } from "../nonogram/rails";
-import { BoardWell } from "../play/board-well";
 import { FreeBoard } from "./free-board";
 import {
   generateColoredNonogramOffThread,
@@ -143,8 +129,7 @@ function PictureFreeScreen<P extends { readonly seed: number }>({
   readonly generation: FreeGeneration<P>;
   readonly board: (puzzle: P, onNext: () => void) => ReactNode;
 }) {
-  const size = NONOGRAM_LEVEL_SIZES[level];
-  const { width } = useWindowDimensions();
+  const pending = useNonogramPending(NONOGRAM_LEVEL_SIZES[level], variant);
 
   if (phase.kind === "ready") {
     return (
@@ -154,24 +139,13 @@ function PictureFreeScreen<P extends { readonly seed: number }>({
     );
   }
 
-  const rails = emptyRails(size);
   return (
     <PendingBoard
-      game="nonogram"
       choices={choices}
       failed={phase.kind === "failed"}
       onRetry={regenerate}
-      {...pictureFit(rails, size, variant, width)}
-      below={
-        <View style={{ pointerEvents: "none" }}>
-          <ClassicBrushes brush={null} onSetBrush={() => undefined} />
-        </View>
-      }
-      belowHeight={BRUSH_HEIGHT}
-      cellBox={cellBox(rails)}
-    >
-      {(side) => <PictureSkeleton size={size} side={side} />}
-    </PendingBoard>
+      {...pending}
+    />
   );
 }
 
@@ -185,29 +159,18 @@ function ClassicFreeBoard({
   readonly onNext: () => void;
 }) {
   const { state, controls, readouts } = useFreeNonogramBoard(puzzle);
-  const { clues, solution, entries, mistakes, brush } = state;
-  const marks = usePictureMarks(
-    clues,
-    solution,
-    entries,
-    mistakes,
-    NONOGRAM_PICTURE_RULES,
-  );
-  const rails = useMemo(() => classicRails(clues), [clues]);
 
   return (
     <PictureFreeBoard
       look={look}
+      state={state}
       readouts={readouts}
       onNext={onNext}
-      below={<ClassicBrushes brush={brush} onSetBrush={controls.setBrush} />}
-      state={state}
-      controls={controls}
-      marks={marks}
-      rails={rails}
-      tones={null}
-      fillMark={1}
-    />
+    >
+      {(glowing) => (
+        <ClassicWell state={state} controls={controls} glowing={glowing} />
+      )}
+    </PictureFreeBoard>
   );
 }
 
@@ -221,67 +184,42 @@ function ColoredFreeBoard({
   readonly onNext: () => void;
 }) {
   const { state, controls, readouts } = useFreeColoredNonogramBoard(puzzle);
-  const { clues, solution, entries, mistakes, brush, tone } = state;
-  const marks = usePictureMarks(
-    clues,
-    solution,
-    entries,
-    mistakes,
-    COLORED_PICTURE_RULES,
-  );
-  const rails = useMemo(() => coloredRails(clues), [clues]);
 
   return (
     <PictureFreeBoard
       look={look}
+      state={state}
       readouts={readouts}
       onNext={onNext}
-      below={
-        <ColoredBrushes
-          tones={clues.palette}
-          brush={brush}
-          tone={tone}
-          onSetBrush={controls.setBrush}
-          onSetTone={controls.setTone}
+    >
+      {(glowing) => (
+        <ColoredWell
+          size={NONOGRAM_LEVEL_SIZES[look.level]}
+          state={state}
+          controls={controls}
+          glowing={glowing}
         />
-      }
-      state={state}
-      controls={controls}
-      marks={marks}
-      rails={rails}
-      tones={clues.palette}
-      fillMark={tone}
-    />
+      )}
+    </PictureFreeBoard>
   );
 }
 
 function PictureFreeBoard({
-  look: { level, variant, choices },
+  look: { level, choices },
   readouts: { filled, target, hint, edits, picture },
-  below,
-  onNext,
-  state,
-  rails,
   ...board
-}: Omit<ComponentProps<typeof PictureBoard>, "side" | "glowing" | "state"> & {
+}: Pick<ComponentProps<typeof FreeBoard>, "state" | "onNext" | "children"> & {
   readonly look: Look;
   readonly readouts: PictureReadouts;
-  readonly below: ReactNode;
-  readonly onNext: () => void;
-  readonly state: ComponentProps<typeof PictureBoard>["state"] &
-    ComponentProps<typeof FreeBoard>["state"];
 }) {
-  const size = NONOGRAM_LEVEL_SIZES[level];
-  const { width } = useWindowDimensions();
-
   return (
     <FreeBoard
+      {...board}
       game="nonogram"
       choices={choices}
-      state={state}
       readouts={{
         progress: messages.games.nonogram.play.progressShort(
-          size,
+          NONOGRAM_LEVEL_SIZES[level],
           filled,
           target,
         ),
@@ -289,27 +227,6 @@ function PictureFreeBoard({
         ...edits,
       }}
       picture={picture === null ? undefined : <PictureArt picture={picture} />}
-      onNext={onNext}
-    >
-      {(glowing) => (
-        <BoardWell
-          game="nonogram"
-          {...pictureFit(rails, size, variant, width)}
-          below={below}
-          belowHeight={BRUSH_HEIGHT}
-          cellBox={cellBox(rails)}
-        >
-          {(side) => (
-            <PictureBoard
-              {...board}
-              state={state}
-              rails={rails}
-              side={side}
-              glowing={glowing}
-            />
-          )}
-        </BoardWell>
-      )}
-    </FreeBoard>
+    />
   );
 }

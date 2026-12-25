@@ -9,6 +9,7 @@ import * as SecureStore from "expo-secure-store";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { alpha } from "../src/theme";
 import { aDay, NOON_TODAY, TODAY, YESTERDAY } from "./a-day";
 import { bearerOf, never, noAnswer, reply, type Route, type Sent } from "./api";
 import { finishedGame } from "./finished-game";
@@ -497,7 +498,10 @@ describe("the states of the day", () => {
   ])(
     "T-MOB-S1174 shows the stored day with the reason it is stored (%#)",
     async (route, line) => {
-      const { said } = await openHoje({ "/day": route }, aDay(TODAY));
+      const { said } = await openHoje(
+        { "/day": route, "/session": route, "/onboarding/state": route },
+        aDay(TODAY),
+      );
       expect(screen.getByText(line)).toBeOnTheScreen();
       expect(said()).toEqual([line]);
       expect(flat(screen.getByTestId("notice"))).toMatchObject({
@@ -535,6 +539,133 @@ describe("the states of the day", () => {
       await wait();
       expect(cards()).toEqual(["card-binairo"]);
       expect(screen.queryByTestId("message-card")).toBeNull();
+    },
+  );
+});
+
+describe("the first visit", () => {
+  const { onboarding } = messages;
+  const newcomer = {
+    "/day": answers(aDay(TODAY)),
+    "/onboarding/state": answers({ show: true }),
+    "/onboarding/seen": answers({ seen: true }),
+  };
+
+  it("T-MOB-S1211 introduces the day once, between the cards and Modo livre", async () => {
+    const { api, close, reopen } = await openHoje(newcomer);
+    expect(
+      screen.getByRole("header", { name: onboarding.invitation }),
+    ).toBeOnTheScreen();
+    const texts = inks().map(([text]) => text);
+    const at = (text: string) => texts.indexOf(text);
+    expect(at("Jogar")).toBeLessThan(at(onboarding.invitation));
+    expect(at(onboarding.dismiss)).toBeLessThan(at("Modo livre"));
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: onboarding.dismiss }),
+    );
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+    await wait();
+    expect(api.to("/onboarding/seen")).toMatchObject([
+      { method: "POST", body: {} },
+    ]);
+    expect(cards()).toEqual(["card-binairo"]);
+
+    await close();
+    api.routes["/onboarding/state"] = answers({ show: false });
+    await reopen();
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+  });
+
+  it.each([
+    ["waits", never],
+    ["cannot be reached", noAnswer],
+    ["fails", () => reply(500, {})],
+  ])(
+    "T-MOB-S1212 stays away while the server %s, and Hoje plays on",
+    async (_state, route) => {
+      await openHoje({ ...newcomer, "/onboarding/state": route });
+      expect(screen.queryByTestId("onboarding")).toBeNull();
+      expect(
+        screen.getByRole("link", { name: "Jogar Binairo" }),
+      ).toBeOnTheScreen();
+    },
+  );
+
+  it("T-MOB-S1212a comes when a launch with no network gets its first day", async () => {
+    const { api } = await openHoje({
+      ...newcomer,
+      "/day": noAnswer,
+      "/onboarding/state": noAnswer,
+    });
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+    Object.assign(api.routes, newcomer);
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Tentar de novo" }),
+    );
+    await wait();
+    expect(screen.getByTestId("onboarding")).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["light", light],
+    ["dark", dark],
+  ] as const)(
+    "T-MOB-S1213 is the site's phone card: paper, tape and the app's accent (%s)",
+    async (scheme, palette) => {
+      theme = scheme;
+      await openHoje(newcomer);
+      const card = screen.getByTestId("onboarding");
+      expect(flat(card)).toEqual({
+        marginTop: 24,
+        transform: [{ rotate: "-0.3deg" }],
+      });
+      expect(
+        flat(within(card).getAllByTestId("raised-face")[0]!),
+      ).toMatchObject({
+        alignItems: "flex-start",
+        paddingTop: 20,
+        paddingHorizontal: 18,
+        paddingBottom: 16,
+        backgroundColor: palette.paperCard,
+        borderWidth: 1,
+        borderColor: palette.line,
+      });
+      expect(
+        flat(within(card).getAllByTestId("raised-shadow")[0]!),
+      ).toMatchObject({
+        top: 3,
+        left: 3,
+        backgroundColor: alpha(palette.accentApp, 0.25),
+      });
+      expect(flat(within(card).getByTestId("tape"))).toEqual({
+        position: "absolute",
+        top: -9,
+        left: 26,
+        width: 54,
+        height: 18,
+        borderRadius: 2,
+        backgroundColor: alpha(palette.accentApp, 0.32),
+        transform: [{ rotate: "-4deg" }],
+      });
+      const { invitation, lead, rollover, noAccount, dismiss } = onboarding;
+      expect(flat(within(card).getByText(invitation)).fontFamily).toBe(
+        "Fraunces-550i-20",
+      );
+      expect(flat(within(card).getByText(lead)).marginTop).toBe(8);
+      expect(
+        inks().filter(([text]) =>
+          [invitation, lead, rollover, noAccount, dismiss].includes(
+            text as never,
+          ),
+        ),
+      ).toEqual([
+        [invitation, palette.ink, 20],
+        [lead, palette.ink2, 14],
+        [rollover, palette.ink2, 14],
+        [noAccount, palette.ink2, 14],
+        [dismiss, palette.ink, 14],
+      ]);
     },
   );
 });

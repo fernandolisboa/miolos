@@ -11,12 +11,7 @@ import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
-import { CrosswordSkeleton } from "../crossword/crossword-board";
-import {
-  CrosswordRowsSkeleton,
-  CrosswordView,
-} from "../crossword/crossword-view";
-import { cellBox, crosswordLayout } from "../crossword/layout";
+import { crosswordPending, CrosswordView } from "../crossword/crossword-view";
 import { FreeBoard } from "./free-board";
 import { generateCrosswordOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
@@ -45,16 +40,11 @@ export function CrosswordFreeScreen({
 
   return (
     <PendingBoard
-      game="crossword"
       choices={choices}
       failed={phase.kind === "failed"}
       onRetry={regenerate}
-      fit={crosswordLayout(size).fit}
-      cellBox={cellBox(size)}
-      rows={<CrosswordRowsSkeleton />}
-    >
-      {(side) => <CrosswordSkeleton side={side} size={size} />}
-    </PendingBoard>
+      {...crosswordPending(size)}
+    />
   );
 }
 

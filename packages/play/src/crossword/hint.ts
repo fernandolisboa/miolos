@@ -99,17 +99,7 @@ export function crosswordHintExplanation(
   );
 }
 
-export function crosswordHint({
-  state,
-  hintReady,
-  revealHint,
-}: CrosswordBoard): HintControl {
-  return {
-    ...hintReadout(
-      state.hint,
-      crosswordHintExplanation(state.hint.reason, state.size),
-    ),
-    ready: hintReady,
-    onReveal: revealHint,
-  };
+export function crosswordHint(board: CrosswordBoard): HintControl {
+  const { hint, size } = board.state;
+  return hintReadout(hint, crosswordHintExplanation(hint.reason, size), board);
 }

@@ -5,7 +5,11 @@ import {
   tapMove,
   type TapMode,
 } from "@miolos/play/minesweeper/state";
-import { cellView, minesweeperCellLabel } from "@miolos/play/minesweeper/view";
+import {
+  cellView,
+  minesweeperCellLabel,
+  type CellView,
+} from "@miolos/play/minesweeper/view";
 import { useSettings } from "@miolos/play/settings/settings";
 import {
   memo,
@@ -28,6 +32,7 @@ import {
   finishedWidth,
   gridWidth,
   minefieldGrid,
+  type Tracks,
 } from "./layout";
 import { MineCell, MineFace } from "./mine-cell";
 import { useCellPress } from "./use-cell-press";
@@ -183,19 +188,48 @@ export function FinishedMinefield({
         game.status === "won",
       )}
     >
-      <View style={{ width: grid.width, height: grid.height }}>
-        {grid.cells.map(({ left, top }, index) => (
-          <MineFace
-            key={index}
-            left={left}
-            top={top}
-            size={grid.cell}
-            fontSize={grid.cell * 0.7}
-            view={cellView(game, index)}
-          />
-        ))}
-      </View>
+      <Faces grid={grid} viewOf={(index) => cellView(game, index)} />
     </Frame>
+  );
+}
+
+export function MinefieldSkeleton({
+  size,
+  side,
+}: {
+  readonly size: Tracks;
+  readonly side: number;
+}) {
+  return (
+    <Frame>
+      <Faces
+        grid={minefieldGrid(size, false, gridWidth(side))}
+        viewOf={() => "hidden"}
+      />
+    </Frame>
+  );
+}
+
+function Faces({
+  grid: { cell, cells, width, height },
+  viewOf,
+}: {
+  readonly grid: ReturnType<typeof minefieldGrid>;
+  readonly viewOf: (index: number) => CellView;
+}) {
+  return (
+    <View testID="faces" style={{ width, height }}>
+      {cells.map(({ left, top }, index) => (
+        <MineFace
+          key={index}
+          left={left}
+          top={top}
+          size={cell}
+          fontSize={cell * 0.7}
+          view={viewOf(index)}
+        />
+      ))}
+    </View>
   );
 }
 

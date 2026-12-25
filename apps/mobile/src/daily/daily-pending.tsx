@@ -1,20 +1,15 @@
 import type { ComponentProps } from "react";
 
 import { copy } from "../copy";
-import { BoardWell } from "../play/board-well";
-import { PlayFrame } from "../play/play-frame";
-import { WaitingNote } from "../play/waiting-note";
-import { TO_HOJE } from "../ui/back-link";
+import { PendingWell } from "../play/pending-well";
+import { DailyFrame } from "./daily-frame";
 
 export function DailyPending(
-  well: Omit<ComponentProps<typeof BoardWell>, "overlay">,
+  well: Omit<ComponentProps<typeof PendingWell>, "note">,
 ) {
   return (
-    <PlayFrame game={well.game} back={TO_HOJE} state={{ kind: "loading" }}>
-      <BoardWell
-        {...well}
-        overlay={<WaitingNote>{copy.daily.loading}</WaitingNote>}
-      />
-    </PlayFrame>
+    <DailyFrame game={well.game} state={{ kind: "loading" }}>
+      <PendingWell {...well} note={copy.daily.loading} />
+    </DailyFrame>
   );
 }

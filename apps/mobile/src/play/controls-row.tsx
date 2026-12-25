@@ -1,6 +1,6 @@
 import { messages } from "@miolos/play/i18n";
 import type { BoardEdits } from "@miolos/play/play/undo";
-import { shadows, spacing } from "@miolos/ui/tokens";
+import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   AccessibilityInfo,
@@ -72,6 +72,7 @@ export function ControlsRow({
   return (
     <View style={{ marginTop: spacing[3] }}>
       <View
+        testID="controls"
         aria-hidden={confirming}
         style={{
           flexDirection: "row",
@@ -79,6 +80,7 @@ export function ControlsRow({
           alignItems: "center",
           justifyContent: "space-between",
           rowGap: spacing[3],
+          minHeight: touchTargetMin,
           opacity: confirming ? 0 : 1,
           pointerEvents: confirming ? "none" : "auto",
         }}
@@ -89,15 +91,17 @@ export function ControlsRow({
               {edits.onUndo === undefined ? null : (
                 <UndoPair onUndo={edits.onUndo} onRedo={edits.onRedo ?? null} />
               )}
-              <Button
-                ref={trigger}
-                variant="quiet"
-                label={copy.label}
-                disabled={onReset === null}
-                onPress={() => {
-                  setConfirming(true);
-                }}
-              />
+              {edits.onReset === undefined ? null : (
+                <Button
+                  ref={trigger}
+                  variant="quiet"
+                  label={copy.label}
+                  disabled={onReset === null}
+                  onPress={() => {
+                    setConfirming(true);
+                  }}
+                />
+              )}
               <Button
                 variant="quiet"
                 label={messages.settings.games.dialog.trigger}

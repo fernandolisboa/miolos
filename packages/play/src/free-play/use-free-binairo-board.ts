@@ -38,11 +38,11 @@ export function useFreeBinairoBoard(puzzle: FreeBinairoPuzzle): {
   return {
     state,
     controls,
-    hint: {
-      ...hintReadout(state.hint, binairoHintExplanation(state.hint.reason)),
-      ready: controls.hintReady,
-      onReveal: controls.revealHint,
-    },
+    hint: hintReadout(
+      state.hint,
+      binairoHintExplanation(state.hint.reason),
+      controls,
+    ),
     filled: countFilled(state.givens, state.entries),
     total: state.givens.length,
   };

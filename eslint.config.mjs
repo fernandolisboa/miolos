@@ -543,7 +543,7 @@ const mobileFreePlayPorts = {
 };
 
 const mobileFreePlayDaily = {
-  group: ["**/daily", "**/daily/**"],
+  group: ["**/daily", "**/daily/**", "**/*-daily"],
   message:
     "the app's free play never reaches a daily puzzle, its cache or its screens (ADR-0008 rule 5, ADR-0046).",
 };

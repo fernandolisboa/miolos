@@ -492,6 +492,8 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
       "../onboarding/onboarding-client",
       "../onboarding/use-onboarding-state",
       "../onboarding",
+      "@miolos/play/onboarding/onboarding-client",
+      "@miolos/play/onboarding/use-onboarding-state",
       "../../app/hub-onboarding",
     ];
     for (const door of doors) {

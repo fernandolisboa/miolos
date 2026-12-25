@@ -2,7 +2,7 @@ import { useEffect, type Dispatch } from "react";
 
 import { countFilledCells } from "../nonogram/engine";
 import type { BinaryGridState } from "../play/binary-grid";
-import { hintReadout, type HintReadout } from "../play/hint-readout";
+import { hintReadout, type HintControl } from "../play/hint-readout";
 import type { ConclusionPicture, LifecycleAction } from "../play/types";
 import type { BoardEdits } from "../play/undo";
 import type { BinaryGridControls } from "../play/use-binary-grid-controls";
@@ -12,10 +12,7 @@ export type SolvedPicture = Omit<ConclusionPicture, "label">;
 export interface PictureReadouts {
   readonly filled: number;
   readonly target: number;
-  readonly hint: HintReadout & {
-    readonly ready: boolean;
-    readonly onReveal: () => void;
-  };
+  readonly hint: HintControl;
   readonly edits: BoardEdits;
   readonly picture: SolvedPicture | null;
 }
@@ -42,11 +39,7 @@ export function useFreePictureBoard({
   return {
     filled: countFilledCells(state.entries),
     target,
-    hint: {
-      ...hintReadout(state.hint, explain),
-      ready: controls.hintReady,
-      onReveal: controls.revealHint,
-    },
+    hint: hintReadout(state.hint, explain, controls),
     edits: controls.edits,
     picture:
       state.status === "solved" && state.solution !== null

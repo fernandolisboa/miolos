@@ -6,12 +6,14 @@ import type { ConclusionResult, PlayCore } from "@miolos/play/play/types";
 import type { ReactNode } from "react";
 
 import { EndingStage } from "../play/ending-stage";
+import { DailyUnavailable } from "./daily-card";
 import { DailyEnding, ElsewhereEnding } from "./daily-ending";
 
 export function DailyScreen({
   game,
   claim,
   state,
+  unavailable = false,
   loading,
   haptics,
   result,
@@ -20,14 +22,18 @@ export function DailyScreen({
   readonly game: Game;
   readonly claim: DayGameState | undefined;
   readonly state: PlayCore;
+  readonly unavailable?: boolean;
   readonly loading: ReactNode;
   readonly haptics: ReactNode;
   readonly result: ConclusionResult;
   readonly children: (glowing: boolean) => ReactNode;
 }) {
-  const phase = dailyPhase({ state, claim });
+  const phase = dailyPhase({ state, claim, unavailable });
   const fresh = useSawPlay(phase.kind === "board");
 
+  if (phase.kind === "missing") {
+    return <DailyUnavailable game={game} />;
+  }
   if (phase.kind === "waiting") {
     return loading;
   }

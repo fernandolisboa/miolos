@@ -19,7 +19,7 @@ Campo Minado has a tap, a long press and no stroke. Its cells never go under 24 
 
 ## Consequences
 
-- The frame draws a clock, hides the hint and the undo pair, and takes a game's own reset words, for the daily (#488) too.
+- The frame draws a clock, hides the hint and the undo pair, and takes a game's own reset words, which are free play's: the daily (#488) has the clock and no reset at all (ADR-0138 decision 5).
 - The stamp has the site's losing drop.
 - The rules in the app speak of fingers only (`src/copy.ts`); the site's speak of mouse and keyboard.
 - CI has no phone: the hold, stopping a gliding page with a finger, 480 cells on a slow Android and both screen readers are checked by a person (`docs/pending-fernando.md`).

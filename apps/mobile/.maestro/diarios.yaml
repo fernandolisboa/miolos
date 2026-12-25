@@ -1,0 +1,85 @@
+# A new player reads the onboarding card, then plays five dailies to the end, in the
+# order Hoje shows them: the next card is always in the first row.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- runScript: resumo.js
+- evalScript: ${output.antes = output.partidas}
+- scrollUntilVisible:
+    element: "Entendi"
+    direction: DOWN
+- tapOn: "Entendi"
+- assertNotVisible: "Entendi"
+- scrollUntilVisible:
+    element: "Miolos"
+    direction: UP
+- waitForAnimationToEnd
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Cruzadinha } }
+- tapOn: "letra a"
+- runFlow: { file: voltar.yaml, env: { JOGO: Cruzadinha, FEITOS: "1" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Sudoku } }
+- tapOn: { id: "cell-0" }
+- tapOn: "escrever 9"
+- runFlow: { file: voltar.yaml, env: { JOGO: Sudoku, FEITOS: "2" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Nonogram } }
+- tapOn: { id: "cell-0" }
+- runFlow: { file: voltar.yaml, env: { JOGO: Nonogram, FEITOS: "3" } }
+
+# The first tap marks the cell, the second puts the queen.
+- runFlow: { file: jogar.yaml, env: { JOGO: Rainhas } }
+- tapOn: { id: "cell-5" }
+- tapOn: { id: "cell-5" }
+- tapOn: { id: "cell-7" }
+- tapOn: { id: "cell-7" }
+- tapOn: { id: "cell-20" }
+- tapOn: { id: "cell-20" }
+- tapOn: { id: "cell-23" }
+- tapOn: { id: "cell-23" }
+- tapOn: { id: "cell-32" }
+- tapOn: { id: "cell-32" }
+- tapOn: { id: "cell-36" }
+- tapOn: { id: "cell-36" }
+- tapOn: { id: "cell-45" }
+- tapOn: { id: "cell-45" }
+- runFlow: { file: voltar.yaml, env: { JOGO: Rainhas, FEITOS: "4" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Campo Minado } }
+- assertVisible: "3 minas"
+- takeScreenshot: ${PLATFORM}-diarios-campo-minado
+- scrollUntilVisible:
+    element:
+      id: "cell-159"
+    direction: DOWN
+- tapOn: { id: "cell-159" }
+- runFlow: { file: voltar.yaml, env: { JOGO: Campo Minado, FEITOS: "5" } }
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "5 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 1 dia"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-diarios-hoje
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.partidas == output.antes + 5 && output.sequencia == 1}
+    label: "five more games, a streak of one"
+# The onboarding card sat right above this link.
+- scrollUntilVisible:
+    element: "Modo livre"
+    direction: DOWN
+- assertNotVisible: "Entendi"

@@ -36,7 +36,7 @@ export function SudokuBoard({
   readonly input: SudokuInput;
   readonly side: number;
   readonly glowing: boolean;
-  readonly solution: readonly SudokuDigit[];
+  readonly solution: readonly SudokuDigit[] | null;
 }) {
   const { givens, layout, entries, notes, selected, hint } = state;
   const {

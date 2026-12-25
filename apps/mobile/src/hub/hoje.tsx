@@ -10,6 +10,7 @@ import { useAnnouncement } from "../play/use-announcement";
 import { DayProgress, MetaText } from "./day-progress";
 import { CardGrid, HubBoard } from "./hub-board";
 import { HubPage } from "./hub-page";
+import { OnboardingCard } from "./onboarding-card";
 
 export function Hoje() {
   const known = useKnownDay();
@@ -63,6 +64,7 @@ function DayHub({
         </View>
       ) : null}
       <HubBoard key={date} date={date} />
+      <OnboardingCard />
     </HubPage>
   );
 }

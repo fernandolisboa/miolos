@@ -1,4 +1,5 @@
-# A fresh install, on the Modo livre list. Hoje stops moving once it has its day.
+# A fresh install, on the Modo livre list. It is the last card of Hoje, and the
+# onboarding card above it comes a moment after the day.
 appId: app.miolos
 ---
 - launchApp:
@@ -6,6 +7,10 @@ appId: app.miolos
 - extendedWaitUntil:
     visible: ".* de 7 concluídos"
     timeout: 60000
+- scrollUntilVisible:
+    element: "Modo livre"
+    direction: DOWN
+- waitForAnimationToEnd
 - tapOn: "Modo livre"
 - extendedWaitUntil:
     visible: "Puzzles infinitos.*"

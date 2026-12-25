@@ -1,0 +1,14 @@
+# From the ending of the daily ${JOGO} back to Hoje, the day's game number ${FEITOS}.
+appId: app.miolos
+---
+- extendedWaitUntil:
+    visible: "${JOGO} concluído em [0-9]+:[0-9]+, sem dicas"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 1 dia"
+    timeout: 30000
+- tapOn: "Voltar para Hoje"
+- extendedWaitUntil:
+    visible: "${FEITOS} de 7 concluídos"
+    timeout: 30000
+- waitForAnimationToEnd

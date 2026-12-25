@@ -23,6 +23,9 @@ onFlowComplete:
     condition: ${output.contas == 1 && output.partidas == 0}
     label: "one account and no game"
 
+- scrollUntilVisible:
+    element: "Jogar Binairo"
+    direction: DOWN
 - tapOn: "Jogar Binairo"
 - extendedWaitUntil:
     visible:
@@ -66,12 +69,19 @@ onFlowComplete:
 - extendedWaitUntil:
     visible: "Sem conexão. Este é o dia .*"
     timeout: 60000
-- assertVisible: "Feitos hoje"
-- assertVisible: "Binairo concluído em [0-9]+:[0-9]+"
 - assertVisible: "1 de 7 concluídos"
 - assertNotVisible: "sequência de .*"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-dia-hoje-sem-rede
+- scrollUntilVisible:
+    element: "Feitos hoje"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Binairo concluído em [0-9]+:[0-9]+"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Miolos"
+    direction: UP
 
 # Nothing is touched from here to the streak.
 - runFlow:

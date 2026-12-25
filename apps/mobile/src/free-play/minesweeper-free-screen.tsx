@@ -12,10 +12,8 @@ import { useMemo, useState } from "react";
 import { Text, useWindowDimensions, View } from "react-native";
 
 import { copy } from "../copy";
-import { drawnTracks } from "../minesweeper/layout";
-import { FinishedMinefield, Minefield } from "../minesweeper/minefield";
-import { MinefieldWell } from "../minesweeper/minefield-well";
-import { TapModeToggle } from "../minesweeper/tap-mode";
+import { FinishedMinefield } from "../minesweeper/minefield";
+import { MinesweeperWell } from "../minesweeper/minesweeper-well";
 import { useMinefieldHaptics } from "../minesweeper/use-minefield-haptics";
 import { EndingStage } from "../play/ending-stage";
 import { PlayFrame } from "../play/play-frame";
@@ -91,21 +89,15 @@ export function MinesweeperFreeScreen({
           {level === "custom" ? (
             <MinesweeperSizeForm size={game.size} onPlay={mines.playCustom} />
           ) : null}
-          <MinefieldWell tracks={drawnTracks(game.size, turned)}>
-            {(side) => (
-              <Minefield
-                key={`${rows}×${columns}×${game.size.mines}:${seed}`}
-                game={game}
-                turned={turned}
-                side={side}
-                mode={mode}
-                glowing={glowing}
-                onActivate={mines.activate}
-                onMark={mines.mark}
-              />
-            )}
-          </MinefieldWell>
-          <TapModeToggle mode={mode} onChange={setMode} />
+          <MinesweeperWell
+            deal={`${rows}×${columns}×${game.size.mines}:${seed}`}
+            game={game}
+            turned={turned}
+            mode={mode}
+            onMode={setMode}
+            moves={mines}
+            glowing={glowing}
+          />
         </PlayFrame>
       )}
     </EndingStage>
