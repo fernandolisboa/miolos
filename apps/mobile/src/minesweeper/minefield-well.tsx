@@ -36,6 +36,7 @@ export function MinefieldWell({
     >
       {well === null ? null : (
         <ScrollView
+          key={`${tracks.rows}×${tracks.columns}`}
           testID="board-scroll"
           horizontal
           scrollEnabled={side > well.width - SHADOW_ROOM}

@@ -49,6 +49,7 @@ import {
   PARTIDA_CAMPO_MINADO,
   PartidaCampoMinado,
 } from "../src/dev/partida-campo-minado";
+import { MinesweeperFreeScreen } from "../src/free-play/minesweeper-free-screen";
 import { gridWidth, minefieldGrid } from "../src/minesweeper/layout";
 import { MineFace } from "../src/minesweeper/mine-cell";
 import { nativePlatform } from "../src/platform/native-platform";
@@ -411,6 +412,8 @@ describe("free Campo Minado", () => {
     expect(what(3)).toBe("2 minas em volta");
     await tap(2);
     expect(what(2)).toBe("fechada");
+    await hold(2);
+    expect(what(2)).toBe("bandeira");
   });
 
   it.each([
@@ -479,6 +482,19 @@ describe("free Campo Minado", () => {
     announce.mockClear();
     await press(levelChip("intermediate"));
     expect(spoken()).toEqual([]);
+  });
+
+  it("T-MOB-S1029 a new game of the same size is another board, and says nothing", async () => {
+    let seed = PARTIDA_CAMPO_MINADO.pickSeed();
+    await render(<MinesweeperFreeScreen deps={{ pickSeed: () => seed++ }} />);
+    await layout();
+    await fireEvent(cell(0), "accessibilityTap");
+    announce.mockClear();
+    const reset = () => screen.getByRole("button", { name: RESET.label });
+    await fireEvent.press(reset());
+    await fireEvent.press(reset());
+    expect(what(0)).toBe("fechada");
+    expect(announce).not.toHaveBeenCalled();
   });
 
   it("T-MOB-S1028 a reader hears how the game ended", async () => {
@@ -572,7 +588,10 @@ describe("free Campo Minado", () => {
     expect([card(), scrolls()]).toEqual([352, false]);
     expect(screen.queryByText(custom.play)).toBeNull();
 
+    // A new size starts from the left, not where the last board was scrolled.
+    const scroll = screen.getByTestId("board-scroll");
     await press(levelChip("intermediate"));
+    expect(screen.getByTestId("board-scroll")).not.toBe(scroll);
     expect(screen.getAllByTestId(/^cell-/)).toHaveLength(256);
     expect(screen.getByText(progressShort(40))).toBeOnTheScreen();
     expect([card(), scrolls()]).toEqual([436, true]);
@@ -689,6 +708,22 @@ describe("free Campo Minado", () => {
     expect(screen.queryByText(custom.play)).toBeNull();
     await press(levels.customAria);
     expect(screen.getAllByTestId(/^cell-/)).toHaveLength(480);
+    const fields = [
+      field("Linhas", "9 a 24"),
+      field("Colunas", "9 a 30"),
+      field("Minas", "10 a 437"),
+    ];
+    expect(fields.map(({ props }) => props.value as string)).toEqual([
+      "24",
+      "20",
+      "30",
+    ]);
+
+    // As wide as Especialista, but never turned.
+    await fireEvent.changeText(fields[1]!, "30");
+    await fireEvent.press(screen.getByText(custom.play));
+    expect(screen.getAllByTestId(/^cell-/)).toHaveLength(720);
+    expect(label(1)).toBe("linha 1, coluna 2: fechada");
   });
 
   it("T-MOB-S1017 a win glows out from the last cell, then shows the field, the time and the record", async () => {
