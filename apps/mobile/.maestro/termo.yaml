@@ -1,17 +1,7 @@
 # Words drawn from the free pool, then the fixed game won and dealt again.
 appId: app.miolos
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Modo livre"
-    timeout: 60000
-- tapOn: "Modo livre"
-# Only the list has this line. The hub has a "Partida de Termo" button.
-- extendedWaitUntil:
-    visible: "Puzzles infinitos.*"
-    timeout: 30000
-- waitForAnimationToEnd
+- runFlow: modo-livre.yaml
 - scrollUntilVisible:
     element: ".*Termo.*"
     direction: DOWN

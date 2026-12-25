@@ -1,3 +1,8 @@
+import { formatDayAndMonth } from "@miolos/play/i18n";
+
+const storedDay = (because: string, date: string) =>
+  `${because} Este é o dia ${formatDayAndMonth(date)}; os jogos que você já abriu continuam aqui.`;
+
 export const copy = {
   wordmark: "Miolos",
   erase: "apagar",
@@ -14,6 +19,28 @@ export const copy = {
     },
   },
   mark: "marcar",
+  offline: {
+    title: "Cadê a internet?",
+    storedDay: (date: string) => storedDay("Sem conexão.", date),
+  },
+  serverFault: {
+    title: "Deu ruim do nosso lado.",
+    body: "Não deu para buscar os jogos de hoje. Tente de novo daqui a pouco.",
+    storedDay: (date: string) =>
+      storedDay("Não deu para atualizar agora.", date),
+  },
+  daily: {
+    loading: "Buscando o puzzle de hoje…",
+    loadingDay: "Buscando os jogos de hoje…",
+    pastDay: (date: string) =>
+      `Virou o dia! Este puzzle é de ${formatDayAndMonth(date)}.`,
+    openToday: "Abrir o de hoje",
+    elsewhere: {
+      completed: "Este você já fez.",
+      played: "Este você já jogou.",
+      body: "O resultado está na sua conta; as jogadas não estão neste aparelho.",
+    },
+  },
   update: {
     title: "Saiu Miolos novo",
     body: "Esta versão ficou na edição de ontem. Baixe a nova para continuar jogando.",

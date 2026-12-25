@@ -125,6 +125,9 @@ importers:
       expo-router:
         specifier: 58.1.1
         version: 58.1.1(7cb690e1303bcde7ec61bc1aa237d15f)
+      expo-secure-store:
+        specifier: 58.0.4
+        version: 58.0.4(expo@58.1.4)
       expo-splash-screen:
         specifier: 58.0.15
         version: 58.0.15(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3)
@@ -4294,6 +4297,11 @@ packages:
         optional: true
       react-server-dom-webpack:
         optional: true
+
+  expo-secure-store@58.0.4:
+    resolution: {integrity: sha512-NOsccElIP6A/uVli0qLKgM4LJfvJgrz7fFgV72F1dAPgKnYDpiG5ppNK88k1MZxwb1DCDSKYKA+qMI4kxPPzMg==}
+    peerDependencies:
+      expo: '*'
 
   expo-server@58.1.2:
     resolution: {integrity: sha512-scpiqNAaRtWYfLIgRPECPg5qsclbLZrdGyVCZH7yFZPZBA1jEwxswyOqo6cNUlr0kfjL/4RpENldrvxYqvrJIg==}
@@ -11028,6 +11036,10 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
+
+  expo-secure-store@58.0.4(expo@58.1.4):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.7(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.13.3(patch_hash=64ab421d06804ccc4674eaca43c61c8d11448486bfde422260d01a0afb4d022e)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
 
   expo-server@58.1.2: {}
 

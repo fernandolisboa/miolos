@@ -60,6 +60,7 @@ describe("embedded fonts", () => {
       .map((name) => [name, read(name).averageWidth]);
     expect(Object.fromEntries(widths)).toEqual({
       "Fraunces-400-20": 1143,
+      "Fraunces-400i-13": 1099,
       "Fraunces-450-20": 1152,
       "Fraunces-500-20": 1161,
       "Fraunces-550-20": 1171,
@@ -71,6 +72,7 @@ describe("embedded fonts", () => {
       "Fraunces-600-20": 1180,
       "Fraunces-600-22": 1178,
       "Fraunces-600-26": 1175,
+      "Fraunces-600-30": 1171,
       "Fraunces-600i-14": 1144,
       "Fraunces-600i-24": 1135,
       "Fraunces-600i-28": 1132,

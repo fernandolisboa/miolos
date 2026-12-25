@@ -54,7 +54,7 @@ jest.mock("../src/ui/back-link", () => {
   const actual = jest.requireActual<typeof import("../src/ui/back-link")>(
     "../src/ui/back-link",
   );
-  return { BackLink: jest.fn(actual.BackLink) };
+  return { ...actual, BackLink: jest.fn(actual.BackLink) };
 });
 jest.mock("../src/play/haptics", () => ({ feel: jest.fn() }));
 

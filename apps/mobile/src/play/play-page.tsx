@@ -1,15 +1,15 @@
-import { messages, routes } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
 import { memo, type ReactNode } from "react";
 import { Text, View } from "react-native";
 
 import { useTheme } from "../theme";
-import { BackLink } from "../ui/back-link";
+import { BackLink, TO_FREE_PLAY, type BackTarget } from "../ui/back-link";
 import { Desk } from "../ui/desk";
 import { type } from "../ui/type";
 import { TimerReadout } from "./timer-readout";
 
 interface TopRowProps {
+  readonly back?: BackTarget;
   readonly kicker?: string;
   readonly picker?: ReactNode;
   readonly clock?: number | undefined;
@@ -50,6 +50,7 @@ export function PlayPage({
 }
 
 const TopRow = memo(function TopRow({
+  back = TO_FREE_PLAY,
   kicker,
   picker,
   clock,
@@ -67,11 +68,7 @@ const TopRow = memo(function TopRow({
         gap: spacing[3],
       }}
     >
-      <BackLink
-        href={routes.freePlay}
-        label={messages.freePlay.back}
-        accessibilityLabel={messages.freePlay.backToIndexAria}
-      />
+      <BackLink {...back} />
       {picker ?? (
         <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
       )}

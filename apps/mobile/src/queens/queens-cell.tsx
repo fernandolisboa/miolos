@@ -175,8 +175,16 @@ export const QueensCell = memo(function QueensCell({
 function Queen({ size, ink }: { readonly size: number; readonly ink: string }) {
   return (
     <Svg testID="queen" width={size} height={size} viewBox="0 0 24 24">
+      <Crown ink={ink} />
+    </Svg>
+  );
+}
+
+export function Crown({ ink }: { readonly ink: string }) {
+  return (
+    <>
       <Path d="M4 18 2.5 8l5 4L12 4l4.5 8 5-4L20 18Z" fill={ink} />
       <Rect x={4} y={19.5} width={16} height={2.5} rx={1} fill={ink} />
-    </Svg>
+    </>
   );
 }

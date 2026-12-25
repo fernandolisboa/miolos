@@ -1,0 +1,126 @@
+# One whole day of a new player, half of it with no network. It counts what the
+# API holds, so scripts/maestro.sh starts a new API for it.
+appId: app.miolos
+onFlowComplete:
+  - setAirplaneMode: disabled
+  - runScript:
+      file: rede.js
+      env:
+        ESTADO: restored
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- assertVisible: ".* de 20[0-9][0-9]"
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.contas == 1 && output.partidas == 0}
+    label: "one account and no game"
+
+- tapOn: "Jogar Binairo"
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn:
+    id: "cell-1"
+- extendedWaitUntil:
+    visible: "63 de 64"
+    timeout: 10000
+# The simulator has no airplane mode, so there the API stops answering.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: enabled
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runScript:
+          file: rede.js
+          env:
+            ESTADO: cut
+- tapOn:
+    id: "cell-3"
+- extendedWaitUntil:
+    visible: "Resultado guardado neste aparelho.*"
+    timeout: 60000
+- assertVisible: "Binairo concluído em [0-9]+:[0-9]+.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-dia-fim-sem-rede
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.partidas == 0}
+    label: "the API has not heard of the game"
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Sem conexão. Este é o dia .*"
+    timeout: 60000
+- assertVisible: "Feitos hoje"
+- assertVisible: "Binairo concluído em [0-9]+:[0-9]+"
+- assertVisible: "1 de 7 concluídos"
+- assertNotVisible: "sequência de .*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-dia-hoje-sem-rede
+
+# Nothing is touched from here to the streak.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - setAirplaneMode: disabled
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - runScript:
+          file: rede.js
+          env:
+            ESTADO: restored
+- extendedWaitUntil:
+    visible: "sequência de 1 dia"
+    timeout: 90000
+- assertNotVisible: "Sem conexão.*"
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.contas == 1 && output.partidas == 1 && output.sequencia == 1}
+    label: "one account, one game, a streak of one"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-dia-hoje-com-rede
+
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "sequência de 1 dia"
+    timeout: 30000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "sequência de 1 dia"
+    timeout: 60000
+
+# A reinstall: the app's data goes, the Keychain stays.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible: "sequência de 1 dia"
+          timeout: 60000
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.contas == 1 && output.partidas == 1 && output.sequencia == 1}
+    label: "still one account, one game, a streak of one"

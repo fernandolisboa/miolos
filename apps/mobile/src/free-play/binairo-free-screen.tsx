@@ -11,22 +11,14 @@ import {
 import { useFreeBinairoBoard } from "@miolos/play/free-play/use-free-binairo-board";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { messages } from "@miolos/play/i18n";
-import { spacing } from "@miolos/ui/tokens";
 import { useState } from "react";
 
-import {
-  BinairoBoard,
-  BinairoSkeleton,
-  cellBox,
-} from "../binairo/binairo-board";
-import { DIGITS_HEIGHT, DigitButtons } from "../binairo/digit-buttons";
-import { BoardWell } from "../play/board-well";
+import { BinairoWell, binairoPending } from "../binairo/binairo-well";
 import { FreeBoard } from "./free-board";
 import { generateBinairoOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
 
 const OFF_THREAD: FreeBinairoDeps = { generate: generateBinairoOffThread };
-const BELOW = spacing[4] + DIGITS_HEIGHT;
 
 export function BinairoFreeScreen({
   deps = OFF_THREAD,
@@ -50,16 +42,11 @@ export function BinairoFreeScreen({
 
   return (
     <PendingBoard
-      game="binairo"
       choices={choices}
       failed={phase.kind === "failed"}
       onRetry={regenerate}
-      below={<DigitButtons />}
-      belowHeight={BELOW}
-      cellBox={cellBox}
-    >
-      {(side) => <BinairoSkeleton side={side} />}
-    </PendingBoard>
+      {...binairoPending}
+    />
   );
 }
 
@@ -87,23 +74,7 @@ function BinairoFreeBoard({
       onNext={onNext}
     >
       {(glowing) => (
-        <BoardWell
-          game="binairo"
-          below={
-            <DigitButtons paint={state.paint} onToggle={controls.toggleMode} />
-          }
-          belowHeight={BELOW}
-          cellBox={cellBox}
-        >
-          {(side) => (
-            <BinairoBoard
-              state={state}
-              controls={controls}
-              side={side}
-              glowing={glowing}
-            />
-          )}
-        </BoardWell>
+        <BinairoWell state={state} controls={controls} glowing={glowing} />
       )}
     </FreeBoard>
   );

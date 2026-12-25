@@ -22,6 +22,7 @@ import Animated, {
 
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
+import type { BackTarget } from "../ui/back-link";
 import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { type } from "../ui/type";
 import { ChoiceChips } from "./choice-chips";
@@ -51,7 +52,8 @@ const fade = {
 
 export function PlayFrame({
   game,
-  choices,
+  back,
+  choices = NO_CHOICES,
   picker,
   rules,
   clock,
@@ -59,13 +61,14 @@ export function PlayFrame({
   children,
 }: {
   readonly game: PlayGame;
-  readonly choices: readonly Choice[];
+  readonly back?: BackTarget;
+  readonly choices?: readonly Choice[];
   readonly picker?: ReactNode;
   readonly rules?: OwnedRules | string | undefined;
   readonly clock?: number;
   readonly state:
     | { readonly kind: "playing"; readonly readouts: PlayReadouts }
-    | { readonly kind: "generating" | "error" };
+    | { readonly kind: "generating" | "loading" | "error" };
   readonly children: ReactNode;
 }): ReactElement {
   const { palette } = useTheme();
@@ -133,6 +136,7 @@ export function PlayFrame({
 
   return (
     <PlayPage
+      back={back}
       kicker={kicker}
       picker={picker}
       clock={showClock ? clock : undefined}
@@ -187,6 +191,8 @@ export function PlayFrame({
     </PlayPage>
   );
 }
+
+const NO_CHOICES: readonly Choice[] = [];
 
 const NO_EDITS: Omit<PlayReadouts, "progress" | "hint"> = {
   mistakesLeft: null,

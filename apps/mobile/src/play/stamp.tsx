@@ -105,15 +105,17 @@ const dust = DUST.map((degrees) => {
 export function Stamp({
   accent,
   outcome,
+  still = false,
   children,
 }: {
   readonly accent: Accent;
   readonly outcome: "won" | "lost";
+  readonly still?: boolean;
   readonly children: ReactNode;
 }) {
   const { palette } = useTheme();
   const { endAnimation } = useSettings();
-  const lively = !useReducedMotion() && endAnimation;
+  const lively = !useReducedMotion() && endAnimation && !still;
   const color = palette[accentKey[accent]];
   const pill = { borderWidth: 3, borderColor: color, borderRadius: 999 };
 

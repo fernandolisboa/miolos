@@ -9,11 +9,13 @@
     "cruzadinha",
     "rainhas",
     "campo-minado",
-    "termo"
+    "termo",
+    "dia"
   ],
   "android": ["sem-rede"],
   "aparencia": [
     "aparencia",
+    "hoje-aparencia",
     "sudoku-aparencia",
     "nonogram-aparencia",
     "cruzadinha-aparencia",
@@ -22,7 +24,7 @@
     "termo-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 23, "390": 80, "360": 80 },
-    "ios": { "jogos": 22, "aparencia": 80 }
+    "android": { "jogos": 27, "390": 86, "360": 86 },
+    "ios": { "jogos": 25, "aparencia": 86 }
   }
 }

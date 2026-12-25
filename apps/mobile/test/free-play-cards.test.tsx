@@ -10,10 +10,8 @@ import {
 } from "react-native";
 
 import { FreePlayErrorCard } from "../src/free-play/error-card";
-import {
-  FreePlaySolvedCard,
-  solvedCardRoom,
-} from "../src/free-play/solved-card";
+import { FreePlaySolvedCard } from "../src/free-play/solved-card";
+import { resultCardRoom } from "../src/play/result-card";
 
 jest.setTimeout(60_000);
 
@@ -61,7 +59,7 @@ describe("free play cards", () => {
   ])(
     "T-MOB-S1027 a %i dp window leaves a picture %i dp of the card",
     async (window, room) => {
-      expect(solvedCardRoom(window)).toBe(room);
+      expect(resultCardRoom(window)).toBe(room);
       await render(
         <FreePlaySolvedCard
           game="minesweeper"

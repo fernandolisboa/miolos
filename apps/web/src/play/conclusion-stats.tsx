@@ -2,10 +2,10 @@
 
 import { timeBucketIndex, type Game, type StatsResponse } from "@miolos/core";
 import { formatElapsed, messages } from "@miolos/play/i18n";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { timeBuckets } from "@miolos/play/stats/time-buckets";
 import { useStats } from "@miolos/play/stats/use-stats";
 
-import { BLANK_VALUE } from "./blank-value";
 import styles from "./conclusion-view.module.css";
 
 export function ConclusionStats({

@@ -7,9 +7,15 @@ onFlowComplete:
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: "Modo livre"
+    visible: "Cadê a internet?"
     timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-sem-rede-hoje
 - tapOn: "Modo livre"
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
 - tapOn: ".*Binairo.*"
 - extendedWaitUntil:
     visible:

@@ -5,6 +5,7 @@ import { storageOpenMs } from "../platform/start-platform";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
 import { devCopy } from "./copy";
+import { dayReadCost } from "./day-read";
 import {
   freezeCheck,
   timeSeeds,
@@ -43,6 +44,7 @@ export function PerfChecks() {
       }
       say(devCopy.storageOpen(Math.round(storageOpenMs())));
       say(devCopy.summary(devCopy.writes, writeCost()));
+      say(devCopy.summary(devCopy.dayRead, dayReadCost()));
       setStage("stroke");
     };
     void run();

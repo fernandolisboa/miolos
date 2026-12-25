@@ -18,6 +18,7 @@ export function Raised({
   shadowColor,
   travel = 0,
   pressed = false,
+  grow = false,
   faceStyle,
   children,
 }: {
@@ -25,6 +26,7 @@ export function Raised({
   readonly shadowColor: string;
   readonly travel?: number;
   readonly pressed?: boolean;
+  readonly grow?: boolean;
   readonly faceStyle?: StyleProp<ViewStyle>;
   readonly children: ReactNode;
 }) {
@@ -32,7 +34,7 @@ export function Raised({
   const move = pressed ? travel : 0;
 
   return (
-    <View>
+    <View style={grow ? { flexGrow: 1 } : null}>
       {offset > 0 ? (
         <View
           testID="raised-shadow"
@@ -51,6 +53,7 @@ export function Raised({
         testID="raised-face"
         style={[
           { borderRadius: radii.base },
+          grow ? { flexGrow: 1 } : null,
           faceStyle,
           { transform: [{ translateX: move }, { translateY: move }] },
           reduced ? null : settle,

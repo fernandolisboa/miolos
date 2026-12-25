@@ -6,6 +6,7 @@ const images = "./assets/images";
 
 const fonts = [
   "Fraunces-400-20",
+  "Fraunces-400i-13",
   "Fraunces-450-20",
   "Fraunces-500-20",
   "Fraunces-550-20",
@@ -17,6 +18,7 @@ const fonts = [
   "Fraunces-600-20",
   "Fraunces-600-22",
   "Fraunces-600-26",
+  "Fraunces-600-30",
   "Fraunces-600i-14",
   "Fraunces-600i-24",
   "Fraunces-600i-28",
@@ -49,11 +51,14 @@ const config: ExpoConfig = {
   },
   android: {
     package: "app.miolos",
+    allowBackup: false,
     blockedPermissions: [
       "android.permission.READ_EXTERNAL_STORAGE",
       "android.permission.WRITE_EXTERNAL_STORAGE",
       "android.permission.SYSTEM_ALERT_WINDOW",
       "android.permission.VIBRATE",
+      "android.permission.USE_BIOMETRIC",
+      "android.permission.USE_FINGERPRINT",
     ],
     adaptiveIcon: {
       backgroundColor: light.paperDesk,
@@ -64,6 +69,7 @@ const config: ExpoConfig = {
   plugins: [
     ["expo-router", { sitemap: false }],
     ["expo-font", { fonts }],
+    ["expo-secure-store", { faceIDPermission: false }],
     [
       "expo-splash-screen",
       {

@@ -520,6 +520,12 @@ const mobileBannedImportPatterns = [
   ...replayCapableClientGroups,
 ];
 
+const sessionTokenGroup = {
+  group: ["expo-secure-store", "expo-secure-store/*"],
+  message:
+    "only apps/mobile/src/platform/session.ts reads or writes the session token: it decides when an account may be minted, and no other module may see it.",
+};
+
 const mobileImportPaths = webWallImportPaths.filter(
   ({ name }) => name === "@miolos/core",
 );
@@ -534,6 +540,12 @@ const mobileFreePlayPorts = {
   ],
   message:
     "the app's free play records nothing and fetches nothing: storage and network stay behind the platform, which free play does not reach (ADR-0046, ADR-0078).",
+};
+
+const mobileFreePlayDaily = {
+  group: ["**/daily", "**/daily/**"],
+  message:
+    "the app's free play never reaches a daily puzzle, its cache or its screens (ADR-0008 rule 5, ADR-0046).",
 };
 
 const mobileDynamicImport = {
@@ -650,6 +662,17 @@ export default tseslint.config(
     },
   },
   {
+    files: ["apps/mobile/.maestro/*.js"],
+    languageOptions: {
+      globals: {
+        http: "readonly",
+        json: "readonly",
+        output: "writable",
+        ESTADO: "readonly",
+      },
+    },
+  },
+  {
     files: ["apps/web/public/sw.js"],
     languageOptions: {
       globals: globals.serviceworker,
@@ -676,7 +699,7 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: mobileBannedImportPatterns,
+          patterns: [...mobileBannedImportPatterns, sessionTokenGroup],
           paths: mobileImportPaths,
         },
       ],
@@ -685,6 +708,15 @@ export default tseslint.config(
         mobileDynamicImport,
         webNormalForm,
         ...mobileColorLiterals,
+      ],
+    },
+  },
+  {
+    files: ["apps/mobile/src/platform/session.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: mobileBannedImportPatterns, paths: mobileImportPaths },
       ],
     },
   },
@@ -706,6 +738,8 @@ export default tseslint.config(
             ...mobileBannedImportPatterns,
             ...freePlayBansWith(mobileFreePlayTermoModules),
             mobileFreePlayPorts,
+            mobileFreePlayDaily,
+            sessionTokenGroup,
           ],
           paths: mobileImportPaths,
         },

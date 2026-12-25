@@ -21,8 +21,38 @@ export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DISABLE_UPDATE_CHECK=true
 export MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
 adb() { "$ANDROID_HOME/platform-tools/adb" "$@"; }
 
+api=
+logs=0
+start_api() {
+  if [ -n "$api" ]; then
+    kill "$api" 2> /dev/null || true
+    wait "$api" || true
+  fi
+  logs=$((logs + 1))
+  local log="$out/local-api-$logs.log"
+  node "$flows/../../api/scripts/local-api.ts" > "$log" 2>&1 &
+  api=$!
+  for _ in $(seq 60); do
+    grep -q "^local API on " "$log" && return
+    kill -0 "$api" 2> /dev/null || break
+    sleep 1
+  done
+  cat "$log" >&2
+  return 1
+}
+
 # <output folder> <flow> [maestro arguments]
 run() {
+  # dia.yaml counts accounts and games, so each try gets an empty database.
+  if [ "$2" = dia ]; then
+    # An app left open polls the empty API and mints a second account.
+    if [ "$platform" = ios ]; then
+      xcrun simctl terminate booted app.miolos || true
+    else
+      adb shell am force-stop app.miolos
+    fi
+    start_api || return
+  fi
   "$tool/maestro/bin/maestro" test --test-output-dir "$out/$1" \
     -e "PLATFORM=$platform" "${@:3}" "$flows/$2.yaml"
 }
@@ -39,12 +69,12 @@ device_fault() {
 
 status=0
 attempt() {
-  run "$@" && return
+  run "$@" && ! device_fault "$1" && return
   if device_fault "$1"; then
     echo "$1: the device failed, not the app; running it once more"
     rm -rf "${out:?}/$1"
     [ "$platform" = ios ] || adb wait-for-device
-    run "$@" && return
+    run "$@" && ! device_fault "$1" && return
   fi
   status=1
 }
@@ -103,9 +133,6 @@ looks() {
 }
 
 mkdir -p "$out"
-log="$out/local-api.log"
-node "$flows/../../api/scripts/local-api.ts" > "$log" 2>&1 &
-api=$!
 cleanup() {
   kill "$api" 2> /dev/null || true
   if [ "$platform" = android ]; then
@@ -114,12 +141,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-for _ in $(seq 60); do
-  grep -q "^local API on " "$log" && break
-  kill -0 "$api" 2> /dev/null || break
-  sleep 1
-done
-grep -q "^local API on " "$log" || { cat "$log" >&2; exit 1; }
+start_api
 
 case "$platform-$shard" in
   *-jogos)
@@ -147,7 +169,7 @@ case "$platform-$shard" in
 esac
 
 # The build may point somewhere else, or the platform may refuse plain http.
-if ! grep -q "^GET /app/status 200$" "$log"; then
+if ! grep -qs "^GET /app/status 200$" "$out"/local-api-*.log; then
   echo "the app never reached the local API" >&2
   status=1
 fi

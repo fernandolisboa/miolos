@@ -3,7 +3,7 @@ import { useEffect, useRef, type ComponentRef } from "react";
 import { AccessibilityInfo, Linking, Text, View } from "react-native";
 
 import { copy } from "../copy";
-import { appPlatform } from "../platform/native-platform";
+import { appPlatform } from "../platform/request";
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Desk } from "../ui/desk";

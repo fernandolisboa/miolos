@@ -4,17 +4,17 @@ import { join } from "node:path";
 import { GAMES, type Game } from "@miolos/core";
 import { evaluateGuess, isValidGuess } from "@miolos/games/termo";
 import { TERMO_ANSWERS } from "@miolos/games/termo-answers";
+import {
+  THUMBNAILS,
+  type CellKind,
+  type ThumbnailCell,
+} from "@miolos/play/hub/thumbnails";
 import { messages } from "@miolos/play/i18n";
 import { MINE_GLYPHS } from "@miolos/ui/mine-glyphs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { GameThumbnail } from "../src/hub/game-thumbnail";
-import {
-  THUMBNAILS,
-  type CellKind,
-  type ThumbnailCell,
-} from "../src/hub/thumbnails";
 import { FlagGlyph } from "../src/minesweeper/glyphs";
 import { accentVars } from "../src/play/accent";
 import { contrast, mixHex } from "./contrast";
@@ -23,7 +23,8 @@ import { closureOf, REPO_ROOT } from "./module-graph";
 
 const SHEET = stylesheet("src/hub/game-thumbnail.module.css");
 const HUB = "apps/web/src/hub/";
-const THUMBNAIL_MODULES = [`${HUB}game-thumbnail.tsx`, `${HUB}thumbnails.ts`];
+const THUMBNAIL_DATA = "packages/play/src/hub/thumbnails.ts";
+const THUMBNAIL_MODULES = [`${HUB}game-thumbnail.tsx`, THUMBNAIL_DATA];
 
 function declarationsOf(selector: string): ReadonlyMap<string, string> {
   const found = new Map<string, string>();
@@ -340,7 +341,7 @@ describe("a thumbnail is decorative static markup that reaches no client module 
   it("nothing the thumbnail imports is a client module", () => {
     const closure = [...closureOf(`${HUB}game-thumbnail.tsx`)];
 
-    expect(closure).toContain(`${HUB}thumbnails.ts`);
+    expect(closure).toContain(THUMBNAIL_DATA);
     for (const file of closure) {
       expect(readFileSync(join(REPO_ROOT, file), "utf8"), file).not.toMatch(
         /^["']use client["']/m,

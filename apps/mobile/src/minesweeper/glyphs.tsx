@@ -3,6 +3,17 @@ import Svg, { Circle, Path } from "react-native-svg";
 
 import { useTheme } from "../theme";
 
+export function Flag({ pole }: { readonly pole: string }) {
+  const { accentApp } = useTheme().palette;
+
+  return (
+    <>
+      <Path d={MINE_GLYPHS.pole} fill="none" stroke={pole} strokeWidth={2} />
+      <Path d={MINE_GLYPHS.cloth} fill={accentApp} />
+    </>
+  );
+}
+
 export function FlagGlyph({
   size,
   pole,
@@ -16,8 +27,7 @@ export function FlagGlyph({
 
   return (
     <Svg testID="flag" width={size} height={size} viewBox="0 0 24 24">
-      <Path d={MINE_GLYPHS.pole} fill="none" stroke={pole} strokeWidth={2} />
-      <Path d={MINE_GLYPHS.cloth} fill={accentApp} />
+      <Flag pole={pole} />
       {crossed ? (
         <Path
           testID="flag-cross"

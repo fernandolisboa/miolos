@@ -9,7 +9,8 @@ import { REPO_ROOT, valueClosureOf, valueSpecifiersOf } from "./module-graph";
 vi.setConfig({ testTimeout: 40_000 });
 
 // Native storage and network modules that write none of the names the source scan reads.
-const BANNED = /^(?:expo-sqlite|expo-file-system)(?:\/|$)|^expo\/fetch$/;
+const BANNED =
+  /^(?:expo-sqlite|expo-file-system|expo-secure-store)(?:\/|$)|^expo\/fetch$/;
 
 const entries = [
   "apps/mobile/src/free-play",
@@ -67,8 +68,10 @@ describe("native free play's runtime graph does no network or storage I/O beyond
         "packages/games/src/crossword/lexicon.generated.ts",
       );
     expect(
-      ["index", "modo-livre/index", "modo-livre/cruzadinha"].map(reaches),
-    ).toEqual([false, false, true]);
+      ["index", "binairo", "modo-livre/index", "modo-livre/cruzadinha"].map(
+        reaches,
+      ),
+    ).toEqual([false, false, false, true]);
   });
 
   it("keeps Termo's words off the hub and the index, and the answers off every route (T-WEB-S2012)", () => {
@@ -80,8 +83,9 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       ].map((module) => closure.has(module));
     };
     expect(
-      ["index", "modo-livre/index", "modo-livre/termo"].map(reaches),
+      ["index", "binairo", "modo-livre/index", "modo-livre/termo"].map(reaches),
     ).toEqual([
+      [false, false],
       [false, false],
       [false, false],
       [true, true],
@@ -98,6 +102,19 @@ describe("native free play's runtime graph does no network or storage I/O beyond
     expect(answers).toEqual([]);
   });
 
+  it("keeps every generator, word list and answer off Hoje (T-WEB-S2142)", () => {
+    const hoje = [...valueClosureOf("apps/mobile/src/app/index.tsx")];
+    expect(hoje).toContain("apps/mobile/src/hub/hub-board.tsx");
+    expect(hoje).toContain("packages/play/src/hub/thumbnails.ts");
+    expect(
+      hoje.filter((module) =>
+        /generat|words|lexicon|termo-answers|termo-free|off-thread/.test(
+          module,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("sees each banned specifier", () => {
     expect(bannedIn("apps/mobile/src/platform/storage.ts")).toEqual([
       "expo-sqlite/kv-store",
@@ -107,6 +124,7 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       "expo-sqlite/kv-store",
       "expo-file-system",
       "expo-file-system/legacy",
+      "expo-secure-store",
       "expo/fetch",
     ]) {
       expect(BANNED.test(specifier), specifier).toBe(true);

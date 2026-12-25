@@ -2,9 +2,11 @@ appId: app.miolos
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "Galeria"
+    visible: ".* de 7 concluídos"
     timeout: 60000
+- waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-inicio
+- runFlow: telas.yaml
 - tapOn: "Galeria"
 - runFlow:
     file: tema.yaml

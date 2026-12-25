@@ -17,9 +17,7 @@ appId: app.miolos
 - runFlow: ajustes-fim.yaml
 - stopApp
 - launchApp
-- extendedWaitUntil:
-    visible: "Modo livre"
-    timeout: 60000
+- runFlow: telas.yaml
 - scrollUntilVisible:
     element: "Partida"
     direction: DOWN

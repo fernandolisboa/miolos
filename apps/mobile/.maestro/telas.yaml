@@ -1,0 +1,11 @@
+# From Hoje to the list of dev screens (src/dev/screens.ts).
+appId: app.miolos
+---
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- longPressOn: "Miolos"
+- extendedWaitUntil:
+    visible: "Galeria"
+    timeout: 30000
+- waitForAnimationToEnd

@@ -27,6 +27,7 @@ export const devCopy = {
   ) => `${name} · n ${n} · p50 ${p50} · p95 ${p95} · max ${max}`,
   storageOpen: (ms: number) => `Abrir o banco no início: ${ms} ms`,
   writes: "Gravar 2 KB",
+  dayRead: "Ler os sete jogos do dia",
   commit: "Traço: envio até a tela",
   frames: "Traço: intervalo entre quadros da linha JS",
   perfDone: "Medições prontas",

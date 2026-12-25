@@ -1,16 +1,20 @@
+import { GAMES } from "@miolos/core";
 import type { Weekday } from "@miolos/games";
 import { isValidBinairoSolution } from "@miolos/games/binairo";
 import type { SudokuVariant } from "@miolos/games/sudoku";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
 import { installPlatform } from "@miolos/play/platform";
+import { playRecordSchema } from "@miolos/play/play/play-record";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import Storage from "expo-sqlite/kv-store";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   createWorkletRuntime,
   type WorkletRuntime,
 } from "react-native-worklets";
 
+import { dayReadCost } from "../src/dev/day-read";
 import { Partida, PARTIDA } from "../src/dev/partida";
 import { PARTIDA_SUDOKU, PartidaSudoku } from "../src/dev/partida-sudoku";
 import {
@@ -135,8 +139,25 @@ test.each([
     expect(screen.queryAllByTestId("freeze-passed")).toHaveLength(marks);
     expect(screen.getByText(/^Linha · n 200/)).toBeOnTheScreen();
     expect(screen.getByText(/^Curta · n 1 /)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Ler os sete jogos do dia · n 100 /),
+    ).toBeOnTheScreen();
   },
 );
+
+test("T-MOB-S1186c: the day-read row reads seven started games and leaves none behind", () => {
+  const written = jest.spyOn(Storage, "setItemSync");
+  expect(dayReadCost().n).toBe(100);
+
+  const records = written.mock.calls.map(([, value]) =>
+    playRecordSchema.parse(JSON.parse(value as string)),
+  );
+  expect(records.map(({ game }) => game).sort()).toEqual([...GAMES].sort());
+  expect(written.mock.calls.map(([key]) => Storage.getItemSync(key))).toEqual(
+    records.map(() => null),
+  );
+  written.mockRestore();
+});
 
 test("T-MOB-S285e: the stroke bench paints every empty cell twice", async () => {
   const onDone = jest.fn();

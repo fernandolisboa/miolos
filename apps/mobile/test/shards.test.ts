@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -59,6 +60,36 @@ it("T-MOB-S1142 counts each shard's screenshots, and they add up to the full run
   });
   const sum = (counts: Record<string, number>) =>
     Object.values(counts).reduce((a, b) => a + b, 0);
-  expect(sum(shards.screens.android)).toBe(183);
-  expect(sum(shards.screens.ios)).toBe(102);
+  expect(sum(shards.screens.android)).toBe(199);
+  expect(sum(shards.screens.ios)).toBe(111);
 });
+
+it.each([
+  ["ios", "xcrun simctl terminate booted app.miolos"],
+  ["android", "adb shell am force-stop app.miolos"],
+])(
+  "T-MOB-S1141a closes the app before dia gets a new API (%s)",
+  (platform, close) => {
+    const [run] = /^run\(\) \{$[\s\S]*?^\}$/m.exec(
+      readFileSync(join(__dirname, "../scripts/maestro.sh"), "utf8"),
+    )!;
+    const stubs = ["xcrun", "adb", "start_api"]
+      .map((name) => `${name}() { echo "${name} $*"; }`)
+      .join("\n");
+    const said = (flow: string) =>
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `platform=${platform} out=o tool=/none\n${stubs}\n${run}\nrun x ${flow} 2>/dev/null || true`,
+        ],
+        { encoding: "utf8" },
+      )
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => line.trim());
+
+    expect(said("dia")).toEqual([close, "start_api"]);
+    expect(said("sudoku")).toEqual([]);
+  },
+);

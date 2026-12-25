@@ -23,7 +23,8 @@ import { TimerReadout } from "../play/timer-readout";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
 import { MinesweeperSizeForm } from "./minesweeper-size-form";
-import { FreePlaySolvedCard, solvedCardRoom } from "./solved-card";
+import { FreePlaySolvedCard } from "./solved-card";
+import { resultCardRoom } from "../play/result-card";
 
 export function MinesweeperFreeScreen({
   deps,
@@ -61,7 +62,7 @@ export function MinesweeperFreeScreen({
               <FinishedMinefield
                 game={game}
                 turned={turned}
-                room={solvedCardRoom(width)}
+                room={resultCardRoom(width)}
               />
               <TimerReadout elapsedMs={mines.elapsedMs} />
               <BestTime line={bestTimeLine(mines.bestTime)} />

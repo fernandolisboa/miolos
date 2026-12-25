@@ -75,7 +75,7 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
     "puzzle_started not reported, telemetry stays blind",
   ],
   [
-    "src/api/free-hints-provider.tsx",
+    `${PLAY_SRC}/api/use-fetched-free-hints.ts`,
     "hint allowance fetch skipped, every puzzle offers the default free hints",
   ],
 ];

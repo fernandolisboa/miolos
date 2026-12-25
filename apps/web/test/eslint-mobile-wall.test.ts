@@ -227,3 +227,53 @@ describe("T-LINT-S525: what the app's free play may not import", () => {
     }
   });
 });
+
+describe("T-LINT-S656: only the session module holds the token", () => {
+  const imports = 'export { getItemAsync } from "expo-secure-store";';
+
+  it.each([
+    "src/platform/network.ts",
+    "src/platform/native-platform.ts",
+    "src/platform/session.tsx",
+    "src/daily/session.ts",
+    "src/app/index.tsx",
+    "src/free-play/eslint-probe.tsx",
+  ])("bans expo-secure-store in %s", async (file) => {
+    expect(await wallHits(imports, file)).toEqual(["no-restricted-imports"]);
+  });
+
+  it("lets it into platform/session.ts, which keeps the other bans", async () => {
+    const file = "src/platform/session.ts";
+    expect(await wallHits(imports, file)).toEqual([]);
+    expect(await wallHits('export * from "@miolos/db";', file)).toEqual([
+      "no-restricted-imports",
+    ]);
+    expect(
+      await wallHits('export const x = import("expo-secure-store");', file),
+    ).toEqual(["no-restricted-syntax"]);
+  });
+});
+
+describe("T-LINT-S657: free play cannot reach the session, the day or a daily", () => {
+  it.each([
+    "../platform/session",
+    "../platform/network",
+    "../platform/stored-json",
+    "../day/known-day",
+    "../daily/daily-puzzle",
+    "../daily",
+    "../streak/streak",
+    "@miolos/play/day/day-truth",
+  ])("bans %s", async (specifier) => {
+    const source = `export * from "${specifier}";`;
+    for (const file of [
+      "src/free-play/eslint-probe.tsx",
+      "src/app/modo-livre/eslint-probe.tsx",
+    ]) {
+      expect
+        .soft(await wallHits(source, file), file)
+        .toEqual(["no-restricted-imports"]);
+    }
+    expect(await wallHits(source, "src/ui/eslint-probe.tsx")).toEqual([]);
+  });
+});

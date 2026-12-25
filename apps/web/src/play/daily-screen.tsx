@@ -2,8 +2,9 @@
 
 import type { DayGameState, Game } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
+import { dailyPhase } from "@miolos/play/play/daily-phase";
+import { useSawPlay } from "@miolos/play/play/just-ended";
 import type { ConclusionResult, PlayCore } from "@miolos/play/play/types";
-import { isClosedAndFrozen } from "@miolos/play/play/use-play-lifecycle";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { DailyUnavailable } from "../components/daily-unavailable";
@@ -13,7 +14,7 @@ import {
   RemoteConclusionView,
 } from "./conclusion-lazy";
 import { EndingStage } from "./ending-stage";
-import { JustEnded, useSawPlay } from "./just-ended";
+import { JustEnded } from "./just-ended";
 
 type DailyScreenProps = {
   readonly game: Game;
@@ -34,7 +35,7 @@ type DailyScreenProps = {
 );
 
 export function DailyScreen(props: DailyScreenProps) {
-  const { game, claim, state, unavailable = false, skeleton, view } = props;
+  const { game, state, skeleton, view } = props;
   const preload = props.conclusion?.preload ?? preloadConclusionView;
 
   const preloadOnMount = useRef(preload);
@@ -43,33 +44,31 @@ export function DailyScreen(props: DailyScreenProps) {
   }, []);
 
   const copy = messages.games[game];
-  const closed = isClosedAndFrozen(state);
-  const ended = useSawPlay(
-    !unavailable && state.hydrated && !closed && claim === undefined,
-  );
+  const phase = dailyPhase(props);
+  const ended = useSawPlay(phase.kind === "board");
 
-  if (unavailable) {
+  if (phase.kind === "missing") {
     return <DailyUnavailable copy={copy.play.unavailable} />;
   }
 
-  if (!state.hydrated) {
+  if (phase.kind === "waiting") {
     return skeleton;
   }
 
-  if (!closed && claim !== undefined) {
+  if (phase.kind === "elsewhere") {
     return (
       <RemoteConclusionView
         game={game}
         date={state.date}
         copy={copy.conclusion}
-        claim={claim}
+        claim={phase.claim}
       />
     );
   }
 
   return (
     <EndingStage
-      over={closed}
+      over={phase.kind === "over"}
       won={ended && state.status === "solved"}
       ending={() => (
         <JustEnded value={ended}>

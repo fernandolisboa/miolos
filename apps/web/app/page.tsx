@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { recordFor } from "@miolos/core";
 import {
-  locale,
+  formatLongDate,
+  formatWeekday,
   messages,
   routes,
-  SAO_PAULO_TIME_ZONE,
   todaySaoPauloDate,
 } from "@miolos/play/i18n";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
@@ -25,33 +25,6 @@ import styles from "./page.module.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { alternates: { canonical: routes.home } };
-
-function todayInSaoPaulo(now: Date): { weekday: string; rest: string } {
-  const parts = new Intl.DateTimeFormat(locale, {
-    dateStyle: "full",
-    timeZone: SAO_PAULO_TIME_ZONE,
-  }).formatToParts(now);
-
-  const weekdayIndex = parts.findIndex((part) => part.type === "weekday");
-  const weekdayPart = parts[weekdayIndex];
-  if (!weekdayPart) {
-    return {
-      weekday: parts.map((part) => part.value).join(""),
-      rest: "",
-    };
-  }
-
-  const separator = parts[weekdayIndex + 1];
-  const separatorIsLiteral = separator?.type === "literal";
-  return {
-    weekday: `${weekdayPart.value}${separatorIsLiteral ? separator.value.trim() : ""}`,
-    rest: parts
-      .slice(weekdayIndex + (separatorIsLiteral ? 2 : 1))
-      .map((part) => part.value)
-      .join("")
-      .trim(),
-  };
-}
 
 const CALENDAR_CELLS = Array.from({ length: 21 }, (_, cell) => cell);
 
@@ -95,9 +68,7 @@ function Door({
 }
 
 export default function HojePage() {
-  const now = new Date();
-  const date = todayInSaoPaulo(now);
-  const isoDate = todaySaoPauloDate(now);
+  const date = todaySaoPauloDate(new Date());
 
   return (
     <div className={styles.page}>
@@ -109,10 +80,10 @@ export default function HojePage() {
             </h1>
             <p className={styles.tagline}>{messages.brand.tagline}</p>
             <p className={styles.date}>
-              {date.weekday}{" "}
-              <span className={styles.dateRest}>{date.rest}</span>
+              {`${formatWeekday(date)},`}{" "}
+              <span className={styles.dateRest}>{formatLongDate(date)}</span>
             </p>
-            <HubProgress date={isoDate} />
+            <HubProgress date={date} />
           </div>
 
           <div className={styles.headerEnd}>
@@ -122,8 +93,8 @@ export default function HojePage() {
         </header>
 
         <HubBoard
-          key={isoDate}
-          date={isoDate}
+          key={date}
+          date={date}
           cards={recordFor(DAY_GAMES, (game) => (
             <>
               <div aria-hidden className={styles.tape} />
@@ -139,7 +110,7 @@ export default function HojePage() {
                   {messages.games[game].description}
                 </p>
                 <div className={styles.action}>
-                  <HubCardAction game={game} date={isoDate} />
+                  <HubCardAction game={game} date={date} />
                 </div>
               </div>
             </>

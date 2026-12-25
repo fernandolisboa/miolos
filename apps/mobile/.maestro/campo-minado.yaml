@@ -2,17 +2,7 @@
 # scroll on the fixed one.
 appId: app.miolos
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Modo livre"
-    timeout: 60000
-- tapOn: "Modo livre"
-# Only the list has this line. The hub has a "Partida de Campo Minado" button.
-- extendedWaitUntil:
-    visible: "Puzzles infinitos.*"
-    timeout: 30000
-- waitForAnimationToEnd
+- runFlow: modo-livre.yaml
 - scrollUntilVisible:
     element: ".*Campo Minado.*"
     direction: DOWN

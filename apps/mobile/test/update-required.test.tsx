@@ -1,5 +1,5 @@
 import { APP_HEADER, isOlderAppVersion, parseAppHeader } from "@miolos/core";
-import type { PlayRecord } from "@miolos/play/play/play-record";
+import { writePlayRecord } from "@miolos/play/play/play-record";
 import { flushPendingCompletions } from "@miolos/play/play/sync";
 import { router } from "expo-router";
 import { act, renderRouter, screen } from "expo-router/testing-library";
@@ -8,7 +8,17 @@ import { BackHandler, Text } from "react-native";
 import config from "../app.config";
 import Layout from "../src/app/_layout";
 import Home from "../src/app/index";
+import {
+  API_URL,
+  held,
+  never,
+  noAnswer as offline,
+  reply,
+  SESSION,
+  TOKENS,
+} from "./api";
 import { changeAppState, controlAppState } from "./app-state";
+import { finishedGame as record } from "./finished-game";
 
 jest.unmock("expo-router");
 jest.mock("../src/dev/flags", () => ({ flags: { devScreens: true } }));
@@ -21,46 +31,12 @@ const routes = {
   galeria: Stub,
   motor: Stub,
   atualizar: Stub,
+  telas: Stub,
 };
-
-const API_URL = "https://api.example.test";
-
-const record: PlayRecord = {
-  v: 1,
-  game: "binairo",
-  date: "2026-12-24",
-  entries: Array.from({ length: 64 }, () => null),
-  grid: Array.from({ length: 64 }, (_, index) => (index % 2 === 0 ? 0 : 1)),
-  elapsedMs: 1_000,
-  hintsUsed: 0,
-  concluded: true,
-  pendingSync: true,
-  syncOutcome: "pending",
-};
-
-type Route = () => Promise<Response>;
-
-function reply(status: number, body: unknown): Promise<Response> {
-  return Promise.resolve({
-    ok: status === 200,
-    status,
-    json: () => Promise.resolve(body),
-  } as Response);
-}
-
-function held() {
-  let resolve: (response: Promise<Response>) => void = () => {};
-  const promise = new Promise<Response>((done) => {
-    resolve = done;
-  });
-  return { route: () => promise, resolve };
-}
-
-const offline: Route = () => Promise.reject(new TypeError("offline"));
 
 let minimum: string;
-let statusRoute: Route | undefined;
-let completions: Route;
+let statusRoute: (() => Promise<Response>) | undefined;
+let completions: () => Promise<Response>;
 let statusRequests: number;
 
 function judge(header: string | undefined): Promise<Response> {
@@ -87,7 +63,12 @@ beforeEach(() => {
       const headers = init?.headers as Record<string, string>;
       return statusRoute?.() ?? judge(headers[APP_HEADER]);
     }
-    return url === `${API_URL}/completions` ? completions() : reply(200, {});
+    if (url === `${API_URL}/session/native`) {
+      return reply(200, { ...SESSION, sessionToken: TOKENS[0] });
+    }
+    return url === `${API_URL}/completions`
+      ? completions()
+      : reply(200, SESSION);
   });
 });
 
@@ -131,23 +112,15 @@ describe("the update screen follows the server", () => {
     minimum = "0.0.0";
     await comeBack();
     expect(blocked()).toBe(false);
-    expect(screen.getByRole("button", { name: "Motor" })).toBeOnTheScreen();
+    expect(screen.getByLabelText("Modo livre")).toBeOnTheScreen();
   });
 
-  it.each<[string, Route | "no URL"]>([
+  it.each<[string, (() => Promise<Response>) | "no URL"]>([
     ["no API URL", "no URL"],
     ["a network error", offline],
     ["a 400", () => reply(400, { updateRequired: true })],
     ["a 500", () => reply(500, { updateRequired: false })],
-    [
-      "bad JSON",
-      () =>
-        Promise.resolve({
-          ok: true,
-          status: 200,
-          json: () => Promise.reject(new SyntaxError("bad")),
-        } as Response),
-    ],
+    ["bad JSON", () => reply(200, "{")],
     ["a wrong shape", () => reply(200, { updateRequired: "yes" })],
   ])("T-MOB-S169 changes nothing on %s", async (_name, failure) => {
     const fail = () => {
@@ -324,10 +297,29 @@ describe("finished games go first", () => {
   });
 });
 
+it("T-MOB-S1159 sends a finished game from behind the screen", async () => {
+  await open();
+  minimum = "9.0.0";
+  await comeBack();
+  expect(blocked()).toBe(true);
+  const post = jest.fn(() => reply(404, {}));
+  completions = post;
+  statusRoute = offline;
+  await comeBack();
+  writePlayRecord(record);
+  expect(post).not.toHaveBeenCalled();
+
+  statusRoute = undefined;
+  await wait(60_000);
+
+  expect(post).toHaveBeenCalledTimes(1);
+  expect(blocked()).toBe(true);
+});
+
 describe("there is no way past the screen", () => {
   it.each([
     ["failing", offline],
-    ["hanging", () => new Promise<Response>(() => {})],
+    ["hanging", never],
   ])(
     "T-MOB-S173 holds against back and against a route, with the next request %s",
     async (_name, next) => {

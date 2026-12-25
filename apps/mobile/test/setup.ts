@@ -45,7 +45,10 @@ jest.mock(
     ).default,
 );
 
-jest.mock("expo-router", () => ({ router: { dismissTo: jest.fn() } }));
+jest.mock("expo-router", () => ({
+  router: { dismissTo: jest.fn(), push: jest.fn() },
+  useIsFocused: jest.fn(() => true),
+}));
 
 jest.mock("expo-constants", () => ({
   __esModule: true,
@@ -56,16 +59,33 @@ jest.mock("expo-constants", () => ({
   },
 }));
 
-jest.mock("expo-sqlite/kv-store", () => {
-  const items = new Map<string, string>();
-  return {
-    __esModule: true,
-    default: {
-      getItemSync: (key: string) => items.get(key) ?? null,
-      setItemSync: (key: string, value: string) => void items.set(key, value),
-      removeItemSync: (key: string) => items.delete(key),
-      getLengthSync: () => items.size,
-      getKeyByIndexSync: (index: number) => [...items.keys()][index] ?? null,
+const mockDisk = new Map<string, string>();
+const mockKeychain = new Map<string, string>();
+
+jest.mock("expo-sqlite/kv-store", () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (key: string) => mockDisk.get(key) ?? null,
+    setItemSync: (key: string, value: string) => void mockDisk.set(key, value),
+    removeItemSync: (key: string) => mockDisk.delete(key),
+    clearSync: () => {
+      mockDisk.clear();
     },
-  };
-});
+    getLengthSync: () => mockDisk.size,
+    getKeyByIndexSync: (index: number) => [...mockDisk.keys()][index] ?? null,
+  },
+}));
+
+jest.mock("expo-secure-store", () => ({
+  __esModule: true,
+  AFTER_FIRST_UNLOCK: 0,
+  getItemAsync: (key: string) => Promise.resolve(mockKeychain.get(key) ?? null),
+  setItemAsync: (key: string, value: string) => {
+    mockKeychain.set(key, value);
+    return Promise.resolve();
+  },
+  deleteItemAsync: (key: string) => {
+    mockKeychain.delete(key);
+    return Promise.resolve();
+  },
+}));

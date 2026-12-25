@@ -11,7 +11,11 @@ let payload: DayResponse | undefined;
 
 const listeners = new Set<() => void>();
 
+const readListeners = new Set<(day: DayResponse | undefined) => void>();
+
 let inFlight = false;
+
+let readAgain = false;
 
 let mintRepairSpent = false;
 
@@ -51,21 +55,28 @@ function refresh(): void {
   let noTruthYet = false;
   void fetchDayTruth()
     .then((next) => {
-      if (next === undefined) {
-        noTruthYet = payload === undefined;
-        return;
+      noTruthYet = next === undefined && payload === undefined;
+      if (
+        next !== undefined &&
+        (payload === undefined || !samePayload(payload, next))
+      ) {
+        payload = next;
+        for (const listener of listeners) {
+          listener();
+        }
       }
-      if (payload !== undefined && samePayload(payload, next)) {
-        return;
-      }
-      payload = next;
-      for (const listener of listeners) {
-        listener();
+      for (const listener of readListeners) {
+        listener(next && payload);
       }
     })
     .catch(() => {})
     .finally(() => {
       inFlight = false;
+      if (readAgain) {
+        readAgain = false;
+        refresh();
+        return;
+      }
       if (noTruthYet && !mintRepairSpent) {
         mintRepairSpent = true;
         void ensureSession().then(
@@ -140,4 +151,19 @@ export function useDayTruth(): DayResponse | undefined {
 
 export function refreshDayTruth(): void {
   refresh();
+}
+
+export function rereadDayTruth(): void {
+  readAgain = inFlight;
+  refresh();
+}
+
+export function seedDayTruth(day: DayResponse): void {
+  payload ??= day;
+}
+
+export function onDayRead(
+  listener: (day: DayResponse | undefined) => void,
+): void {
+  readListeners.add(listener);
 }
