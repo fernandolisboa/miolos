@@ -1,5 +1,6 @@
 # A fresh install, on the Modo livre list. It is the last card of Hoje, and the
-# onboarding card above it comes a moment after the day.
+# onboarding card above it comes a moment after the day. This is
+# the first scroll of a just booted device, up to three times slower than the next.
 appId: app.miolos
 ---
 - launchApp:
@@ -10,6 +11,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Modo livre"
     direction: DOWN
+    timeout: 90000
 - waitForAnimationToEnd
 - tapOn: "Modo livre"
 - extendedWaitUntil:
