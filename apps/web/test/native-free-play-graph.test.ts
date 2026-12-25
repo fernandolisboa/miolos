@@ -32,7 +32,7 @@ const graph = [
 const bannedIn = (module: string) =>
   valueSpecifiersOf(module).filter((specifier) => BANNED.test(specifier));
 
-describe("native free play's runtime graph does no network or storage I/O beyond the settings' storage port (T-WEB-S1540)", () => {
+describe("native free play's runtime graph does no network or storage I/O beyond the storage port of the settings and the best times (T-WEB-S1540)", () => {
   it("no module on it does I/O or imports a native storage or fetch module", () => {
     expect({
       io: graph.filter((module) =>
@@ -42,6 +42,7 @@ describe("native free play's runtime graph does no network or storage I/O beyond
       walked: [
         "apps/mobile/src/binairo/binairo-board.tsx",
         "apps/mobile/src/crossword/crossword-board.tsx",
+        "apps/mobile/src/minesweeper/minefield.tsx",
         "apps/mobile/src/nonogram/picture-board.tsx",
         "apps/mobile/src/queens/queens-board.tsx",
         "apps/mobile/src/settings/settings-sheet.tsx",
@@ -49,6 +50,7 @@ describe("native free play's runtime graph does no network or storage I/O beyond
         "packages/games/src/binairo/index.ts",
         "packages/games/src/queens/index.ts",
         "packages/play/src/colored-nonogram/use-free-colored-nonogram-board.ts",
+        "packages/play/src/free-play/use-free-minesweeper.ts",
         "packages/play/src/free-play/use-free-nonogram-board.ts",
         "packages/play/src/free-play/use-free-sudoku-board.ts",
         "packages/play/src/settings/settings.ts",

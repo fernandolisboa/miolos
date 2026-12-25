@@ -6,4 +6,5 @@ export const NATIVE_GAMES = [
   "nonogram",
   "crossword",
   "queens",
+  "minesweeper",
 ] as const satisfies readonly Game[];

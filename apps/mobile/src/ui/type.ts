@@ -33,6 +33,7 @@ export const type = StyleSheet.create({
   dialogTitle: face("Fraunces-550-22", 22, TIGHT),
   errorTitle: face("Fraunces-550-30", 30, TIGHT),
   stamp: face("Fraunces-600i-30", 30, TIGHT),
+  bestTime: face("Fraunces-550i-20", 20, TIGHT),
   cell: face("Fraunces-400-20", 20, TIGHT),
   cellEntry: face("Fraunces-500-20", 20, TIGHT),
   cellGiven: face("Fraunces-600-20", 20, TIGHT),

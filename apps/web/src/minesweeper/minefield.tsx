@@ -1,7 +1,16 @@
-import { chordBlock, type MinesweeperState } from "@miolos/games/minesweeper";
+import type { MinesweeperState } from "@miolos/games/minesweeper";
 import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
-import { tapMove, type TapMode } from "@miolos/play/minesweeper/state";
-import { cellView, type CellView } from "@miolos/play/minesweeper/view";
+import {
+  sunkCells,
+  tapMove,
+  type TapMode,
+} from "@miolos/play/minesweeper/state";
+import {
+  cellView,
+  minesweeperCellLabel,
+  transposed,
+  type CellView,
+} from "@miolos/play/minesweeper/view";
 import {
   isShortcut,
   keyMove,
@@ -23,21 +32,6 @@ import { classOf, glyphOf } from "./finished-minefield";
 import styles from "./minefield.module.css";
 
 const copy = minesweeperMessages;
-
-function labelOf(view: CellView): string {
-  if (typeof view === "number") {
-    return view === 0 ? copy.cell.empty : copy.cell.count(view);
-  }
-  return copy.cell[view];
-}
-
-function positionLabel(index: number, columns: number, view: CellView): string {
-  return copy.cellAria(
-    Math.floor(index / columns) + 1,
-    (index % columns) + 1,
-    labelOf(view),
-  );
-}
 
 const Cell = memo(function Cell({
   index,
@@ -65,7 +59,11 @@ const Cell = memo(function Cell({
       className={pressed ? `${classOf(view)} ${styles.pressed}` : classOf(view)}
       data-cell-index={index}
       tabIndex={tabbable ? 0 : -1}
-      aria-label={positionLabel(index, columns, view)}
+      aria-label={minesweeperCellLabel(
+        Math.floor(index / columns) + 1,
+        (index % columns) + 1,
+        view,
+      )}
       onFocus={() => {
         onFocus(index);
       }}
@@ -80,10 +78,6 @@ const Cell = memo(function Cell({
 
 // Turned, the grid draws board columns as rows, so a key moves on the screen
 // while the index stays the board's.
-function transpose(index: number, rows: number, columns: number): number {
-  return (index % columns) * rows + Math.floor(index / columns);
-}
-
 function movedIndex(
   key: string,
   index: number,
@@ -96,9 +90,9 @@ function movedIndex(
   if (move === null) {
     return null;
   }
-  const at = turned ? transpose(index, rows, columns) : index;
+  const at = turned ? transposed(index, rows, columns) : index;
   const next = movedSelection(at, move, viewRows, viewColumns);
-  return turned ? transpose(next, columns, rows) : next;
+  return turned ? transposed(next, columns, rows) : next;
 }
 
 export const Minefield = memo(function Minefield({
@@ -134,18 +128,19 @@ export const Minefield = memo(function Minefield({
     onChord,
   });
   const { held } = press;
-  const pressed = useMemo(() => {
-    if (held === null) {
-      return new Set<number>();
-    }
-    const block = chordBlock(game, held.index);
-    if (held.chord || (held.kind === "tap" && game.open[held.index])) {
-      return new Set(block);
-    }
-    return new Set(
-      tapMode === "flag" ? [] : block.filter((n) => n === held.index),
-    );
-  }, [game, held, tapMode]);
+  const pressed = useMemo(
+    () =>
+      new Set(
+        held === null
+          ? []
+          : sunkCells(game, held.index, {
+              chord:
+                held.chord || (held.kind === "tap" && !!game.open[held.index]),
+              mode: tapMode,
+            }),
+      ),
+    [game, held, tapMode],
+  );
 
   const onCellClick = useCallback(
     (index: number, event: ReactMouseEvent<HTMLButtonElement>) => {

@@ -255,7 +255,7 @@ describe("free play always ends in front of the player (T-WEB-S743)", () => {
     expect(flourish()?.getAttribute("data-ending")).toBe("won");
   });
 
-  it("lets the ink run on a lost Termo", () => {
+  it("raises the dust, low and to both sides, on a lost Termo", () => {
     render(
       <FreePlaySolvedCard
         game="termo"
@@ -266,6 +266,11 @@ describe("free play always ends in front of the player (T-WEB-S743)", () => {
     );
 
     expect(flourish()?.getAttribute("data-ending")).toBe("lost");
+    expect(
+      [...(flourish()?.children ?? [])].map((line) =>
+        (line as HTMLElement).style.getPropertyValue("--angle"),
+      ),
+    ).toEqual(["165deg", "185deg", "355deg", "15deg"]);
   });
 });
 

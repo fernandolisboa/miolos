@@ -1,0 +1,76 @@
+# A random field from the list, then the flag, the typed size and a sideways
+# scroll on the fixed one.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+# Only the list has this line. The hub has a "Partida de Campo Minado" button.
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Campo Minado.*"
+    direction: DOWN
+# It is the last card, so the end of the list shows it whole.
+- scroll
+- tapOn: ".*Campo Minado.*"
+- extendedWaitUntil:
+    visible: "10 minas"
+    timeout: 60000
+- tapOn:
+    id: "cell-40"
+- assertVisible:
+    id: "cell-40"
+    text: "linha 5, coluna 5: (vazia|.* em volta)"
+
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Campo Minado
+- longPressOn:
+    id: "cell-2"
+- assertVisible:
+    id: "cell-2"
+    text: "linha 1, coluna 3: bandeira"
+- assertVisible: "9 minas"
+
+- tapOn: "Nível: Personalizado.*"
+- tapOn: "Linhas, .*"
+- eraseText: 3
+- inputText: "12"
+- tapOn: "Colunas, .*"
+- eraseText: 3
+- inputText: "20"
+- tapOn: "Minas, 10 a 209"
+- eraseText: 3
+- inputText: "30"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-campo-minado-tamanho
+- tapOn: "Jogar"
+- extendedWaitUntil:
+    visible: "30 minas"
+    timeout: 30000
+- waitForAnimationToEnd
+
+# The finger starts on a cell. The board moves; no cell opens and none is marked.
+- swipe:
+    from:
+      id: "cell-30"
+    direction: LEFT
+    duration: 600
+- waitForAnimationToEnd
+- assertVisible: "30 minas"
+- assertNotVisible: "linha .*: (vazia|bandeira|.* em volta)"
+# The last column was out of sight before.
+- tapOn:
+    id: "cell-19"
+- assertVisible:
+    id: "cell-19"
+    text: "linha 1, coluna 20: (vazia|.* em volta)"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-campo-minado-personalizado

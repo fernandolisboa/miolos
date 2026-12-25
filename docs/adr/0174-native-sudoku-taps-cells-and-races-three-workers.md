@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-12-24 (issue #482)
 **Depends on:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md), [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md), [ADR-0184](./0184-the-sudoku-carver-trusts-the-ladder-for-uniqueness.md)
 **Amends:** [ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md) decisions 2 and 5, and its rejected `Pressable` per cell (a board with no stroke uses one); [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md) decision 1 (three runtimes, not one), its open point on the wait and what *Motor* checks (Sudoku beside Binairo); [ADR-0131](./0131-sudoku-free-play-offers-diagonal-and-formas.md) decision 1 (`off-thread.ts` imports the variant engine too) and who imports `sudoku/hint`; [ADR-0172](./0172-the-app-is-checked-as-a-release-build-on-both-platforms.md) decision 6 (*Partida de Sudoku* joins the development screens)
+**Amended by:** [ADR-0189](./0189-native-campo-minado-taps-one-grid-and-lets-the-page-scroll.md) (#485) — decision 3: Campo Minado has no stroke either, but one gesture over up to 480 cells instead of a `Pressable` each.
 
 ## Context
 

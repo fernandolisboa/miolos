@@ -9,4 +9,5 @@ export const devScreens = [
   { name: "partida-cruzadinha", label: devCopy.crosswordGame },
   { name: "partida-nonogram", label: devCopy.nonogramGame },
   { name: "partida-rainhas", label: devCopy.queensGame },
+  { name: "partida-campo-minado", label: devCopy.minesweeperGame },
 ] as const;

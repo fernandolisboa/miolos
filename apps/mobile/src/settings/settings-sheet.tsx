@@ -27,9 +27,11 @@ const copy = messages.settings.games;
 
 export function SettingsSheet({
   game,
+  clock,
   onClose,
 }: {
   readonly game: SettingsGame;
+  readonly clock: boolean;
   readonly onClose: () => void;
 }): ReactElement {
   const { palette } = useTheme();
@@ -98,7 +100,7 @@ export function SettingsSheet({
                 {copy.dialog.note}
               </Text>
               <Legend text={copy.general} ruled={false} />
-              <Rows rows={generalRows(settings, [game], false)} />
+              <Rows rows={generalRows(settings, [game], clock)} />
               <Legend text={messages.games[game].name} ruled />
               <Rows rows={gameRows(settings, game)} />
               <View style={{ alignItems: "flex-start", marginTop: spacing[3] }}>

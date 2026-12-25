@@ -1,6 +1,6 @@
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { dark, dotTexture, light, type Palette } from "@miolos/ui/tokens";
-import { Appearance, useColorScheme } from "react-native";
+import { Appearance, processColor, useColorScheme } from "react-native";
 
 export function useTheme() {
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
@@ -14,6 +14,21 @@ export function useTheme() {
 export function alpha(hex: string, opacity: number): string {
   const byte = Math.round(opacity * 255);
   return `${hex}${byte.toString(16).padStart(2, "0").toUpperCase()}`;
+}
+
+function channels(color: string): readonly number[] {
+  const argb = Number(processColor(color));
+  return [16, 8, 0].map((shift) => (argb >> shift) & 0xff);
+}
+
+export function mix(top: string, base: string, share: number): string {
+  const under = channels(base);
+  const bytes = channels(top).map((channel, at) =>
+    Math.round(channel * share + under[at]! * (1 - share))
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${bytes.join("").toUpperCase()}`;
 }
 
 export function accentTint(

@@ -5,6 +5,7 @@ import { GAMES, type Game } from "@miolos/core";
 import { evaluateGuess, isValidGuess } from "@miolos/games/termo";
 import { TERMO_ANSWERS } from "@miolos/games/termo-answers";
 import { messages } from "@miolos/play/i18n";
+import { MINE_GLYPHS } from "@miolos/ui/mine-glyphs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -14,6 +15,7 @@ import {
   type CellKind,
   type ThumbnailCell,
 } from "../src/hub/thumbnails";
+import { FlagGlyph } from "../src/minesweeper/glyphs";
 import { accentVars } from "../src/play/accent";
 import { contrast, mixHex } from "./contrast";
 import { colorTokens, stylesheet } from "./css-source";
@@ -116,12 +118,22 @@ describe("the crown and the flag are the real boards' shapes (T-WEB-S1090)", () 
     "utf8",
   );
 
-  it.each([
-    ["apps/web/src/queens/board.tsx", "QueenGlyph"],
-    ["apps/web/src/minesweeper/glyphs.tsx", "FlagGlyph"],
-  ])("%s", (file, glyph) => {
-    const source = readFileSync(join(REPO_ROOT, file), "utf8");
-    const body = source.slice(source.indexOf(`function ${glyph}`));
+  it("the flag", () => {
+    for (const markup of [
+      renderToStaticMarkup(<GameThumbnail game="minesweeper" />),
+      renderToStaticMarkup(<FlagGlyph />),
+    ]) {
+      expect(markup).toContain(`d="${MINE_GLYPHS.pole}"`);
+      expect(markup).toContain(`d="${MINE_GLYPHS.cloth}"`);
+    }
+  });
+
+  it("the crown", () => {
+    const source = readFileSync(
+      join(REPO_ROOT, "apps/web/src/queens/board.tsx"),
+      "utf8",
+    );
+    const body = source.slice(source.indexOf("function QueenGlyph"));
     const shapes = [...body.matchAll(/\sd="([^"]+)"|<rect ([^/]+)\/>/g)]
       .slice(0, 2)
       .map((match) => match[1] ?? match[2] ?? "");

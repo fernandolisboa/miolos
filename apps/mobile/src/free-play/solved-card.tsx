@@ -7,34 +7,47 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { Stamp } from "../play/stamp";
+import { useAnnouncement } from "../play/use-announcement";
 import { accentTint, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Desk } from "../ui/desk";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 
+const MAX_WIDTH = 460;
+const MARGIN = spacing[5];
+const PADDING = spacing[7];
+const BORDER = 1;
+
+export const solvedCardRoom = (windowWidth: number) =>
+  Math.min(windowWidth - 2 * MARGIN, MAX_WIDTH) - 2 * (PADDING + BORDER);
+
 export function FreePlaySolvedCard({
   game,
   choices,
   picture,
+  lost = false,
   onAgain,
 }: {
   readonly game: Game;
   readonly choices: readonly Choice[];
   readonly picture?: ReactNode;
+  readonly lost?: boolean;
   readonly onAgain: () => void;
 }) {
   const { palette } = useTheme();
   const copy = messages.freePlay.solved;
+  const stamp = lost ? copy.lostStamp : copy.stamp;
+  useAnnouncement(stamp);
 
   return (
     <Desk>
-      <View style={{ flex: 1, justifyContent: "center", padding: spacing[5] }}>
+      <View style={{ flex: 1, justifyContent: "center", padding: MARGIN }}>
         <View
           style={{
             alignSelf: "center",
             width: "100%",
-            maxWidth: 460,
+            maxWidth: MAX_WIDTH,
             transform: [{ rotate: "-0.5deg" }],
           }}
         >
@@ -44,15 +57,17 @@ export function FreePlaySolvedCard({
             faceStyle={{
               alignItems: "center",
               paddingTop: spacing[11],
-              paddingHorizontal: spacing[7],
-              paddingBottom: spacing[7],
+              paddingHorizontal: PADDING,
+              paddingBottom: PADDING,
               backgroundColor: palette.paperCard,
-              borderWidth: 1,
+              borderWidth: BORDER,
               borderColor: palette.line,
             }}
           >
             <View style={{ marginVertical: spacing[8] }}>
-              <Stamp accent={game}>{copy.stamp}</Stamp>
+              <Stamp accent={game} outcome={lost ? "lost" : "won"}>
+                {stamp}
+              </Stamp>
             </View>
             <Text
               style={[

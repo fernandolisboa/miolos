@@ -2,18 +2,17 @@ import type { PictureTone } from "@miolos/games/colored-nonogram";
 import { coloredCopy, toneName } from "@miolos/play/colored-nonogram/copy";
 import { messages } from "@miolos/play/i18n";
 import type { NonogramBrush } from "@miolos/play/nonogram/state";
-import { radii, shadows, spacing } from "@miolos/ui/tokens";
-import { memo, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { spacing } from "@miolos/ui/tokens";
+import { memo, type ComponentProps } from "react";
+import { View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 
-import { accentTint, useTheme } from "../theme";
-import { Raised } from "../ui/raised";
+import { Segment, Tray, TRAY_EDGE } from "../play/segments";
+import { useTheme } from "../theme";
 import { toneFill } from "./tones";
 
 const HEIGHT = 48;
-const EDGE = 1.5;
-export const BRUSH_HEIGHT = spacing[4] + HEIGHT + 2 * (spacing[1] + EDGE);
+export const BRUSH_HEIGHT = spacing[4] + HEIGHT + 2 * TRAY_EDGE;
 
 const { controls } = messages.games.nonogram.play;
 
@@ -26,7 +25,7 @@ export const ClassicBrushes = memo(function ClassicBrushes({
 }) {
   return (
     <Tray>
-      <Segment
+      <Brush
         label={controls.crossAria}
         width={64}
         active={brush === "cross"}
@@ -35,8 +34,8 @@ export const ClassicBrushes = memo(function ClassicBrushes({
         }}
       >
         {(ink) => <CrossIcon ink={ink} />}
-      </Segment>
-      <Segment
+      </Brush>
+      <Brush
         label={controls.fillAria}
         width={64}
         active={brush === "fill"}
@@ -49,7 +48,7 @@ export const ClassicBrushes = memo(function ClassicBrushes({
             <Rect x={5} y={5} width={14} height={14} fill={ink} />
           </Svg>
         )}
-      </Segment>
+      </Brush>
     </Tray>
   );
 });
@@ -71,7 +70,7 @@ export const ColoredBrushes = memo(function ColoredBrushes({
 
   return (
     <Tray>
-      <Segment
+      <Brush
         label={controls.crossAria}
         width={36}
         active={brush === "cross"}
@@ -80,9 +79,9 @@ export const ColoredBrushes = memo(function ColoredBrushes({
         }}
       >
         {(ink) => <CrossIcon ink={ink} />}
-      </Segment>
+      </Brush>
       {tones.map((letter, at) => (
-        <Segment
+        <Brush
           key={letter}
           label={coloredCopy.swatchAria(toneName(tones, at + 1))}
           width={36}
@@ -104,74 +103,16 @@ export const ColoredBrushes = memo(function ColoredBrushes({
               }}
             />
           )}
-        </Segment>
+        </Brush>
       ))}
     </Tray>
   );
 });
 
-function Tray({ children }: { readonly children: ReactNode }) {
-  const { palette } = useTheme();
-
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignSelf: "center",
-        gap: spacing[1],
-        padding: spacing[1],
-        borderWidth: EDGE,
-        borderColor: palette.line,
-        borderRadius: radii.base,
-        backgroundColor: palette.paperTint,
-      }}
-    >
-      {children}
-    </View>
-  );
-}
-
-function Segment({
-  label,
-  width,
-  active,
-  onPress,
-  children,
-}: {
-  readonly label: string;
-  readonly width: number;
-  readonly active: boolean;
-  readonly onPress: () => void;
-  readonly children: (ink: string) => ReactNode;
-}) {
-  const { palette } = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="togglebutton"
-      accessibilityState={{ checked: active }}
-      accessibilityLabel={label}
-      onPress={onPress}
-    >
-      {({ pressed }) => (
-        <Raised
-          offset={active ? shadows.sm : 0}
-          shadowColor={accentTint(palette, "nonogram", 0.22)}
-          travel={1}
-          pressed={active && pressed}
-          faceStyle={{
-            width,
-            height: HEIGHT,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: active ? palette.accentNonogram : undefined,
-          }}
-        >
-          {children(active ? palette.paperCard : palette.accentNonogram)}
-        </Raised>
-      )}
-    </Pressable>
-  );
+function Brush(
+  segment: Omit<ComponentProps<typeof Segment>, "accent" | "height">,
+) {
+  return <Segment accent="nonogram" height={HEIGHT} {...segment} />;
 }
 
 function CrossIcon({ ink }: { readonly ink: string }) {

@@ -1,20 +1,14 @@
 import { hintArea, type Box } from "@miolos/play/play/hint-card-place";
 import { radii, spacing } from "@miolos/ui/tokens";
-import {
-  useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { StyleSheet, View, type HostInstance } from "react-native";
+import { useContext, type ReactElement, type ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 
-import { accentTint, useTheme } from "../theme";
-import { Raised } from "../ui/raised";
+import { useTheme } from "../theme";
+import { BoardPaper } from "./board-paper";
 import { HintCard } from "./hint-card";
 import { HintContext } from "./hint-context";
 import type { PlayGame } from "./play-frame";
+import { useMeasured, type Size } from "./use-measured";
 
 const TILT: Readonly<Record<PlayGame, string>> = {
   binairo: "0.4deg",
@@ -36,11 +30,6 @@ const MAX_SIDE = 560;
 const PADDING = 10;
 const INSET = PADDING + 1;
 export const CARD_EDGE = 2 * INSET;
-
-interface Size {
-  readonly width: number;
-  readonly height: number;
-}
 
 export function boardSide(
   well: Size,
@@ -75,23 +64,7 @@ export function BoardWell({
 }): ReactElement {
   const { palette } = useTheme();
   const hint = useContext(HintContext);
-  const wellRef = useRef<HostInstance>(null);
-  const [well, setWell] = useState<Size | null>(null);
-
-  const measured = ({ width, height }: Size) => {
-    setWell((last) =>
-      last?.width === width && last.height === height
-        ? last
-        : { width, height },
-    );
-  };
-
-  // onLayout alone would paint one frame with no board.
-  useLayoutEffect(() => {
-    wellRef.current?.measure((_x, _y, width, height) => {
-      measured({ width, height });
-    });
-  }, []);
+  const { ref, size: well, onLayout } = useMeasured();
 
   const waiting = overlay !== undefined;
   const side = well === null ? 0 : boardSide(well, belowHeight, fit);
@@ -99,11 +72,9 @@ export function BoardWell({
 
   return (
     <View
-      ref={wellRef}
+      ref={ref}
       testID="board-well"
-      onLayout={({ nativeEvent: { layout } }) => {
-        measured(layout);
-      }}
+      onLayout={onLayout}
       style={{
         flex: 1,
         alignSelf: "stretch",
@@ -125,18 +96,9 @@ export function BoardWell({
               aria-hidden={waiting}
               style={{ width: side, transform: [{ rotate: TILT[game] }] }}
             >
-              <Raised
-                offset={5}
-                shadowColor={accentTint(palette, game, 0.2)}
-                faceStyle={{
-                  padding: PADDING,
-                  backgroundColor: palette.paperCard,
-                  borderWidth: 1,
-                  borderColor: palette.line,
-                }}
-              >
+              <BoardPaper game={game} padding={PADDING}>
                 {children(gridSide)}
-              </Raised>
+              </BoardPaper>
             </View>
             {waiting ? (
               <View

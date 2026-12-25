@@ -1,17 +1,14 @@
 "use client";
 
-import {
-  MINESWEEPER_LEVELS,
-  type MinesweeperSize,
-} from "@miolos/games/minesweeper";
-import { choice, type Choice } from "@miolos/play/free-play/choice";
+import type { MinesweeperSize } from "@miolos/games/minesweeper";
+import { bestTimeLine } from "@miolos/play/free-play/best-time-line";
+import { minesweeperLevelChoice } from "@miolos/play/free-play/minesweeper-choice";
 import type { BestTime } from "@miolos/play/free-play/minesweeper-store";
 import {
   useFreeMinesweeper,
   type MinesweeperDeps,
 } from "@miolos/play/free-play/use-free-minesweeper";
-import { formatElapsed, messages } from "@miolos/play/i18n";
-import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
+import { messages } from "@miolos/play/i18n";
 import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
 import type {
   MinesweeperFreeLevel,
@@ -31,15 +28,6 @@ import { MinesweeperSizeForm } from "./minesweeper-size-form";
 import styles from "./minesweeper-free.module.css";
 import { FreePlaySolvedCard } from "./solved-card";
 
-const copy = minesweeperFreeMessages;
-
-const LEVELS: readonly MinesweeperFreeLevel[] = [
-  "beginner",
-  "intermediate",
-  "expert",
-  "custom",
-];
-
 const LEVEL_CLASSES: Readonly<
   Record<
     MinesweeperFreeLevel,
@@ -54,26 +42,6 @@ const LEVEL_CLASSES: Readonly<
   expert: { page: minefield.pageExpert, field: minefield.expert },
   custom: { page: undefined, field: undefined },
 };
-
-function minesweeperLevelChoice(
-  level: MinesweeperFreeLevel,
-  onSelect: (level: MinesweeperFreeLevel) => void,
-): Choice {
-  return choice({
-    label: copy.levels.label,
-    options: LEVELS,
-    selected: level,
-    optionLabel: (option) => copy.levels[option],
-    optionAria: (option) => {
-      if (option === "custom") {
-        return copy.levels.customAria;
-      }
-      const { rows, columns, mines } = MINESWEEPER_LEVELS[option];
-      return copy.levels.aria(copy.levels[option], rows, columns, mines);
-    },
-    onSelect,
-  });
-}
 
 function SizeVars({
   level,
@@ -98,15 +66,13 @@ function SizeVars({
 }
 
 function BestTimeLine({ bestTime }: { readonly bestTime: BestTime | null }) {
-  if (bestTime?.isNew === true) {
-    return <p className={styles.bestTimeNew}>{copy.best.isNew}</p>;
-  }
-  if (bestTime?.best == null) {
+  const line = bestTimeLine(bestTime);
+  if (line === null) {
     return null;
   }
   return (
-    <p className={styles.bestTime}>
-      {copy.best.line(formatElapsed(bestTime.best * 1000))}
+    <p className={line.isNew ? styles.bestTimeNew : styles.bestTime}>
+      {line.text}
     </p>
   );
 }

@@ -25,14 +25,22 @@ run() {
     -e "PLATFORM=$platform" "${@:3}" "$flows/$2.yaml"
 }
 
+# Prints the log line of a fault that says nothing about the app: the emulator
+# dropped its adb link, or the simulator missed the end of a touch and cancelled
+# it. "touching" matters: a digitizer also disappears after every good touch.
+# See ADR-0172.
+device_fault() {
+  grep -rhsE -m1 "device offline|digitizer did disappear.* touching;" "$out/$1" |
+    cut -c1-300
+}
+
 status=0
 attempt() {
   run "$@" && return
-  # The emulator drops its adb link now and then and Maestro does not reconnect.
-  # Only that failure earns a second try.
-  if grep -rqs "device offline" "$out/$1"; then
+  if device_fault "$1"; then
+    echo "$1: the device failed, not the app; running it once more"
     rm -rf "${out:?}/$1"
-    adb wait-for-device
+    [ "$platform" = ios ] || adb wait-for-device
     run "$@" && return
   fi
   status=1
@@ -79,12 +87,12 @@ inside_bars() {
 # <size> <claro|escuro>
 look() {
   theme "$2"
-  for flow in aparencia sudoku-aparencia nonogram-aparencia cruzadinha-aparencia rainhas-aparencia; do
+  for flow in aparencia sudoku-aparencia nonogram-aparencia cruzadinha-aparencia rainhas-aparencia campo-minado-aparencia; do
     attempt "$flow-$1-$2" "$flow" -e "SIZE=$1" -e "TEMA=$2"
   done
 }
 
-for flow in galeria motor atualizar reiniciar sudoku nonogram cruzadinha rainhas; do
+for flow in galeria motor atualizar reiniciar sudoku nonogram cruzadinha rainhas campo-minado; do
   attempt "$flow" "$flow"
 done
 
@@ -96,12 +104,12 @@ if [ "$platform" = android ]; then
     look "${size%x*}" claro
     look "${size%x*}" escuro
   done
-  expected=141
+  expected=163
 else
   # The iPhone 17 simulator, at its own size.
   look 402 claro
   look 402 escuro
-  expected=78
+  expected=90
 fi
 
 shots="$(find "$out" -name '*.png' -path '*takeScreenshot*' | wc -l)"

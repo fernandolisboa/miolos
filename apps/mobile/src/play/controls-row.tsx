@@ -17,18 +17,26 @@ import { Button } from "../ui/button";
 import { PaperTag } from "../ui/paper-tag";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
-import type { PlayGame } from "./play-frame";
+import type { PlayGame, PlayReadouts } from "./play-frame";
 
-const copy = messages.play.reset;
+export type ResetCopy = Readonly<
+  Record<"label" | "question" | "cancel", string>
+>;
+
 const nothing = () => undefined;
 
 export function ControlsRow({
   game,
+  clock,
   edits,
   children,
 }: {
   readonly game: PlayGame;
-  readonly edits: Omit<BoardEdits, "mistakesLeft"> | null;
+  readonly clock: boolean;
+  readonly edits: Pick<
+    PlayReadouts,
+    "onUndo" | "onRedo" | "onReset" | "resetCopy"
+  > | null;
   readonly children: ReactNode;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -37,6 +45,7 @@ export function ControlsRow({
   const trigger = useRef<HostInstance>(null);
   const refocus = useRef(false);
   const onReset = edits?.onReset ?? null;
+  const copy = edits?.resetCopy ?? messages.play.reset;
 
   if (onReset === null && confirming) {
     setConfirming(false);
@@ -77,7 +86,9 @@ export function ControlsRow({
         <View style={{ flexDirection: "row", flexShrink: 1, flexWrap: "wrap" }}>
           {edits === null ? null : (
             <>
-              <UndoPair onUndo={edits.onUndo} onRedo={edits.onRedo} />
+              {edits.onUndo === undefined ? null : (
+                <UndoPair onUndo={edits.onUndo} onRedo={edits.onRedo ?? null} />
+              )}
               <Button
                 ref={trigger}
                 variant="quiet"
@@ -101,6 +112,7 @@ export function ControlsRow({
       </View>
       {confirming ? (
         <Ask
+          copy={copy}
           question={question}
           onCancel={() => {
             setConfirming(false);
@@ -114,6 +126,7 @@ export function ControlsRow({
       {settings ? (
         <SettingsSheet
           game={game}
+          clock={clock}
           onClose={() => {
             setSettings(false);
           }}
@@ -147,10 +160,12 @@ function UndoPair({ onUndo, onRedo }: Pick<BoardEdits, "onUndo" | "onRedo">) {
 }
 
 function Ask({
+  copy,
   question,
   onCancel,
   onConfirm,
 }: {
+  readonly copy: ResetCopy;
   readonly question: Ref<HostInstance>;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;

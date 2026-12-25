@@ -40,11 +40,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S551`    | `S550`         | `T-DB-21`             |
 | `T-API`  | `S898`    | `S897`         | `T-API-16`            |
-| `T-PLAY` | `S1230`   | `S1195`        | never used            |
+| `T-PLAY` | `S1280`   | `S1246`        | never used            |
 | `T-WEB`  | `S1922`   | `S1902`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
-| `T-MOB`  | `S961`    | `S960`         | never used            |
+| `T-MOB`  | `S1060`   | `S1030`        | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#485 (Campo Minado in the app, ADR-0189) spent **`T-PLAY-S1240…S1244`** (`minesweeper-shared.test.ts`: cell names, the turned index, the cells a press sinks, the level choice and the best-time line), **`S1245…S1246`** (`apps/web/test/minesweeper-size-form-hook.test.tsx`: the size form) and **`T-MOB-S980…S1030`** (`S980…S984` sizes and geometry in `minesweeper-layout.test.ts`; `S985…S994`, `S1026` and `S1030` the press on a fake clock in `minesweeper-press.test.tsx`; `S995…S998` the frame without hint or undo, its clock and the desk's scroll count, in `play-frame.test.tsx`; `S999`, `S1000` the losing stamp and card; `S1001` the colour mix; `S1002…S1025`, `S1028` and `S1029` the board and the screen in `minesweeper.test.tsx`, `S1027` the card's room). The rest of `T-PLAY` to `S1279` and `T-MOB` to `S1059` is **burned**. It starts past the frontier because other threads were allocating at the same time; the ids skipped are not free. Widened: `T-MOB-S15`, `S16`, `S19`, `S278a`, `S279`, `S285`, `S690`, `T-WEB-S743`, `S885`, `S1044`, `S1052`, `S1090` and `S1540`.
 
 #483 (Nonogram and Cores in the app) spent **`T-PLAY-S1190…S1192`** (`nonogram-shared.test.ts`: cell names in both variants, and when a picture's tones fit it), **`S1193…S1195`** (`apps/web/test/free-nonogram-boards.test.tsx`: the two board hooks the site and the app share) and **`T-MOB-S880…S913`** (`S880…S884` the board's geometry in `nonogram-geometry.test.ts`; `S885…S906` the screen in `nonogram.test.tsx`: brushes, strokes, straight strokes, the marks of a formed line, struck clues, the hint, the third mistake, accessibility actions, what a stroke re-renders, both themes, the picture, the sizes, the wait, the cells the device flows name and Cores; `S907` the worker; `S908…S911` where each part is drawn and in which colours; `S912` the caret in a colour's ink; `S913` the Cores brushes during a stroke). `T-PLAY-S1196…S1229` and `T-MOB-S914…S959` were reserved and are **burned**. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `S690` and `T-WEB-S1540`.
 

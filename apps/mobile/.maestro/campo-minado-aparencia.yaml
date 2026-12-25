@@ -1,0 +1,74 @@
+# The fixed Campo Minado (src/dev/partida-campo-minado.tsx), for one screen size and theme.
+appId: app.miolos
+---
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Campo Minado
+- longPressOn:
+    id: "cell-2"
+- assertVisible: "9 minas"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-campo-minado-inicio
+
+- tapOn: "Nível: Intermediário.*"
+- extendedWaitUntil:
+    visible: "40 minas"
+    timeout: 30000
+- tapOn:
+    id: "cell-19"
+- longPressOn:
+    id: "cell-17"
+- longPressOn:
+    id: "cell-65"
+- assertVisible: "38 minas"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-campo-minado-intermediario
+
+# Especialista is turned: this cell is in its first row.
+- tapOn: "Nível: Especialista.*"
+- extendedWaitUntil:
+    visible: "99 minas"
+    timeout: 30000
+- tapOn:
+    id: "cell-240"
+- assertVisible:
+    id: "cell-240"
+    text: "linha 1, coluna 9: vazia"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-campo-minado-especialista
+
+- tapOn: "Nível: Iniciante.*"
+- extendedWaitUntil:
+    visible: "10 minas"
+    timeout: 30000
+- tapOn:
+    id: "cell-0"
+- tapOn:
+    id: "cell-2"
+- extendedWaitUntil:
+    visible: "Não deu!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-campo-minado-derrota
+
+- scrollUntilVisible:
+    element: "Mais um"
+    direction: DOWN
+# Maestro calls a clipped button visible.
+- scroll
+- tapOn: "Mais um"
+- extendedWaitUntil:
+    visible: "10 minas"
+    timeout: 30000
+- tapOn:
+    id: "cell-0"
+- tapOn:
+    id: "cell-3"
+- tapOn:
+    id: "cell-80"
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-campo-minado-vitoria

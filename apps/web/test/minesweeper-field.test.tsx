@@ -178,6 +178,15 @@ describe("the minefield draws the engine's state, one button per cell (T-WEB-S88
         copy.cell.wrongFlag,
       ),
     );
+    const drawn = (index: number) =>
+      [...cellAt(index).querySelectorAll("path")].map((path) =>
+        path.getAttribute("d"),
+      );
+    expect(drawn(others[0] ?? -1)).toHaveLength(2);
+    expect(drawn(safeClosed)).toEqual([
+      ...drawn(others[0] ?? -1),
+      "M4 4l16 16M20 4 4 20",
+    ]);
   });
 
   it("opens with the mouse when the button is released, marks on the right button, chords on both", () => {

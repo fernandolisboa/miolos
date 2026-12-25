@@ -12,6 +12,7 @@ const fonts = [
   "Fraunces-550-28",
   "Fraunces-550-30",
   "Fraunces-550-34",
+  "Fraunces-550i-20",
   "Fraunces-600-20",
   "Fraunces-600-22",
   "Fraunces-600-26",
