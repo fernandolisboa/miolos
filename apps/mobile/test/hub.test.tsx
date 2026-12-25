@@ -892,6 +892,23 @@ describe("the foot of the page", () => {
     await fireEvent(screen.getByTestId("wordmark"), "longPress");
     expect(router.push).toHaveBeenLastCalledWith("/telas");
   });
+
+  it("T-MOB-S1240 a press on the page lives through the day's answer", async () => {
+    mockFlags.devScreens = true;
+    const day = held();
+    await openHoje({ "/day": day.route });
+    await fireEvent(screen.getByTestId("wordmark"), "responderGrant", {
+      persist: () => undefined,
+      nativeEvent: { timestamp: 0, touches: [], changedTouches: [] },
+      currentTarget: { measure: () => undefined },
+    });
+    day.resolve(reply(200, aDay(TODAY)));
+    await wait();
+    expect(screen.getByText("0 de 7 concluídos")).toBeOnTheScreen();
+    expect(router.push).not.toHaveBeenCalled();
+    await wait(3_000);
+    expect(router.push).toHaveBeenLastCalledWith("/telas");
+  });
 });
 
 it("T-MOB-S1169a a game finished on this phone counts before the server hears of it", async () => {

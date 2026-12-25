@@ -25,7 +25,7 @@ onFlowComplete:
 - tapOn: "Entendi"
 - assertNotVisible: "Entendi"
 - scrollUntilVisible:
-    element: "Miolos"
+    element: "puzzles de raciocínio, novos todo dia"
     direction: UP
 - waitForAnimationToEnd
 

@@ -1,7 +1,7 @@
 import { dayMarkOf, type Game } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { completedGames, type DayEntry } from "@miolos/play/play/day-state";
+import { completedGames, useDayState } from "@miolos/play/play/day-state";
 import { radii, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
@@ -11,12 +11,8 @@ import { type } from "../ui/type";
 
 const LINEUP: ReadonlySet<Game> = new Set(DAY_GAMES);
 
-export function DayProgress({
-  entries,
-}: {
-  readonly entries: Readonly<Record<Game, DayEntry>>;
-}) {
-  const won = completedGames(entries);
+export function DayProgress({ date }: { readonly date: string }) {
+  const won = completedGames(useDayState(date));
   const mark = dayMarkOf(won, LINEUP);
 
   return (

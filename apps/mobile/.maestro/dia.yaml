@@ -80,7 +80,7 @@ onFlowComplete:
     element: "Binairo concluído em [0-9]+:[0-9]+"
     direction: DOWN
 - scrollUntilVisible:
-    element: "Miolos"
+    element: "puzzles de raciocínio, novos todo dia"
     direction: UP
 
 # Nothing is touched from here to the streak.

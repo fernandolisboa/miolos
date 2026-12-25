@@ -1,5 +1,4 @@
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { useDayState } from "@miolos/play/play/day-state";
 import { View } from "react-native";
 
 import { copy } from "../copy";
@@ -14,44 +13,49 @@ import { OnboardingCard } from "./onboarding-card";
 
 export function Hoje() {
   const known = useKnownDay();
+  const date = known.state === "none" ? undefined : known.day?.date;
 
-  if (known.state === "none") {
-    return (
-      <HubPage>
+  return (
+    <HubPage date={date} meta={<Meta known={known} />}>
+      {known.state === "none" ? (
         <View style={{ marginTop: 26 }}>
           <FailureCard because={known.because} onRetry={retryKnownDay} />
         </View>
-      </HubPage>
-    );
-  }
-  return known.day === undefined ? (
-    <WaitingHub />
-  ) : (
-    <DayHub known={known} date={known.day.date} />
-  );
-}
-
-function WaitingHub() {
-  useAnnouncement(copy.daily.loadingDay);
-
-  return (
-    <HubPage meta={<MetaText>{copy.daily.loadingDay}</MetaText>}>
-      <CardGrid games={DAY_GAMES} />
+      ) : date === undefined ? (
+        <WaitingCards />
+      ) : (
+        <DayCards known={known} date={date} />
+      )}
     </HubPage>
   );
 }
 
-function DayHub({
+function Meta({ known }: { readonly known: KnownDay }) {
+  if (known.state === "none") {
+    return null;
+  }
+  return known.day === undefined ? (
+    <MetaText>{copy.daily.loadingDay}</MetaText>
+  ) : (
+    <DayProgress date={known.day.date} />
+  );
+}
+
+function WaitingCards() {
+  useAnnouncement(copy.daily.loadingDay);
+
+  return <CardGrid games={DAY_GAMES} />;
+}
+
+function DayCards({
   known,
   date,
 }: {
   readonly known: KnownDay;
   readonly date: string;
 }) {
-  const entries = useDayState(date);
-
   return (
-    <HubPage date={date} meta={<DayProgress entries={entries} />}>
+    <>
       {known.state === "stored" ? (
         <View style={{ marginTop: 26 }}>
           <Notice
@@ -65,6 +69,6 @@ function DayHub({
       ) : null}
       <HubBoard key={date} date={date} />
       <OnboardingCard />
-    </HubPage>
+    </>
   );
 }
