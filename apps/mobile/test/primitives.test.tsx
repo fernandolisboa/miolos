@@ -242,6 +242,18 @@ describe("ChipGroup", () => {
 });
 
 describe("PlayTitle", () => {
+  it("T-MOB-S960 keeps the (i) out of the row's baseline height", async () => {
+    await render(
+      <PlayTitle
+        title="Sudoku"
+        rules="Uma vez cada."
+        rulesLabel="Regras"
+        accent="sudoku"
+      />,
+    );
+    expect(screen.getByText("i")).toHaveStyle({ position: "absolute" });
+  });
+
   it("T-MOB-S10 opens the rules from the (i) and closes them", async () => {
     await render(
       <PlayTitle
