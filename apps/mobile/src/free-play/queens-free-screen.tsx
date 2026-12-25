@@ -14,14 +14,11 @@ import { queensReadouts } from "@miolos/play/queens/readouts";
 import { useQueensBoard } from "@miolos/play/queens/use-queens-board";
 import { useState } from "react";
 
-import { useBoardHaptics } from "../play/board-haptics";
 import { BoardWell } from "../play/board-well";
-import { EndingStage } from "../play/ending-stage";
-import { PlayFrame } from "../play/play-frame";
 import { cellBox, QueensBoard, QueensSkeleton } from "../queens/queens-board";
+import { FreeBoard } from "./free-board";
 import { generateQueensOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
-import { FreePlaySolvedCard } from "./solved-card";
 
 const OFF_THREAD: FreeQueensDeps = { generate: generateQueensOffThread };
 
@@ -52,8 +49,6 @@ export function QueensFreeScreen({
       choices={choices}
       failed={phase.kind === "failed"}
       onRetry={regenerate}
-      below={null}
-      belowHeight={0}
       cellBox={cellBox(size)}
     >
       {(side) => <QueensSkeleton size={size} side={side} />}
@@ -73,37 +68,22 @@ function QueensFreeBoard({
   const board = useQueensBoard(puzzle.daily);
   const { state } = board;
   const { progressShort, ...readouts } = queensReadouts(board);
-  useBoardHaptics(state);
 
   return (
-    <EndingStage
-      over={state.status === "solved"}
-      won
-      ending={() => (
-        <FreePlaySolvedCard game="queens" choices={choices} onAgain={onNext} />
-      )}
+    <FreeBoard
+      game="queens"
+      choices={choices}
+      state={state}
+      readouts={{ ...readouts, progress: progressShort }}
+      onNext={onNext}
     >
       {(glowing) => (
-        <PlayFrame
-          game="queens"
-          choices={choices}
-          state={{
-            kind: "playing",
-            readouts: { ...readouts, progress: progressShort },
-          }}
-        >
-          <BoardWell
-            game="queens"
-            below={null}
-            belowHeight={0}
-            cellBox={cellBox(state.size)}
-          >
-            {(side) => (
-              <QueensBoard board={board} side={side} glowing={glowing} />
-            )}
-          </BoardWell>
-        </PlayFrame>
+        <BoardWell game="queens" cellBox={cellBox(state.size)}>
+          {(side) => (
+            <QueensBoard board={board} side={side} glowing={glowing} />
+          )}
+        </BoardWell>
       )}
-    </EndingStage>
+    </FreeBoard>
   );
 }

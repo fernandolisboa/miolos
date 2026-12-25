@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
-import { squareGrid } from "../play/square-grid";
+import { gridPoints, squareGrid } from "../play/square-grid";
 import { useStrokeCells } from "../play/use-stroke-cells";
 import { useWinWave } from "../play/win-wave";
 import { useTheme } from "../theme";
@@ -30,14 +30,7 @@ export function QueensBoard({
   const { state } = board;
   const { size, regions, entries, selected, hint } = state;
   const grid = useMemo(() => boardGrid(size, side), [size, side]);
-  const points = useMemo(
-    () =>
-      regions.map((_region, index) => ({
-        x: index % size,
-        y: Math.floor(index / size),
-      })),
-    [regions, size],
-  );
+  const points = useMemo(() => gridPoints(size), [size]);
   const wrong = useWrongCells(
     "queens",
     state.solution,

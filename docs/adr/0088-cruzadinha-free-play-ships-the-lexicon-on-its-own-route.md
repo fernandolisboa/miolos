@@ -8,6 +8,7 @@
 **Amended by:** [ADR-0108](./0108-the-cruzadinha-size-is-a-parameter-and-the-lexicon-reaches-seven-letters.md) (#330) — the context's size figure and the `/modo-livre/cruzadinha` budget: with 6- and 7-letter answers the route adds 657.8 KB raw / 158.2 KB gzip over `/`, under a 660 KB budget.
 **Amended by:** [ADR-0111](./0111-cruzadinha-free-play-offers-5x5-or-7x7.md) (#330) — decision 1: the projection is `projectCrossword(date, puzzle, size)`; decision 2: the free crossword has a size choice, state `{seed, size}`.
 **Amended by:** [ADR-0117](./0117-the-daily-cruzadinha-is-7x7.md) (#330) — decision 1: the projection is `projectCrossword(date, puzzle)`, sized by its grid.
+**Amended by:** [ADR-0186](./0186-native-cruzadinha-types-with-its-own-keys.md) (#486) — decision 1: the app's worker and its development screens import the engine too.
 **Superseded in part by:** [ADR-0114](./0114-termo-free-play-draws-from-a-pool-that-is-never-a-daily-answer.md) (#333) — the Rejected "carving the route out of the Termo markers", for `zurro` on `/modo-livre/termo` only; the answer pairs stay forbidden everywhere.
 **Superseded in part by:** [ADR-0115](./0115-the-bundle-check-runs-in-the-ci-gate.md) — `bundle-check` runs in CI now. `T-WEB-S444`'s module-graph test stays: it is the lexicon proof pre-commit can run.
 

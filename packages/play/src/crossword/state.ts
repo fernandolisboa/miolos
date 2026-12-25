@@ -24,6 +24,7 @@ import {
 
 import {
   entryAt,
+  firstPlayableIndex,
   flattenGrid,
   isBlock,
   isSolved,
@@ -150,39 +151,34 @@ function playCrossword(
       };
 
     case "type-letter": {
-      if (state.selected === null || isBlock(state.solution, state.selected)) {
+      const at = writingAt(state);
+      if (isBlock(state.solution, at)) {
         return state;
       }
-      const entered = withEntry(state, state.selected, action.letter);
+      const entered = withEntry(state, at, action.letter);
       const next = action.skipFilled
         ? nextEmptyCell(
             state.clues,
             entered.entries,
-            state.selected,
+            at,
             state.direction,
             state.size,
           )
-        : nextInEntry(state, state.selected);
-      return next === undefined ? entered : { ...entered, selected: next };
+        : nextInEntry(state, at);
+      return { ...entered, selected: next ?? at };
     }
 
     case "backspace": {
-      if (state.selected === null || isBlock(state.solution, state.selected)) {
+      const at = writingAt(state);
+      if (isBlock(state.solution, at)) {
         return state;
       }
-      if (state.entries[state.selected] !== null) {
-        return withEntry(state, state.selected, null);
+      if (state.entries[at] !== null) {
+        return withEntry({ ...state, selected: at }, at, null);
       }
-      const clue = entryAt(
-        state.clues,
-        state.selected,
-        state.direction,
-        state.size,
-      );
+      const clue = entryAt(state.clues, at, state.direction, state.size);
       const prev =
-        clue === undefined
-          ? undefined
-          : prevCellInEntry(clue, state.selected, state.size);
+        clue === undefined ? undefined : prevCellInEntry(clue, at, state.size);
       return prev === undefined
         ? state
         : withEntry({ ...state, selected: prev }, prev, null);
@@ -215,6 +211,10 @@ function playCrossword(
     case "resume":
       return timed(state, action);
   }
+}
+
+function writingAt({ selected, solution }: CrosswordPlayState): number {
+  return selected ?? firstPlayableIndex(solution);
 }
 
 function nextInEntry(

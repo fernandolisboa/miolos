@@ -3,18 +3,17 @@ import type { Choice } from "@miolos/play/free-play/choice";
 import { messages, routes } from "@miolos/play/i18n";
 import { useFreeHintsPerPuzzle } from "@miolos/play/play/free-hints";
 import { hintLabel, hintsLeft } from "@miolos/play/play/hint-allowance";
-import type { HintReadout } from "@miolos/play/play/hint-readout";
+import type { HintControl } from "@miolos/play/play/hint-readout";
 import type { BoardEdits } from "@miolos/play/play/undo";
 import { durations, easeSettle, radii, spacing } from "@miolos/ui/tokens";
 import {
   memo,
-  useEffect,
   useMemo,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
-import { AccessibilityInfo, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -30,15 +29,13 @@ import { ChoiceChips } from "./choice-chips";
 import { ControlsRow } from "./controls-row";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
+import { useAnnouncement } from "./use-announcement";
 
 export type PlayGame = Exclude<Game, "termo">;
 
 export interface PlayReadouts extends BoardEdits {
   readonly progress: string;
-  readonly hint: HintReadout & {
-    readonly ready: boolean;
-    readonly onReveal: () => void;
-  };
+  readonly hint: HintControl;
 }
 
 const fade = {
@@ -46,14 +43,6 @@ const fade = {
   transitionDuration: durations.base,
   transitionTimingFunction: cubicBezier(...easeSettle),
 } as const;
-
-function useAnnouncement(text: string | null, turn = 0): void {
-  useEffect(() => {
-    if (text !== null) {
-      AccessibilityInfo.announceForAccessibility(text);
-    }
-  }, [text, turn]);
-}
 
 export function PlayFrame({
   game,

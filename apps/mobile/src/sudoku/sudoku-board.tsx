@@ -16,19 +16,14 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { CARD_EDGE } from "../play/board-well";
-import { SkeletonCell } from "../play/cell-parts";
+import { SkeletonCells } from "../play/cell-parts";
+import { clamp, gridPoints } from "../play/square-grid";
 import { useWinWave } from "../play/win-wave";
 import { alpha, useTheme } from "../theme";
 import { boxRules, LINE, regionBorders, sudokuGrid } from "./geometry";
 import { SudokuCell } from "./sudoku-cell";
 
-const CELLS = Array.from({ length: 81 }, (_unused, index) => ({
-  x: index % 9,
-  y: Math.floor(index / 9),
-}));
-
-const clamp = (low: number, size: number, high: number) =>
-  Math.min(high, Math.max(low, size));
+const CELLS = gridPoints(9);
 
 export function SudokuBoard({
   state,
@@ -140,10 +135,7 @@ export function SudokuSkeleton({
   return (
     <View style={{ width: side, height: side }}>
       {plain ? null : <Lines side={side} path={boxRules(side)} />}
-      {CELLS.map((_, index) => {
-        const { left, top } = boxOf(index);
-        return <SkeletonCell key={index} left={left} top={top} size={cell} />;
-      })}
+      <SkeletonCells count={CELLS.length} cell={cell} boxOf={boxOf} />
     </View>
   );
 }

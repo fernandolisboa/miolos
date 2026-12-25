@@ -1,4 +1,4 @@
-import type { HintReadout } from "@miolos/play/play/hint-readout";
+import type { HintControl } from "@miolos/play/play/hint-readout";
 import { type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 
@@ -51,12 +51,7 @@ export interface PlayChromeReadouts {
   readonly onRedo?: BoardEdits["onRedo"];
   readonly mistakesLeft?: BoardEdits["mistakesLeft"];
   readonly resetCopy?: ResetCopy;
-  readonly hint:
-    | (HintReadout & {
-        readonly ready: boolean;
-        readonly onReveal: () => void;
-      })
-    | null;
+  readonly hint: HintControl | null;
 }
 
 export type PlayChromeState =

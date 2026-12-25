@@ -4,6 +4,7 @@ import { cubicBezier } from "react-native-reanimated";
 
 import { alpha, useTheme } from "../theme";
 import type { glow } from "./glow";
+import type { SquareGrid } from "./square-grid";
 
 export const CELL_BORDER = 1.5;
 
@@ -68,30 +69,32 @@ export function ViolatingEdge() {
   );
 }
 
-export function SkeletonCell({
-  left,
-  top,
-  size,
+export function SkeletonCells({
+  count,
+  cell,
+  boxOf,
 }: {
-  readonly left: number;
-  readonly top: number;
-  readonly size: number;
-}) {
+  readonly count: number;
+} & Pick<SquareGrid, "cell" | "boxOf">) {
   const { palette } = useTheme();
 
-  return (
-    <View
-      style={{
-        position: "absolute",
-        left,
-        top,
-        width: size,
-        height: size,
-        borderWidth: CELL_BORDER,
-        borderColor: alpha(palette.line, 0.55),
-        borderRadius: radii.cell,
-        backgroundColor: palette.paperTint,
-      }}
-    />
-  );
+  return Array.from({ length: count }, (_unused, index) => {
+    const { left, top } = boxOf(index);
+    return (
+      <View
+        key={index}
+        style={{
+          position: "absolute",
+          left,
+          top,
+          width: cell,
+          height: cell,
+          borderWidth: CELL_BORDER,
+          borderColor: alpha(palette.line, 0.55),
+          borderRadius: radii.cell,
+          backgroundColor: palette.paperTint,
+        }}
+      />
+    );
+  });
 }

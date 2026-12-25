@@ -6,6 +6,11 @@ export interface HintReadout {
   readonly cell: number | null;
 }
 
+export interface HintControl extends HintReadout {
+  readonly ready: boolean;
+  readonly onReveal: () => void;
+}
+
 export function hintReadout<R>(
   hint: HintState<R>,
   explain: string | null,

@@ -1,0 +1,81 @@
+# Cruzadinhas made by the worker, then the fixed one solved by typing.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Modo livre"
+    timeout: 60000
+- tapOn: "Modo livre"
+# Only the list has this line. The hub has a "Partida de Cruzadinha" button.
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Cruzadinha.*"
+    direction: DOWN
+- tapOn: ".*Cruzadinha.*"
+- extendedWaitUntil:
+    visible:
+      id: "cell-24"
+    timeout: 60000
+- tapOn: "Tamanho: 7 por 7"
+- extendedWaitUntil:
+    visible:
+      id: "cell-48"
+    timeout: 60000
+
+# Two choices in a row: the board that comes is the last one's.
+- tapOn: "Tamanho: 5 por 5"
+- tapOn: "Tamanho: 7 por 7"
+- tapOn: "Tamanho: 5 por 5"
+- extendedWaitUntil:
+    visible:
+      id: "cell-24"
+    timeout: 60000
+- assertNotVisible:
+    id: "cell-48"
+
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Cruzadinha
+# Nothing is selected: the letters start at the first white cell, and typing
+# straight through walks every horizontal entry.
+- tapOn: "letra u"
+- tapOn: "letra n"
+- tapOn: "letra i"
+- assertVisible:
+    id: "cell-0"
+    text: "linha 1, coluna 1: letra u"
+- assertVisible:
+    id: "cell-2"
+    text: "linha 1, coluna 3: letra i"
+- tapOn: "letra n"
+- tapOn: "letra o"
+- tapOn: "letra r"
+- tapOn: "letra a"
+- tapOn: "letra e"
+- tapOn: "letra m"
+- tapOn: "letra a"
+- tapOn: "letra n"
+- tapOn: "letra a"
+- tapOn: "letra e"
+- tapOn: "letra d"
+- tapOn: "letra e"
+- tapOn: "letra n"
+- tapOn: "letra o"
+- tapOn: "letra l"
+- tapOn: "letra a"
+- extendedWaitUntil:
+    visible: "Resolvido!"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-cruzadinha-fim
+- tapOn: "Mais uma"
+- assertVisible: "Preparando o puzzle…"
+- assertNotVisible:
+    id: "cell-0"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-cruzadinha-preparando
