@@ -3,12 +3,16 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 
 import { generateBinairo } from "@miolos/games/binairo";
+import { generateColoredNonogram } from "@miolos/games/colored-nonogram";
 import { generateCrossword } from "@miolos/games/crossword";
+import { generateNonogram } from "@miolos/games/nonogram";
 import { createWorkletRuntime } from "react-native-worklets";
 
 import {
   generateBinairoOffThread,
+  generateColoredNonogramOffThread,
   generateCrosswordOffThread,
+  generateNonogramOffThread,
 } from "../src/free-play/off-thread";
 
 const { transformSync } = createRequire(require.resolve("babel-preset-expo"))(
@@ -58,5 +62,14 @@ test("T-MOB-S286a: the worker answers with the engine's puzzle, and starts once"
 test("T-MOB-S814: a Cruzadinha comes from the worker with the same seed and size", async () => {
   expect(await generateCrosswordOffThread(486, 7)).toEqual(
     generateCrossword(486, 7),
+  );
+});
+
+test("T-MOB-S907: both kinds of Nonogram come from the worker with the same seed", async () => {
+  expect(await generateNonogramOffThread(483, 7)).toEqual(
+    generateNonogram(483, 7),
+  );
+  expect(await generateColoredNonogramOffThread(483, 15)).toEqual(
+    generateColoredNonogram(483, 15),
   );
 });

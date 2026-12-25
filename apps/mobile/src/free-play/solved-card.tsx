@@ -3,6 +3,7 @@ import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
 import { messages, routes } from "@miolos/play/i18n";
 import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { Stamp } from "../play/stamp";
@@ -15,10 +16,12 @@ import { type } from "../ui/type";
 export function FreePlaySolvedCard({
   game,
   choices,
+  picture,
   onAgain,
 }: {
   readonly game: Game;
   readonly choices: readonly Choice[];
+  readonly picture?: ReactNode;
   readonly onAgain: () => void;
 }) {
   const { palette } = useTheme();
@@ -69,6 +72,9 @@ export function FreePlaySolvedCard({
                 ...choices.map(choiceLabel),
               )}
             </Text>
+            {picture === undefined ? null : (
+              <View style={{ marginTop: spacing[6] }}>{picture}</View>
+            )}
             <View
               style={{
                 width: "100%",

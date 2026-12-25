@@ -41,6 +41,7 @@ export const type = StyleSheet.create({
   sudokuKey: face("Fraunces-600-22", 22, TIGHT),
   pencilNote: face("InstrumentSans-500", 13, TIGHT),
   pencilNoteMatch: face("InstrumentSans-700", 13, TIGHT),
+  clue: face("InstrumentSans-600", 11, TIGHT),
   tip: face("Fraunces-600i-14", 14, TIGHT),
   wordmark: face("Fraunces-600i-24", 24, TIGHT),
   hubWordmark: face("Fraunces-600i-28", 28, TIGHT),

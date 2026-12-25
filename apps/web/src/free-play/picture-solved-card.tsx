@@ -1,8 +1,8 @@
 "use client";
 
 import type { Choice } from "@miolos/play/free-play/choice";
+import type { SolvedPicture } from "@miolos/play/free-play/use-free-picture-board";
 import { messages } from "@miolos/play/i18n";
-import type { ConclusionPicture } from "@miolos/play/play/types";
 
 import { PictureArt } from "../play/picture-art";
 import styles from "./free-play.module.css";
@@ -10,7 +10,7 @@ import { FreePlaySolvedCard } from "./solved-card";
 
 export interface PictureSolvedProps {
   readonly choices: readonly Choice[];
-  readonly picture: Omit<ConclusionPicture, "label">;
+  readonly picture: SolvedPicture;
   readonly onAgain: () => void;
 }
 

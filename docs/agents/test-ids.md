@@ -40,11 +40,13 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S390`    | `S389`         | never used            |
 | `T-DB`   | `S551`    | `S550`         | `T-DB-21`             |
 | `T-API`  | `S898`    | `S897`         | `T-API-16`            |
-| `T-PLAY` | `S1190`   | `S1154`        | never used            |
+| `T-PLAY` | `S1230`   | `S1195`        | never used            |
 | `T-WEB`  | `S1922`   | `S1902`        | `T-WEB-23`            |
 | `T-UI`   | `S3`      | `S2`           | never used            |
 | `T-MOB`  | `S961`    | `S960`         | never used            |
 | `T-LINT` | `S546`    | `S545`         | `T-LINT-10`           |
+
+#483 (Nonogram and Cores in the app) spent **`T-PLAY-S1190…S1192`** (`nonogram-shared.test.ts`: cell names in both variants, and when a picture's tones fit it), **`S1193…S1195`** (`apps/web/test/free-nonogram-boards.test.tsx`: the two board hooks the site and the app share) and **`T-MOB-S880…S913`** (`S880…S884` the board's geometry in `nonogram-geometry.test.ts`; `S885…S906` the screen in `nonogram.test.tsx`: brushes, strokes, straight strokes, the marks of a formed line, struck clues, the hint, the third mistake, accessibility actions, what a stroke re-renders, both themes, the picture, the sizes, the wait, the cells the device flows name and Cores; `S907` the worker; `S908…S911` where each part is drawn and in which colours; `S912` the caret in a colour's ink; `S913` the Cores brushes during a stroke). `T-PLAY-S1196…S1229` and `T-MOB-S914…S959` were reserved and are **burned**. Widened: `T-MOB-S15`, `S16`, `S278a`, `S285`, `S286`, `S690` and `T-WEB-S1540`.
 
 #524 (the board jumped on the first move in the app) spent **`T-MOB-S960`** (`primitives.test.tsx`: the (i) of the play title stays out of the row's baseline height). It starts past the frontier because other threads were allocating at the same time; the ids skipped are not free.
 

@@ -1,17 +1,17 @@
 import type { NonogramSize } from "@miolos/core";
-import { placedClues, type NonogramClues } from "@miolos/games/nonogram";
+import type { NonogramClues } from "@miolos/games/nonogram";
 import { messages } from "@miolos/play/i18n";
-import { cellStateOf } from "@miolos/play/nonogram/engine";
-import {
-  nonogramFormed,
-  type NonogramCellValue,
-  type NonogramMark,
+import { nonogramCellLabel } from "@miolos/play/nonogram/cell-view";
+import { NONOGRAM_PICTURE_RULES } from "@miolos/play/nonogram/marks";
+import type {
+  NonogramCellValue,
+  NonogramMark,
 } from "@miolos/play/nonogram/state";
-import { usePictureWrongCells } from "@miolos/play/nonogram/use-picture-wrong-cells";
+import { usePictureMarks } from "@miolos/play/nonogram/use-picture-marks";
 import type { Press } from "@miolos/play/play/brush";
 import type { MistakeState } from "@miolos/play/play/mistakes";
 import { useSettings } from "@miolos/play/settings/settings";
-import { Fragment, memo, useMemo } from "react";
+import { Fragment, memo } from "react";
 
 import spotlightStyles from "../play/spotlight.module.css";
 import {
@@ -78,19 +78,14 @@ export const Board = memo(function Board({
   readonly onPaintOver: (index: number) => void;
 }) {
   const copy = messages.games.nonogram.play;
-  const wrong = usePictureWrongCells(
+  const { wrong, placed } = usePictureMarks(
     clues,
     solution,
     entries,
     mistakes,
-    nonogramFormed,
+    NONOGRAM_PICTURE_RULES,
   );
-  const { strikePlacedRuns: strike, straightDrag } =
-    useSettings().games.nonogram;
-  const placed = useMemo(
-    () => (strike ? placedClues(clues, entries.map(cellStateOf)) : null),
-    [strike, clues, entries],
-  );
+  const { straightDrag } = useSettings().games.nonogram;
   const board = useBinaryBoard({
     size,
     selected,
@@ -235,11 +230,6 @@ const Cell = memo(function Cell({
 
   readonly selected: boolean;
 } & CellWiring) {
-  const label = messages.games.nonogram.play.cellAria(
-    row + 1,
-    column + 1,
-    value,
-  );
   return (
     <button
       type="button"
@@ -255,7 +245,7 @@ const Cell = memo(function Cell({
       style={{ gridColumn: column + 2, gridRow: row + 2 }}
       {...cellProps({ index, tabbable, onCellFocus, onCellClick })}
 
-      aria-label={wrong ? messages.play.wrongCell(label) : label}
+      aria-label={nonogramCellLabel(index, size, { value, wrong })}
 
       aria-describedby={`${rowRailId(row)} ${columnRailId(column)}`}
     >

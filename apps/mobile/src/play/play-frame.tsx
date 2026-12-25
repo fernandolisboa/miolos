@@ -26,6 +26,7 @@ import { Desk } from "../ui/desk";
 import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { type } from "../ui/type";
 import { ChoiceChips } from "./choice-chips";
+import { ChoiceToggle } from "./choice-toggle";
 import { ControlsRow } from "./controls-row";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
@@ -232,9 +233,17 @@ const Choices = memo(function Choices({
         marginBottom: spacing[2],
       }}
     >
-      {choices.map((choice) => (
-        <ChoiceChips key={choice.label} accent={game} choice={choice} />
-      ))}
+      {choices.map((choice) =>
+        choice.toggle === undefined ? (
+          <ChoiceChips key={choice.label} accent={game} choice={choice} />
+        ) : (
+          <ChoiceToggle
+            key={choice.label}
+            choice={choice}
+            toggle={choice.toggle}
+          />
+        ),
+      )}
     </View>
   );
 });

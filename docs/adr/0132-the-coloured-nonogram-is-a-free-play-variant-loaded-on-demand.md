@@ -6,6 +6,7 @@
 **Amended by:** [ADR-0143](./0143-the-nonogram-crosses-a-line-its-fills-complete.md) (#402) — Cores crosses a line whose tones form its clue, under the same setting as Clássico.
 **Amended at #386:** Cores strikes a chip its marks place, under *Riscar números resolvidos* (ADR-0104 on tone runs), with a 2 px line-through in the chip's `--cell-ink`.
 **Amended by:** [ADR-0158](./0158-on-a-phone-the-nonogram-board-takes-the-full-width.md) (#455) — decision 1: the *Variante* is one *Cores* toggle beside the level chips, not a second row of chips.
+**In the app:** Cores holds on native too (#483, `apps/mobile/src/nonogram/`), except the lazy chunk (decisions 1, 8 and 9) and the keys and the right press of decision 7: the app has no chunks, so Cores ships in the bundle and is generated on the worker of [ADR-0173](./0173-native-free-play-generates-on-a-worker-runtime.md).
 
 ## Context
 

@@ -40,3 +40,10 @@ export function pictureOutline(
 function at(x: number, y: number): string {
   return `M${String(x)} ${String(y)}`;
 }
+
+export function tonesFit(tones: string, cells: readonly (0 | 1)[]): boolean {
+  return (
+    tones.length === cells.length &&
+    cells.every((cell, index) => (cell === 0) === (tones[index] === "."))
+  );
+}

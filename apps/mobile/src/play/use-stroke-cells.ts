@@ -10,14 +10,18 @@ export function useStrokeCells({
   entries,
   controls,
   painting,
+  straight,
+  fillMark = 1,
   cellAt,
 }: {
-  readonly entries: readonly BinaryCellValue[];
+  readonly entries: readonly (number | null)[];
   readonly controls: StrokeControls &
     Pick<BinaryGridControls, "selectCell" | "enterValue" | "clearCell"> & {
       readonly tapCell: (index: number, press: Press) => void;
     };
   readonly painting: boolean;
+  readonly straight?: number | undefined;
+  readonly fillMark?: number;
   readonly cellAt: (x: number, y: number) => number | null;
 }) {
   const { selectCell, tapCell, strokeStart, paintOver, enterValue, clearCell } =
@@ -50,7 +54,8 @@ export function useStrokeCells({
   );
   const write = useCallback(
     (index: number, value: BinaryCellValue) => {
-      if ((entriesRef.current[index] ?? null) === value) {
+      const mark = value === 1 ? fillMark : value;
+      if ((entriesRef.current[index] ?? null) === mark) {
         return;
       }
       selectCell(index);
@@ -60,12 +65,13 @@ export function useStrokeCells({
         enterValue(value);
       }
     },
-    [selectCell, clearCell, enterValue],
+    [selectCell, clearCell, enterValue, fillMark],
   );
 
   const touch = useBoardTouch({
     cellAt,
     painting,
+    straight,
     onTap: tap,
     onStrokeStart: start,
     onPaintOver: paintOver,

@@ -8,6 +8,7 @@
 **Amended by:** [ADR-0094](./0094-the-secondary-mouse-button-writes-the-opposite-mark.md) (#299) — decision 1 for all inputs (the brush has two modes, `apagar` is gone, and a tap or a stroke starting on a cell already holding the brush mark clears) and consequence (a) (the hook's surface: `Press`, `clickPress`, required `onStrokeStart`, `onContextMenu`).
 **Amended by:** [ADR-0145](./0145-the-binairo-board-is-a-composite-widget-where-0-and-1-write-their-digit.md) (#61) — decision 2's "Binairo omits `onStrokeEnd`" no longer holds, and consequence (b) is discharged: Binairo adopts `onStrokeEnd` through `useBinaryBoard`.
 **Amended by:** [ADR-0132](./0132-the-coloured-nonogram-is-a-free-play-variant-loaded-on-demand.md) (#372) — decision 4: in Cores, key 1 paints the current tone.
+**In the app:** the brush is the same row of toggles on native (#483, `apps/mobile/src/nonogram/`), and the keyboard parts do not apply. Decision 3's cell description leaves out *feito*, which only the rail says: a formed line would otherwise re-render every cell it crosses during a stroke ([ADR-0171](./0171-how-native-boards-are-drawn-touched-and-read-aloud.md)).
 
 ## Context
 

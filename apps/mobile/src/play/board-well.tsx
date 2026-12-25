@@ -25,7 +25,13 @@ const TILT: Readonly<Record<PlayGame, string>> = {
   minesweeper: "0deg",
 };
 
-const FIT = { floor: 280, aspect: 1 };
+interface Fit {
+  readonly floor: number;
+  readonly aspect: number;
+  readonly overhang?: number;
+}
+
+const FIT: Fit = { floor: 280, aspect: 1 };
 const MAX_SIDE = 560;
 const PADDING = 10;
 const INSET = PADDING + 1;
@@ -39,11 +45,11 @@ interface Size {
 export function boardSide(
   well: Size,
   belowHeight: number,
-  { floor, aspect }: typeof FIT = FIT,
+  { floor, aspect, overhang = 0 }: Fit = FIT,
 ): number {
   return Math.min(
     well.width,
-    Math.max(well.height - belowHeight, floor) * aspect,
+    Math.max(well.height - belowHeight - overhang, floor) * aspect,
     MAX_SIDE,
   );
 }
@@ -53,6 +59,7 @@ export function BoardWell({
   below,
   belowHeight = 0,
   fit = FIT,
+  taller = 0,
   cellBox,
   overlay,
   children,
@@ -60,7 +67,8 @@ export function BoardWell({
   readonly game: PlayGame;
   readonly below?: ReactNode;
   readonly belowHeight?: number;
-  readonly fit?: typeof FIT;
+  readonly fit?: Fit;
+  readonly taller?: number;
   readonly cellBox: (index: number, gridSide: number) => Box;
   readonly overlay?: ReactNode;
   readonly children: (gridSide: number) => ReactNode;
@@ -99,7 +107,7 @@ export function BoardWell({
       style={{
         flex: 1,
         alignSelf: "stretch",
-        minHeight: fit.floor + belowHeight,
+        minHeight: fit.floor + (fit.overhang ?? 0) + belowHeight,
         zIndex: 1,
       }}
     >
@@ -168,6 +176,7 @@ export function BoardWell({
               {...hintBoxes(
                 well,
                 side,
+                side + taller,
                 belowHeight,
                 cellBox(hint.cell, gridSide),
               )}
@@ -179,10 +188,16 @@ export function BoardWell({
   );
 }
 
-function hintBoxes(well: Size, side: number, belowHeight: number, box: Box) {
+function hintBoxes(
+  well: Size,
+  side: number,
+  height: number,
+  belowHeight: number,
+  box: Box,
+) {
   const left = (well.width - side) / 2;
-  const top = (well.height - side - belowHeight) / 2;
-  const card = { left, top, right: left + side, bottom: top + side };
+  const top = (well.height - height - belowHeight) / 2;
+  const card = { left, top, right: left + side, bottom: top + height };
   return {
     area: hintArea(card, top + INSET, well.width),
     cell: {
