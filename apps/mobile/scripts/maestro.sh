@@ -25,11 +25,13 @@ run() {
     -e "PLATFORM=$platform" "${@:3}" "$flows/$2.yaml"
 }
 
-# A fault of the device that says nothing about the app: the emulator drops its
-# adb link, or the simulator loses its touch screen while a finger is down, and
-# the app then gets a cancelled touch instead of a tap. See ADR-0172.
+# Prints the log line of a fault that says nothing about the app: the emulator
+# dropped its adb link, or the simulator missed the end of a touch and cancelled
+# it. "touching" matters: a digitizer also disappears after every good touch.
+# See ADR-0172.
 device_fault() {
-  grep -rqsE "device offline|digitizer did disappear.* touching;" "$out/$1"
+  grep -rhsE -m1 "device offline|digitizer did disappear.* touching;" "$out/$1" |
+    cut -c1-300
 }
 
 status=0
