@@ -3,8 +3,8 @@ name: Neon preview cleanup
 permissions:
   pull-requests: read
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
   schedule:
     - cron: "15 8 * * *"
   workflow_dispatch:
@@ -13,12 +13,6 @@ defaults:
     shell: bash
 jobs:
   cleanup:
-    # Neither Dependabot nor a fork has a preview database.
-    if: >-
-      github.event_name != 'pull_request_target' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]' &&
-      github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
     environment: neon
     timeout-minutes: 10
@@ -35,29 +29,28 @@ jobs:
       - name: Delete old preview databases
         env:
           GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           # The key goes through stdin, so it is never in the process list.
           neon() { curl -sS --max-time 60 -H @- "$@" <<< "Authorization: Bearer $NEON_API_KEY"; }
 
           branches="$(neon -f "$NEON_PROJECT/branches?limit=10000" |
             jq -ce '[.branches[] | select((.default or .primary or .protected) | not)]')"
-          if [ "$EVENT" = pull_request_target ]; then
-            doomed="$(jq -r --arg name "preview/$HEAD_REF" \
-              '.[] | select(.name == $name) | [.id, .name] | @tsv' <<< "$branches")"
-          else
-            open="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
-              --jq '.[] | "preview/" + .head.ref')"
-            doomed="$(jq -r --arg open "$open" '
-              ($open | split("\n")) as $open
-              | .[]
-              | select(.name | startswith("preview/"))
-              | ((now - (.created_at | fromdateiso8601)) / 86400) as $days
-              | .name as $name
-              | select($days > 5 or ($days > 1 and ($open | index($name) | not)))
-              | [.id, .name] | @tsv' <<< "$branches")"
-          fi
+          open="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == .base.repo.full_name) | "preview/" + .head.ref')"
+          closed="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&sort=updated&direction=desc&per_page=100" \
+            --jq '[.[] | select(.head.repo.full_name == .base.repo.full_name)
+              | {name: ("preview/" + .head.ref), closed_at}]')"
+          # A copy newer than its closed PR belongs to new work on the same branch name.
+          doomed="$(jq -r --arg open "$open" --argjson closed "$closed" '
+            ($open | split("\n")) as $open
+            | .[]
+            | select(.name | startswith("preview/"))
+            | . as $copy
+            | ((now - (.created_at | fromdateiso8601)) / 86400) as $days
+            | ($open | index($copy.name) != null) as $is_open
+            | ($closed | any(.name == $copy.name and .closed_at > $copy.created_at)) as $is_closed
+            | select($days > 5 or (($is_open | not) and ($is_closed or $days > 1)))
+            | [.id, .name] | @tsv' <<< "$branches")"
 
           status=0
           while IFS=$'\t' read -r id name; do
@@ -78,7 +71,7 @@ jobs:
           done <<< "$doomed"
           exit "$status"
       - name: Check the month's compute hours
-        if: ${{ !cancelled() && github.event_name != 'pull_request_target' && env.NEON_API_KEY != '' }}
+        if: ${{ !cancelled() && github.event_name != 'push' && env.NEON_API_KEY != '' }}
         run: |
           used="$(curl -fsS --max-time 60 -H @- "$NEON_PROJECT" <<< "Authorization: Bearer $NEON_API_KEY" |
             jq -e '.project.compute_time_seconds | numbers | floor')"
