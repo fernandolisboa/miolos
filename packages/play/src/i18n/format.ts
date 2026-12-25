@@ -9,6 +9,11 @@ const longDateFormat = new Intl.DateTimeFormat(locale, {
   timeZone: "UTC",
 });
 
+const weekdayFormat = new Intl.DateTimeFormat(locale, {
+  weekday: "long",
+  timeZone: "UTC",
+});
+
 const monthFormat = new Intl.DateTimeFormat(locale, {
   month: "long",
   year: "numeric",
@@ -37,6 +42,10 @@ function withoutDot(abbreviation: string): string {
 
 export function formatLongDate(isoDate: string): string {
   return longDateFormat.format(utcNoon(isoDate));
+}
+
+export function formatWeekday(isoDate: string): string {
+  return weekdayFormat.format(utcNoon(isoDate));
 }
 
 export function formatMonth(isoDate: string): string {

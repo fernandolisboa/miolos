@@ -10,6 +10,7 @@ import {
   routes,
   type Route,
 } from "@miolos/play/i18n";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import type { DayEntry } from "@miolos/play/play/day-state";
 import type {
@@ -23,7 +24,6 @@ import type { ReactNode } from "react";
 
 import { Wordmark } from "../components/brand-mark";
 import { accentVars } from "./accent";
-import { BLANK_VALUE } from "./blank-value";
 import styles from "./conclusion-view.module.css";
 
 export function playedOutcome(

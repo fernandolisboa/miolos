@@ -29,7 +29,6 @@ const LOOKS = {
   },
   door: {
     face: {
-      minHeight: 168,
       gap: 6,
       paddingTop: 22,
       paddingHorizontal: 14,

@@ -26,3 +26,12 @@ export function useBoardHaptics({
     }
   }, [entries, notes, mistakes, status]);
 }
+
+export function BoardHaptics({
+  state,
+}: {
+  readonly state: Parameters<typeof useBoardHaptics>[0];
+}): null {
+  useBoardHaptics(state);
+  return null;
+}

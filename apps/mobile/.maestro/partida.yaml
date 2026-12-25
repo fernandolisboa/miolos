@@ -1,11 +1,9 @@
-# A fresh install opened on the fixed game the hub calls ${PARTIDA} (src/dev).
+# A fresh install opened on the fixed game /telas calls ${PARTIDA} (src/dev).
 appId: app.miolos
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Modo livre"
-    timeout: 60000
+- runFlow: telas.yaml
 - scrollUntilVisible:
     element: ${PARTIDA}
     direction: DOWN

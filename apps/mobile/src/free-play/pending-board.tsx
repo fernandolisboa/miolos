@@ -1,8 +1,9 @@
+import { messages } from "@miolos/play/i18n";
 import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 
 import { BoardWell } from "../play/board-well";
-import { GeneratingNote } from "../play/generating-note";
+import { WaitingNote } from "../play/waiting-note";
 import { PlayFrame } from "../play/play-frame";
 import { FreePlayErrorCard } from "./error-card";
 
@@ -33,7 +34,11 @@ export function PendingBoard({
         <FreePlayErrorCard game={game} onRetry={onRetry} />
       ) : (
         <>
-          <BoardWell game={game} overlay={<GeneratingNote />} {...well} />
+          <BoardWell
+            game={game}
+            overlay={<WaitingNote>{messages.freePlay.generating}</WaitingNote>}
+            {...well}
+          />
           {rows === undefined ? null : <View aria-hidden>{rows}</View>}
         </>
       )}

@@ -1,0 +1,13 @@
+# A fresh install, on the Modo livre list. Hoje stops moving once it has its day.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".* de 7 concluídos"
+    timeout: 60000
+- tapOn: "Modo livre"
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd

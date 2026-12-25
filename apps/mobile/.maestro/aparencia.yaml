@@ -1,17 +1,7 @@
 # One screenshot per state, for one screen size and theme.
 appId: app.miolos
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: "Modo livre"
-    timeout: 60000
-- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-inicio
-- tapOn: "Modo livre"
-- extendedWaitUntil:
-    visible: ".*Binairo.*"
-    timeout: 30000
-- waitForAnimationToEnd
+- runFlow: modo-livre.yaml
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-modo-livre
 - tapOn: ".*Binairo.*"
 - extendedWaitUntil:

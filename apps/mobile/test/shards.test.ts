@@ -1,0 +1,95 @@
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import shards from "../.maestro/shards.json";
+
+const DIR = join(__dirname, "../.maestro");
+const read = (flow: string) => readFileSync(join(DIR, `${flow}.yaml`), "utf8");
+const flows = readdirSync(DIR)
+  .filter((file) => file.endsWith(".yaml"))
+  .map((file) => file.slice(0, -".yaml".length));
+
+const subFlows = (flow: string) =>
+  [...read(flow).matchAll(/(?:file|- runFlow): *([\w-]+)\.yaml/g)].map(
+    ([, name]) => name!,
+  );
+
+const shots = (flow: string): number =>
+  subFlows(flow).reduce(
+    (sum, sub) => sum + shots(sub),
+    read(flow).match(/^\s*- takeScreenshot:/gm)?.length ?? 0,
+  );
+
+const total = (names: readonly string[]) =>
+  names.reduce((sum, name) => sum + shots(name), 0);
+
+it("T-MOB-S1141 puts every flow in one list or makes it a sub-flow, and runs every shard", () => {
+  const listed = [...shards.jogos, ...shards.android, ...shards.aparencia];
+  const called = new Set(flows.flatMap(subFlows));
+
+  expect([...listed].sort()).toEqual(
+    flows.filter((f) => !called.has(f)).sort(),
+  );
+
+  const workflow = readFileSync(
+    join(__dirname, "../../../.github/workflows/mobile.yml"),
+    "utf8",
+  );
+  const matrices = [...workflow.matchAll(/shard: \[(.*)\]/g)].map(([, list]) =>
+    list!.replaceAll('"', "").split(", ").sort(),
+  );
+  expect(matrices).toEqual([
+    Object.keys(shards.screens.android).sort(),
+    Object.keys(shards.screens.ios).sort(),
+  ]);
+});
+
+it("T-MOB-S1142 counts each shard's screenshots, and they add up to the full run", () => {
+  const games = total(shards.jogos);
+  // An appearance shard runs its flows in both themes.
+  const looks = 2 * total(shards.aparencia);
+
+  expect(shards.screens).toEqual({
+    android: {
+      jogos: games + total(shards.android),
+      "390": looks,
+      "360": looks,
+    },
+    ios: { jogos: games, aparencia: looks },
+  });
+  const sum = (counts: Record<string, number>) =>
+    Object.values(counts).reduce((a, b) => a + b, 0);
+  expect(sum(shards.screens.android)).toBe(199);
+  expect(sum(shards.screens.ios)).toBe(111);
+});
+
+it.each([
+  ["ios", "xcrun simctl terminate booted app.miolos"],
+  ["android", "adb shell am force-stop app.miolos"],
+])(
+  "T-MOB-S1141a closes the app before dia gets a new API (%s)",
+  (platform, close) => {
+    const [run] = /^run\(\) \{$[\s\S]*?^\}$/m.exec(
+      readFileSync(join(__dirname, "../scripts/maestro.sh"), "utf8"),
+    )!;
+    const stubs = ["xcrun", "adb", "start_api"]
+      .map((name) => `${name}() { echo "${name} $*"; }`)
+      .join("\n");
+    const said = (flow: string) =>
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `platform=${platform} out=o tool=/none\n${stubs}\n${run}\nrun x ${flow} 2>/dev/null || true`,
+        ],
+        { encoding: "utf8" },
+      )
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => line.trim());
+
+    expect(said("dia")).toEqual([close, "start_api"]);
+    expect(said("sudoku")).toEqual([]);
+  },
+);

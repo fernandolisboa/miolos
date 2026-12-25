@@ -59,6 +59,12 @@ function pendingQueue(): PlayRecord[] {
   );
 }
 
+const settledListeners = new Set<() => void>();
+
+export function onRecordSettled(listener: () => void): void {
+  settledListeners.add(listener);
+}
+
 export function flushPendingCompletions(record?: PlayRecord): Promise<void> {
   if (record?.pendingSync === true) {
     memoryQueue.set(queueKey(record), record);
@@ -264,6 +270,9 @@ async function acceptResponse(
 function settle(record: PlayRecord, outcome: "recorded" | "rejected"): void {
   memoryQueue.delete(queueKey(record));
   writePlayRecord({ ...record, pendingSync: false, syncOutcome: outcome });
+  for (const listener of settledListeners) {
+    listener();
+  }
 }
 
 function scheduleRetry(): void {

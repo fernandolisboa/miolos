@@ -6,6 +6,7 @@ export {
   formatMonth,
   formatMonthShort,
   formatShortDate,
+  formatWeekday,
 } from "./format";
 export { locale, ogLocale } from "./locale";
 export { SAO_PAULO_TIME_ZONE, todaySaoPauloDate } from "./sao-paulo-day";

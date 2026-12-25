@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 
 import config from "../app.config";
 import { nativePlatform } from "../src/platform/native-platform";
+import { reply } from "./api";
 import { changeAppState, controlAppState } from "./app-state";
 
 afterEach(() => {
@@ -11,12 +12,12 @@ afterEach(() => {
 
 describe("the native platform", () => {
   it.each(["ios", "android"] as const)(
-    "T-MOB-S165 names a %s app on every request and sends no cookie",
+    "T-MOB-S165 names a %s app on every request, sends no cookie and follows no redirect",
     async (os) => {
       jest.replaceProperty(Platform, "OS", os);
       const fetchMock = jest
         .spyOn(global, "fetch")
-        .mockResolvedValue({} as Response);
+        .mockImplementation(() => reply(200, {}));
 
       await nativePlatform.http.send("https://api.example.test/a");
       await nativePlatform.http.send("https://api.example.test/b", {
@@ -30,6 +31,8 @@ describe("the native platform", () => {
       expect(get).toEqual({
         headers: { [APP_HEADER]: header },
         credentials: "omit",
+        redirect: "error",
+        signal: expect.any(AbortSignal) as AbortSignal,
       });
       expect(post).toEqual({
         method: "POST",
@@ -39,6 +42,8 @@ describe("the native platform", () => {
         },
         body: "{}",
         credentials: "omit",
+        redirect: "error",
+        signal: expect.any(AbortSignal) as AbortSignal,
       });
       expect(parseAppHeader(header)).toEqual({
         platform: os,
@@ -47,7 +52,7 @@ describe("the native platform", () => {
     },
   );
 
-  it("T-MOB-S167 counts as online, is visible only when active, and reports each change until unsubscribed", () => {
+  it("T-MOB-S167 is online until a request fails, is visible only when active, and reports each change until unsubscribed", () => {
     const subscribe = controlAppState();
     const { lifecycle } = nativePlatform;
     expect(lifecycle.isOnline()).toBe(true);

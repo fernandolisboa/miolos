@@ -1,7 +1,12 @@
 "use client";
 
 import { dayMarkOf, type Game } from "@miolos/core";
-import { formatElapsed, messages, playRoutes } from "@miolos/play/i18n";
+import {
+  doneView,
+  termoDoneView,
+  type DoneView,
+} from "@miolos/play/hub/done-summary";
+import { messages, playRoutes } from "@miolos/play/i18n";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import {
   completedGames,
@@ -12,7 +17,6 @@ import { useStats } from "@miolos/play/stats/use-stats";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BLANK_VALUE } from "../src/play/blank-value";
 import { useTucked } from "../src/hub/use-tucked";
 import styles from "./page.module.css";
 
@@ -33,12 +37,6 @@ export function HubProgress({ date }: { readonly date: string }) {
   );
 }
 
-interface DoneView {
-  readonly chip: string;
-  readonly result: string | undefined;
-  readonly label: string;
-}
-
 function DoneSummary({
   game,
   date,
@@ -50,27 +48,11 @@ function DoneSummary({
   readonly entry: DayEntry;
   readonly children: (view: DoneView) => ReactNode;
 }) {
-  if (game === "termo" && entry.status === "completed") {
-    return <TermoSummary date={date}>{children}</TermoSummary>;
-  }
-  const name = messages.games[game].name;
-  if (entry.status === "played") {
-    return children({
-      chip: messages.hoje.played,
-      result: undefined,
-      label: messages.hoje.playedAria(name),
-    });
-  }
-  const elapsed =
-    entry.elapsedMs === undefined ? undefined : formatElapsed(entry.elapsedMs);
-  return children({
-    chip: messages.hoje.done,
-    result: elapsed,
-    label:
-      elapsed === undefined
-        ? messages.hoje.completedAria(name)
-        : messages.hoje.doneAria(name, elapsed),
-  });
+  return game === "termo" && entry.status === "completed" ? (
+    <TermoSummary date={date}>{children}</TermoSummary>
+  ) : (
+    children(doneView(game, entry))
+  );
 }
 
 function TermoSummary({
@@ -80,25 +62,7 @@ function TermoSummary({
   readonly date: string;
   readonly children: (view: DoneView) => ReactNode;
 }) {
-  const stats = useStats();
-  const name = messages.games.termo.name;
-  const guesses =
-    stats !== undefined && stats !== null && stats.date === date
-      ? stats.todayTermoGuesses
-      : null;
-  return children({
-    chip: messages.hoje.done,
-    result:
-      guesses !== null
-        ? `${String(guesses)}/6`
-        : stats === undefined
-          ? BLANK_VALUE
-          : undefined,
-    label:
-      guesses === null
-        ? messages.hoje.completedAria(name)
-        : messages.hoje.doneGuessesAria(name, guesses),
-  });
+  return children(termoDoneView(useStats(), date));
 }
 
 export function HubCardAction({

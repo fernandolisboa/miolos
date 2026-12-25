@@ -1,11 +1,11 @@
 import { GAMES } from "@miolos/core";
-import { freePlayRoutes, messages, routes } from "@miolos/play/i18n";
+import { freePlayRoutes, messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
 import { Text, View } from "react-native";
 
 import { copy } from "../copy";
 import { useTheme } from "../theme";
-import { BackLink } from "../ui/back-link";
+import { BackLink, TO_HOJE } from "../ui/back-link";
 import { Desk } from "../ui/desk";
 import { PaperLink } from "../ui/paper-link";
 import { type } from "../ui/type";
@@ -34,11 +34,7 @@ export function FreePlayIndex() {
             gap: spacing[3],
           }}
         >
-          <BackLink
-            href={routes.home}
-            label={messages.play.back}
-            accessibilityLabel={messages.play.backAria}
-          />
+          <BackLink {...TO_HOJE} />
           <Wordmark label={copy.wordmark} />
         </View>
         <View style={{ marginTop: spacing[5] }}>

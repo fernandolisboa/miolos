@@ -1,4 +1,6 @@
+import { startCompletionSync } from "@miolos/play/play/sync";
 import { Stack } from "expo-router";
+import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -14,6 +16,7 @@ startPlatform();
 export default function Layout() {
   const { palette, scheme } = useTheme();
   const updateRequired = useUpdateRequired();
+  useEffect(startCompletionSync, []);
   const desk = { backgroundColor: palette.paperDesk };
 
   return (
@@ -34,6 +37,7 @@ export default function Layout() {
           >
             <Stack.Screen name="index" />
             <Stack.Protected guard={flags.devScreens}>
+              <Stack.Screen name="telas" />
               {devScreens.map(({ name }) => (
                 <Stack.Screen key={name} name={name} />
               ))}

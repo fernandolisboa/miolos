@@ -1,9 +1,7 @@
 appId: app.miolos
 ---
 - launchApp
-- extendedWaitUntil:
-    visible: "Motor"
-    timeout: 60000
+- runFlow: telas.yaml
 - tapOn: "Motor"
 - extendedWaitUntil:
     visible:

@@ -6,6 +6,7 @@ import {
   formatMonth,
   formatMonthShort,
   formatShortDate,
+  formatWeekday,
   locale,
   SAO_PAULO_TIME_ZONE,
   todaySaoPauloDate,
@@ -35,6 +36,7 @@ function saoPaulo(
 
 export const intlChecks: readonly GoldenCheck[] = [
   formatted("long-date", formatLongDate, "9 de março de 2026"),
+  formatted("weekday", formatWeekday, "segunda-feira"),
   formatted("month", formatMonth, "março de 2026"),
   formatted("month-short", formatMonthShort, "mar"),
   formatted("day-and-month", formatDayAndMonth, "9 de março"),

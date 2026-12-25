@@ -10,21 +10,25 @@ export function TapedCard({
   accent,
   tilt,
   tapeTilt,
+  row = false,
   children,
 }: {
   readonly accent: Accent;
   readonly tilt: number;
   readonly tapeTilt: number;
+  readonly row?: boolean;
   readonly children: ReactNode;
 }) {
   const { palette } = useTheme();
 
   return (
-    <View style={{ transform: [{ rotate: `${tilt}deg` }] }}>
+    <View style={{ flexGrow: 1, transform: [{ rotate: `${tilt}deg` }] }}>
       <Raised
+        grow
         offset={shadows.md}
         shadowColor={accentTint(palette, accent, 0.22)}
         faceStyle={{
+          flexDirection: row ? "row" : "column",
           alignItems: "center",
           gap: 10,
           paddingTop: spacing[6],

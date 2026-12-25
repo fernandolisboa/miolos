@@ -36,6 +36,7 @@ FILES = {
 FRAUNCES = {"SOFT": 0, "WONK": 0}
 CUTS = {
     "Fraunces-400-20": ("fraunces", {**FRAUNCES, "wght": 400, "opsz": 20}),
+    "Fraunces-400i-13": ("fraunces-italic", {**FRAUNCES, "wght": 400, "opsz": 13}),
     "Fraunces-450-20": ("fraunces", {**FRAUNCES, "wght": 450, "opsz": 20}),
     "Fraunces-500-20": ("fraunces", {**FRAUNCES, "wght": 500, "opsz": 20}),
     "Fraunces-550-20": ("fraunces", {**FRAUNCES, "wght": 550, "opsz": 20}),
@@ -47,6 +48,7 @@ CUTS = {
     "Fraunces-600-20": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 20}),
     "Fraunces-600-22": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 22}),
     "Fraunces-600-26": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 26}),
+    "Fraunces-600-30": ("fraunces", {**FRAUNCES, "wght": 600, "opsz": 30}),
     "Fraunces-600i-14": ("fraunces-italic", {**FRAUNCES, "wght": 600, "opsz": 14}),
     "Fraunces-600i-24": ("fraunces-italic", {**FRAUNCES, "wght": 600, "opsz": 24}),
     "Fraunces-600i-28": ("fraunces-italic", {**FRAUNCES, "wght": 600, "opsz": 28}),

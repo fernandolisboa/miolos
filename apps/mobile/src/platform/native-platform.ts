@@ -1,16 +1,11 @@
-import { APP_HEADER, formatAppHeader, type AppPlatform } from "@miolos/core";
 import type { LifecycleEvent, Platform } from "@miolos/play/platform";
-import Constants from "expo-constants";
-import {
-  AppState,
-  Platform as Device,
-  type AppStateStatus,
-} from "react-native";
+import type { AppStateStatus } from "react-native";
 
+import { isVisible, onAppState } from "./app-state";
+import { isOnline, onOnline } from "./network";
+import { apiUrl } from "./request";
+import { sendWithSession } from "./session";
 import { openStorage } from "./storage";
-
-export const appPlatform = (): AppPlatform =>
-  Device.OS === "ios" ? "ios" : "android";
 
 const reports: Partial<
   Record<LifecycleEvent, (state: AppStateStatus) => boolean>
@@ -22,39 +17,16 @@ const reports: Partial<
 
 export const nativePlatform: Platform = {
   storage: { open: openStorage, onExternalChange: () => () => {} },
-  http: {
-    // Expo inlines only this literal expression.
-    baseUrl: () => process.env.EXPO_PUBLIC_API_URL as string | undefined,
-    send: (url, request) =>
-      fetch(url, {
-        ...request,
-        headers: {
-          ...request?.headers,
-          [APP_HEADER]: formatAppHeader({
-            platform: appPlatform(),
-            version: Constants.expoConfig?.version ?? "",
-          }),
-        },
-        // Expo's fetch sends cookies unless told not to.
-        credentials: "omit",
-      }),
-  },
+  http: { baseUrl: apiUrl, send: sendWithSession },
   lifecycle: {
-    isVisible: () => AppState.currentState === "active",
-    isOnline: () => true,
+    isVisible,
+    isOnline,
     listen: (event, listener) => {
-      const wanted = reports[event];
-      if (wanted === undefined) {
-        return () => {};
+      if (event === "online") {
+        return onOnline(listener);
       }
-      const subscription = AppState.addEventListener("change", (state) => {
-        if (wanted(state)) {
-          listener();
-        }
-      });
-      return () => {
-        subscription.remove();
-      };
+      const wanted = reports[event];
+      return wanted === undefined ? () => {} : onAppState(wanted, listener);
     },
   },
   runtime: {

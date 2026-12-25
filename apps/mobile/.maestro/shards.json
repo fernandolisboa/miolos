@@ -1,0 +1,30 @@
+{
+  "jogos": [
+    "galeria",
+    "motor",
+    "atualizar",
+    "reiniciar",
+    "sudoku",
+    "nonogram",
+    "cruzadinha",
+    "rainhas",
+    "campo-minado",
+    "termo",
+    "dia"
+  ],
+  "android": ["sem-rede"],
+  "aparencia": [
+    "aparencia",
+    "hoje-aparencia",
+    "sudoku-aparencia",
+    "nonogram-aparencia",
+    "cruzadinha-aparencia",
+    "rainhas-aparencia",
+    "campo-minado-aparencia",
+    "termo-aparencia"
+  ],
+  "screens": {
+    "android": { "jogos": 27, "390": 86, "360": 86 },
+    "ios": { "jogos": 25, "aparencia": 86 }
+  }
+}

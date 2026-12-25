@@ -1,12 +1,23 @@
-import { renderRouter, screen } from "expo-router/testing-library";
+import {
+  act,
+  fireEvent,
+  renderRouter,
+  screen,
+} from "expo-router/testing-library";
 import Storage from "expo-sqlite/kv-store";
 import { useColorScheme } from "react-native";
+
+import { messages, todaySaoPauloDate } from "@miolos/play/i18n";
+import { writePlayRecord } from "@miolos/play/play/play-record";
+import { router } from "expo-router";
 
 import config from "../app.config";
 import NotFound from "../src/app/+not-found";
 import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
+import Binairo from "../src/app/binairo";
+import DevScreens from "../src/app/telas";
 import Update from "../src/app/atualizar";
 import Engine from "../src/app/motor";
 import Game from "../src/app/partida";
@@ -17,6 +28,9 @@ import SudokuGame from "../src/app/partida-sudoku";
 import CrosswordGame from "../src/app/partida-cruzadinha";
 import TermoGame from "../src/app/partida-termo";
 import { flags } from "../src/dev/flags";
+import { aDay } from "./a-day";
+import { API_URL, fakeApi, reply } from "./api";
+import { finishedGame } from "./finished-game";
 import { nativePlatform } from "../src/platform/native-platform";
 
 jest.unmock("expo-router");
@@ -27,6 +41,8 @@ jest.setTimeout(60_000);
 const routes = {
   _layout: Layout,
   index: Home,
+  binairo: Binairo,
+  telas: DevScreens,
   galeria: Gallery,
   motor: Engine,
   atualizar: Update,
@@ -39,6 +55,14 @@ const routes = {
   "partida-termo": TermoGame,
   "+not-found": NotFound,
 };
+
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_API_URL = API_URL;
+  fakeApi({
+    "/day": () => reply(200, aDay(todaySaoPauloDate(new Date()))),
+    "/daily/binairo": () => reply(404, {}),
+  });
+});
 
 describe("dev screens", () => {
   it("T-MOB-S15 are unreachable and unlinked without the flag", async () => {
@@ -54,6 +78,7 @@ describe("dev screens", () => {
   });
 
   it.each([
+    "/telas",
     "/motor",
     "/partida",
     "/partida-sudoku",
@@ -79,9 +104,12 @@ describe("dev screens", () => {
     expect(config.plugins).toContainEqual(["expo-router", { sitemap: false }]);
   });
 
-  it("T-MOB-S16 are linked from the hub with the flag", async () => {
+  it("T-MOB-S16 are one long press on the wordmark away, with the flag", async () => {
     flags.devScreens = true;
     await renderRouter(routes);
+    expect(screen.queryByRole("button", { name: "Galeria" })).toBeNull();
+    await fireEvent(screen.getByTestId("wordmark"), "longPress");
+    expect(screen).toHavePathname("/telas");
     for (const name of [
       "Galeria",
       "Motor",
@@ -96,6 +124,34 @@ describe("dev screens", () => {
     ]) {
       expect(screen.getByRole("button", { name })).toBeOnTheScreen();
     }
+  });
+});
+
+describe("the daily", () => {
+  it("T-MOB-S1186a opens from its card and comes back to Hoje", async () => {
+    await renderRouter(routes);
+    await fireEvent.press(
+      await screen.findByRole("link", { name: "Jogar Binairo" }),
+    );
+    expect(screen).toHavePathname("/binairo");
+    await fireEvent.press(await screen.findByText(messages.play.back));
+    expect(screen).toHavePathname("/");
+  });
+
+  it("T-MOB-S1186b moves a game done behind it to Feitos hoje, for real", async () => {
+    const today = todaySaoPauloDate(new Date());
+    await renderRouter(routes);
+    await screen.findByRole("link", { name: "Jogar Binairo" });
+    await act(() => {
+      router.push("/binairo");
+    });
+    await act(() => {
+      writePlayRecord({ ...finishedGame, date: today, pendingSync: false });
+      router.back();
+    });
+    expect(screen).toHavePathname("/");
+    expect(screen.getByTestId("done-binairo")).toBeOnTheScreen();
+    expect(screen.queryByTestId("card-binairo")).toBeNull();
   });
 });
 

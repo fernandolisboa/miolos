@@ -1,6 +1,7 @@
 # ADR-0157 — *Feitos hoje* settles before first paint and never moves after
 
 **Status:** Accepted — 2026-10-26 (issue #446, epic #442)
+**Amended by:** [ADR-0191](./0191-the-app-carries-its-session-in-the-transport-and-hoje-shows-only-the-servers-day.md) (#488) — decision 2: in the app a visit is a focus, not a mount.
 **Depends on:** [ADR-0079](./0079-the-theme-is-a-device-preference-applied-before-paint.md), [ADR-0156](./0156-each-daily-is-its-own-taped-card-and-no-card-sits-alone-on-a-row.md)
 **Amended in place:** #452 — decision 5: desktop slips share the content box in equal tracks instead of a fixed 300px.
 **Amends:** ADR-0156's consequence that a tucked card must leave the DOM; [ADR-0031](./0031-per-device-day-state-is-a-local-monotone-safe-affordance.md) decision 1, since the tuck rule derives "finished" a second time, from the raw records, because it must run before any bundle has loaded.

@@ -1,0 +1,165 @@
+import {
+  formatLongDate,
+  formatWeekday,
+  messages,
+  routes,
+} from "@miolos/play/i18n";
+import { adSlotPlacements } from "@miolos/ui";
+import { spacing } from "@miolos/ui/tokens";
+import { router } from "expo-router";
+import type { ReactNode } from "react";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
+
+import { copy } from "../copy";
+import { flags } from "../dev/flags";
+import { useTheme } from "../theme";
+import { BrandMark } from "../ui/brand-mark";
+import { Desk } from "../ui/desk";
+import { PaperLink } from "../ui/paper-link";
+import { type } from "../ui/type";
+import { Wordmark } from "../ui/wordmark";
+import { FreePlayMark } from "./free-play-mark";
+import { StreakStamp } from "./streak-stamp";
+
+export function HubPage({
+  date,
+  meta,
+  children,
+}: {
+  readonly date?: string;
+  readonly meta?: ReactNode;
+  readonly children: ReactNode;
+}) {
+  return (
+    <Desk>
+      <View
+        style={{ flexGrow: 1, paddingTop: 26, paddingHorizontal: spacing[5] }}
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            gap: spacing[3],
+          }}
+        >
+          <Heading date={date} meta={meta} />
+          <StreakStamp />
+        </View>
+        {children}
+        <View style={{ marginTop: spacing[8] }}>
+          <PaperLink
+            variant="door"
+            href={routes.freePlay}
+            kicker={messages.hoje.links.freePlayKicker}
+            title={messages.hoje.links.freePlay}
+            lead={messages.hoje.links.freePlayLead}
+            mark={<FreePlayMark />}
+            tilt={-0.6}
+            tapeTilt={-4}
+          />
+        </View>
+        <SignOff />
+        <View
+          testID="ad-seat"
+          aria-hidden
+          style={{
+            minHeight: adSlotPlacements["hub-mobile"].minHeightPx,
+            marginTop: "auto",
+            marginBottom: spacing[5],
+          }}
+        />
+      </View>
+    </Desk>
+  );
+}
+
+function Heading({
+  date,
+  meta,
+}: {
+  readonly date: string | undefined;
+  readonly meta: ReactNode;
+}) {
+  const { palette } = useTheme();
+  // Under 375 the meta wraps to two lines, kept so the day mark moves nothing.
+  const metaHeight = useWindowDimensions().width < 375 ? 38 : 20;
+  const dateLine = [type.date, { color: palette.ink }];
+
+  return (
+    <View style={{ flex: 1, alignItems: "flex-start" }}>
+      <Pressable
+        testID="wordmark"
+        accessible={false}
+        onLongPress={
+          flags.devScreens
+            ? () => {
+                router.push("/telas");
+              }
+            : undefined
+        }
+      >
+        <Wordmark label={copy.wordmark} detailed />
+      </Pressable>
+      <Text
+        style={[
+          type.note,
+          {
+            marginTop: spacing[1],
+            fontSize: 12,
+            lineHeight: 18,
+            color: palette.ink2,
+          },
+        ]}
+      >
+        {messages.brand.tagline}
+      </Text>
+      <View
+        testID="date"
+        accessible={date !== undefined}
+        style={{ minHeight: 2 * type.date.lineHeight, marginTop: spacing[2] }}
+      >
+        {date === undefined ? null : (
+          <>
+            <Text style={dateLine}>{`${formatWeekday(date)},`}</Text>
+            <Text style={dateLine}>{formatLongDate(date)}</Text>
+          </>
+        )}
+      </View>
+      <View
+        testID="progress"
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: spacing[3],
+          minHeight: metaHeight,
+          marginTop: 5,
+        }}
+      >
+        {meta}
+      </View>
+    </View>
+  );
+}
+
+function SignOff() {
+  const { palette } = useTheme();
+
+  return (
+    <View
+      style={{
+        alignItems: "center",
+        gap: spacing[2],
+        marginVertical: spacing[6],
+      }}
+    >
+      <BrandMark size={20} />
+      <Text
+        style={[type.tagline, { textAlign: "center", color: palette.ink2 }]}
+      >
+        {messages.brand.signOff}
+      </Text>
+    </View>
+  );
+}

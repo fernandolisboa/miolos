@@ -2,6 +2,7 @@
 
 import type { Game } from "@miolos/core";
 import { archiveGameRoute, messages } from "@miolos/play/i18n";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import {
   isPlayedRecord,
   playRecordsWritable,
@@ -10,7 +11,6 @@ import {
 import { useEffect, useState } from "react";
 
 import { absoluteUrl } from "../site-origin";
-import { BLANK_VALUE } from "./blank-value";
 import styles from "./share-button.module.css";
 import { buildShareText, type ShareSubject } from "./share-text";
 
