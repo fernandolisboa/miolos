@@ -1,9 +1,8 @@
 "use client";
 
-import { DAY_MARKS, type CalendarDay, type DayMark } from "@miolos/core";
+import type { DayMark } from "@miolos/core";
 import {
   formatDayNumber,
-  formatLongDate,
   formatMonth,
   messages,
   todaySaoPauloDate,
@@ -14,6 +13,12 @@ import {
   type CalendarCell,
   type CalendarMonth,
 } from "@miolos/play/stats/calendar-month";
+import {
+  dayAria,
+  LEGEND_STATES,
+  marksByDate,
+  shownMarks,
+} from "@miolos/play/stats/day-marks";
 import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
 
 import pageStyles from "./page.module.css";
@@ -39,15 +44,13 @@ export function StatsCalendar({
   const months =
     calendar === null ? [neutralMonth(today)] : calendarMonths(calendar.days);
   const markOf = marksByDate(calendar?.days ?? [], fullDates);
-  const present = new Set(markOf.values());
-  const shownMarks = DAY_MARKS.filter((mark) => present.has(mark));
   return (
     <section className={styles.calendar} data-stats-state="value">
       <h2 className={pageStyles.sectionHeading}>{copy.title}</h2>
 
       {calendar !== null && (
         <div className={styles.legend}>
-          {(["onTime", "late", "missed"] as const).map((state) => (
+          {LEGEND_STATES.map((state) => (
             <span key={state} className={styles.legendItem}>
               <span
                 aria-hidden
@@ -57,7 +60,7 @@ export function StatsCalendar({
               {copy.legend[state]}
             </span>
           ))}
-          {shownMarks.map((mark) => (
+          {shownMarks(markOf).map((mark) => (
             <span key={mark} className={styles.legendItem}>
               <span
                 aria-hidden
@@ -160,31 +163,4 @@ function DayCell({
       )}
     </span>
   );
-}
-
-function marksByDate(
-  days: readonly CalendarDay[],
-  fullDates: readonly string[],
-): ReadonlyMap<string, DayMark> {
-  const full = new Set(fullDates);
-  const marks = new Map<string, DayMark>();
-  for (const day of days) {
-    if (day.perfect) {
-      marks.set(day.date, "perfect");
-    } else if (day.state === "onTime" && full.has(day.date)) {
-      marks.set(day.date, "full");
-    }
-  }
-  return marks;
-}
-
-function dayAria(day: CalendarDay, mark: DayMark | undefined): string {
-  const date = formatLongDate(day.date);
-  const aria = messages.stats.calendar.dayAria;
-  if (day.state === "onTime") {
-    return mark === undefined
-      ? aria.onTime(date)
-      : aria.onTimeMarked(date, messages.dayMark[mark]);
-  }
-  return day.state === "late" ? aria.late(date) : aria.missed(date);
 }

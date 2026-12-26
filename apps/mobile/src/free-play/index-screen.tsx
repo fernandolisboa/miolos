@@ -1,74 +1,35 @@
 import { GAMES } from "@miolos/core";
 import { freePlayRoutes, messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
-import { copy } from "../copy";
-import { useTheme } from "../theme";
-import { BackLink, TO_HOJE } from "../ui/back-link";
-import { Desk } from "../ui/desk";
+import { PageFrame } from "../ui/page-frame";
 import { PaperLink } from "../ui/paper-link";
-import { type } from "../ui/type";
-import { Wordmark } from "../ui/wordmark";
 
 const TILTS = [-0.4, 0.4, -0.3, 0.3, -0.4, 0.3, -0.3];
 const TAPE_TILTS = [-4, 3, -3, 4, -4, 3, -3];
 
 export function FreePlayIndex() {
-  const { palette } = useTheme();
-
   return (
-    <Desk>
-      <View
-        style={{
-          paddingTop: spacing[5],
-          paddingHorizontal: spacing[5],
-          paddingBottom: spacing[6],
-        }}
-      >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: spacing[3],
-          }}
-        >
-          <BackLink {...TO_HOJE} />
-          <Wordmark label={copy.wordmark} />
-        </View>
-        <View style={{ marginTop: spacing[5] }}>
-          <Text
-            accessibilityRole="header"
-            style={[type.screenTitle, { color: palette.ink }]}
-          >
-            {messages.freePlay.title}
-          </Text>
-          <Text
-            style={[type.note, { marginTop: spacing[3], color: palette.ink2 }]}
-          >
-            {messages.freePlay.lead}
-          </Text>
-        </View>
-        <View style={{ marginTop: 26, gap: spacing[4] }}>
-          {GAMES.map((game, index) => (
-            <PaperLink
-              key={game}
-              variant="game"
-              accent={game}
-              href={freePlayRoutes[game]}
-              kicker={messages.games[game].kicker}
-              title={messages.games[game].name}
-              lead={
-                messages.freePlay.descriptions[game] ??
-                messages.games[game].description
-              }
-              tilt={TILTS[index]!}
-              tapeTilt={TAPE_TILTS[index]!}
-            />
-          ))}
-        </View>
+    <PageFrame title={messages.freePlay.title} lead={messages.freePlay.lead}>
+      <View style={{ marginTop: 26, gap: spacing[4] }}>
+        {GAMES.map((game, index) => (
+          <PaperLink
+            key={game}
+            variant="game"
+            accent={game}
+            href={freePlayRoutes[game]}
+            kicker={messages.games[game].kicker}
+            title={messages.games[game].name}
+            lead={
+              messages.freePlay.descriptions[game] ??
+              messages.games[game].description
+            }
+            tilt={TILTS[index]!}
+            tapeTilt={TAPE_TILTS[index]!}
+          />
+        ))}
       </View>
-    </Desk>
+    </PageFrame>
   );
 }

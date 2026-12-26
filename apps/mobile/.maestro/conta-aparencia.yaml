@@ -1,0 +1,92 @@
+# The menu, Estatísticas, Ajustes and the two legal pages, for one screen size and
+# theme. A medal needs a win.
+appId: app.miolos
+---
+- runFlow: primeira-vitoria.yaml
+
+- tapOn: "Menu"
+- extendedWaitUntil:
+    visible: "Estatísticas"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-menu
+- tapOn: "Estatísticas"
+- extendedWaitUntil:
+    visible: "Primeiro carimbo"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-estatisticas
+- scrollUntilVisible:
+    element: "Primeiro carimbo"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Primeiro carimbo"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-medalha
+- scrollUntilVisible:
+    element: "sem conclusão"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-calendario
+- runFlow: topo.yaml
+- tapOn: "Voltar para Hoje"
+
+- tapOn: "Menu"
+- tapOn: "Ajustes"
+- extendedWaitUntil:
+    visible: "Escuro"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-ajustes
+# The first row under the tabs, so the tab is not in the last 34 points.
+- scrollUntilVisible:
+    element: "Mostrar cronômetro"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Nonogram"
+- scrollUntilVisible:
+    element: "Riscar números resolvidos"
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-ajustes-nonogram
+- scrollUntilVisible:
+    element: "Excluir minha conta"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- tapOn: "Excluir minha conta"
+- scrollUntilVisible:
+    element: "Excluir de vez"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-excluir
+- tapOn: "Cancelar"
+- runFlow: topo.yaml
+- tapOn: "Voltar para Hoje"
+
+- scrollUntilVisible:
+    element: "O Miolos é feito pela.*"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Política de Privacidade"
+- extendedWaitUntil:
+    visible: "Voltar para Hoje"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-privacidade
+- tapOn: "Voltar para Hoje"
+- scrollUntilVisible:
+    element: "O Miolos é feito pela.*"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Termos de Uso"
+- extendedWaitUntil:
+    visible: "Voltar para Hoje"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-termos

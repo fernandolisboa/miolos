@@ -57,7 +57,10 @@ jest.mock("../src/ui/raised", () => {
     jest.requireActual<typeof import("../src/ui/raised")>("../src/ui/raised");
   return { Raised: jest.fn(actual.Raised) };
 });
-jest.mock("../src/play/haptics", () => ({ feel: jest.fn() }));
+jest.mock("../src/play/haptics", () => ({
+  feel: jest.fn(),
+  setHaptics: jest.fn(),
+}));
 
 jest.setTimeout(60_000);
 

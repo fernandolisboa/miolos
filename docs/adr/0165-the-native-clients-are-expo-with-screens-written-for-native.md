@@ -26,7 +26,7 @@ The founding handoff promises iOS and Android after the web launch, and the app 
 - A hard shadow is a second view that stays still under the face (`src/ui/raised.tsx`), because `boxShadow` needs Android 9 and the app installs from Android 7.
 - The reduced-motion setting is read when the app starts. Turning it on while the app is open keeps the 1–2px press transition until the next launch.
 - `expo-router` brings Reanimated, Worklets and Gesture Handler into the build, so they are pinned as direct dependencies at the SDK's versions.
-- The theme choice is not remembered between launches until the storage port (#476) and Ajustes (#492) exist.
+- The theme choice is remembered under the site's own key, `miolos-theme`, and applied before the first render (#492).
 
 ## Rejected
 

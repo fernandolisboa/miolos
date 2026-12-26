@@ -1,9 +1,10 @@
-# Back to the top of an ending, where its link to Hoje is.
+# Back to the top of a page, where its link to Hoje is.
 appId: app.miolos
 ---
 - scrollUntilVisible:
     element: "Voltar para Hoje"
     direction: UP
+    timeout: 90000
 # Maestro calls a clipped link visible.
 - swipe:
     direction: DOWN

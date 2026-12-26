@@ -1,6 +1,8 @@
 # ADR-0149 — Game settings follow the account on devices that opt in
 
 **Status:** Accepted — 2026-10-22 (issue #317)
+**Amended by:** [ADR-0195](./0195-settings-writes-merge-on-the-server-and-an-app-resyncs-without-a-page-load.md) (#492) — decision 2: a write merges into the account's copy instead of replacing it; decision 3: a device that has synced before keeps listening after a failed read, and an app reads again without a page load.
+**Amended by:** [ADR-0196](./0196-deleting-the-account-inside-the-app.md) (#492), for the app only — consequence: when the app finds its account gone while deleting it, sync is turned off on the phone.
 **Amends:** [ADR-0102](./0102-player-settings-are-device-local-and-mostrar-erros-is-an-opt-in-assist.md) decision 1 ("settings live on the device… nothing else of free play is stored"); [ADR-0046](./0046-free-play-routes-levels-and-the-ephemeral-session.md) decision 4 and [ADR-0078](./0078-the-free-play-wall-is-proved-on-the-runtime-module-graph.md) decision 1, for the settings only
 
 ## Context

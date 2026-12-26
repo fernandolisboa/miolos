@@ -25,7 +25,7 @@ The site and the API deploy together, so both ends were strict and a stale clien
 - Until the first public release the fixture is free to change. The first `<version>.json` is the point of no return (#494).
 - **What the check cannot see:** status codes, error strings, headers and meaning, which the route tests pin; a route that answers with another schema than the one listed; and a `refine` or anything after a `.pipe`, which JSON Schema omits; and, as Zod 4.6 prints them, a length check added to a tuple and a bound on a record's numeric keys. Sample requests and refused bodies stand in for those, and a refused body stops proving anything about an old release once its endpoint gains a required field.
 - A route that forgets to declare a new field now sends the answer without it instead of failing. Only a test that asserts the new field's value sees that. The route tests also compare the raw body with the parsed one, which catches a route that stops parsing.
-- An old app that syncs settings writes back only the keys it knows. The server can merge instead; that needs no app release (#492).
+- An old app that syncs settings writes back only the keys it knows. The server merges instead, so that needs no app release ([ADR-0195](./0195-settings-writes-merge-on-the-server-and-an-app-resyncs-without-a-page-load.md)).
 
 ## Rejected
 

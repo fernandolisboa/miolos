@@ -1,19 +1,19 @@
 import type { DayGameState, Game } from "@miolos/core";
 import { useFetchedFreeHints } from "@miolos/play/api/use-fetched-free-hints";
 import { FreeHintsContext } from "@miolos/play/play/free-hints";
-import { spacing, touchTargetMin } from "@miolos/ui/tokens";
+import { spacing } from "@miolos/ui/tokens";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { View } from "react-native";
 
 import { ArchivedPuzzle } from "../archive/archived-puzzle";
 import { copy } from "../copy";
 import { FailureCard } from "../day/failure-card";
 import { retryKnownDay, useKnownDay } from "../day/known-day";
 import { Notice } from "../day/notice";
+import { useAccountEpoch } from "../platform/session";
 import { hasHints } from "../play/has-hints";
 import { useAnnouncement } from "../play/use-announcement";
-import { useTheme } from "../theme";
-import { type } from "../ui/type";
+import { TextLink } from "../ui/text-link";
 import { DailyCardPage, DailyUnavailable } from "./daily-card";
 import { HeldPlace } from "./daily-place";
 import {
@@ -42,8 +42,9 @@ export function DailyRoute<G extends Game>({
   date,
   ...daily
 }: Daily<G> & Archivable & { readonly rules?: string }) {
+  const account = useAccountEpoch();
   const route = (
-    <HeldPlace game={daily.game} date={date} text={rules}>
+    <HeldPlace key={account} game={daily.game} date={date} text={rules}>
       {date === undefined ? (
         <TodaysPuzzle {...daily} />
       ) : (
@@ -171,29 +172,10 @@ function PastDay({
   readonly date: string;
   readonly onLeave: () => void;
 }) {
-  const { palette } = useTheme();
-
   return (
     <View style={{ paddingTop: spacing[3], paddingHorizontal: spacing[4] }}>
       <Notice text={copy.daily.pastDay(date)}>
-        <Pressable
-          accessibilityRole="link"
-          onPress={onLeave}
-          style={{
-            alignSelf: "flex-start",
-            minHeight: touchTargetMin,
-            justifyContent: "center",
-          }}
-        >
-          <Text
-            style={[
-              type.button,
-              { color: palette.ink, textDecorationLine: "underline" },
-            ]}
-          >
-            {copy.daily.openToday}
-          </Text>
-        </Pressable>
+        <TextLink label={copy.daily.openToday} onPress={onLeave} />
       </Notice>
     </View>
   );

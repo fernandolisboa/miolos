@@ -14,10 +14,14 @@ import { readSyncState, writeSyncState } from "./sync-state";
 const PUSH_DELAY_MS = 800;
 const ABSENCE = "settings sync skipped, this device keeps its own copy";
 
-let running: {
+interface Run {
+  reading: boolean;
   readonly ready: Promise<void>;
   readonly stop: () => void;
-} | null = null;
+}
+
+let running: Run | null = null;
+let neverRead = false;
 let lastSynced: string | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -30,9 +34,9 @@ function markPending(pending: boolean): void {
   }
 }
 
-async function push(): Promise<void> {
+async function push(): Promise<boolean> {
   if (!readSyncState().on) {
-    return;
+    return true;
   }
   const sent = current();
   const response = await apiPostRaw(
@@ -41,13 +45,13 @@ async function push(): Promise<void> {
     ABSENCE,
   );
   if (response === undefined || response.status >= 500) {
-    markPending(true);
-    return;
+    return false;
   }
   if (response.ok) {
     lastSynced = sent;
   }
   markPending(current() !== sent);
+  return response.ok;
 }
 
 function onLocalChange(): void {
@@ -64,8 +68,7 @@ function onLocalChange(): void {
 async function reconcile(baseline: string): Promise<boolean> {
   await ensureSession();
   if (readSyncState().pending) {
-    await push();
-    return true;
+    return push();
   }
   const remote = await apiGet(
     "/account/game-settings/state",
@@ -80,6 +83,7 @@ async function reconcile(baseline: string): Promise<boolean> {
   }
   if (remote.settings === null) {
     if (hasStoredSettings()) {
+      markPending(true);
       await push();
     }
     return true;
@@ -87,6 +91,7 @@ async function reconcile(baseline: string): Promise<boolean> {
   const settings = settingsFrom(remote.settings);
   lastSynced = JSON.stringify(settings);
   writeSettings(settings);
+  markPending(false);
   return true;
 }
 
@@ -97,26 +102,39 @@ export function startSettingsSync(): Promise<void> {
   const leave = subscribeInTab(onLocalChange);
   const baseline = current();
   lastSynced = baseline;
-  const stop = () => {
-    leave();
-    clearTimeout(timer);
-    if (running === run) {
-      running = null;
-    }
-  };
-  const run = {
+  const run: Run = {
+    reading: true,
     ready: reconcile(baseline).then((read) => {
-      if (!read) {
-        stop();
+      if (running !== run) {
+        return;
+      }
+      run.reading = false;
+      if (read) {
+        neverRead = false;
+      } else if (neverRead) {
+        markPending(false);
+        run.stop();
       }
     }),
-    stop,
+    stop: () => {
+      leave();
+      clearTimeout(timer);
+      running = null;
+    },
   };
   running = run;
   return run.ready;
 }
 
+export function resyncSettings(): Promise<void> {
+  if (running?.reading === false) {
+    running.stop();
+  }
+  return startSettingsSync();
+}
+
 export function turnSyncOn(): Promise<void> {
+  neverRead = true;
   writeSyncState({ on: true, pending: false });
   return startSettingsSync();
 }

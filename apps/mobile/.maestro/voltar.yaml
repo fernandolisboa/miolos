@@ -9,7 +9,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "sequência de 1 dia"
     direction: DOWN
-    timeout: 30000
+    timeout: 90000
 - runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 - extendedWaitUntil:

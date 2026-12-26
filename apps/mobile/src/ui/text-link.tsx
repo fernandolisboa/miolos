@@ -1,18 +1,19 @@
 import { touchTargetMin } from "@miolos/ui/tokens";
-import { router, type Href } from "expo-router";
 import { Pressable, Text } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "./type";
 
 export function TextLink({
-  href,
   label,
   accessibilityLabel,
+  quiet = false,
+  onPress,
 }: {
-  readonly href: Href;
   readonly label: string;
-  readonly accessibilityLabel: string;
+  readonly accessibilityLabel?: string;
+  readonly quiet?: boolean;
+  readonly onPress: () => void;
 }) {
   const { palette } = useTheme();
 
@@ -20,19 +21,28 @@ export function TextLink({
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel}
-      onPress={() => {
-        router.dismissTo(href);
+      onPress={onPress}
+      style={{
+        alignSelf: "flex-start",
+        minHeight: touchTargetMin,
+        justifyContent: "center",
       }}
-      style={{ minHeight: touchTargetMin, justifyContent: "center" }}
     >
       <Text
         style={[
-          type.button,
-          {
-            color: palette.ink,
-            borderBottomWidth: 2,
-            borderColor: palette.line,
-          },
+          quiet
+            ? [
+                type.note,
+                { color: palette.ink2, textDecorationLine: "underline" },
+              ]
+            : [
+                type.button,
+                {
+                  color: palette.ink,
+                  borderBottomWidth: 2,
+                  borderColor: palette.line,
+                },
+              ],
         ]}
       >
         {label}

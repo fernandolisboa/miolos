@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mock } from "vitest";
 
 import { useAttachState } from "../src/attach/use-attach-state";
-import { useMedals } from "../src/medals/use-medals";
+import { useMedals } from "@miolos/play/medals/use-medals";
 
 const ATTACH: AttachStateResponse = { eligible: true };
 const STREAK: StreakResponse = {
@@ -93,7 +93,7 @@ vi.mock("../src/attach/attach-client", () => ({
 vi.mock("@miolos/play/streak/streak-client", () => ({
   fetchStreak: clients.fetchStreak,
 }));
-vi.mock("../src/medals/medals-client", () => ({
+vi.mock("@miolos/play/medals/medals-client", () => ({
   fetchMedals: clients.fetchMedals,
 }));
 vi.mock("@miolos/play/stats/stats-client", () => ({

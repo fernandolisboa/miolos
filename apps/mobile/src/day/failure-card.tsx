@@ -14,7 +14,7 @@ export function FailureCard({
 }: {
   readonly because: Failure;
   readonly onRetry: () => void;
-  readonly texts?: { readonly offline: string; readonly serverFault: string };
+  readonly texts?: { readonly offline?: string; readonly serverFault: string };
 }) {
   const { palette } = useTheme();
   const { title, body } =

@@ -22,7 +22,7 @@ const clients = vi.hoisted(() => ({
 vi.mock("@miolos/play/stats/stats-client", () => clients);
 
 const medalsClient = vi.hoisted(() => ({ fetchMedals: vi.fn() }));
-vi.mock("../src/medals/medals-client", () => medalsClient);
+vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
 
 const CALENDAR: StatsCalendarResponse = {
   days: [

@@ -16,10 +16,12 @@ import { useTheme } from "../theme";
 import { BrandMark } from "../ui/brand-mark";
 import { Desk } from "../ui/desk";
 import { PaperLink } from "../ui/paper-link";
+import { TextLink } from "../ui/text-link";
 import { type } from "../ui/type";
 import { Wordmark } from "../ui/wordmark";
 import { ArchiveMark } from "./archive-mark";
 import { FreePlayMark } from "./free-play-mark";
+import { HubMenu } from "./hub-menu";
 import { StreakStamp } from "./streak-stamp";
 
 export function HubPage({
@@ -45,7 +47,10 @@ export function HubPage({
           }}
         >
           <Heading date={date} meta={meta} />
-          <StreakStamp />
+          <View style={{ alignItems: "flex-end", gap: spacing[3] }}>
+            <StreakStamp />
+            <HubMenu />
+          </View>
         </View>
         {children}
         <View
@@ -85,6 +90,7 @@ export function HubPage({
             marginBottom: spacing[5],
           }}
         />
+        <Footer />
       </View>
     </Desk>
   );
@@ -155,6 +161,53 @@ function Heading({
       >
         {meta}
       </View>
+    </View>
+  );
+}
+
+function Footer() {
+  const { palette } = useTheme();
+  const words = messages.hoje.footer;
+  const pages = [
+    [words.privacy, routes.privacy],
+    [words.terms, routes.terms],
+  ] as const;
+
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        rowGap: spacing[2],
+        columnGap: spacing[6],
+        paddingBottom: spacing[3],
+      }}
+    >
+      {pages.map(([label, href]) => (
+        <TextLink
+          key={href}
+          label={label}
+          quiet
+          onPress={() => {
+            router.push(href);
+          }}
+        />
+      ))}
+      <Text
+        style={[
+          type.note,
+          {
+            width: "100%",
+            fontSize: 12,
+            lineHeight: 18,
+            textAlign: "center",
+            color: palette.ink2,
+          },
+        ]}
+      >
+        {words.company}
+      </Text>
     </View>
   );
 }

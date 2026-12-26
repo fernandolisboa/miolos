@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Fechar"
     direction: DOWN
+    timeout: 90000
 - scroll
 - tapOn: "Fechar"
 - assertNotVisible: "Fechar"

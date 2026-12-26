@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   confirmAttach,
-  deleteAccount,
   dismissAttachPrompt,
   fetchAttachState,
   requestAttachLink,
@@ -31,7 +30,7 @@ afterEach(() => {
 });
 
 describe("attach-client (T-WEB-S361)", () => {
-  it("logs loudly and fetches nothing when NEXT_PUBLIC_API_URL is unset — all five calls", async () => {
+  it("logs loudly and fetches nothing when NEXT_PUBLIC_API_URL is unset — all four calls", async () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", undefined);
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -41,20 +40,19 @@ describe("attach-client (T-WEB-S361)", () => {
     expect(await requestAttachLink(REQUEST)).toBeUndefined();
     expect(await confirmAttach(TOKEN)).toBeUndefined();
     expect(await dismissAttachPrompt()).toBe(false);
-    expect(await deleteAccount()).toBe(false);
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(errorSpy).toHaveBeenCalledTimes(5);
+    expect(errorSpy).toHaveBeenCalledTimes(4);
     expect(errorSpy.mock.calls.map((call) => String(call[0]))).toEqual(
       Array.from(
-        { length: 5 },
+        { length: 4 },
         () =>
           "the API URL is unset: attach calls skipped, the prompt stays absent",
       ),
     );
   });
 
-  it("every call is credentialed, and only the four writes carry a JSON body", async () => {
+  it("every call is credentialed, and only the three writes carry a JSON body", async () => {
     const fetchMock = stubFetch(() => jsonResponse(200, { eligible: true }));
     await fetchAttachState();
     const [stateUrl, stateInit] = fetchMock.mock.calls[0] as unknown as [
@@ -68,7 +66,6 @@ describe("attach-client (T-WEB-S361)", () => {
       [() => requestAttachLink(REQUEST), "/attach/request", REQUEST],
       [() => confirmAttach(TOKEN), "/attach/confirm", { token: TOKEN }],
       [() => dismissAttachPrompt(), "/attach/dismiss", {}],
-      [() => deleteAccount(), "/account/delete", { confirm: true }],
     ] as const) {
       const writes = stubFetch(() => jsonResponse(200, { sent: true }));
       await call();
@@ -157,29 +154,6 @@ describe("attach-client (T-WEB-S361)", () => {
       vi.fn(() => Promise.reject(new TypeError("offline"))),
     );
     expect(await confirmAttach(TOKEN)).toBeUndefined();
-  });
-
-  it("deleteAccount is the one write that reads its body back — an unparseable 200 is not a deletion", async () => {
-    stubFetch(() => jsonResponse(200, { deleted: true }));
-    expect(await deleteAccount()).toBe(true);
-
-    stubFetch(() => jsonResponse(200, { deleted: false }));
-    expect(
-      await deleteAccount(),
-      "the contract pins deleted to the literal true",
-    ).toBe(false);
-
-    stubFetch(() => jsonResponse(200, {}));
-    expect(await deleteAccount()).toBe(false);
-
-    stubFetch(() => jsonResponse(500, { error: "boom" }));
-    expect(await deleteAccount()).toBe(false);
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.reject(new TypeError("offline"))),
-    );
-    expect(await deleteAccount()).toBe(false);
   });
 
   it("dismissAttachPrompt answers the status alone, and never reads the body", async () => {

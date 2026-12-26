@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchMedals } from "../src/medals/medals-client";
+import { fetchMedals } from "@miolos/play/medals/medals-client";
 import { jsonResponse } from "./fetch-stub";
 
 beforeEach(() => {

@@ -12,6 +12,7 @@ import {
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { accentKey } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
+import { router } from "expo-router";
 import { Text, View } from "react-native";
 
 import { ShareButton } from "../conclusion/share-button";
@@ -130,12 +131,16 @@ export function LateResult({
           }}
         >
           <TextLink
-            href={archiveDayRoute(date)}
+            onPress={() => {
+              router.dismissTo(archiveDayRoute(date));
+            }}
             label={archive.backToDay(longDate)}
             accessibilityLabel={archive.backToDayAria(longDate)}
           />
           <TextLink
-            href={routes.archive}
+            onPress={() => {
+              router.dismissTo(routes.archive);
+            }}
             label={archive.backToMonth(month)}
             accessibilityLabel={archive.backToMonthAria(month)}
           />

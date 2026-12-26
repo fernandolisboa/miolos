@@ -1,7 +1,8 @@
-import { messages, routes } from "@miolos/play/i18n";
+import { routes } from "@miolos/play/i18n";
+import { termsPage } from "@miolos/play/legal/terms";
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { LegalSections } from "../../src/components/legal-sections";
 import { PageTopBar } from "../../src/components/page-top-bar";
 import styles from "./page.module.css";
 
@@ -13,74 +14,11 @@ export default function TermsPage() {
       <PageTopBar />
 
       <div className={styles.titleBlock}>
-        <h1 className={styles.title}>{messages.terms.title}</h1>
-        <p className={styles.lead}>{messages.terms.intro}</p>
+        <h1 className={styles.title}>{termsPage.title}</h1>
+        <p className={styles.lead}>{termsPage.intro}</p>
       </div>
 
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{messages.terms.free.heading}</h2>
-        <p className={styles.body}>{messages.terms.free.body}</p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{messages.terms.account.heading}</h2>
-        <p className={styles.body}>{messages.terms.account.body}</p>
-        <p className={styles.body}>
-          {messages.terms.account.privacyLead}{" "}
-          <Link className={styles.contact} href={routes.privacy}>
-            {messages.terms.account.privacyLinkLabel}
-          </Link>
-          .
-        </p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>
-          {messages.terms.acceptableUse.heading}
-        </h2>
-        <p className={styles.body}>{messages.terms.acceptableUse.body}</p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{messages.terms.content.heading}</h2>
-        <p className={styles.body}>{messages.terms.content.body}</p>
-        <p className={styles.body}>
-          {messages.terms.content.dictionaryLead}{" "}
-          <a
-            className={styles.contact}
-            href={messages.terms.content.dictionaryHref}
-          >
-            {messages.terms.content.dictionaryLinkLabel}
-          </a>
-          .
-        </p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{messages.terms.warranty.heading}</h2>
-        <p className={styles.body}>{messages.terms.warranty.asIs}</p>
-        <p className={styles.body}>{messages.terms.warranty.liability}</p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{messages.terms.changes.heading}</h2>
-        <p className={styles.body}>{messages.terms.changes.body}</p>
-      </section>
-
-      <section className={styles.section}>
-        <h2 className={styles.heading}>{messages.terms.contact.heading}</h2>
-        <p className={styles.body}>
-          {messages.terms.contact.lead}{" "}
-          <a
-            className={styles.contact}
-            href={`mailto:${messages.terms.contact.email}`}
-          >
-            {messages.terms.contact.email}
-          </a>
-          .
-        </p>
-        <p className={styles.revision}>{messages.terms.revision}</p>
-      </section>
+      <LegalSections page={termsPage} styles={styles} />
     </main>
   );
 }

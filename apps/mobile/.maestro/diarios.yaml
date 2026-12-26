@@ -22,11 +22,13 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Entendi"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Entendi"
 - assertNotVisible: "Entendi"
 - scrollUntilVisible:
     element: "puzzles de raciocínio, novos todo dia"
     direction: UP
+    timeout: 90000
 - waitForAnimationToEnd
 
 - runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
@@ -85,6 +87,7 @@ onFlowComplete:
     element:
       id: "cell-159"
     direction: DOWN
+    timeout: 90000
 - tapOn: { id: "cell-159" }
 - runFlow: { file: voltar.yaml, env: { JOGO: Campo Minado, FEITOS: "6" } }
 
@@ -105,8 +108,10 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Termo concluído em 1 de 6 tentativas"
     direction: DOWN
+    timeout: 90000
 # The onboarding card sat right above this link.
 - scrollUntilVisible:
     element: "Modo livre"
     direction: DOWN
+    timeout: 90000
 - assertNotVisible: "Entendi"

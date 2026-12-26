@@ -663,6 +663,36 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
   });
 
+  it("T-LINT-S886: the account modules — deletion, the usage-data choice and the bare barrel form — red from free play, clean from a daily path", async () => {
+    for (const door of [
+      "@miolos/play/account/delete-account",
+      "@miolos/play/account/telemetry-client",
+      "../account/google-client",
+      "../account",
+    ]) {
+      const source = [
+        `import * as banned from "${door}";`,
+        "",
+        "export const probe = banned;",
+        "",
+      ].join("\n");
+      expect
+        .soft(ruleIds(await lintProbe(FREE_PATH, source)), door)
+        .toContain("no-restricted-imports");
+      expect
+        .soft(wallHits(await lintProbe(DAILY_PATH, source)), door)
+        .toEqual([]);
+
+      const lazy = `export const load = () => import("${door}");\n`;
+      expect
+        .soft(ruleIds(await lintProbe(FREE_PATH, lazy)), `dynamic ${door}`)
+        .toContain("no-restricted-syntax");
+      expect
+        .soft(wallHits(await lintProbe(DAILY_PATH, lazy)), `dynamic ${door}`)
+        .toEqual([]);
+    }
+  });
+
   it("T-LINT-S35: the archive modules — the screens, the panel and the bare barrel form — red from free play, clean from a daily path", async () => {
     const doors = [
       "../archive/sudoku-screen",

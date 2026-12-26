@@ -13,7 +13,7 @@ export function Distribution({
 }: {
   readonly bars: readonly StatBar[];
   readonly accent: Accent;
-  readonly today: number | undefined;
+  readonly today: number | "all" | undefined;
 }) {
   const { palette } = useTheme();
   const figure = [
@@ -45,7 +45,7 @@ export function Distribution({
                 borderTopRightRadius: 3,
                 borderBottomRightRadius: 3,
                 backgroundColor:
-                  index === today
+                  today === "all" || index === today
                     ? palette[accentKey[accent]]
                     : accentTint(palette, accent, 0.25),
               }}

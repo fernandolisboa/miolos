@@ -18,7 +18,16 @@ const ios = {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
 };
 
+let enabled = true;
+
+export function setHaptics(on: boolean): void {
+  enabled = on;
+}
+
 export function feel(kind: Feel): void {
+  if (!enabled) {
+    return;
+  }
   const buzz =
     Platform.OS === "android"
       ? Haptics.performAndroidHapticsAsync(android[kind])

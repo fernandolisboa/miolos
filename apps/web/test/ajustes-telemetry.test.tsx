@@ -15,7 +15,7 @@ import PrivacyPage from "../app/privacidade/page";
 import {
   fetchTelemetrySending,
   setTelemetrySending,
-} from "../src/account/telemetry-client";
+} from "@miolos/play/account/telemetry-client";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";

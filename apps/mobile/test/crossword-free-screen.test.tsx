@@ -12,7 +12,10 @@ import { nativePlatform } from "../src/platform/native-platform";
 import { typeKeys } from "./key-touch";
 import { hidden, press, styleOf } from "./sudoku-helpers";
 
-jest.mock("../src/play/haptics", () => ({ feel: jest.fn() }));
+jest.mock("../src/play/haptics", () => ({
+  feel: jest.fn(),
+  setHaptics: jest.fn(),
+}));
 
 jest.setTimeout(60_000);
 

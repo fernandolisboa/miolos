@@ -1,0 +1,85 @@
+# Menu, Estatísticas after one win, a theme kept through a restart and the deletion
+# of the account. The local API serves other flows too, so it compares counts.
+appId: app.miolos
+---
+- runFlow: primeira-vitoria.yaml
+
+- tapOn: "Menu"
+- tapOn: "Estatísticas"
+- extendedWaitUntil:
+    visible: "Primeiro carimbo"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "1 jogo —.*"
+    direction: DOWN
+    timeout: 90000
+- runFlow: topo.yaml
+- tapOn: "Voltar para Hoje"
+
+- tapOn: "Menu"
+- tapOn: "Ajustes"
+- extendedWaitUntil:
+    visible: "Escuro"
+    timeout: 30000
+- tapOn: "Escuro"
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- tapOn: "Menu"
+- tapOn: "Ajustes"
+- extendedWaitUntil:
+    visible: "Escuro"
+    timeout: 30000
+# iOS gives a radio no checked attribute: it says so in the value, and the chosen
+# one is the only one to the right of Claro.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: "Escuro"
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          text: "radio button, checked"
+          rightOf: "Claro"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-conta-ajustes-escuro
+- tapOn: "Sistema"
+
+- runScript: resumo.js
+- evalScript: ${output.contasAntes = output.contas}
+- evalScript: ${output.partidasAntes = output.partidas}
+- scrollUntilVisible:
+    element: "Excluir minha conta"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- tapOn: "Excluir minha conta"
+- scrollUntilVisible:
+    element: "Excluir de vez"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- tapOn: "Excluir de vez"
+- extendedWaitUntil:
+    visible: "Conta excluída."
+    timeout: 60000
+- runFlow: topo.yaml
+- tapOn: "Voltar para Hoje"
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 60000
+# One account and its game are gone, and the phone has opened one empty account.
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.contas == output.contasAntes && output.partidas == output.partidasAntes - 1 && output.sequencia == 0}
+    label: "the account is deleted and a new empty one took its place"

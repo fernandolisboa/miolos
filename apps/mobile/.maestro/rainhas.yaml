@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Rainhas.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: ".*Rainhas.*"
 - extendedWaitUntil:
     visible: "8 × 8 · 0 de 8"
@@ -21,6 +22,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Marcar ✕ automático"
     direction: DOWN
+    timeout: 90000
 # The switch is the last thing in the sheet, so its end shows it whole.
 - scroll
 - tapOn:

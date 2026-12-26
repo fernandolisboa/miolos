@@ -1,8 +1,21 @@
-import type { MedalArt, MedalMark } from "./art";
+import {
+  MEDAL_STAR,
+  medalGameSquare,
+  medalStripes,
+  type MedalArt,
+  type MedalMark,
+  type MedalTone,
+} from "@miolos/play/medals/art";
+
+import { ACCENTS } from "../play/accent";
 import styles from "./medals-section.module.css";
 
-const STAR =
-  "32,45.5 34.7,52.3 42,52.8 36.4,57.4 38.2,64.5 32,60.6 25.8,64.5 27.6,57.4 22,52.8 29.3,52.3";
+export const TONE_COLORS: Readonly<Record<MedalTone, string>> = {
+  app: "var(--accent-app)",
+  paper: "var(--paper-card)",
+  ink: "var(--ink)",
+  ...ACCENTS,
+};
 
 function Mark({ mark }: { readonly mark: MedalMark }) {
   switch (mark.kind) {
@@ -20,43 +33,38 @@ function Mark({ mark }: { readonly mark: MedalMark }) {
         </text>
       );
     case "games":
-      return mark.colors.map((color, index) => (
+      return mark.colors.map((tone, index) => (
         <rect
-          key={color}
-          x={24 + (index % 2) * 9}
-          y={47.5 + Math.floor(index / 2) * 9}
+          key={tone}
+          {...medalGameSquare(index)}
           width="7"
           height="7"
           rx="1.5"
-          style={{ fill: color }}
+          style={{ fill: TONE_COLORS[tone] }}
         />
       ));
     case "star":
-      return <polygon points={STAR} className={styles.star} />;
+      return <polygon points={MEDAL_STAR} className={styles.star} />;
   }
 }
 
 function Stripes({
-  colors,
+  tones,
   side,
 }: {
-  readonly colors: readonly string[];
+  readonly tones: readonly MedalTone[];
   readonly side: -1 | 1;
 }) {
-  const width = colors.length > 2 ? 2 : 2.4;
-  return colors.map((color, index) => {
-    const t = (index + 1) / (colors.length + 1);
-    return (
-      <line
-        key={index}
-        x1={32 - side * (22 - 16 * t)}
-        y1="0"
-        x2={32 - side * (6 - 14 * t)}
-        y2="42"
-        style={{ stroke: color, strokeWidth: width }}
-      />
-    );
-  });
+  return medalStripes(tones, side).map(({ tone, width, x1, x2 }, index) => (
+    <line
+      key={index}
+      x1={x1}
+      y1="0"
+      x2={x2}
+      y2="42"
+      style={{ stroke: TONE_COLORS[tone], strokeWidth: width }}
+    />
+  ));
 }
 
 export function MedalPicture({ art }: { readonly art: MedalArt }) {
@@ -65,12 +73,12 @@ export function MedalPicture({ art }: { readonly art: MedalArt }) {
       aria-hidden
       viewBox="0 0 64 84"
       className={styles.picture}
-      style={{ "--ribbon": art.ribbon }}
+      style={{ "--ribbon": TONE_COLORS[art.ribbon] }}
     >
       <polygon points="10,0 26,0 40,40 26,44" className={styles.ribbonBack} />
-      <Stripes colors={art.stripes} side={1} />
+      <Stripes tones={art.stripes} side={1} />
       <polygon points="54,0 38,0 24,40 38,44" className={styles.ribbon} />
-      <Stripes colors={art.stripes} side={-1} />
+      <Stripes tones={art.stripes} side={-1} />
       <circle cx="35" cy="59" r="22" className={styles.discShadow} />
       <circle cx="32" cy="56" r="22" className={styles.disc} />
       <circle cx="32" cy="56" r="16.5" className={styles.discLine} />
