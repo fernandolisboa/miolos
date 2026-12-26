@@ -25,6 +25,9 @@ import { type } from "../ui/type";
 
 const STAMP = 150;
 
+// The share button may come a moment later, and must not push the links down.
+const SHARE_ROOM = 52 + spacing[2] + 21;
+
 const { archive } = messages;
 
 export function LateResult({
@@ -110,12 +113,14 @@ export function LateResult({
         {word === undefined ? null : (
           <RevealedWords lead={archive.result.wordLead} words={[word]} />
         )}
-        <ShareButton
-          game={game}
-          date={date}
-          stored={record?.concluded ? record : undefined}
-          stamp={undefined}
-        />
+        <View style={{ alignSelf: "stretch", minHeight: SHARE_ROOM }}>
+          <ShareButton
+            game={game}
+            date={date}
+            stored={record?.concluded ? record : undefined}
+            stamp={undefined}
+          />
+        </View>
         <View
           style={{
             flexDirection: "row",
