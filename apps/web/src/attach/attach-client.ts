@@ -1,5 +1,4 @@
 import {
-  accountDeleteResponseSchema,
   apiErrorResponseSchema,
   attachConfirmResponseSchema,
   attachRequestResponseSchema,
@@ -11,7 +10,6 @@ import {
 import {
   apiGet,
   apiPost,
-  apiPostParsed,
   apiPostRaw,
   parseJsonResponse,
 } from "@miolos/play/api/client";
@@ -91,14 +89,4 @@ export async function confirmAttach(
 
 export async function dismissAttachPrompt(): Promise<boolean> {
   return await apiPost("/attach/dismiss", {}, ABSENCE);
-}
-
-export async function deleteAccount(): Promise<boolean> {
-  const response = await apiPostParsed(
-    "/account/delete",
-    { confirm: true },
-    accountDeleteResponseSchema,
-    ABSENCE,
-  );
-  return response !== undefined;
 }

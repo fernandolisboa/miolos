@@ -1,14 +1,14 @@
 "use client";
 
-import {
-  type StatsResponse,
-  type TermoStats,
-  type TimedGame,
-  type TimedGameStats,
-} from "@miolos/core";
-import { formatElapsed, messages } from "@miolos/play/i18n";
+import { type StatsResponse } from "@miolos/core";
+import { messages } from "@miolos/play/i18n";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { timeBuckets } from "@miolos/play/stats/time-buckets";
+import {
+  gameStats,
+  type StatBar,
+  type StatRow as Row,
+} from "@miolos/play/stats/game-stats";
 import { useFullDays } from "@miolos/play/stats/use-full-days";
 import { useStats } from "@miolos/play/stats/use-stats";
 
@@ -16,21 +16,6 @@ import { MedalsSection } from "../../src/medals/medals-section";
 import { accentVars } from "../../src/play/accent";
 import styles from "./page.module.css";
 import { StatsCalendar } from "./stats-calendar";
-
-const BLANK_VALUE = " ";
-
-const TIMED_ZERO: TimedGameStats = {
-  solved: 0,
-  bestMs: null,
-  averageMs: null,
-  averageSampleCount: 0,
-  histogram: [0, 0, 0, 0, 0, 0],
-};
-
-const TERMO_ZERO: TermoStats = {
-  solved: 0,
-  distribution: [0, 0, 0, 0, 0, 0, 0],
-};
 
 export function StatsView() {
   const stats = useStats();
@@ -101,69 +86,30 @@ function GameBlock({
   readonly game: (typeof DAY_GAMES)[number];
   readonly stats: StatsResponse | null | undefined;
 }) {
+  const { rows, bars } = gameStats(game, stats);
+  const waiting = stats === undefined;
   return (
     <article className={styles.gameCard} style={accentVars(game)}>
       <div aria-hidden className={styles.tape} />
       <p className={styles.cardKicker}>{messages.games[game].kicker}</p>
       <h2 className={styles.cardTitle}>{messages.games[game].name}</h2>
-      {game === "termo" ? (
-        <TermoBlock stats={stats} />
-      ) : (
-        <TimedBlock game={game} stats={stats} />
-      )}
+      <div data-stats-state={waiting ? "skeleton" : "value"}>
+        <div className={styles.statRows}>
+          {rows.map((row) => (
+            <StatRow key={row.label} {...row} />
+          ))}
+        </div>
+        {game === "termo" ? (
+          <Distribution bars={bars} waiting={waiting} />
+        ) : (
+          <Histogram bars={bars} waiting={waiting} />
+        )}
+      </div>
     </article>
   );
 }
 
-function TimedBlock({
-  game,
-  stats,
-}: {
-  readonly game: TimedGame;
-  readonly stats: StatsResponse | null | undefined;
-}) {
-  const block =
-    stats === undefined ? undefined : stats === null ? TIMED_ZERO : stats[game];
-  return (
-    <div data-stats-state={block === undefined ? "skeleton" : "value"}>
-      <div className={styles.statRows}>
-        <StatRow
-          label={messages.stats.rows.best}
-          value={
-            block === undefined
-              ? BLANK_VALUE
-              : block.bestMs === null
-                ? messages.stats.emptyValue
-                : formatElapsed(block.bestMs)
-          }
-        />
-        <StatRow
-          label={messages.stats.rows.average}
-          value={
-            block === undefined
-              ? BLANK_VALUE
-              : block.averageMs === null
-                ? messages.stats.emptyValue
-                : formatElapsed(block.averageMs)
-          }
-        />
-        <StatRow
-          label={messages.stats.rows.solved[game]}
-          value={block === undefined ? BLANK_VALUE : String(block.solved)}
-        />
-      </div>
-      <Histogram game={game} histogram={block?.histogram} />
-    </div>
-  );
-}
-
-function StatRow({
-  label,
-  value,
-}: {
-  readonly label: string;
-  readonly value: string;
-}) {
+function StatRow({ label, value }: Row) {
   return (
     <div className={styles.statRow}>
       <span className={styles.statLabel}>{label}</span>
@@ -172,39 +118,34 @@ function StatRow({
   );
 }
 
-function Histogram({
-  game,
-  histogram,
-}: {
-  readonly game: TimedGame;
-  readonly histogram: TimedGameStats["histogram"] | undefined;
-}) {
-  const counts = histogram ?? TIMED_ZERO.histogram;
-  const max = Math.max(...counts, 1);
-  const buckets = timeBuckets(game);
+interface BarsProps {
+  readonly bars: readonly StatBar[];
+  readonly waiting: boolean;
+}
+
+function maxCount(bars: readonly StatBar[]): number {
+  return Math.max(...bars.map((bar) => bar.count), 1);
+}
+
+function Histogram({ bars, waiting }: BarsProps) {
+  const max = maxCount(bars);
   return (
-    <div
-      className={styles.histogram}
-      aria-hidden={histogram === undefined ? true : undefined}
-    >
-      {counts.map((count, index) => (
+    <div className={styles.histogram} aria-hidden={waiting ? true : undefined}>
+      {bars.map((bar) => (
         <div
-          key={buckets[index]?.label}
+          key={bar.key}
           role="img"
-          aria-label={messages.stats.histogram.aria(
-            buckets[index]?.name ?? "",
-            count,
-          )}
+          aria-label={bar.aria}
           className={styles.bucket}
         >
           <div aria-hidden className={styles.bucketTrack}>
             <div
               className={styles.bucketBar}
-              style={{ height: `${String((count / max) * 100)}%` }}
+              style={{ height: `${String((bar.count / max) * 100)}%` }}
             />
           </div>
           <span aria-hidden className={`${styles.bucketLabel} tabular-nums`}>
-            {buckets[index]?.label}
+            {bar.label}
           </span>
         </div>
       ))}
@@ -212,56 +153,34 @@ function Histogram({
   );
 }
 
-function TermoBlock({
-  stats,
-}: {
-  readonly stats: StatsResponse | null | undefined;
-}) {
-  const block =
-    stats === undefined ? undefined : stats === null ? TERMO_ZERO : stats.termo;
-  const counts = block?.distribution ?? TERMO_ZERO.distribution;
-  const max = Math.max(...counts, 1);
+function Distribution({ bars, waiting }: BarsProps) {
+  const max = maxCount(bars);
   return (
-    <div data-stats-state={block === undefined ? "skeleton" : "value"}>
-      <div className={styles.statRows}>
-        <StatRow
-          label={messages.stats.rows.solved.termo}
-          value={block === undefined ? BLANK_VALUE : String(block.solved)}
-        />
-      </div>
-      <div
-        className={styles.distribution}
-        aria-hidden={block === undefined ? true : undefined}
-      >
-        {counts.map((count, index) => {
-          const fail = index === 6;
-          return (
+    <div
+      className={styles.distribution}
+      aria-hidden={waiting ? true : undefined}
+    >
+      {bars.map((bar) => (
+        <div
+          key={bar.key}
+          role="img"
+          aria-label={bar.aria}
+          className={styles.distRow}
+        >
+          <span aria-hidden className={`${styles.distLabel} tabular-nums`}>
+            {bar.label}
+          </span>
+          <div aria-hidden className={styles.distTrack}>
             <div
-              key={fail ? messages.stats.termo.fail : index + 1}
-              role="img"
-              aria-label={
-                fail
-                  ? messages.stats.termo.failAria(count)
-                  : messages.stats.termo.rowAria(index + 1, count)
-              }
-              className={styles.distRow}
-            >
-              <span aria-hidden className={`${styles.distLabel} tabular-nums`}>
-                {fail ? messages.stats.termo.fail : index + 1}
-              </span>
-              <div aria-hidden className={styles.distTrack}>
-                <div
-                  className={styles.distBar}
-                  style={{ width: `${String((count / max) * 100)}%` }}
-                />
-              </div>
-              <span aria-hidden className={`${styles.distCount} tabular-nums`}>
-                {block === undefined ? BLANK_VALUE : count}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+              className={styles.distBar}
+              style={{ width: `${String((bar.count / max) * 100)}%` }}
+            />
+          </div>
+          <span aria-hidden className={`${styles.distCount} tabular-nums`}>
+            {waiting ? BLANK_VALUE : bar.count}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }

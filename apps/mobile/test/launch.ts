@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import Storage from "expo-sqlite/kv-store";
 import * as SecureStore from "expo-secure-store";
 
@@ -14,6 +15,8 @@ export function launch() {
   jest.doMock("react", () => mockReact);
   jest.doMock("react-native", () => mockNative);
   jest.doMock("expo-secure-store", () => SecureStore);
+  // Loaded afresh, an Expo module puts its own fetch back over the fake API.
+  jest.doMock("expo-haptics", () => Haptics);
   controlAppState();
   process.env.EXPO_PUBLIC_API_URL = API_URL;
   load<typeof import("../src/platform/start-platform")>(

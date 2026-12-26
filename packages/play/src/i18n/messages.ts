@@ -748,18 +748,20 @@ export const messages = {
       channelLead:
         "Para pedir uma cópia, corrigir ou apagar os seus dados, ou para qualquer dúvida de privacidade, o canal é o e-mail",
       vendors:
-        "Alguns serviços recebem parte desses dados para o Miolos funcionar: a Vercel (hospedagem do site), o Neon (banco de dados), a Resend (envio de e-mails), o Proton (a caixa de e-mail do Miolos), o PostHog (medições de uso), o Google (só se você entrar com o Google) e o serviço de notificações do seu navegador (só se você ativar o lembrete). Alguns deles ficam fora do Brasil.",
+        "Alguns serviços recebem parte desses dados para o Miolos funcionar: a Vercel (hospedagem), o Neon (banco de dados), a Resend (envio de e-mails), o Proton (a caixa de e-mail do Miolos), o PostHog (medições de uso), o Google (só se você entrar com o Google) e, só se você ativar o lembrete, quem entrega a notificação: o serviço do seu navegador ou, no aplicativo, a Apple no iPhone e o Google no Android. Alguns deles ficam fora do Brasil.",
     },
     collected: {
       heading: "O que coletamos",
       account:
-        "A conta anônima e o seu histórico de jogos — quais puzzles você concluiu e quando. É disso que a sequência é calculada. Puzzles antigos concluídos pelo arquivo são registrados do mesmo jeito, e ficam de fora da sequência.",
+        "A conta anônima e o seu histórico de jogos — quais puzzles você concluiu, quando, em quanto tempo e com quantas dicas ou tentativas, e em que dias você abriu o Miolos. É disso que a sequência é calculada. Puzzles antigos concluídos pelo arquivo são registrados do mesmo jeito, e ficam de fora da sequência.",
+      appKey:
+        "No aplicativo, a chave que abre a sua conta fica guardada no cofre do próprio celular. No iPhone ela continua lá mesmo se você apagar o aplicativo, e a sua sequência volta quando você instalar de novo; ela também vai no backup criptografado do iPhone. Excluir a conta pelo aplicativo apaga a chave, e o aplicativo começa uma conta nova, vazia.",
       email:
         "O seu e-mail, somente se você escolher vinculá-lo. Ninguém precisa vincular e-mail para jogar.",
       google:
         "O código que identifica a sua conta Google, somente se você escolher entrar com o Google. Não recebemos do Google o seu nome, a sua foto nem o seu e-mail. Para desconectar, use Ajustes.",
 
-      telemetry: `Medições técnicas mínimas de uso e desempenho: quando um puzzle começa e quando termina, quanto tempo levou, e quando uma sequência se quebra. Não gravamos a sua tela, as suas sessões, nem o conteúdo dos puzzles. Essas medições ficam ligadas à sua conta anônima, nunca ao seu e-mail, e são processadas pelo PostHog, um provedor fora do Brasil (Estados Unidos). Para parar de enviar, desligue as medições de uso em Ajustes: isso vale para as medições seguintes, nesta conta. Se você limpar o navegador, nasce uma conta anônima nova, com as medições ligadas, até você entrar de novo na sua conta. Excluir a conta apaga tudo o que guardamos aqui; para apagar também o que já está com o provedor, escreva para ${contactEmail}.`,
+      telemetry: `Medições técnicas mínimas de uso e desempenho: quando um puzzle começa e quando termina, quanto tempo levou, quando uma sequência se quebra, e quando você ativa o lembrete ou vincula um e-mail ou o Google. Não gravamos a sua tela, as suas sessões, nem o conteúdo dos puzzles. Essas medições ficam ligadas à sua conta anônima, nunca ao seu e-mail, e são processadas pelo PostHog, um provedor fora do Brasil (Estados Unidos). Para parar de enviar, desligue as medições de uso em Ajustes: isso vale para as medições seguintes, nesta conta. Se você limpar o navegador ou os dados do aplicativo, nasce uma conta anônima nova, com as medições ligadas, até você entrar de novo na sua conta. Excluir a conta apaga tudo o que guardamos aqui; para apagar também o que já está com o provedor, escreva para ${contactEmail}.`,
 
       medals:
         "As medalhas: a maioria é calculada do seu histórico de jogos; algumas são concedidas manualmente pela equipe e ficam registradas na sua conta. Todas são apagadas junto com a conta.",
@@ -767,7 +769,7 @@ export const messages = {
       gameSettings:
         "Os ajustes dos jogos, somente se você ligar Sincronizar com a conta em Ajustes: ficam guardados na sua conta para valer nos outros aparelhos em que a opção estiver ligada. Desligar para de enviar a partir dali; excluir a conta apaga essa cópia.",
 
-      push: "O lembrete no navegador, somente se você ativar: guardamos o endereço técnico da inscrição e as chaves que o navegador gera, usados só para avisar quando a sua sequência estiver em risco. Para parar, desligue o lembrete em Ajustes, em cada aparelho — a inscrição sai dos nossos registros na hora. Revogar a permissão de notificações no navegador também para os avisos, e a inscrição, que deixa de funcionar, é removida. Excluir a conta apaga tudo.",
+      push: "O lembrete, somente se você ativar. No navegador, guardamos o endereço técnico da inscrição e as chaves que ele gera; no aplicativo, o código que a Apple ou o Google dá ao celular para receber avisos, e se ele é iPhone ou Android. Usamos isso só para avisar quando a sua sequência estiver em risco. Para parar, desligue o lembrete em Ajustes, em cada aparelho: o registro sai dos nossos dados na hora. Tirar a permissão de notificações também para os avisos: no navegador, o registro deixa de funcionar e é removido; no aplicativo, ele só sai quando você desliga o lembrete. Excluir a conta apaga tudo.",
     },
     why: {
       heading: "Para que usamos",
@@ -776,7 +778,7 @@ export const messages = {
       google:
         "O código do Google existe só para abrir a sua conta: entrando com o mesmo Google em outro aparelho, você vê a mesma sequência. Não usamos esse código para mais nada. Para desconectar, use Ajustes.",
       reminder:
-        "Lembretes de sequência em risco só chegam por e-mail se você marcar o consentimento próprio para isso — e ele vem desmarcado. Se algum aparelho da sua conta recebe o lembrete no navegador, o e-mail não é enviado. Para parar, desmarque o lembrete por e-mail em Ajustes.",
+        "Lembretes de sequência em risco só chegam por e-mail se você marcar o consentimento próprio para isso — e ele vem desmarcado. Se algum aparelho da sua conta recebe o lembrete no navegador ou no aplicativo, o e-mail não é enviado. Para parar, desmarque o lembrete por e-mail em Ajustes.",
     },
     consents: {
       heading: "Os dois consentimentos",
@@ -799,7 +801,7 @@ export const messages = {
   },
   terms: {
     title: "Termos de Uso",
-    intro: `O Miolos é um site de puzzles diários, feito pela ${companyLegal}. Esta página diz, em palavras simples, o que você pode esperar da gente — e o que esperamos de você.`,
+    intro: `O Miolos é um site e um aplicativo de puzzles diários, feitos pela ${companyLegal}. Esta página diz, em palavras simples, o que você pode esperar da gente — e o que esperamos de você.`,
     free: {
       heading: "Jogar é grátis",
       body: "Todos os puzzles são gratuitos: o desafio do dia, o arquivo e o modo livre. Não vendemos acesso a nenhum deles.",
@@ -816,7 +818,7 @@ export const messages = {
     },
     content: {
       heading: "O conteúdo é nosso",
-      body: "Os puzzles, o design, o nome e a marca do Miolos nos pertencem. Compartilhar os seus resultados é sempre bem-vindo; copiar ou republicar o conteúdo do site como se fosse seu, ou usá-lo comercialmente sem a nossa autorização, não é.",
+      body: "Os puzzles, o design, o nome e a marca do Miolos nos pertencem. Compartilhar os seus resultados é sempre bem-vindo; copiar ou republicar o conteúdo do Miolos como se fosse seu, ou usá-lo comercialmente sem a nossa autorização, não é.",
       dictionaryLead:
         "A exceção são as palavras aceitas no Termo: vêm do VERO, o dicionário pt-BR do LibreOffice, sob a Mozilla Public License 2.0, e da lista de palavras do IME-USP, de Ricardo Ueda Karpischek, sob CC BY. A lista completa está no",
       dictionaryLinkLabel: "repositório público do Miolos",
@@ -827,7 +829,7 @@ export const messages = {
       heading: "O que não prometemos",
       asIs: "Trabalhamos para publicar um puzzle novo por dia e manter tudo no ar, mas o serviço é oferecido como está: podem acontecer falhas, interrupções e mudanças.",
       liability:
-        "Se algo der errado — o site sair do ar, um puzzle atrasar, uma sequência se perder — a nossa responsabilidade se limita ao que a lei exigir. Nada nestes termos reduz os direitos que o Código de Defesa do Consumidor garante a você.",
+        "Se algo der errado — o Miolos sair do ar, um puzzle atrasar, uma sequência se perder — a nossa responsabilidade se limita ao que a lei exigir. Nada nestes termos reduz os direitos que o Código de Defesa do Consumidor garante a você.",
     },
     changes: {
       heading: "Quando estes termos mudam",

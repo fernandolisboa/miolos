@@ -1,14 +1,9 @@
 "use client";
 
-import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { useTelemetrySending } from "@miolos/play/account/use-telemetry-sending";
 import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
-import { useState } from "react";
 
-import {
-  fetchTelemetrySending,
-  setTelemetrySending,
-} from "../../src/account/telemetry-client";
 import { Switch } from "../../src/components/switch";
 import switchStyles from "../../src/components/switch.module.css";
 import styles from "./page.module.css";
@@ -16,29 +11,13 @@ import styles from "./page.module.css";
 const copy = messages.settings.telemetry;
 
 function TelemetrySwitch() {
-  const fetched = useMountFetch(fetchTelemetrySending);
-  const [current, setCurrent] = useState<boolean>();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const sending = current ?? fetched;
+  const { sending, busy, failed, toggle } = useTelemetrySending();
 
   if (sending === undefined) {
     return null;
   }
   if (sending === null) {
     return <p className={styles.note}>{copy.unavailable}</p>;
-  }
-
-  async function toggle(next: boolean): Promise<void> {
-    setBusy(true);
-    setFailed(false);
-    const answer = await setTelemetrySending(next);
-    setFailed(answer === undefined);
-    const settled = answer ?? (await fetchTelemetrySending());
-    if (settled !== undefined) {
-      setCurrent(settled);
-    }
-    setBusy(false);
   }
 
   return (

@@ -5,6 +5,7 @@ import {
 import { parseJsonResponse } from "@miolos/play/api/client";
 import type { HttpRequest, HttpResponse } from "@miolos/play/platform";
 import * as SecureStore from "expo-secure-store";
+import { useSyncExternalStore } from "react";
 
 import { onAppState } from "./app-state";
 import { send } from "./network";
@@ -27,14 +28,54 @@ function storageKey(): string {
 
 const replacedListeners = new Set<() => void>();
 
-export function onAccountReplaced(listener: () => void): void {
+export function onAccountReplaced(listener: () => void): () => void {
   replacedListeners.add(listener);
+  return () => {
+    replacedListeners.delete(listener);
+  };
 }
 
 let token: string | undefined;
 let minted = false;
 let pending: Promise<string | undefined> | undefined;
 let stopRetrying: (() => void) | undefined;
+let epoch = 0;
+let ending = false;
+let accounts = 0;
+let erased: Promise<void> | undefined;
+
+export const useAccountEpoch = (): number =>
+  useSyncExternalStore(onAccountReplaced, () => epoch);
+
+export const useAccountCount = (): number =>
+  useSyncExternalStore(onAccountReplaced, () => accounts);
+
+// Meanwhile a refused token is not replaced: the deletion would go again on the new account.
+export async function endingSession<T>(work: () => Promise<T>): Promise<T> {
+  ending = true;
+  try {
+    return await work();
+  } finally {
+    ending = false;
+  }
+}
+
+export async function forgetSession(): Promise<void> {
+  epoch += 1;
+  token = undefined;
+  stopRetrying?.();
+  stopRetrying = undefined;
+  erased = SecureStore.deleteItemAsync(storageKey()).catch(() => {});
+  await erased;
+  tellReplaced();
+}
+
+function tellReplaced(): void {
+  accounts += 1;
+  for (const listener of [...replacedListeners]) {
+    listener();
+  }
+}
 
 export async function sendWithSession(
   url: string,
@@ -44,8 +85,19 @@ export async function sendWithSession(
   if (!url.startsWith(api) || PUBLIC_PATH.test(url.slice(api.length))) {
     return await send(url, request);
   }
+  const asked = epoch;
+  const isOpen = () => epoch === asked;
+  const response = await sendAsAccount(url, request, isOpen);
+  return isOpen() ? response : NO_ACCOUNT;
+}
+
+async function sendAsAccount(
+  url: string,
+  request: HttpRequest | undefined,
+  isOpen: () => boolean,
+): Promise<HttpResponse> {
   const held = await currentToken();
-  if (held === undefined) {
+  if (held === undefined || !isOpen()) {
     return NO_ACCOUNT;
   }
   const response = await send(url, withBearer(held, request));
@@ -57,7 +109,7 @@ export async function sendWithSession(
     return response;
   }
   const next = await replaced;
-  return next === undefined
+  return next === undefined || !isOpen()
     ? NO_ACCOUNT
     : await send(url, withBearer(next, request));
 }
@@ -86,6 +138,9 @@ function currentToken(): Promise<string | undefined> {
 }
 
 function replacement(refused: string): Promise<string | undefined> | undefined {
+  if (ending) {
+    return undefined;
+  }
   if (pending === undefined && token !== refused) {
     return Promise.resolve(token);
   }
@@ -102,8 +157,12 @@ function once(
 }
 
 async function readOrMint(): Promise<string | undefined> {
-  // A read that throws rejects here and never mints: the account may be there.
-  token = (await SecureStore.getItemAsync(storageKey())) ?? undefined;
+  if (erased === undefined) {
+    // A read that throws rejects here and never mints: the account may be there.
+    token = (await SecureStore.getItemAsync(storageKey())) ?? undefined;
+  } else {
+    await erased;
+  }
   return token ?? (await mint());
 }
 
@@ -119,22 +178,26 @@ async function mint(): Promise<string | undefined> {
   token = session.sessionToken;
   minted = true;
   if (dead !== undefined) {
-    for (const listener of replacedListeners) {
-      listener();
-    }
+    tellReplaced();
   }
   await save(token);
   return token;
 }
 
 async function save(value: string): Promise<void> {
-  try {
-    await SecureStore.setItemAsync(storageKey(), value, {
-      keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
-    });
+  const saved = await SecureStore.setItemAsync(storageKey(), value, {
+    keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
+  }).then(
+    () => true,
+    () => false,
+  );
+  if (value !== token) {
+    return;
+  }
+  if (saved) {
     stopRetrying?.();
     stopRetrying = undefined;
-  } catch {
+  } else {
     stopRetrying ??= onAppState(
       (state) => state === "active",
       () => void save(value),

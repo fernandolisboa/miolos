@@ -3,6 +3,7 @@ import {
   onDayRead,
   refreshDayTruth,
   rereadDayTruth,
+  resetDayTruth,
   seedDayTruth,
   useDayTruth,
 } from "@miolos/play/day/day-truth";
@@ -72,6 +73,12 @@ export function startKnownDay(): void {
 export function retryKnownDay(): void {
   show({ state: "waiting", day: latest });
   refreshDayTruth();
+}
+
+export function forgetKnownDay(): void {
+  latest = undefined;
+  resetDayTruth();
+  show({ state: "waiting", day: undefined });
 }
 
 export function useKnownDay(): KnownDay {

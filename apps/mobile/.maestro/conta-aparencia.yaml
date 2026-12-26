@@ -1,0 +1,115 @@
+# The menu, Estatísticas, Ajustes and the two legal pages, for one screen size and
+# theme. A medal needs a win, and clearKeychain gives the iPhone a new account.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Jogar Binairo"
+    direction: DOWN
+- runFlow: { file: jogar.yaml, env: { JOGO: Binairo } }
+- tapOn:
+    id: "cell-1"
+- extendedWaitUntil:
+    visible: "63 de 64"
+    timeout: 10000
+- tapOn:
+    id: "cell-3"
+- runFlow: { file: voltar.yaml, env: { JOGO: Binairo, FEITOS: "1" } }
+- scrollUntilVisible:
+    element: "puzzles de raciocínio, novos todo dia"
+    direction: UP
+- waitForAnimationToEnd
+
+- tapOn: "Menu"
+- extendedWaitUntil:
+    visible: "Estatísticas"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-menu
+- tapOn: "Estatísticas"
+- extendedWaitUntil:
+    visible: "Primeiro carimbo"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-estatisticas
+- scrollUntilVisible:
+    element: "Primeiro carimbo"
+    direction: DOWN
+- tapOn: "Primeiro carimbo"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-medalha
+- scrollUntilVisible:
+    element: "sem conclusão"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-calendario
+- scrollUntilVisible:
+    element: "Voltar para Hoje"
+    direction: UP
+    timeout: 90000
+- tapOn: "Voltar para Hoje"
+
+- tapOn: "Menu"
+- tapOn: "Ajustes"
+- extendedWaitUntil:
+    visible: "Escuro"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-ajustes
+# The first row under the tabs, so the tab is not in the last 34 points.
+- scrollUntilVisible:
+    element: "Mostrar cronômetro"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Nonogram"
+- scrollUntilVisible:
+    element: "Riscar números resolvidos"
+    direction: DOWN
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-ajustes-nonogram
+- scrollUntilVisible:
+    element: "Excluir minha conta"
+    direction: DOWN
+    timeout: 90000
+- scroll
+- tapOn: "Excluir minha conta"
+- scrollUntilVisible:
+    element: "Excluir de vez"
+    direction: DOWN
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-excluir
+- tapOn: "Cancelar"
+- scrollUntilVisible:
+    element: "Voltar para Hoje"
+    direction: UP
+    timeout: 90000
+- tapOn: "Voltar para Hoje"
+
+- scrollUntilVisible:
+    element: "O Miolos é feito pela.*"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Política de Privacidade"
+- extendedWaitUntil:
+    visible: "Voltar para Hoje"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-privacidade
+- tapOn: "Voltar para Hoje"
+- scrollUntilVisible:
+    element: "O Miolos é feito pela.*"
+    direction: DOWN
+- tapOn: "Termos de Uso"
+- extendedWaitUntil:
+    visible: "Voltar para Hoje"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-termos

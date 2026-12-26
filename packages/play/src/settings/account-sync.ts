@@ -14,10 +14,14 @@ import { readSyncState, writeSyncState } from "./sync-state";
 const PUSH_DELAY_MS = 800;
 const ABSENCE = "settings sync skipped, this device keeps its own copy";
 
-let running: {
+interface Run {
+  reading: boolean;
   readonly ready: Promise<void>;
   readonly stop: () => void;
-} | null = null;
+}
+
+let running: Run | null = null;
+let neverRead = false;
 let lastSynced: string | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -97,26 +101,39 @@ export function startSettingsSync(): Promise<void> {
   const leave = subscribeInTab(onLocalChange);
   const baseline = current();
   lastSynced = baseline;
-  const stop = () => {
-    leave();
-    clearTimeout(timer);
-    if (running === run) {
-      running = null;
-    }
-  };
-  const run = {
+  const run: Run = {
+    reading: true,
     ready: reconcile(baseline).then((read) => {
-      if (!read) {
-        stop();
+      if (running !== run) {
+        return;
+      }
+      run.reading = false;
+      if (read) {
+        neverRead = false;
+      } else if (neverRead) {
+        markPending(false);
+        run.stop();
       }
     }),
-    stop,
+    stop: () => {
+      leave();
+      clearTimeout(timer);
+      running = null;
+    },
   };
   running = run;
   return run.ready;
 }
 
+export function resyncSettings(): Promise<void> {
+  if (running?.reading === false) {
+    running.stop();
+  }
+  return startSettingsSync();
+}
+
 export function turnSyncOn(): Promise<void> {
+  neverRead = true;
   writeSyncState({ on: true, pending: false });
   return startSettingsSync();
 }

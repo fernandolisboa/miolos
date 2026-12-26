@@ -1,5 +1,5 @@
 import { telemetryChoiceResponseSchema } from "@miolos/core";
-import { apiGet, apiPostParsed } from "@miolos/play/api/client";
+import { apiGet, apiPostParsed } from "../api/client";
 
 const ABSENCE =
   "telemetry choice skipped, the settings screen shows its neutral fallback";

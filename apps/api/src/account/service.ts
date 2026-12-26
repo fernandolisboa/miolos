@@ -4,6 +4,10 @@ import {
 } from "@miolos/core";
 import { eq, sql, users, type Db } from "@miolos/db";
 
+import { mergeGameSettings } from "./merge-game-settings";
+
+const WRITE_TRIES = 3;
+
 export async function getAccountState(
   db: Db,
   userId: string,
@@ -62,15 +66,36 @@ export async function readGameSettings(
   return stored.success ? stored.data : null;
 }
 
+// Sends back the text it read: a value parsed and written again may not be equal.
 export async function writeGameSettings(
   db: Db,
   userId: string,
   settings: GameSettingsPayload,
 ): Promise<void> {
-  await db
-    .update(users)
-    .set({ gameSettings: settings, updatedAt: sql`now()` })
-    .where(eq(users.id, userId));
+  for (let attempt = 0; attempt < WRITE_TRIES; attempt += 1) {
+    const [row] = await db
+      .select({ raw: sql<string | null>`${users.gameSettings}::text` })
+      .from(users)
+      .where(eq(users.id, userId));
+    if (row === undefined) {
+      return;
+    }
+    const stored: unknown = row.raw === null ? null : JSON.parse(row.raw);
+    const written = await db
+      .update(users)
+      .set({
+        gameSettings: mergeGameSettings(stored, settings),
+        updatedAt: sql`now()`,
+      })
+      .where(
+        sql`${users.id} = ${userId} and ${users.gameSettings} is not distinct from ${row.raw}::jsonb`,
+      )
+      .returning();
+    if (written.length > 0) {
+      return;
+    }
+  }
+  throw new Error("the game settings kept changing under this write");
 }
 
 export async function withdrawReminderConsent(

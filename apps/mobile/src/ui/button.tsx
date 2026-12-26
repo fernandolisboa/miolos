@@ -31,7 +31,7 @@ type ButtonProps = {
       readonly accent: Accent;
       readonly badge?: string;
     }
-  | { readonly variant: "ink" | "paper" | "quiet" | "confirm" }
+  | { readonly variant: "ink" | "paper" | "outline" | "quiet" | "confirm" }
 );
 
 interface Look {
@@ -117,6 +117,21 @@ function lookOf(props: ButtonProps, palette: Palette, tight: boolean): Look {
         ink: palette.ink,
         shadow: palette.line,
         dimmed: 0.55,
+      };
+    case "outline":
+      return {
+        offset: 0,
+        travel: 0,
+        face: {
+          paddingVertical: spacing[3],
+          paddingHorizontal: spacing[5],
+          backgroundColor: palette.paperCard,
+          borderWidth: 1.5,
+          borderColor: palette.ink,
+        },
+        ink: palette.ink,
+        shadow: palette.line,
+        dimmed: 0.6,
       };
     case "quiet":
       return {

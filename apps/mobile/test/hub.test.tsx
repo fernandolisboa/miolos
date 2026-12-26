@@ -650,6 +650,9 @@ it("T-MOB-S1172b every word on the dark Hoje is in the dark theme's ink, at the 
     ["Modo livre", ink, 22],
     [messages.hoje.links.freePlayLead, ink2, 13],
     [messages.brand.signOff, ink2, 13],
+    [messages.hoje.footer.privacy, ink2, 13],
+    [messages.hoje.footer.terms, ink2, 13],
+    [messages.hoje.footer.company, ink2, 12],
   ]);
 });
 
@@ -857,7 +860,8 @@ describe("the foot of the page", () => {
     expect(flat(door.parent!)).toEqual({ marginTop: 32 });
     await fireEvent.press(door);
     expect(router.push).toHaveBeenLastCalledWith("/modo-livre");
-    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 1);
+    // The cards, the door and the two legal pages at the foot.
+    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 3);
     const sheets = screen.getByTestId("free-play-mark", hidden).children;
     expect(
       sheets.map((sheet) => flat(sheet as typeof door).backgroundColor),

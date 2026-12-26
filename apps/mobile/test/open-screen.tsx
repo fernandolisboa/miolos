@@ -65,7 +65,10 @@ export async function open({
     const app = launch();
     before?.(app);
     jest.doMock("expo-router", () => mockRouter);
-    jest.doMock("../src/play/haptics", () => ({ feel: mockFeel }));
+    jest.doMock("../src/play/haptics", () => ({
+      feel: mockFeel,
+      setHaptics: jest.fn(),
+    }));
     // Fresh modules bring fresh React Native ones, so these come after the launch.
     jest.mocked(useColorScheme).mockReturnValue(theme);
     const said = jest.spyOn(AccessibilityInfo, "announceForAccessibility");

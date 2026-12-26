@@ -41,6 +41,25 @@ export const copy = {
       body: "O resultado está na sua conta; as jogadas não estão neste aparelho.",
     },
   },
+  stats: {
+    fault:
+      "Não deu para buscar as suas estatísticas. Tente de novo daqui a pouco.",
+  },
+  settings: {
+    haptics: {
+      heading: "Vibração",
+      label: "Vibrar ao jogar",
+      hint: "Um toque leve a cada jogada, e outro mais forte quando você erra ou vence.",
+    },
+    hints: {
+      firstValue: "O primeiro toque põe este número; o segundo põe o outro.",
+      questionMarks:
+        "Segurar uma casa com bandeira troca por uma interrogação; segurar de novo limpa.",
+    },
+  },
+  deleteAccount: {
+    gone: "A sua conta já não estava aberta neste celular. Se você ainda entra nela em outro lugar, exclua por lá.",
+  },
   update: {
     title: "Saiu Miolos novo",
     body: "Esta versão ficou na edição de ontem. Baixe a nova para continuar jogando.",

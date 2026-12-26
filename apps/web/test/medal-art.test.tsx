@@ -7,15 +7,16 @@ import {
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { artOf } from "../src/medals/art";
-import { medalCopy } from "../src/medals/copy";
+import { artOf } from "@miolos/play/medals/art";
+import { medalCopy } from "@miolos/play/medals/copy";
+import { TONE_COLORS } from "../src/medals/medal-picture";
 import { MedalsSection, tipShift } from "../src/medals/medals-section";
 import styles from "../src/medals/medals-section.module.css";
 import { ACCENTS } from "../src/play/accent";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const medalsClient = vi.hoisted(() => ({ fetchMedals: vi.fn() }));
-vi.mock("../src/medals/medals-client", () => medalsClient);
+vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -43,59 +44,39 @@ describe("every catalog medal is drawn from its rule (T-WEB-S780)", () => {
       ).not.toBeNull();
     }
   });
+});
 
-  it("takes the numeral, ribbon and stripes from the rule", () => {
-    for (const { rule } of MEDAL_DEFINITIONS) {
-      const art = artOf(rule);
-      switch (rule.kind) {
-        case "totalWins":
-          expect(art.mark).toEqual({
-            kind: "numeral",
-            text: String(rule.count),
-          });
-          expect(art.ribbon).toBe(
-            rule.game === null ? "var(--accent-app)" : ACCENTS[rule.game],
-          );
-          break;
-        case "streakReached":
-          expect(art.mark).toEqual({
-            kind: "numeral",
-            text: String(rule.days),
-          });
-          expect(art.stripes).toHaveLength(1);
-          break;
-        case "perfectDaysReached":
-          expect(art.mark).toEqual({
-            kind: "numeral",
-            text: String(rule.count),
-          });
-          expect(art.stripes).toHaveLength(2);
-          break;
-        case "fullDaysReached":
-          expect(art.mark).toEqual({
-            kind: "numeral",
-            text: String(rule.count),
-          });
-          expect(art.ribbon).toBe("var(--accent-app)");
-          break;
-        case "termoGuessWins":
-          expect(art.mark).toEqual({
-            kind: "numeral",
-            text: `${String(rule.guesses)}ª`,
-          });
-          expect(art.ribbon).toBe(ACCENTS.termo);
-          break;
-        case "eachGameWon":
-          expect(art.mark).toEqual({
-            kind: "games",
-            colors: ORIGINAL_GAMES.map((game) => ACCENTS[game]),
-          });
-          break;
-        case "curated":
-          expect(art.mark).toEqual({ kind: "star" });
-          break;
-      }
-    }
+describe("each tone is drawn in the site's own colour (T-WEB-S780)", () => {
+  it("fills the ribbon, the stripes and the game squares with the CSS variables", async () => {
+    expect(TONE_COLORS).toEqual({
+      app: "var(--accent-app)",
+      paper: "var(--paper-card)",
+      ink: "var(--ink)",
+      ...ACCENTS,
+    });
+
+    const { container } = await renderEarned(["all-games", "full-1"]);
+    const pictures = [...container.querySelectorAll("svg")];
+    const drawn = (selector: string, property: "fill" | "stroke") =>
+      pictures.map((svg) =>
+        [...svg.querySelectorAll<SVGElement>(selector)].map(
+          (shape) => shape.style[property],
+        ),
+      );
+
+    expect(
+      pictures.map((svg) => svg.style.getPropertyValue("--ribbon")),
+    ).toEqual(["var(--accent-app)", "var(--accent-app)"]);
+    expect(drawn("rect", "fill")).toEqual([
+      ORIGINAL_GAMES.map((game) => ACCENTS[game]),
+      [],
+    ]);
+    expect(drawn("line", "stroke")[1]).toEqual([
+      "var(--ink)",
+      "var(--paper-card)",
+      "var(--ink)",
+      "var(--paper-card)",
+    ]);
   });
 });
 
@@ -217,9 +198,7 @@ describe("the Dias Cheios medals wear a stripe set no other family uses (T-WEB-S
     const full = MEDAL_DEFINITIONS.filter(
       ({ rule }) => rule.kind === "fullDaysReached",
     ).map(({ rule }) => key(artOf(rule).stripes));
-    expect(new Set(full)).toEqual(
-      new Set([key(["var(--ink)", "var(--paper-card)"])]),
-    );
+    expect(new Set(full)).toEqual(new Set([key(["ink", "paper"])]));
 
     for (const { rule } of MEDAL_DEFINITIONS) {
       if (rule.kind !== "fullDaysReached") {

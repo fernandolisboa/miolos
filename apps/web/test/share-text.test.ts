@@ -269,7 +269,7 @@ describe("the three grid games, and the exclusion list (T-WEB-S191)", () => {
     const graph = closureFilesOf(SHARE_TEXT);
 
     for (const forbidden of [
-      join(SRC, "medals"),
+      join(PLAY, "medals"),
       join(PLAY, "streak"),
       join(PLAY, "stats"),
       join(PLAY, "play", "day-state"),
