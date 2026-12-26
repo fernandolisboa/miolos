@@ -45,14 +45,13 @@ async function push(): Promise<boolean> {
     ABSENCE,
   );
   if (response === undefined || response.status >= 500) {
-    markPending(!neverRead);
     return false;
   }
   if (response.ok) {
     lastSynced = sent;
   }
   markPending(current() !== sent);
-  return true;
+  return response.ok;
 }
 
 function onLocalChange(): void {
@@ -69,7 +68,7 @@ function onLocalChange(): void {
 async function reconcile(baseline: string): Promise<boolean> {
   await ensureSession();
   if (readSyncState().pending) {
-    return (await push()) || !neverRead;
+    return push();
   }
   const remote = await apiGet(
     "/account/game-settings/state",
@@ -84,6 +83,7 @@ async function reconcile(baseline: string): Promise<boolean> {
   }
   if (remote.settings === null) {
     if (hasStoredSettings()) {
+      markPending(true);
       await push();
     }
     return true;

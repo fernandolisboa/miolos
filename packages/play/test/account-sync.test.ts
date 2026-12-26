@@ -190,6 +190,102 @@ it.each([
   },
 );
 
+it.each([
+  ["push fails before the read answers", READ, offline],
+  ["push gets a 500 before the read answers", READ, () => reply(null, 500)],
+  ["push fails before the session answers", SESSION, offline],
+] as const)(
+  "T-PLAY-S1492b: a change made during a first try that ends well is kept and sent, when its %s",
+  async (_name, path, write) => {
+    const app = await load();
+    app.routes[WRITE] = write;
+    const answers = app.routes[path]!;
+    let answer: () => void = () => {};
+    app.routes[path] = () =>
+      new Promise((resolve) => {
+        answer = () => {
+          void answers(undefined).then(resolve);
+        };
+      });
+    const first = app.turnSyncOn();
+    await turn();
+    app.change({ endAnimation: false });
+    await turn(1_000);
+    app.goOnline();
+    answer();
+    await first;
+
+    await app.resyncSettings();
+    expect(app.pushed).toEqual([app.readSettings()]);
+    expect(app.readSettings().endAnimation).toBe(false);
+    expect(app.flag()).toEqual({ on: true, pending: false });
+  },
+);
+
+it("T-PLAY-S1492c: a refused push is not a first read, so the next change does not go over the account's copy", async () => {
+  const app = await load();
+  app.routes[SESSION] = () => reply(null, 503);
+  app.routes[READ] = () => reply(null, 401);
+  app.routes[WRITE] = () => reply(null, 401);
+  const first = app.turnSyncOn();
+  app.change({ endAnimation: false });
+  await first;
+  app.goOnline();
+  app.change({ mistakeLimit: true });
+  await turn(800);
+  expect(app.pushed).toEqual([]);
+
+  await app.resyncSettings();
+  expect(app.pushed).toEqual([]);
+  expect(app.readSettings()).toMatchObject({
+    showClock: false,
+    endAnimation: true,
+  });
+});
+
+it("T-PLAY-S1492d: a push that fails after a later read answered leaves nothing to send", async () => {
+  const app = await load();
+  let failPush: () => void = () => {};
+  let failRead: () => void = () => {};
+  app.routes[WRITE] = () =>
+    new Promise((_resolve, reject) => {
+      failPush = () => {
+        reject(new TypeError("offline"));
+      };
+    });
+  app.routes[READ] = () =>
+    new Promise((_resolve, reject) => {
+      failRead = () => {
+        reject(new TypeError("offline"));
+      };
+    });
+  const first = app.turnSyncOn();
+  await turn();
+  app.change({ endAnimation: false });
+  await turn(900);
+  failRead();
+  await first;
+  app.goOnline();
+  await app.resyncSettings();
+  failPush();
+  await turn();
+  expect(app.flag()).toEqual({ on: true, pending: false });
+});
+
+it("T-PLAY-S1492e: the first copy of an account that has none is sent again when its push fails", async () => {
+  const app = await load();
+  app.setAccount(null);
+  app.change({ endAnimation: false });
+  app.routes[WRITE] = offline;
+  await app.turnSyncOn();
+  expect(app.flag()).toEqual({ on: true, pending: true });
+
+  app.goOnline();
+  await app.resyncSettings();
+  expect(app.pushed).toEqual([app.readSettings()]);
+  expect(app.flag()).toEqual({ on: true, pending: false });
+});
+
 it("T-PLAY-S1493: a resync takes what another device changed, and joins a first read that is still out", async () => {
   const app = await load({ on: true, pending: false });
   let answer: () => void = () => {};
