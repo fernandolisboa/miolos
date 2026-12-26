@@ -91,6 +91,7 @@ async function reconcile(baseline: string): Promise<boolean> {
   const settings = settingsFrom(remote.settings);
   lastSynced = JSON.stringify(settings);
   writeSettings(settings);
+  markPending(false);
   return true;
 }
 

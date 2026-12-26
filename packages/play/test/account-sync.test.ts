@@ -286,6 +286,28 @@ it("T-PLAY-S1492e: the first copy of an account that has none is sent again when
   expect(app.flag()).toEqual({ on: true, pending: false });
 });
 
+it("T-PLAY-S1492f: a change undone during the first try leaves nothing to send once the account is taken", async () => {
+  const app = await load();
+  let answer: () => void = () => {};
+  const reads = app.routes[READ]!;
+  app.routes[READ] = () =>
+    new Promise((resolve) => {
+      answer = () => {
+        void reads(undefined).then(resolve);
+      };
+    });
+  app.routes[WRITE] = offline;
+  const first = app.turnSyncOn();
+  await turn();
+  app.change({ endAnimation: false });
+  app.change({ endAnimation: true });
+  await turn(900);
+  answer();
+  await first;
+  expect(app.readSettings().showClock).toBe(false);
+  expect(app.flag()).toEqual({ on: true, pending: false });
+});
+
 it("T-PLAY-S1493: a resync takes what another device changed, and joins a first read that is still out", async () => {
   const app = await load({ on: true, pending: false });
   let answer: () => void = () => {};
