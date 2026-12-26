@@ -62,10 +62,14 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-feito
 
-# A lost field: cell 158 is a mine.
+# A lost field: cell 158 is a mine. Maestro calls a button under the status bar visible,
+# and a tap there is lost: go up to what is above it, then down to what is below it.
 - scrollUntilVisible:
-    element: "Jogar Campo Minado"
+    element: "Jogar Nonogram"
     direction: UP
+- scrollUntilVisible:
+    element: "Feitos hoje"
+    direction: DOWN
 - runFlow: { file: jogar.yaml, env: { JOGO: Campo Minado } }
 - scrollUntilVisible:
     element:
@@ -81,8 +85,11 @@ onFlowComplete:
 - waitForAnimationToEnd
 
 - scrollUntilVisible:
-    element: "Jogar Termo"
+    element: "puzzles de raciocínio, novos todo dia"
     direction: UP
+- scrollUntilVisible:
+    element: "Jogar Termo"
+    direction: DOWN
 - runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
 - runFlow: teclado.yaml
 - runScript: { file: rede.js, env: { ESTADO: cut } }

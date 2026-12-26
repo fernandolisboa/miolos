@@ -23,6 +23,11 @@ appId: app.miolos
             id: "ActivityListView"
           timeout: 15000
           optional: true
+      # The sheet arrives empty and fills in later.
+      - extendedWaitUntil:
+          visible: "Copy|Copiar"
+          timeout: 20000
+          optional: true
 - runFlow:
     when:
       platform: Android
