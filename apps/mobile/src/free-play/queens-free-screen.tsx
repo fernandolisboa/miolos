@@ -14,8 +14,7 @@ import { queensReadouts } from "@miolos/play/queens/readouts";
 import { useQueensBoard } from "@miolos/play/queens/use-queens-board";
 import { useState } from "react";
 
-import { BoardWell } from "../play/board-well";
-import { cellBox, QueensBoard, QueensSkeleton } from "../queens/queens-board";
+import { QueensWell, queensPending } from "../queens/queens-well";
 import { FreeBoard } from "./free-board";
 import { generateQueensOffThread } from "./off-thread";
 import { PendingBoard } from "./pending-board";
@@ -42,17 +41,13 @@ export function QueensFreeScreen({
     );
   }
 
-  const size = freeQueensSize(level);
   return (
     <PendingBoard
-      game="queens"
       choices={choices}
       failed={phase.kind === "failed"}
       onRetry={regenerate}
-      cellBox={cellBox(size)}
-    >
-      {(side) => <QueensSkeleton size={size} side={side} />}
-    </PendingBoard>
+      {...queensPending(freeQueensSize(level))}
+    />
   );
 }
 
@@ -77,13 +72,7 @@ function QueensFreeBoard({
       readouts={{ ...readouts, progress: progressShort }}
       onNext={onNext}
     >
-      {(glowing) => (
-        <BoardWell game="queens" cellBox={cellBox(state.size)}>
-          {(side) => (
-            <QueensBoard board={board} side={side} glowing={glowing} />
-          )}
-        </BoardWell>
-      )}
+      {(glowing) => <QueensWell board={board} glowing={glowing} />}
     </FreeBoard>
   );
 }

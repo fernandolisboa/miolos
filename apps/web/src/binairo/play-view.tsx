@@ -36,14 +36,11 @@ export function PlayView({
         readouts: {
           progressShort: copy.progressShort(play.filled, TOTAL_CELLS),
           progressLong: copy.progressLong(play.filled, TOTAL_CELLS),
-          hint: {
-            ...hintReadout(
-              state.hint,
-              binairoHintExplanation(state.hint.reason),
-            ),
-            ready: play.hintReady,
-            onReveal: play.revealHint,
-          },
+          hint: hintReadout(
+            state.hint,
+            binairoHintExplanation(state.hint.reason),
+            play,
+          ),
           ...play.edits,
         },
       }}

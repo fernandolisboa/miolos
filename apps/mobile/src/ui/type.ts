@@ -34,6 +34,7 @@ export const type = StyleSheet.create({
   errorTitle: face("Fraunces-550-30", 30, TIGHT),
   stamp: face("Fraunces-600i-30", 30, TIGHT),
   bestTime: face("Fraunces-550i-20", 20, TIGHT),
+  invitation: face("Fraunces-550i-20", 20, TIGHT),
   tagline: face("Fraunces-400i-13", 13, 1.35),
   date: face("Fraunces-450-20", 19, 1.25),
   streakNumeral: face("Fraunces-600-30", 30, TIGHT),

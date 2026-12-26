@@ -42,14 +42,11 @@ export function PlayView({
             play.target,
           ),
           progressLong: copy.progressLong(play.filled, play.target),
-          hint: {
-            ...hintReadout(
-              state.hint,
-              nonogramHintExplanation(state.size, state.hint.reason),
-            ),
-            ready: play.hintReady,
-            onReveal: play.revealHint,
-          },
+          hint: hintReadout(
+            state.hint,
+            nonogramHintExplanation(state.size, state.hint.reason),
+            play,
+          ),
           ...play.edits,
         },
       }}

@@ -9,7 +9,6 @@ import {
   variantChoice,
   type Choice,
 } from "@miolos/play/free-play/choice";
-import { isBoxLayout } from "@miolos/play/free-play/sudoku-layout";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import {
   useFreeSudoku,
@@ -18,13 +17,9 @@ import {
 } from "@miolos/play/free-play/use-free-sudoku";
 import { useFreeSudokuBoard } from "@miolos/play/free-play/use-free-sudoku-board";
 import { messages } from "@miolos/play/i18n";
-import { spacing } from "@miolos/ui/tokens";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { BoardWell } from "../play/board-well";
-import { cellBox } from "../sudoku/geometry";
-import { Keypad, KEYPAD_HEIGHT, KeypadSkeleton } from "../sudoku/keypad";
-import { SudokuBoard, SudokuSkeleton } from "../sudoku/sudoku-board";
+import { SudokuWell, sudokuPending } from "../sudoku/sudoku-well";
 import type { OwnedRules } from "../ui/play-title";
 import { FreeBoard } from "./free-board";
 import { generateSudokuOffThread, stopSudokuOffThread } from "./off-thread";
@@ -32,7 +27,6 @@ import { PendingBoard } from "./pending-board";
 import { useVariantSheets } from "./variant-picker";
 
 const OFF_THREAD: FreeSudokuDeps = { generate: generateSudokuOffThread };
-const BELOW = spacing[4] + KEYPAD_HEIGHT;
 
 const variantCopy = messages.freePlay.sudokuVariant;
 
@@ -59,7 +53,6 @@ export function SudokuFreeScreen({
     choice: variantPick,
     rules: variantCopy.rules[variant],
   });
-  const plain = variant === "irregular";
 
   return (
     <>
@@ -74,17 +67,12 @@ export function SudokuFreeScreen({
         />
       ) : (
         <PendingBoard
-          game="sudoku"
           choices={choices}
           {...frame}
           failed={phase.kind === "failed"}
           onRetry={regenerate}
-          below={<KeypadSkeleton />}
-          belowHeight={BELOW}
-          cellBox={cellBox(plain)}
-        >
-          {(side) => <SudokuSkeleton side={side} plain={plain} />}
-        </PendingBoard>
+          {...sudokuPending(variant === "irregular")}
+        />
       )}
       {sheets}
     </>
@@ -128,22 +116,12 @@ function SudokuFreeBoard({
       onNext={onNext}
     >
       {(glowing) => (
-        <BoardWell
-          game="sudoku"
-          below={<Keypad input={input} state={state} />}
-          belowHeight={BELOW}
-          cellBox={cellBox(!isBoxLayout(puzzle.layout))}
-        >
-          {(side) => (
-            <SudokuBoard
-              state={state}
-              input={input}
-              side={side}
-              glowing={glowing}
-              solution={puzzle.solution}
-            />
-          )}
-        </BoardWell>
+        <SudokuWell
+          state={state}
+          input={input}
+          solution={puzzle.solution}
+          glowing={glowing}
+        />
       )}
     </FreeBoard>
   );

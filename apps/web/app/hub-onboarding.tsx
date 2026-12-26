@@ -1,11 +1,9 @@
 "use client";
 
 import { messages, playRoutes } from "@miolos/play/i18n";
-import { useState } from "react";
+import { useOnboarding } from "@miolos/play/onboarding/use-onboarding-state";
 
 import { HUB_CARDS_ID, HUB_DONE_ID } from "../src/hub/tuck";
-import { markOnboardingSeen } from "../src/onboarding/onboarding-client";
-import { useOnboardingState } from "../src/onboarding/use-onboarding-state";
 import styles from "./hub-onboarding.module.css";
 
 const SHOWN = [
@@ -21,17 +19,10 @@ function moveFocusToFirstGame(): void {
 }
 
 export function HubOnboarding() {
-  const state = useOnboardingState();
-  const [seen, setSeen] = useState(false);
+  const { visible, dismiss } = useOnboarding();
 
-  if (state?.show !== true || seen) {
+  if (!visible) {
     return null;
-  }
-
-  function dismiss(): void {
-    setSeen(true);
-    moveFocusToFirstGame();
-    void markOnboardingSeen();
   }
 
   return (
@@ -43,7 +34,14 @@ export function HubOnboarding() {
       <p className={styles.body}>{messages.onboarding.lead}</p>
       <p className={styles.body}>{messages.onboarding.rollover}</p>
       <p className={styles.body}>{messages.onboarding.noAccount}</p>
-      <button type="button" className={styles.dismiss} onClick={dismiss}>
+      <button
+        type="button"
+        className={styles.dismiss}
+        onClick={() => {
+          dismiss();
+          moveFocusToFirstGame();
+        }}
+      >
         {messages.onboarding.dismiss}
       </button>
     </section>

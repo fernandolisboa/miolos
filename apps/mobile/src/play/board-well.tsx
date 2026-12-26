@@ -1,14 +1,13 @@
 import { hintArea, type Box } from "@miolos/play/play/hint-card-place";
-import { radii, spacing } from "@miolos/ui/tokens";
 import { useContext, type ReactElement, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { useTheme } from "../theme";
 import { BoardPaper } from "./board-paper";
 import { HintCard } from "./hint-card";
 import { HintContext } from "./hint-context";
 import type { PlayGame } from "./play-frame";
 import { useMeasured, type Size } from "./use-measured";
+import { WaitingNote } from "./waiting-note";
 
 const TILT: Readonly<Record<PlayGame, string>> = {
   binairo: "0.4deg",
@@ -51,7 +50,7 @@ export function BoardWell({
   fit = FIT,
   taller = 0,
   cellBox,
-  overlay,
+  note,
   children,
 }: {
   readonly game: PlayGame;
@@ -60,14 +59,13 @@ export function BoardWell({
   readonly fit?: Fit;
   readonly taller?: number;
   readonly cellBox: (index: number, gridSide: number) => Box;
-  readonly overlay?: ReactNode;
+  readonly note?: string | undefined;
   readonly children: (gridSide: number) => ReactNode;
 }): ReactElement {
-  const { palette } = useTheme();
   const hint = useContext(HintContext);
   const { ref, size: well, onLayout } = useMeasured();
 
-  const waiting = overlay !== undefined;
+  const waiting = note !== undefined;
   const side = well === null ? 0 : boardSide(well, belowHeight, fit);
   const gridSide = side - CARD_EDGE;
 
@@ -101,25 +99,7 @@ export function BoardWell({
                 {children(gridSide)}
               </BoardPaper>
             </View>
-            {waiting ? (
-              <View
-                style={[
-                  StyleSheet.absoluteFill,
-                  { alignItems: "center", justifyContent: "center" },
-                ]}
-              >
-                <View
-                  style={{
-                    paddingVertical: spacing[2],
-                    paddingHorizontal: spacing[3],
-                    backgroundColor: palette.paperCard,
-                    borderRadius: radii.base,
-                  }}
-                >
-                  {overlay}
-                </View>
-              </View>
-            ) : null}
+            {note === undefined ? null : <WaitingNote>{note}</WaitingNote>}
           </View>
           <View
             aria-hidden={waiting}

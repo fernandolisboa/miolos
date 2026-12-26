@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import {
   fetchOnboardingState,
   markOnboardingSeen,
-} from "../src/onboarding/onboarding-client";
+} from "@miolos/play/onboarding/onboarding-client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";

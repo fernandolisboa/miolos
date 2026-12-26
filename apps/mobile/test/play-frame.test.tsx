@@ -76,20 +76,20 @@ const onLevel = jest.fn();
 const LEVELS = [levelChoice("medio", onLevel)];
 
 function Frame({
+  game = "binairo",
   state,
   ...top
-}: { readonly state: FrameState } & Pick<
-  Parameters<typeof PlayFrame>[0],
-  "picker" | "rules" | "clock"
+}: { readonly state: FrameState } & Partial<
+  Pick<Parameters<typeof PlayFrame>[0], "game" | "picker" | "rules" | "clock">
 >) {
   return (
-    <PlayFrame game="binairo" choices={LEVELS} state={state} {...top}>
+    <PlayFrame game={game} choices={LEVELS} state={state} {...top}>
       <BoardWell
         game="binairo"
         belowHeight={72}
         below={<Text>digits</Text>}
         cellBox={(index, side) => squareGrid(8, 3, side).boxOf(index)}
-        overlay={state.kind === "generating" ? <Text>overlay</Text> : undefined}
+        note={state.kind === "generating" ? "waiting" : undefined}
       >
         {(side) => <View testID="grid" style={{ width: side }} />}
       </BoardWell>
@@ -156,7 +156,7 @@ describe("play frame", () => {
     await render(<Frame state={{ kind: "generating" }} />);
     await layout("board-well", 358, 600);
     expect(announce).toHaveBeenCalledWith(messages.freePlay.generating);
-    expect(screen.getByText("overlay")).toBeOnTheScreen();
+    expect(screen.getByText("waiting")).toBeOnTheScreen();
     expect(screen.queryByTestId("grid")).toBeNull();
     expect(screen.queryByText("digits")).toBeNull();
     expect(screen.queryByRole("button", { name: copy.undo })).toBeNull();
@@ -235,7 +235,9 @@ describe("a game with a clock and no hint or undo", () => {
   };
 
   it("T-MOB-S995 draws no hint button and no undo pair, and resets in the game's words", async () => {
-    await render(<Frame state={state} rules="regras do app" />);
+    await render(
+      <Frame game="minesweeper" state={state} rules="regras do app" />,
+    );
     expect(screen.queryByText(copy.hint.short)).toBeNull();
     expect(screen.queryByRole("button", { name: copy.undo })).toBeNull();
     expect(screen.queryByRole("button", { name: copy.redo })).toBeNull();
@@ -269,6 +271,38 @@ describe("a game with a clock and no hint or undo", () => {
     await fireEvent(screen.getByTestId("settings-modal"), "requestClose");
     expect(timer()).toBeNull();
   });
+
+  it("T-MOB-S1210 leaves the reset out when the game has none", async () => {
+    await render(
+      <Frame
+        state={{
+          kind: "playing",
+          readouts: { progress: "10 minas", mistakesLeft: null, hint: null },
+        }}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: copy.reset.label })).toBeNull();
+    expect(button(dialog.trigger)).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["minesweeper", false],
+    ["binairo", true],
+  ] as const)(
+    "T-MOB-S1210a %s waits with its hint button: %s, and the row keeps its height",
+    async (game, hinted) => {
+      await render(
+        <PlayFrame game={game} state={{ kind: "loading" }}>
+          {null}
+        </PlayFrame>,
+      );
+      const hint = screen.queryByText(copy.hint.short, {
+        includeHiddenElements: true,
+      });
+      expect(hint !== null).toBe(hinted);
+      expect(styleOf("controls").minHeight).toBe(44);
+    },
+  );
 
   it("T-MOB-S997 a tick renders neither the controls row nor the chips again", async () => {
     const view = await render(<Frame state={state} clock={0} />);

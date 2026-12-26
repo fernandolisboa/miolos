@@ -10,6 +10,7 @@
     "rainhas",
     "campo-minado",
     "termo",
+    "diarios",
     "dia"
   ],
   "android": ["sem-rede"],
@@ -24,7 +25,7 @@
     "termo-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 27, "390": 86, "360": 86 },
-    "ios": { "jogos": 25, "aparencia": 86 }
+    "android": { "jogos": 29, "390": 88, "360": 88 },
+    "ios": { "jogos": 27, "aparencia": 88 }
   }
 }

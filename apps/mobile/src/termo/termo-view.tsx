@@ -2,16 +2,18 @@ import {
   TERMO_VARIANTS,
   WORD_LENGTH,
   type KeyboardState,
+  type TermoBoardStatus,
   type TermoVariant,
 } from "@miolos/games/termo";
 import type {
   TermoVariantState,
   VariantBoard,
 } from "@miolos/play/free-play/use-termo-variant";
+import { messages } from "@miolos/play/i18n";
 import type { TermoPlay } from "@miolos/play/termo/types";
 import { spacing } from "@miolos/ui/tokens";
 import { useMemo } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { useAnnouncement } from "../play/use-announcement";
 import { useWinWave } from "../play/win-wave";
@@ -22,6 +24,8 @@ import { TermoBoards } from "./termo-board";
 import { TermoKeyboard, TermoKeyboardSkeleton } from "./termo-keyboard";
 import { TermoWell } from "./termo-well";
 
+const NOTICE_LINE = 18;
+
 export interface TermoGame extends Pick<
   TermoPlay,
   "type" | "erase" | "select" | "submit"
@@ -30,18 +34,33 @@ export interface TermoGame extends Pick<
     TermoVariantState,
     "draft" | "cursor" | "pending" | "announcement" | "notice" | "noticeNonce"
   >;
+  readonly status: TermoBoardStatus;
   readonly boards: readonly VariantBoard[];
   readonly keyStates: readonly (KeyboardState | null)[];
+}
+
+export function useClassicGame(play: TermoPlay): TermoGame {
+  const { state, activeRow, heldRow, keyboardState } = play;
+  const keyStates = useMemo(() => [keyboardState], [keyboardState]);
+
+  return {
+    ...play,
+    status: state.status === "solved" ? "won" : state.status,
+    keyStates,
+    boards: [{ guesses: state.guesses, activeRow, heldRow, editable: true }],
+  };
 }
 
 export function TermoView({
   variant,
   game,
   glowing,
+  onRetry,
 }: {
   readonly variant: TermoVariant;
   readonly game: TermoGame;
   readonly glowing: boolean;
+  readonly onRetry?: (() => void) | undefined;
 }) {
   const { state } = game;
   const { noticeHeight, keyboardGap } = TERMO_LAYOUT[variant];
@@ -60,7 +79,7 @@ export function TermoView({
           />
         )}
       </TermoWell>
-      <Notice text={state.notice} height={noticeHeight} />
+      <Notice text={state.notice} height={noticeHeight} onRetry={onRetry} />
       <TermoKeyboard
         states={game.keyStates}
         gap={keyboardGap}
@@ -114,24 +133,34 @@ const EMPTY_BOARD: VariantBoard = {
   editable: false,
 };
 
-export function TermoSkeleton({ variant }: { readonly variant: TermoVariant }) {
+export function TermoSkeleton({
+  variant,
+  note,
+}: {
+  readonly variant: TermoVariant;
+  readonly note?: string;
+}) {
   const { boards, maxGuesses } = TERMO_VARIANTS[variant];
   const { noticeHeight, keyboardGap } = TERMO_LAYOUT[variant];
 
   return (
-    <View aria-hidden style={{ flex: 1 }}>
-      <TermoWell variant={variant}>
+    <>
+      <TermoWell variant={variant} note={note}>
         {(side) => (
-          <TermoBoards
-            boards={Array.from({ length: boards }, () => EMPTY_BOARD)}
-            rows={maxGuesses}
-            grid={cardGrid(variant, side)}
-          />
+          <View aria-hidden>
+            <TermoBoards
+              boards={Array.from({ length: boards }, () => EMPTY_BOARD)}
+              rows={maxGuesses}
+              grid={cardGrid(variant, side)}
+            />
+          </View>
         )}
       </TermoWell>
       <Notice text={null} height={noticeHeight} />
-      <TermoKeyboardSkeleton gap={keyboardGap} />
-    </View>
+      <View aria-hidden>
+        <TermoKeyboardSkeleton gap={keyboardGap} />
+      </View>
+    </>
   );
 }
 
@@ -154,9 +183,11 @@ export function FinishedBoards({
 function Notice({
   text,
   height,
+  onRetry,
 }: {
   readonly text: string | null;
   readonly height: number;
+  readonly onRetry?: (() => void) | undefined;
 }) {
   const { palette } = useTheme();
 
@@ -164,8 +195,10 @@ function Notice({
     <View
       testID="notice"
       style={{
+        flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
+        gap: spacing[2],
         minHeight: height,
         marginTop: spacing[2],
       }}
@@ -175,7 +208,8 @@ function Notice({
           style={[
             type.note,
             {
-              paddingVertical: spacing[1],
+              flexShrink: 1,
+              lineHeight: NOTICE_LINE,
               paddingHorizontal: spacing[2],
               textAlign: "center",
               color: palette.ink2,
@@ -184,6 +218,22 @@ function Notice({
         >
           {text}
         </Text>
+      )}
+      {onRetry === undefined ? null : (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={spacing[3]}
+          onPress={onRetry}
+        >
+          <Text
+            style={[
+              type.button,
+              { color: palette.ink, textDecorationLine: "underline" },
+            ]}
+          >
+            {messages.games.termo.play.retry}
+          </Text>
+        </Pressable>
       )}
     </View>
   );

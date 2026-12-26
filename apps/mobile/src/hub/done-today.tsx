@@ -1,7 +1,6 @@
 import type { Game } from "@miolos/core";
-import { doneView } from "@miolos/play/hub/done-summary";
+import type { DoneView } from "@miolos/play/hub/done-summary";
 import { messages, playRoutes } from "@miolos/play/i18n";
-import type { DayEntry } from "@miolos/play/play/day-state";
 import { accentKey } from "@miolos/ui/accents";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
@@ -11,13 +10,14 @@ import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import { DoneChip, DoneResult } from "./done-chip";
+import type { DoneViews } from "./use-done-views";
 
 export function DoneToday({
   games,
-  entries,
+  views,
 }: {
   readonly games: readonly Game[];
-  readonly entries: Readonly<Record<Game, DayEntry>>;
+  readonly views: DoneViews;
 }) {
   const { palette } = useTheme();
 
@@ -54,7 +54,7 @@ export function DoneToday({
                 : { borderTopWidth: 1, borderTopColor: palette.line }
             }
           >
-            <DoneRow game={game} entry={entries[game]} />
+            <DoneRow game={game} view={views(game)} />
           </View>
         ))}
       </Raised>
@@ -64,14 +64,13 @@ export function DoneToday({
 
 function DoneRow({
   game,
-  entry,
+  view,
 }: {
   readonly game: Game;
-  readonly entry: DayEntry;
+  readonly view: DoneView | undefined;
 }) {
   const { palette } = useTheme();
   const { name } = messages.games[game];
-  const view = entry.status === "pending" ? undefined : doneView(game, entry);
 
   return (
     <Pressable

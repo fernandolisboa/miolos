@@ -1,8 +1,4 @@
-import {
-  TERMO_VARIANTS,
-  type TermoBoardStatus,
-  type TermoVariant,
-} from "@miolos/games/termo";
+import { TERMO_VARIANTS, type TermoVariant } from "@miolos/games/termo";
 import type { Choice } from "@miolos/play/free-play/choice";
 import { termoVariantChoice } from "@miolos/play/free-play/termo-variant-choice";
 import { boardKey } from "@miolos/play/free-play/use-free-generation";
@@ -13,7 +9,7 @@ import {
 } from "@miolos/play/free-play/use-free-termo";
 import { useTermoVariant } from "@miolos/play/free-play/use-termo-variant";
 import { messages } from "@miolos/play/i18n";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
 import { EndingStage } from "../play/ending-stage";
@@ -23,6 +19,7 @@ import {
   FinishedBoards,
   TermoSkeleton,
   TermoView,
+  useClassicGame,
   type TermoGame,
 } from "../termo/termo-view";
 import { useTermoHaptics } from "../termo/use-termo-haptics";
@@ -94,23 +91,8 @@ function FreeGame(props: GameProps) {
 
 function ClassicGame(props: GameProps) {
   const play = useFreeTermoBoard(props.words[0] ?? "");
-  const { state, activeRow, heldRow, keyboardState } = play;
-  const keyStates = useMemo(() => [keyboardState], [keyboardState]);
 
-  return (
-    <Stage
-      {...props}
-      game={{
-        ...play,
-        keyStates,
-        boards: [
-          { guesses: state.guesses, activeRow, heldRow, editable: true },
-        ],
-      }}
-      status={state.status === "solved" ? "won" : state.status}
-      used={play.used}
-    />
-  );
+  return <Stage {...props} game={useClassicGame(play)} used={play.used} />;
 }
 
 function VariantGame(props: GameProps) {
@@ -122,8 +104,11 @@ function VariantGame(props: GameProps) {
   return (
     <Stage
       {...props}
-      game={{ ...play, keyStates: play.keyboardStates }}
-      status={play.judged.status}
+      game={{
+        ...play,
+        status: play.judged.status,
+        keyStates: play.keyboardStates,
+      }}
       used={play.state.guesses.length}
     />
   );
@@ -135,15 +120,14 @@ function Stage({
   words,
   onNext,
   game,
-  status,
   used,
   ...frame
 }: GameProps & {
   readonly game: TermoGame;
-  readonly status: TermoBoardStatus;
   readonly used: number;
 }) {
-  useTermoHaptics(game.state, status);
+  const { status } = game;
+  useTermoHaptics(game);
 
   return (
     <EndingStage

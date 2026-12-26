@@ -5,13 +5,64 @@ import { freeTermoPlayReducer } from "@miolos/play/termo/state";
 import type { TermoJudge } from "@miolos/play/termo/types";
 import { useTermoBoard } from "@miolos/play/termo/use-termo-board";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { useLayoutEffect } from "react";
+import { Activity, useLayoutEffect, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const [WORD = ""] = drawFreeTermoWords(20_261_015, 1);
 const WORDS = ["abaco", "banho"];
 
 type Verdict = Awaited<ReturnType<TermoJudge>>;
+
+const missed = (guess: string): Verdict => ({
+  type: "judged",
+  guess,
+  tiles: ["absent", "absent", "absent", "absent", "absent"],
+  status: "playing",
+  answer: undefined,
+});
+
+function judgedByHand() {
+  const answers: ((verdict: Verdict) => void)[] = [];
+  const judge = vi.fn(
+    () =>
+      new Promise<Verdict>((resolve) => {
+        answers.push(resolve);
+      }),
+  );
+  let mode: "visible" | "hidden" = "visible";
+  const { result, rerender } = renderHook(
+    () => useTermoBoard("2026-12-25", judge, freeTermoPlayReducer).play,
+    {
+      wrapper: ({ children }: { readonly children: ReactNode }) => (
+        <Activity mode={mode}>{children}</Activity>
+      ),
+    },
+  );
+  return {
+    answers,
+    judge,
+    result,
+    send: (word: string) => {
+      act(() => {
+        for (const letter of word) {
+          result.current.type(letter);
+        }
+        result.current.submit();
+      });
+    },
+    answer: (at: number, verdict: Verdict) =>
+      act(async () => {
+        answers[at]?.(verdict);
+        await Promise.resolve();
+      }),
+    hideAndShow: () => {
+      for (const next of ["hidden", "visible"] as const) {
+        mode = next;
+        rerender();
+      }
+    },
+  };
+}
 
 function watch() {
   const commits: {
@@ -108,22 +159,8 @@ describe("the Termo board hook judges what the latest state holds", () => {
   );
 
   it("T-PLAY-S1289: a retry in the same commit as the verdict that held the word judges it again", async () => {
-    const answers: ((action: Verdict) => void)[] = [];
-    const judge = vi.fn(
-      () =>
-        new Promise<Verdict>((resolve) => {
-          answers.push(resolve);
-        }),
-    );
-    const { result } = renderHook(
-      () => useTermoBoard("2026-12-25", judge, freeTermoPlayReducer).play,
-    );
-    act(() => {
-      for (const letter of "abaco") {
-        result.current.type(letter);
-      }
-      result.current.submit();
-    });
+    const { judge, result, send, answers } = judgedByHand();
+    send("abaco");
     expect(judge).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -133,5 +170,55 @@ describe("the Termo board hook judges what the latest state holds", () => {
     });
 
     expect(judge).toHaveBeenCalledTimes(2);
+  });
+
+  it("T-PLAY-S1340: a verdict that comes late, for another word or an earlier try, changes nothing", async () => {
+    const { judge, result, send, answer, hideAndShow } = judgedByHand();
+    send("abaco");
+    hideAndShow();
+    expect(judge).toHaveBeenCalledTimes(2);
+
+    await answer(0, { type: "rejected", reason: "not-in-list" });
+    act(() => {
+      result.current.select(0);
+    });
+    send("banho");
+    await answer(1, missed("abaco"));
+    expect(result.current.state).toMatchObject({
+      guesses: [],
+      pending: "banho",
+      held: false,
+    });
+
+    hideAndShow();
+    await answer(2, { type: "held", reason: "offline" });
+    act(() => {
+      result.current.retry();
+    });
+    await answer(3, { type: "held", reason: "offline" });
+    expect(result.current.state).toMatchObject({
+      pending: "banho",
+      held: false,
+      notice: null,
+    });
+
+    await answer(4, missed("banho"));
+    expect(result.current.state.guesses.map((row) => row.guess)).toEqual([
+      "banho",
+    ]);
+  });
+
+  it("T-PLAY-S1341: the same word sent twice adds one row", async () => {
+    const { judge, result, send, answer, hideAndShow } = judgedByHand();
+    send("abaco");
+    act(() => {
+      result.current.submit();
+    });
+    hideAndShow();
+    expect(judge).toHaveBeenCalledTimes(2);
+    await answer(0, missed("abaco"));
+    await answer(1, missed("abaco"));
+    expect(result.current.used).toBe(1);
+    expect(result.current.state.pending).toBeNull();
   });
 });

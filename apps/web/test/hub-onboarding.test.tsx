@@ -21,7 +21,7 @@ const clientMock = vi.hoisted(() => ({
   fetchOnboardingState: vi.fn<() => Promise<{ show: boolean } | undefined>>(),
   markOnboardingSeen: vi.fn(() => Promise.resolve(true)),
 }));
-vi.mock("../src/onboarding/onboarding-client", () => clientMock);
+vi.mock("@miolos/play/onboarding/onboarding-client", () => clientMock);
 
 const bootstrapMock = vi.hoisted(() => ({
   ensureSession: vi.fn<() => Promise<void>>(() => Promise.resolve()),

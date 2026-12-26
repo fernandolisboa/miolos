@@ -1,7 +1,6 @@
 import type { Game } from "@miolos/core";
-import { doneView } from "@miolos/play/hub/done-summary";
+import type { DoneView } from "@miolos/play/hub/done-summary";
 import { messages, playRoutes } from "@miolos/play/i18n";
-import type { DayEntry } from "@miolos/play/play/day-state";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
@@ -26,12 +25,12 @@ export function GameCard({
   game,
   place,
   wide,
-  entry,
+  done,
 }: {
   readonly game: Game;
   readonly place: number;
   readonly wide: boolean;
-  readonly entry: DayEntry | undefined;
+  readonly done: DoneView | null | undefined;
 }) {
   const { palette } = useTheme();
   const { name, kicker, description } = messages.games[game];
@@ -84,7 +83,7 @@ export function GameCard({
               alignItems: wide ? "flex-start" : "stretch",
             }}
           >
-            {entry === undefined ? null : entry.status === "pending" ? (
+            {done === undefined ? null : done === null ? (
               <AccentLink
                 accent={game}
                 label={messages.hoje.playCtaShort}
@@ -94,7 +93,7 @@ export function GameCard({
                 }}
               />
             ) : (
-              <DoneLink game={game} entry={entry} />
+              <DoneLink game={game} {...done} />
             )}
           </View>
         </View>
@@ -105,13 +104,10 @@ export function GameCard({
 
 function DoneLink({
   game,
-  entry,
-}: {
-  readonly game: Game;
-  readonly entry: DayEntry;
-}) {
-  const { chip, result, label } = doneView(game, entry);
-
+  chip,
+  result,
+  label,
+}: DoneView & { readonly game: Game }) {
   return (
     <Pressable
       accessibilityRole="link"

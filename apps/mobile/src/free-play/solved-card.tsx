@@ -7,12 +7,11 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { ResultCard, ResultLine } from "../play/result-card";
+import { RevealedWords } from "../play/revealed-words";
 import { useAnnouncement } from "../play/use-announcement";
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { type } from "../ui/type";
-
-const WORD_SIZE = 34;
 
 export function FreePlaySolvedCard({
   game,
@@ -46,7 +45,12 @@ export function FreePlaySolvedCard({
       {picture === undefined ? null : (
         <View style={{ marginTop: spacing[6] }}>{picture}</View>
       )}
-      {words === undefined ? null : <Words words={words} />}
+      {words === undefined ? null : (
+        <RevealedWords
+          lead={words.length === 1 ? copy.wordLead : copy.wordsLead}
+          words={words}
+        />
+      )}
       <View
         style={{
           width: "100%",
@@ -102,40 +106,5 @@ export function FreePlaySolvedCard({
         </Pressable>
       </View>
     </ResultCard>
-  );
-}
-
-function Words({ words }: { readonly words: readonly string[] }) {
-  const { palette } = useTheme();
-  const copy = messages.freePlay.solved;
-
-  return (
-    <View
-      style={{
-        alignItems: "center",
-        gap: spacing[1],
-        marginTop: spacing[6],
-      }}
-    >
-      <Text style={[type.body, { color: palette.ink2 }]}>
-        {words.length === 1 ? copy.wordLead : copy.wordsLead}
-      </Text>
-      {words.map((word) => (
-        <Text
-          key={word}
-          style={[
-            type.digitKey,
-            {
-              fontSize: WORD_SIZE,
-              lineHeight: WORD_SIZE * 1.5,
-              letterSpacing: WORD_SIZE * 0.06,
-              color: palette.ink,
-            },
-          ]}
-        >
-          {word}
-        </Text>
-      ))}
-    </View>
   );
 }

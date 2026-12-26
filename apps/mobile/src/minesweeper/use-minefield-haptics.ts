@@ -19,3 +19,12 @@ export function useMinefieldHaptics(game: MinesweeperState): void {
     );
   }, [game]);
 }
+
+export function MinefieldHaptics({
+  game,
+}: {
+  readonly game: MinesweeperState;
+}): null {
+  useMinefieldHaptics(game);
+  return null;
+}

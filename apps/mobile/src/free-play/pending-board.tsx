@@ -1,9 +1,7 @@
 import { messages } from "@miolos/play/i18n";
-import type { ComponentProps, ReactNode } from "react";
-import { View } from "react-native";
+import type { ComponentProps } from "react";
 
-import { BoardWell } from "../play/board-well";
-import { WaitingNote } from "../play/waiting-note";
+import { PendingWell } from "../play/pending-well";
 import { PlayFrame } from "../play/play-frame";
 import { FreePlayErrorCard } from "./error-card";
 
@@ -14,13 +12,11 @@ export function PendingBoard({
   rules,
   failed,
   onRetry,
-  rows,
   ...well
 }: Omit<ComponentProps<typeof PlayFrame>, "state" | "children"> &
-  Omit<ComponentProps<typeof BoardWell>, "overlay"> & {
+  Omit<ComponentProps<typeof PendingWell>, "note"> & {
     readonly failed: boolean;
     readonly onRetry: () => void;
-    readonly rows?: ReactNode;
   }) {
   return (
     <PlayFrame
@@ -33,14 +29,11 @@ export function PendingBoard({
       {failed ? (
         <FreePlayErrorCard game={game} onRetry={onRetry} />
       ) : (
-        <>
-          <BoardWell
-            game={game}
-            overlay={<WaitingNote>{messages.freePlay.generating}</WaitingNote>}
-            {...well}
-          />
-          {rows === undefined ? null : <View aria-hidden>{rows}</View>}
-        </>
+        <PendingWell
+          game={game}
+          note={messages.freePlay.generating}
+          {...well}
+        />
       )}
     </PlayFrame>
   );

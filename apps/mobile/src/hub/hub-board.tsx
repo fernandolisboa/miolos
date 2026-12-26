@@ -1,20 +1,21 @@
 import type { Game } from "@miolos/core";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { useDayState, type DayEntry } from "@miolos/play/play/day-state";
 import { spacing } from "@miolos/ui/tokens";
 import { useIsFocused } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { NATIVE_DAILIES } from "../daily/native-dailies";
 import { DoneToday } from "./done-today";
 import { GameCard } from "./game-card";
+import { useDoneViews, type DoneViews } from "./use-done-views";
 
 type Entries = Readonly<Record<Game, DayEntry>>;
 
 const COLUMNS = 2;
 
 const doneIn = (entries: Entries) =>
-  NATIVE_DAILIES.filter((game) => entries[game].status !== "pending");
+  DAY_GAMES.filter((game) => entries[game].status !== "pending");
 
 // The split follows the day only while Hoje is covered or returning (ADR-0157).
 export function HubBoard({ date }: { readonly date: string }) {
@@ -33,22 +34,23 @@ export function HubBoard({ date }: { readonly date: string }) {
     setSplit({ focused, done: now });
   }
   const { done } = split;
-  const left = NATIVE_DAILIES.filter((game) => !done.includes(game));
+  const left = DAY_GAMES.filter((game) => !done.includes(game));
+  const views = useDoneViews(date, entries);
 
   return (
     <>
-      {left.length === 0 ? null : <CardGrid games={left} entries={entries} />}
-      {done.length === 0 ? null : <DoneToday games={done} entries={entries} />}
+      {left.length === 0 ? null : <CardGrid games={left} views={views} />}
+      {done.length === 0 ? null : <DoneToday games={done} views={views} />}
     </>
   );
 }
 
 export function CardGrid({
   games,
-  entries,
+  views,
 }: {
   readonly games: readonly Game[];
-  readonly entries?: Entries;
+  readonly views?: DoneViews;
 }) {
   const rows = Array.from(
     { length: Math.ceil(games.length / COLUMNS) },
@@ -69,7 +71,7 @@ export function CardGrid({
               game={game}
               place={at * COLUMNS + column}
               wide={row.length === 1}
-              entry={entries?.[game]}
+              done={views && (views(game) ?? null)}
             />
           ))}
         </View>

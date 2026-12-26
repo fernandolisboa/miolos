@@ -1,11 +1,15 @@
-# From Hoje to the list of dev screens (src/dev/screens.ts).
+# From Hoje to the list of dev screens (src/dev/screens.ts). A stalled simulator can
+# deliver a press's start and end together: too short for a long press, so it is asked again.
 appId: app.miolos
 ---
 - extendedWaitUntil:
-    visible: "Modo livre"
+    visible: "puzzles de raciocínio, novos todo dia"
     timeout: 60000
-- longPressOn: "Miolos"
-- extendedWaitUntil:
-    visible: "Galeria"
-    timeout: 30000
+- retry:
+    maxRetries: 2
+    commands:
+      - longPressOn: "Miolos"
+      - extendedWaitUntil:
+          visible: "Galeria"
+          timeout: 30000
 - waitForAnimationToEnd

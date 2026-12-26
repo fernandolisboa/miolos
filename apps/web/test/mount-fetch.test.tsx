@@ -104,6 +104,7 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
 
     expect(sites.map((site) => site.sourcePath).sort()).toEqual([
       `${PLAY_SRC}/api/use-fetched-free-hints.ts`,
+      `${PLAY_SRC}/onboarding/use-onboarding-state.ts`,
       `${PLAY_SRC}/stats/use-full-days.ts`,
       `${PLAY_SRC}/stats/use-stats-calendar.ts`,
       `${PLAY_SRC}/stats/use-stats.ts`,
@@ -114,7 +115,6 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
       "app/ajustes/telemetry-section.tsx",
       "src/attach/use-attach-state.ts",
       "src/medals/use-medals.ts",
-      "src/onboarding/use-onboarding-state.ts",
       "src/push/use-push-state.ts",
     ]);
     for (const site of sites) {

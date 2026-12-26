@@ -1,4 +1,6 @@
-# A fresh install, on the Modo livre list. Hoje stops moving once it has its day.
+# A fresh install, on the Modo livre list. Its card is the last of Hoje, and the scroll
+# goes on to the line under it: on iOS a card in the last 34 points of the screen counts
+# as visible, and a tap there is lost. The first scroll of a just booted device is slow.
 appId: app.miolos
 ---
 - launchApp:
@@ -6,6 +8,11 @@ appId: app.miolos
 - extendedWaitUntil:
     visible: ".* de 7 concluídos"
     timeout: 60000
+- scrollUntilVisible:
+    element: "Um puzzle novo de cada jogo, todo dia, igual para todo mundo."
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd
 - tapOn: "Modo livre"
 - extendedWaitUntil:
     visible: "Puzzles infinitos.*"

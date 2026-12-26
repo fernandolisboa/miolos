@@ -33,12 +33,17 @@ export function doneView(game: Game, entry: DayEntry): DoneView {
   };
 }
 
+export const termoGuessesOn = (
+  stats: StatsResponse | null | undefined,
+  date: string,
+): number | null => (stats?.date === date ? stats.todayTermoGuesses : null);
+
 export function termoDoneView(
   stats: StatsResponse | null | undefined,
   date: string,
 ): DoneView {
   const { name } = games.termo;
-  const guesses = stats?.date === date ? stats.todayTermoGuesses : null;
+  const guesses = termoGuessesOn(stats, date);
   if (guesses !== null) {
     return {
       chip: hoje.done,

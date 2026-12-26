@@ -3,36 +3,45 @@ import { messages } from "@miolos/play/i18n";
 import type { ReactNode } from "react";
 
 import { PlayPage } from "../play/play-page";
+import type { BackTarget } from "../ui/back-link";
 import { PlayTitle, type OwnedRules } from "../ui/play-title";
 import { TERMO_LAYOUT } from "./layout";
 
-const { play } = messages.games.termo;
+const { kicker, play } = messages.games.termo;
 
 export function TermoFrame({
   variant,
+  back,
   picker,
   rules,
   used,
   children,
 }: {
   readonly variant: TermoVariant;
-  readonly picker: ReactNode;
-  readonly rules: OwnedRules;
-  readonly used: number;
+  readonly back?: BackTarget;
+  readonly picker?: ReactNode;
+  readonly rules?: OwnedRules | undefined;
+  readonly used: number | null;
   readonly children: ReactNode;
 }) {
   const { maxGuesses } = TERMO_VARIANTS[variant];
 
   return (
     <PlayPage
+      back={back}
+      kicker={kicker}
       picker={picker}
-      progress={play.progressShort(used, maxGuesses)}
-      progressLabel={play.progressLong(used, maxGuesses)}
+      {...(used === null
+        ? null
+        : {
+            progress: play.progressShort(used, maxGuesses),
+            progressLabel: play.progressLong(used, maxGuesses),
+          })}
       title={
         TERMO_LAYOUT[variant].titled ? (
           <PlayTitle
             title={play.title}
-            rules={rules}
+            rules={rules ?? play.rules}
             rulesLabel={messages.play.rulesAria}
             accent="termo"
           />

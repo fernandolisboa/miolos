@@ -110,6 +110,11 @@ function reduceTermoPlay(
       };
     }
 
+    case "verdict":
+      return action.noticeNonce === state.noticeNonce
+        ? reduceTermoPlay(state, action.verdict, locallyAccepted)
+        : state;
+
     case "held": {
       if (state.pending === null) {
         return state;

@@ -25,18 +25,9 @@ export function DailyCardPage({
   );
 }
 
-export function DailyMessage({
-  game,
-  title,
-  body,
-  cta = messages.freePlay.solved.backHome,
-}: {
-  readonly game: Game;
-  readonly title: string;
-  readonly body: string;
-  readonly cta?: string;
-}) {
+export function DailyUnavailable({ game }: { readonly game: Game }) {
   const { palette } = useTheme();
+  const { title, body, cta } = messages.games[game].play.unavailable;
   useAnnouncement(title);
 
   return (

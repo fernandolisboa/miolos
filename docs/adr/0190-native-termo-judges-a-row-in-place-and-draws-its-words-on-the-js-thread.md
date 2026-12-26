@@ -20,9 +20,9 @@ Termo is typed, like the Cruzadinha, but it has no stroke, no clock, no hint and
 
 ## Consequences
 
-- `src/termo/` takes any `VariantBoard`, so the daily (#488) can draw with it. The daily still owes a retry of a held word: when the app becomes visible, and while it stays open.
+- `src/termo/` takes any `VariantBoard`, and the daily (#488) draws with it. A held word goes again by its button, on `online` and when the app comes back; after a server fault there is no timer.
 - The app's bundle holds the free pool, as the site's `/modo-livre/termo` does, and never the answers: `check-bundle.mjs` and `T-WEB-S2012`.
-- A loss goes straight to its card, and the finished boards are read there.
+- In free play a loss goes straight to its card, and the finished boards are read there.
 - Jest replaces Reanimated by a stub: tests pin which views carry which transition. Only a device shows it, and only a person can judge it (`docs/pending-fernando.md`).
 
 ## Rejected

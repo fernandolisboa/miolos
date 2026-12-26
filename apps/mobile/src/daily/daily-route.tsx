@@ -1,6 +1,5 @@
 import type { Game } from "@miolos/core";
 import { useFetchedFreeHints } from "@miolos/play/api/use-fetched-free-hints";
-import { messages } from "@miolos/play/i18n";
 import { FreeHintsContext } from "@miolos/play/play/free-hints";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
@@ -10,10 +9,12 @@ import { copy } from "../copy";
 import { FailureCard } from "../day/failure-card";
 import { retryKnownDay, useKnownDay } from "../day/known-day";
 import { Notice } from "../day/notice";
+import { hasHints } from "../play/has-hints";
 import { useAnnouncement } from "../play/use-announcement";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
-import { DailyCardPage, DailyMessage } from "./daily-card";
+import { DailyCardPage, DailyUnavailable } from "./daily-card";
+import { HeldRules } from "./daily-frame";
 import {
   fetchDailyPuzzle,
   readDailyPuzzle,
@@ -21,19 +22,36 @@ import {
   type DailyPuzzle,
 } from "./daily-puzzle";
 
-export function DailyRoute<G extends Game>({
-  game,
-  loading,
-  children,
-}: {
+interface Daily<G extends Game> {
   readonly game: G;
   readonly loading: ReactNode;
   readonly children: (daily: DailyPuzzle<G>) => ReactNode;
-}) {
+}
+
+export function DailyRoute<G extends Game>({
+  rules,
+  ...daily
+}: Daily<G> & { readonly rules?: string }) {
+  const route = (
+    <HeldRules game={daily.game} text={rules}>
+      <TodaysPuzzle {...daily} />
+    </HeldRules>
+  );
+  return hasHints(daily.game) ? <FetchedHints>{route}</FetchedHints> : route;
+}
+
+function FetchedHints({ children }: { readonly children: ReactNode }) {
+  return (
+    <FreeHintsContext value={useFetchedFreeHints()}>
+      {children}
+    </FreeHintsContext>
+  );
+}
+
+function TodaysPuzzle<G extends Game>({ game, loading, children }: Daily<G>) {
   const known = useKnownDay();
   const day = known.state === "none" ? undefined : known.day?.date;
   const { puzzle, answer, retry, leave } = useDailyPuzzle(game, day);
-  const freeHints = useFetchedFreeHints();
   const failed =
     answer?.kind === "failed"
       ? { because: answer.because, onRetry: retry }
@@ -46,20 +64,16 @@ export function DailyRoute<G extends Game>({
 
   if (puzzle !== undefined) {
     return (
-      <FreeHintsContext value={freeHints}>
-        <View style={{ flex: 1 }}>
-          {day !== undefined && puzzle.date < day ? (
-            <PastDay date={puzzle.date} onLeave={leave} />
-          ) : null}
-          <Fragment key={puzzle.date}>{children(puzzle)}</Fragment>
-        </View>
-      </FreeHintsContext>
+      <View style={{ flex: 1 }}>
+        {day !== undefined && puzzle.date < day ? (
+          <PastDay date={puzzle.date} onLeave={leave} />
+        ) : null}
+        <Fragment key={puzzle.date}>{children(puzzle)}</Fragment>
+      </View>
     );
   }
   if (missing) {
-    return (
-      <DailyMessage game={game} {...messages.games[game].play.unavailable} />
-    );
+    return <DailyUnavailable game={game} />;
   }
   if (failed !== undefined) {
     return (

@@ -26,6 +26,11 @@ export interface TermoPlayState extends PlayCore {
 
 export type TermoPlayAction =
   | LifecycleAction
+  | {
+      readonly type: "verdict";
+      readonly noticeNonce: number;
+      readonly verdict: TermoVerdict;
+    }
   | { readonly type: "type"; readonly letter: string }
   | { readonly type: "erase" }
   | { readonly type: "select"; readonly slot: number }

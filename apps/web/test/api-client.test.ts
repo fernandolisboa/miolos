@@ -51,7 +51,7 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
     "notification calls skipped, the card stays absent",
   ],
   [
-    "src/onboarding/onboarding-client.ts",
+    `${PLAY_SRC}/onboarding/onboarding-client.ts`,
     "onboarding calls skipped, the card stays absent",
   ],
   [

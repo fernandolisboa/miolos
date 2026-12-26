@@ -12,12 +12,29 @@ import { View } from "react-native";
 import { BoardWell } from "../play/board-well";
 import { useAnnouncement } from "../play/use-announcement";
 import { CluePanel, ClueRowSkeleton } from "./clue-panel";
-import { CrosswordGrid } from "./crossword-board";
+import { CrosswordGrid, CrosswordSkeleton } from "./crossword-board";
 import {
   CrosswordKeyboard,
   CrosswordKeyboardSkeleton,
 } from "./crossword-keyboard";
 import { cellBox, crosswordLayout } from "./layout";
+
+const wellOf = (size: number) => ({
+  game: "crossword" as const,
+  fit: crosswordLayout(size).fit,
+  cellBox: cellBox(size),
+});
+
+export const crosswordPending = (size: number) => ({
+  ...wellOf(size),
+  rows: (
+    <Rows>
+      <ClueRowSkeleton />
+      <CrosswordKeyboardSkeleton />
+    </Rows>
+  ),
+  children: (side: number) => <CrosswordSkeleton side={side} size={size} />,
+});
 
 export function CrosswordView({
   board,
@@ -38,11 +55,7 @@ export function CrosswordView({
 
   return (
     <>
-      <BoardWell
-        game="crossword"
-        fit={crosswordLayout(state.size).fit}
-        cellBox={cellBox(state.size)}
-      >
+      <BoardWell {...wellOf(state.size)}>
         {(side) => (
           <CrosswordGrid
             board={board}
@@ -60,15 +73,6 @@ export function CrosswordView({
         />
       </Rows>
     </>
-  );
-}
-
-export function CrosswordRowsSkeleton() {
-  return (
-    <Rows>
-      <ClueRowSkeleton />
-      <CrosswordKeyboardSkeleton />
-    </Rows>
   );
 }
 

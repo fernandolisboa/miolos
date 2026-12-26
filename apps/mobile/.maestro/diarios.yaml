@@ -1,0 +1,111 @@
+# A new player reads the onboarding card, then plays six dailies to the end, in the
+# order Hoje shows them: the next card is always in the first row. Termo's one
+# word is sent with no network and judged when it returns.
+appId: app.miolos
+onFlowComplete:
+  - runScript:
+      file: rede.js
+      env:
+        ESTADO: restored
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- runScript: resumo.js
+- evalScript: ${output.antes = output.partidas}
+- scrollUntilVisible:
+    element: "Entendi"
+    direction: DOWN
+- tapOn: "Entendi"
+- assertNotVisible: "Entendi"
+- scrollUntilVisible:
+    element: "puzzles de raciocínio, novos todo dia"
+    direction: UP
+- waitForAnimationToEnd
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
+- runFlow: teclado.yaml
+- runScript: { file: rede.js, env: { ESTADO: cut } }
+- runFlow: { file: palavra.yaml, env: { PALAVRA: termo } }
+- extendedWaitUntil:
+    visible: "Tentar de novo"
+    timeout: 30000
+- assertVisible:
+    id: "row-0-0"
+    text: "tentativa 1 de 6: t, e, r, m, o, aguardando resposta"
+# Nothing is touched until the word is judged.
+- runScript: { file: rede.js, env: { ESTADO: restored } }
+- extendedWaitUntil:
+    visible: "Você acertou em 1 de 6 tentativas. A palavra de hoje era"
+    timeout: 60000
+- runFlow: { file: voltar.yaml, env: { JOGO: Termo, FEITOS: "1" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Cruzadinha } }
+- tapOn: "letra a"
+- runFlow: { file: voltar.yaml, env: { JOGO: Cruzadinha, FEITOS: "2" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Sudoku } }
+- tapOn: { id: "cell-0" }
+- tapOn: "escrever 9"
+- runFlow: { file: voltar.yaml, env: { JOGO: Sudoku, FEITOS: "3" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Nonogram } }
+- tapOn: { id: "cell-0" }
+- runFlow: { file: voltar.yaml, env: { JOGO: Nonogram, FEITOS: "4" } }
+
+# The first tap marks the cell, the second puts the queen.
+- runFlow: { file: jogar.yaml, env: { JOGO: Rainhas } }
+- tapOn: { id: "cell-5" }
+- tapOn: { id: "cell-5" }
+- tapOn: { id: "cell-7" }
+- tapOn: { id: "cell-7" }
+- tapOn: { id: "cell-20" }
+- tapOn: { id: "cell-20" }
+- tapOn: { id: "cell-23" }
+- tapOn: { id: "cell-23" }
+- tapOn: { id: "cell-32" }
+- tapOn: { id: "cell-32" }
+- tapOn: { id: "cell-36" }
+- tapOn: { id: "cell-36" }
+- tapOn: { id: "cell-45" }
+- tapOn: { id: "cell-45" }
+- runFlow: { file: voltar.yaml, env: { JOGO: Rainhas, FEITOS: "5" } }
+
+- runFlow: { file: jogar.yaml, env: { JOGO: Campo Minado } }
+- assertVisible: "3 minas"
+- takeScreenshot: ${PLATFORM}-diarios-campo-minado
+- scrollUntilVisible:
+    element:
+      id: "cell-159"
+    direction: DOWN
+- tapOn: { id: "cell-159" }
+- runFlow: { file: voltar.yaml, env: { JOGO: Campo Minado, FEITOS: "6" } }
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "6 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 1 dia"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-diarios-hoje
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.partidas == output.antes + 6 && output.sequencia == 1}
+    label: "six more games, a streak of one"
+- scrollUntilVisible:
+    element: "Termo concluído em 1 de 6 tentativas"
+    direction: DOWN
+# The onboarding card sat right above this link.
+- scrollUntilVisible:
+    element: "Modo livre"
+    direction: DOWN
+- assertNotVisible: "Entendi"

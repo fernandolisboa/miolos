@@ -28,6 +28,7 @@ import { type } from "../ui/type";
 import { ChoiceChips } from "./choice-chips";
 import { ChoiceToggle } from "./choice-toggle";
 import { ControlsRow, type ResetCopy } from "./controls-row";
+import { hasHints } from "./has-hints";
 import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
 import { PlayPage } from "./play-page";
@@ -37,8 +38,8 @@ export type PlayGame = Exclude<Game, "termo">;
 
 export interface PlayReadouts
   extends
-    Pick<BoardEdits, "mistakesLeft" | "onReset">,
-    Partial<Pick<BoardEdits, "onUndo" | "onRedo">> {
+    Pick<BoardEdits, "mistakesLeft">,
+    Partial<Pick<BoardEdits, "onUndo" | "onRedo" | "onReset">> {
   readonly progress: string;
   readonly hint: HintControl | null;
   readonly resetCopy?: ResetCopy;
@@ -80,7 +81,7 @@ export function PlayFrame({
   const { mistakesLeft, onUndo, onRedo, onReset, resetCopy } =
     readouts ?? NO_EDITS;
   const frozen = mistakesLeft === 0;
-  const hintless = readouts?.hint === null;
+  const hintless = !hasHints(game);
   const { used, explain, cell, ready, onReveal } = readouts?.hint ?? NO_HINT;
   const clocked = clock !== undefined;
   const { showClock } = useSettings();
@@ -196,7 +197,6 @@ const NO_CHOICES: readonly Choice[] = [];
 
 const NO_EDITS: Omit<PlayReadouts, "progress" | "hint"> = {
   mistakesLeft: null,
-  onReset: null,
 };
 
 const NO_HINT: HintControl = {

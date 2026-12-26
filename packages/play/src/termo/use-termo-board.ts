@@ -20,7 +20,9 @@ export function useTermoBoard(
 
   const { pending, held, noticeNonce } = state;
   const judgePending = useEffectEvent((word: string) => {
-    void Promise.resolve(judge(state, word)).then(dispatch);
+    void Promise.resolve(judge(state, word)).then((verdict) => {
+      dispatch({ type: "verdict", noticeNonce, verdict });
+    });
   });
   // A layout effect: a letter already waiting to be typed must find the word judged.
   // `noticeNonce` is there for a retry batched with the verdict that held the word.

@@ -33,6 +33,17 @@ const graph = [
 const bannedIn = (module: string) =>
   valueSpecifiersOf(module).filter((specifier) => BANNED.test(specifier));
 
+const WORDLESS = [
+  "index",
+  "modo-livre/index",
+  "binairo",
+  "campo-minado",
+  "cruzadinha",
+  "nonogram",
+  "rainhas",
+  "sudoku",
+];
+
 describe("native free play's runtime graph does no network or storage I/O beyond the storage port of the settings and the best times (T-WEB-S1540)", () => {
   it("no module on it does I/O or imports a native storage or fetch module", () => {
     expect({
@@ -62,19 +73,17 @@ describe("native free play's runtime graph does no network or storage I/O beyond
     }).toEqual({ io: [], banned: [], walked: [] });
   });
 
-  it("keeps the lexicon off the hub and the index (T-WEB-S1902)", () => {
+  it("keeps the lexicon off the hub, the dailies and the index (T-WEB-S1902)", () => {
     const reaches = (route: string) =>
       valueClosureOf(`apps/mobile/src/app/${route}.tsx`).has(
         "packages/games/src/crossword/lexicon.generated.ts",
       );
     expect(
-      ["index", "binairo", "modo-livre/index", "modo-livre/cruzadinha"].map(
-        reaches,
-      ),
-    ).toEqual([false, false, false, true]);
+      [...WORDLESS, "termo", "modo-livre/cruzadinha"].filter(reaches),
+    ).toEqual(["modo-livre/cruzadinha"]);
   });
 
-  it("keeps Termo's words off the hub and the index, and the answers off every route (T-WEB-S2012)", () => {
+  it("gives Termo's guess list to its two routes, its free pool to free play alone, and the answers to none (T-WEB-S2012)", () => {
     const reaches = (route: string) => {
       const closure = valueClosureOf(`apps/mobile/src/app/${route}.tsx`);
       return [
@@ -82,12 +91,9 @@ describe("native free play's runtime graph does no network or storage I/O beyond
         "packages/games/src/termo-free/pool.generated.ts",
       ].map((module) => closure.has(module));
     };
-    expect(
-      ["index", "binairo", "modo-livre/index", "modo-livre/termo"].map(reaches),
-    ).toEqual([
-      [false, false],
-      [false, false],
-      [false, false],
+    expect([...WORDLESS, "termo", "modo-livre/termo"].map(reaches)).toEqual([
+      ...WORDLESS.map(() => [false, false]),
+      [true, false],
       [true, true],
     ]);
 

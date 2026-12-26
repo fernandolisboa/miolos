@@ -180,9 +180,9 @@ describe("a refused word", () => {
     expect(flat(line.props.style)).toEqual({
       fontFamily: "InstrumentSans-400",
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
       includeFontPadding: false,
-      paddingVertical: 4,
+      flexShrink: 1,
       paddingHorizontal: 8,
       textAlign: "center",
       color: light.ink2,
@@ -259,6 +259,7 @@ describe("the end of a game", () => {
       fontFamily: "InstrumentSans-400",
       fontSize: 14,
       lineHeight: 21,
+      textAlign: "center",
       includeFontPadding: false,
       color: light.ink2,
     });
@@ -484,7 +485,7 @@ describe("while the words are drawn", () => {
     expect(styleById("board-card").width).toBeCloseTo(317.46);
     expect(styleById("notice").minHeight).toBe(28);
     expect(styleById("termo-keyboard").marginTop).toBe(0);
-    expect(flat(byId("board-well").parent!.props.style)).toEqual({ flex: 1 });
+    expect(byId("board-well").parent).toBe(byId("play-frame"));
     expect(screen.getByText("0 de 9")).toBeOnTheScreen();
     expect(screen.queryByText(generating)).toBeNull();
     await wait(50);

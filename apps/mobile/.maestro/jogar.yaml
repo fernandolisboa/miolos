@@ -1,0 +1,9 @@
+# From Hoje to the daily ${JOGO}, on a still board.
+appId: app.miolos
+---
+- tapOn: "Jogar ${JOGO}"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0|tile-0-0-0"
+    timeout: 60000
+- waitForAnimationToEnd
