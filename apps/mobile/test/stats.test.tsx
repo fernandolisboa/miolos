@@ -131,7 +131,9 @@ describe("the statistics screen", () => {
     expect(bars.map((bar) => flat(bar).height)).toEqual(
       [0.2, 0, 1, 0, 0, 0.2].map((share) => share * 64),
     );
-    expect(new Set(bars.map((bar) => flat(bar).backgroundColor)).size).toBe(1);
+    for (const bar of bars) {
+      expect(flat(bar).backgroundColor).toBe(light.accentSudoku);
+    }
     expect(
       card("sudoku").getByRole("image", {
         name: words.histogram.aria("entre 6 e 8 minutos", 5),
@@ -148,6 +150,9 @@ describe("the statistics screen", () => {
       "0%",
       "60%",
     ]);
+    for (const bar of rows) {
+      expect(flat(bar).backgroundColor).toBe(light.accentTermo);
+    }
     expect(
       card("termo").getByRole("image", { name: words.termo.failAria(3) }),
     ).toBeOnTheScreen();
