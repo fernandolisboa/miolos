@@ -7,8 +7,8 @@ import {
 } from "@miolos/play/i18n";
 import type { MetadataRoute } from "next";
 
+import { monthOf } from "@miolos/play/archive/calendar";
 import { groupArchivedDays } from "../src/archive/group-days";
-import { monthOf } from "../src/archive/parse-params";
 import { getDb } from "../src/db";
 import { absoluteUrl } from "../src/site-origin";
 

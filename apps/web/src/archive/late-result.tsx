@@ -1,6 +1,8 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { monthOf } from "@miolos/play/archive/calendar";
+import { lateNote } from "@miolos/play/archive/late-note";
 import {
   archiveDayRoute,
   archiveMonthRoute,
@@ -9,31 +11,13 @@ import {
   formatMonth,
   messages,
 } from "@miolos/play/i18n";
-import {
-  useRecordSnapshot,
-  type RecordSnapshot,
-} from "@miolos/play/play/use-record-snapshot";
+import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import Link from "next/link";
 
 import { accentVars } from "../play/accent";
 import { EndingFlourish } from "../play/ending-flourish";
 import { ShareButton } from "../play/share-button";
 import styles from "./late-result.module.css";
-import { monthOf } from "./parse-params";
-
-function note(snapshot: RecordSnapshot, alreadyConcluded: boolean): string {
-  const copy = messages.archive.result;
-  if (!snapshot.hydrated || snapshot.record === undefined) {
-    return copy.notStored;
-  }
-  if (snapshot.record.pendingSync) {
-    return copy.pending;
-  }
-  if (snapshot.record.syncOutcome === "rejected") {
-    return copy.rejected;
-  }
-  return alreadyConcluded ? copy.already : copy.late;
-}
 
 export function LateResult({
   game,
@@ -78,7 +62,7 @@ export function LateResult({
         </div>
       </EndingFlourish>
 
-      <p className={styles.note}>{note(snapshot, alreadyConcluded)}</p>
+      <p className={styles.note}>{lateNote(snapshot, alreadyConcluded)}</p>
 
       {answer === undefined ? null : (
         <div className={styles.wordRow}>

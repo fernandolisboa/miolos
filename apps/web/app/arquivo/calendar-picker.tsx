@@ -1,6 +1,13 @@
 "use client";
 
 import {
+  adjacentPeriods,
+  archiveYears,
+  publishedYears,
+  yearMonths,
+  yearRange,
+} from "@miolos/play/archive/calendar";
+import {
   archiveMonthRoute,
   formatMonth,
   formatMonthShort,
@@ -17,12 +24,6 @@ import {
   type ReactNode,
 } from "react";
 
-import {
-  adjacentPeriods,
-  archiveYears,
-  publishedYears,
-  yearMonths,
-} from "../../src/archive/calendar";
 import styles from "./arquivo.module.css";
 
 type View = "days" | "months" | "years";
@@ -207,12 +208,6 @@ export function CalendarPicker({
       </div>
     </div>
   );
-}
-
-function yearRange(years: readonly { readonly period: string }[]): string {
-  const first = years[0]?.period ?? "";
-  const last = years.at(-1)?.period ?? first;
-  return first === last ? first : `${first}–${last}`;
 }
 
 function Chevron({ direction }: { readonly direction: "previous" | "next" }) {

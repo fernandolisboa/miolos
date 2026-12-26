@@ -18,7 +18,7 @@
 4. **The engine check runs on the device.** `@miolos/games/golden` pins one result per generator and seed. The package's own tests and the app's *Motor* screen read the same table, and *Motor* adds the date formats our copy uses. One mismatch fails the job.
 5. **The app's bundle is scanned for the Termo answer list** (`scripts/check-bundle.mjs`), because an import ban cannot see a leak through a package.
 6. ***Galeria*, *Motor*, *Atualizar* (a preview of the update screen) and *Partida* (a fixed Binairo game for the flows) exist only in development** and in bundles built with `EXPO_PUBLIC_DEV_SCREENS=1`. Their code stays in a store bundle, unreachable.
-7. **The app under test talks to a local API** (#488): `apps/api/scripts/local-api.ts` serves the real route handlers over PGlite, with nearly finished puzzles for today and tomorrow, and each shard starts its own. The app is built against it over plain http, which Android allows only in such a build; a shard fails when the app never reached it. A proxy to Neon (a build on every runner) and a Postgres service (none on macOS) were rejected.
+7. **The app under test talks to a local API** (#488): `apps/api/scripts/local-api.ts` serves the real route handlers over PGlite, with nearly finished puzzles for today, tomorrow and four past days (#491), and each shard starts its own. The app is built against it over plain http, which Android allows only in such a build; a shard fails when the app never reached it. A proxy to Neon (a build on every runner) and a Postgres service (none on macOS) were rejected.
 
 ## Consequences
 

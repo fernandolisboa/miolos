@@ -1,3 +1,4 @@
+import type { DayGameState } from "@miolos/core";
 import { platform } from "@miolos/play/platform";
 import { elapsedMs } from "@miolos/play/play/timer";
 import { termoAnswer, termoOutcome } from "@miolos/play/play/termo-outcome";
@@ -5,12 +6,10 @@ import { useTermoPlay } from "@miolos/play/termo/use-termo-play";
 import { useEffect, type ReactNode } from "react";
 
 import { copy } from "../copy";
-import { useDailyRules } from "../daily/daily-frame";
+import { useDailyPlace } from "../daily/daily-place";
 import type { DailyPuzzle } from "../daily/daily-puzzle";
-import { DailyRoute } from "../daily/daily-route";
+import { DailyRoute, type Archivable } from "../daily/daily-route";
 import { DailyScreen } from "../daily/daily-screen";
-import { useDailyClaim } from "../daily/use-daily-claim";
-import { TO_HOJE } from "../ui/back-link";
 import { REVEAL_MS } from "./termo-board";
 import { TermoFrame } from "./termo-frame";
 import { TermoSkeleton, TermoView, useClassicGame } from "./termo-view";
@@ -25,11 +24,14 @@ function Frame({
   readonly used: number | null;
   readonly children: ReactNode;
 }) {
+  const { back, rules, note } = useDailyPlace();
+
   return (
     <TermoFrame
       variant={variant}
-      back={TO_HOJE}
-      rules={useDailyRules()}
+      back={back}
+      rules={rules}
+      underTitle={note}
       used={used}
     >
       {children}
@@ -43,16 +45,21 @@ const loading = (
   </Frame>
 );
 
-export function TermoDaily() {
+export function TermoDaily({ date }: Archivable) {
   return (
-    <DailyRoute game="termo" loading={loading}>
-      {(daily) => <TermoGame daily={daily} />}
+    <DailyRoute date={date} game="termo" loading={loading}>
+      {(daily, claim) => <TermoGame daily={daily} claim={claim} />}
     </DailyRoute>
   );
 }
 
-function TermoGame({ daily }: { readonly daily: DailyPuzzle<"termo"> }) {
-  const claim = useDailyClaim(daily.date, "termo");
+function TermoGame({
+  daily,
+  claim,
+}: {
+  readonly daily: DailyPuzzle<"termo">;
+  readonly claim: DayGameState | undefined;
+}) {
   const play = useTermoPlay(daily, claim !== undefined);
   const game = useClassicGame(play);
   const { state, used, retry } = play;

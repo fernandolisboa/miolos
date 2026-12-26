@@ -17,7 +17,7 @@ import { buildShareText } from "@miolos/play/play/share-text";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { archiveCardStatus } from "../src/archive/card-status";
+import { archiveCardStatus } from "@miolos/play/archive/card-status";
 
 const DATE = "2026-10-16";
 const CELLS = DAILY_MINESWEEPER_SIZE.rows * DAILY_MINESWEEPER_SIZE.columns;

@@ -670,6 +670,9 @@ it("T-MOB-S1172b every word on the dark Hoje is in the dark theme's ink, at the 
     ["Sem fim", ink2, 11],
     ["Modo livre", ink, 22],
     [messages.hoje.links.freePlayLead, ink2, 13],
+    ["Passado", ink2, 11],
+    ["Arquivo", ink, 22],
+    [messages.hoje.links.archiveLead, ink2, 13],
     [messages.brand.signOff, ink2, 13],
   ]);
 });
@@ -871,14 +874,14 @@ describe("the first visit", () => {
 });
 
 describe("the foot of the page", () => {
-  it("T-MOB-S1176 has one door across the page, the sign-off and an empty ad seat", async () => {
+  it("T-MOB-S1176 has the two doors, the sign-off and an empty ad seat", async () => {
     await openHoje({ "/day": answers(aDay(TODAY)) });
     const door = screen.getByLabelText("Modo livre");
-    expect(flat(door).width).toBeUndefined();
-    expect(flat(door.parent!)).toEqual({ marginTop: 32 });
     await fireEvent.press(door);
     expect(router.push).toHaveBeenLastCalledWith("/modo-livre");
-    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 1);
+    await fireEvent.press(screen.getByRole("link", { name: "Arquivo" }));
+    expect(router.push).toHaveBeenLastCalledWith("/arquivo");
+    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 2);
     const sheets = screen.getByTestId("free-play-mark", hidden).children;
     expect(
       sheets.map((sheet) => flat(sheet as typeof door).backgroundColor),
@@ -900,6 +903,37 @@ describe("the foot of the page", () => {
       marginTop: "auto",
       marginBottom: 20,
     });
+  });
+
+  it("T-MOB-S1393 sets the doors side by side, equal in height, each leaning its way", async () => {
+    await openHoje({ "/day": answers(aDay(TODAY)) });
+    expect(flat(screen.getByTestId("doors"))).toEqual({
+      flexDirection: "row",
+      gap: 14,
+      marginTop: 32,
+    });
+    const doors = ["Modo livre", "Arquivo"].map((name) =>
+      screen.getByRole("link", { name }),
+    );
+    expect(doors.map((door) => flat(door))).toEqual(
+      [-0.6, 0.5].map((tilt) => ({
+        flex: 1,
+        transform: [{ rotate: `${tilt}deg` }],
+      })),
+    );
+    for (const door of doors) {
+      expect(flat(within(door).getByTestId("raised-face"))).toMatchObject({
+        flexGrow: 1,
+        minHeight: 168,
+      });
+    }
+    const days = screen.getAllByTestId("archive-mark-day", hidden);
+    expect(days).toHaveLength(21);
+    expect(
+      days.flatMap((day, at) =>
+        flat(day).backgroundColor === light.ink ? [at] : [],
+      ),
+    ).toEqual([19]);
   });
 
   it("T-MOB-S1176a opens the dev screens from the wordmark, with the flag alone", async () => {

@@ -1,4 +1,5 @@
 import type { DayGameState, Game } from "@miolos/core";
+import { usePriorConclusion } from "@miolos/play/archive/use-prior-conclusion";
 import { messages } from "@miolos/play/i18n";
 import { dailyPhase } from "@miolos/play/play/daily-phase";
 import { useSawPlay } from "@miolos/play/play/just-ended";
@@ -10,9 +11,11 @@ import type {
 } from "@miolos/play/play/types";
 import type { ReactNode } from "react";
 
+import { LateResult } from "../archive/late-result";
 import { LocalConclusion, RemoteConclusion } from "../conclusion/conclusion";
 import { EndingStage } from "../play/ending-stage";
 import { DailyUnavailable } from "./daily-card";
+import { useDailyPlace } from "./daily-place";
 
 export function DailyScreen({
   game,
@@ -43,6 +46,9 @@ export function DailyScreen({
 }) {
   const phase = dailyPhase({ state, claim, unavailable });
   const fresh = useSawPlay(phase.kind === "board");
+  const { archived } = useDailyPlace();
+  // Read while the board is up: a game won here must not count as won before.
+  const alreadyConcluded = usePriorConclusion(game, state.date);
 
   if (phase.kind === "missing") {
     return <DailyUnavailable game={game} />;
@@ -64,22 +70,33 @@ export function DailyScreen({
         over={phase.kind === "over"}
         won={fresh && state.status === "solved"}
         lead={lead}
-        ending={() => (
-          <LocalConclusion
-            game={game}
-            date={state.date}
-            result={result}
-            outcome={
-              outcome ??
-              (state.status === "lost" && "played" in conclusion
-                ? conclusion.played
-                : undefined)
-            }
-            answer={answer}
-            fresh={fresh}
-            figure={figure?.(fresh)}
-          />
-        )}
+        ending={() =>
+          archived === undefined ? (
+            <LocalConclusion
+              game={game}
+              date={state.date}
+              result={result}
+              outcome={
+                outcome ??
+                (state.status === "lost" && "played" in conclusion
+                  ? conclusion.played
+                  : undefined)
+              }
+              answer={answer}
+              fresh={fresh}
+              figure={figure?.(fresh)}
+            />
+          ) : (
+            <LateResult
+              game={game}
+              date={state.date}
+              outcome={state.status === "solved" ? "won" : "lost"}
+              alreadyConcluded={alreadyConcluded}
+              word={answer?.canonical}
+              fresh={fresh}
+            />
+          )
+        }
       >
         {children}
       </EndingStage>

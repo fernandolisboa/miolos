@@ -60,8 +60,8 @@ it("T-MOB-S1142 counts each shard's screenshots, and they add up to the full run
   });
   const sum = (counts: Record<string, number>) =>
     Object.values(counts).reduce((a, b) => a + b, 0);
-  expect(sum(shards.screens.android)).toBe(220);
-  expect(sum(shards.screens.ios)).toBe(126);
+  expect(sum(shards.screens.android)).toBe(245);
+  expect(sum(shards.screens.ios)).toBe(139);
 });
 
 it.each([

@@ -37,14 +37,16 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 
 | Area     | Next free | Highest in use | Bare series closed at |
 | -------- | --------- | -------------- | --------------------- |
-| `T-CORE` | `S710`    | `S389`         | never used            |
-| `T-DB`   | `S871`    | `S550`         | `T-DB-21`             |
-| `T-API`  | `S1218`   | `S1010`        | `T-API-16`            |
-| `T-PLAY` | `S1440`   | `S1424`        | never used            |
-| `T-WEB`  | `S2352`   | `S2142`        | `T-WEB-23`            |
+| `T-CORE` | `S730`    | `S389`         | never used            |
+| `T-DB`   | `S891`    | `S871`         | `T-DB-21`             |
+| `T-API`  | `S1238`   | `S1226`        | `T-API-16`            |
+| `T-PLAY` | `S1480`   | `S1460`        | never used            |
+| `T-WEB`  | `S2372`   | `S2352`        | `T-WEB-23`            |
 | `T-UI`   | `S323`    | `S2`           | never used            |
-| `T-MOB`  | `S1340`   | `S1291`        | never used            |
-| `T-LINT` | `S866`    | `S852`         | `T-LINT-10`           |
+| `T-MOB`  | `S1420`   | `S1394`        | never used            |
+| `T-LINT` | `S886`    | `S852`         | `T-LINT-10`           |
+
+#491 (Arquivo in the app, ADR-0194) spent **`T-DB-S871`** (`published.test.ts`: every past date once, newest first), **`T-API-S1218…S1225`** (`archive.test.ts`: the three reads serve past days only, one same 404 for today, the future, a withdrawn puzzle and no puzzle, `no-store`, no solution), **`S1226`** (`local-api.test.ts`: the past days it seeds), **`T-PLAY-S1460`** (`late-note.test.ts`: an open stored game waits, a refused one says so), **`T-WEB-S2352`** (`archive-result.test.tsx`: the same on the site), **`T-MOB-S1340…S1353`** (`archive-game.test.tsx`, `archive.test.tsx`: the seven games from an archived day to the late result, with no day store) and **`S1380…S1394`** (`archive.test.tsx`, `hub.test.tsx`, `routes.test.tsx`: the calendar, its picker, the reads on focus, the day's cards, the two doors, the way back). It starts 170 (`T-MOB`: 80, `T-PLAY`: 40) above the frontier because #489 and #492 allocate at the same time; the ids skipped are not free. The rest of its reservation (`T-DB` to `S890`, `T-API` to `S1237`, `T-MOB` to `S1419`, `T-PLAY-S1440…S1479`, `T-CORE-S710…S729`, `T-WEB-S2353…S2371`, `T-LINT-S866…S885`) is **burned**. Widened: `T-DB-9a`, `T-DB-9b`, `T-DB-S5`, `S54`, `T-API-S100`, `S184`, `T-MOB-S1142`, `S1148`, `S1172b`, `S1176`.
 
 #489 (the conclusion and sharing in the app, ADR-0192) spent **`T-PLAY-S1400…S1424`** (`result-stats`, `conclusion-day`, `stamp-face`, `stats-bars`, `day-picture` and `share-subject` in `packages/play/test`), **`T-MOB-S1260…S1286`** and **`S1288…S1291`** (`conclusion.test.tsx`: the share, a game that ended here, the numbers, a loss, a game done elsewhere, the pictures), **`T-MOB-S1287`** (`hub.test.tsx`: Hoje asks for the numbers only while it is in front) and **`T-LINT-S846…S852`** (the free-play walls over the moved files and the app's `conclusion/`). `T-PLAY-S1425…S1439`, `T-MOB-S1292…S1339`, `T-LINT-S853…S865`, `T-WEB-S2332…S2351`, `T-CORE-S690…S709`, `T-DB-S851…S870`, `T-API-S1198…S1217` and `T-UI-S303…S322` were reserved and are **burned**; the ids between them and #488's belong to threads that were allocating at the same time and are not free. Widened: `T-LINT-S40`, `T-WEB-S326`, `S1002`, `T-MOB-S1142`, `S1181`, `S1182`, `S1185`, `S1205`, `S1233`, `S1234`, `S1236b`, `S1236e` and `S1237`.
 

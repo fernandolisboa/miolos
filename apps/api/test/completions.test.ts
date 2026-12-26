@@ -1,6 +1,8 @@
 import {
   addDays,
   completionResponseSchema,
+  type DayResponse,
+  dayResponseSchema,
   isoWeekdayOf,
   nonogramDailyContentSchema,
   type StatsResponse,
@@ -44,7 +46,7 @@ import {
 } from "vitest";
 
 import { OPTIONS, POST } from "../app/completions/route";
-
+import { GET as dayGet } from "../app/day/route";
 import { GET as statsGet } from "../app/stats/route";
 import { GET as streakGet } from "../app/streak/route";
 import { SESSION_COOKIE_NAME } from "../src/session/cookie";
@@ -2031,6 +2033,16 @@ describe("POST /completions — the archive write window (#31, ADR-0053)", () =>
     return streakResponseSchema.parse(await response.json());
   }
 
+  async function dayOf(token: string): Promise<DayResponse> {
+    const response = await dayGet(
+      new NextRequest("http://localhost:3001/day", {
+        headers: { cookie: `${SESSION_COOKIE_NAME}=${token}` },
+      }),
+    );
+    expect(response.status).toBe(200);
+    return dayResponseSchema.parse(await response.json());
+  }
+
   it("T-API-S97: a completion 90 days back is ACCEPTED and reads back onTime: false", async () => {
     const today = await todaySaoPaulo(ctx.db);
     const archived = addDays(today, -90);
@@ -2140,7 +2152,7 @@ describe("POST /completions — the archive write window (#31, ADR-0053)", () =>
     expect(await completionRows()).toHaveLength(0);
   }, 30_000);
 
-  it("T-API-S100: AC 3's exclusion half at the seam — an archived win and an archived Termo loss move `solved` and the FAIL ROW, and nothing else", async () => {
+  it("T-API-S100: AC 3's exclusion half at the seam — an archived win and an archived Termo loss move `solved` and the FAIL ROW, and nothing else: `GET /streak` and `GET /day` stay as they were", async () => {
     const today = await todaySaoPaulo(ctx.db);
     const archived = addDays(today, -90);
     const { token } = await createSession();
@@ -2159,6 +2171,7 @@ describe("POST /completions — the archive write window (#31, ADR-0053)", () =>
     );
     const before = await statsOf(token);
     const streakBefore = await streakOf(token);
+    const dayBefore = await dayOf(token);
 
     const archivedSolution = await seedDaily("binairo", archived, 23);
     await seedTermo(archived, 29);
@@ -2201,6 +2214,7 @@ describe("POST /completions — the archive write window (#31, ADR-0053)", () =>
     expect(after.perfectDays).toBe(before.perfectDays);
 
     expect(await streakOf(token)).toEqual(streakBefore);
+    expect(await dayOf(token)).toEqual(dayBefore);
   }, 40_000);
 
   it("T-API-S104: AC 4's teeth — an archive-dated replay of a day already completed on time returns the STORED row and writes nothing, ahead of the cap", async () => {

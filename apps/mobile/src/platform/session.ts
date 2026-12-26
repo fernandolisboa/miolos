@@ -10,7 +10,8 @@ import { onAppState } from "./app-state";
 import { send } from "./network";
 import { apiUrl } from "./request";
 
-const PUBLIC_PATH = /^(?:app\/status|session\/native|hints|daily\/[a-z]+)$/;
+const PUBLIC_PATH =
+  /^(?:app\/status|session\/native|hints|daily\/[a-z]+|archive(?:\/[a-z]+)?(?:\?date=[^/]*)?)$/;
 
 // Never the mint's own status: the completion sync drops a game on some 4xx.
 const NO_ACCOUNT: HttpResponse = {

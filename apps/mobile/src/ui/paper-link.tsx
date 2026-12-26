@@ -17,10 +17,12 @@ type PaperLinkProps = {
   readonly tapeTilt: number;
 } & (
   | { readonly variant: "game"; readonly accent: Accent }
-  | { readonly variant: "door"; readonly mark: ReactNode }
+  | {
+      readonly variant: "door";
+      readonly mark: ReactNode;
+      readonly markWidth: number;
+    }
 );
-
-const MARK_WIDTH = 28;
 
 const LOOKS = {
   game: {
@@ -33,6 +35,7 @@ const LOOKS = {
       paddingTop: 22,
       paddingHorizontal: 14,
       paddingBottom: 14,
+      minHeight: 168,
     },
     tape: { top: -8, left: 18, width: 46, height: 16 },
   },
@@ -42,6 +45,7 @@ export function PaperLink(props: PaperLinkProps) {
   const { palette } = useTheme();
   const { variant, href, kicker, title, lead, tilt, tapeTilt } = props;
   const door = props.variant === "door";
+  const markWidth = door ? props.markWidth : 0;
   const look = LOOKS[variant];
 
   return (
@@ -52,9 +56,10 @@ export function PaperLink(props: PaperLinkProps) {
       onPress={() => {
         router.push(href);
       }}
-      style={{ transform: [{ rotate: `${tilt}deg` }] }}
+      style={[{ transform: [{ rotate: `${tilt}deg` }] }, door && { flex: 1 }]}
     >
       <Raised
+        grow={door}
         offset={shadows.md}
         shadowColor={
           props.variant === "door"
@@ -77,7 +82,7 @@ export function PaperLink(props: PaperLinkProps) {
               position: "absolute",
               top: 6,
               right: 14,
-              width: MARK_WIDTH,
+              width: markWidth,
             }}
           >
             {props.mark}
@@ -90,7 +95,7 @@ export function PaperLink(props: PaperLinkProps) {
               {
                 letterSpacing: type.kicker.fontSize * 0.14,
                 color: palette.ink2,
-                paddingRight: door ? MARK_WIDTH + 2 : 0,
+                paddingRight: door ? markWidth + 2 : 0,
               },
             ]}
           >

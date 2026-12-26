@@ -18,6 +18,7 @@ import { Desk } from "../ui/desk";
 import { PaperLink } from "../ui/paper-link";
 import { type } from "../ui/type";
 import { Wordmark } from "../ui/wordmark";
+import { ArchiveMark } from "./archive-mark";
 import { FreePlayMark } from "./free-play-mark";
 import { StreakStamp } from "./streak-stamp";
 
@@ -47,7 +48,10 @@ export function HubPage({
           <StreakStamp />
         </View>
         {children}
-        <View style={{ marginTop: spacing[8] }}>
+        <View
+          testID="doors"
+          style={{ flexDirection: "row", gap: 14, marginTop: spacing[8] }}
+        >
           <PaperLink
             variant="door"
             href={routes.freePlay}
@@ -55,8 +59,20 @@ export function HubPage({
             title={messages.hoje.links.freePlay}
             lead={messages.hoje.links.freePlayLead}
             mark={<FreePlayMark />}
+            markWidth={28}
             tilt={-0.6}
             tapeTilt={-4}
+          />
+          <PaperLink
+            variant="door"
+            href={routes.archive}
+            kicker={messages.hoje.links.archiveKicker}
+            title={messages.hoje.links.archive}
+            lead={messages.hoje.links.archiveLead}
+            mark={<ArchiveMark />}
+            markWidth={36}
+            tilt={0.5}
+            tapeTilt={3}
           />
         </View>
         <SignOff />

@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ArchiveIndexView } from "../app/arquivo/index-view";
 import { ArchiveMonthView } from "../app/arquivo/month-view";
 import StatsPage from "../app/estatisticas/page";
-import { adjacentPeriods } from "../src/archive/calendar";
+import { adjacentPeriods } from "@miolos/play/archive/calendar";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const clients = vi.hoisted(() => ({

@@ -7,7 +7,7 @@ import {
   archiveYears,
   publishedYears,
   yearMonths,
-} from "../src/archive/calendar";
+} from "@miolos/play/archive/calendar";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const copy = messages.archive.picker;

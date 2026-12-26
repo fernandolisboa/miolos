@@ -43,7 +43,7 @@ describe("the error envelope has one owner (T-API-S184)", () => {
     expect(code.match(/Cache-Control/g)).toHaveLength(1);
   });
 
-  it("no route names Cache-Control itself, an error sends none, and no-store has one owner shared by the authenticated-read envelope and the token responses", async () => {
+  it("no route names Cache-Control itself, an error sends none, and no-store has one owner shared by the authenticated-read envelope and the responses only the app reads", async () => {
     const responses = await readFile(
       new URL("../src/http/responses.ts", import.meta.url),
       "utf8",

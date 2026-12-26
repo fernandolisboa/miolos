@@ -156,7 +156,15 @@ describe("who gets the token", () => {
     const api = fakeApi({});
     const app = await install();
 
-    const paths = ["/app/status", "/hints", "/daily/sudoku", "/daily/termo"];
+    const paths = [
+      "/app/status",
+      "/hints",
+      "/daily/sudoku",
+      "/daily/termo",
+      "/archive",
+      "/archive/day?date=2026-12-20",
+      "/archive/termo?date=2026-12-20",
+    ];
     for (const path of paths) {
       await get(app, path);
     }
