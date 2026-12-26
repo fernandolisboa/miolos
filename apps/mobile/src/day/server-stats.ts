@@ -6,15 +6,15 @@ import { useEffect, useState } from "react";
 
 import { useKnownDay } from "./known-day";
 
-// The server knows the guesses only once it holds the game, so it is asked then,
+// The server counts a game only once it holds it, so it is asked then,
 // and again on the next visit or when the network returns if it did not answer.
-export function useTermoStats(
-  claimed: boolean,
+export function useServerStats(
+  ready: boolean,
 ): StatsResponse | null | undefined {
   const [stats, setStats] = useState<StatsResponse | null>();
   const [returns, setReturns] = useState(0);
   const focused = useIsFocused();
-  const asks = useKnownDay().state === "live" && claimed;
+  const asks = useKnownDay().state === "live" && ready;
   const answered = stats != null;
 
   useEffect(

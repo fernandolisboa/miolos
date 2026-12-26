@@ -3,6 +3,11 @@
 import type { Game } from "@miolos/core";
 import { messages, playRoutes } from "@miolos/play/i18n";
 import {
+  endedEntry,
+  nextPendingDaily,
+  playedOutcome,
+} from "@miolos/play/play/conclusion-day";
+import {
   refreshServerDay,
   useDayState,
   useServerDayClaim,
@@ -26,9 +31,7 @@ import {
   ConclusionAside,
   ConclusionCardHead,
   ConclusionTopBar,
-  nextPendingDaily,
   OutcomeStamp,
-  playedOutcome,
   ShippedStamp,
 } from "./conclusion-chrome";
 import { ConclusionStats } from "./conclusion-stats";
@@ -142,11 +145,7 @@ export function ConclusionView({
 
   const dayEntry = (dayGame: Game): DayEntry =>
     dayGame === game
-      ? outcome === undefined
-        ? { status: "completed", elapsedMs: stamp?.elapsedMs }
-        : outcome.state === "lost"
-          ? { status: "played", elapsedMs: undefined }
-          : { status: "completed", elapsedMs: undefined }
+      ? endedEntry(outcome, stamp?.elapsedMs)
       : dayState[dayGame];
   const next = nextPendingDaily(dayEntry);
 

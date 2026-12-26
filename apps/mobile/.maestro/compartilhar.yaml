@@ -1,0 +1,38 @@
+# From an ending, the system's share sheet and back. The sheet is another process,
+# so the flow reads nothing in it: the screenshot shows the text it was given.
+appId: app.miolos
+---
+- scrollUntilVisible:
+    element: "Compartilhar"
+    direction: DOWN
+# Maestro calls a clipped button visible.
+- scroll
+- waitForAnimationToEnd
+- tapOn: "Compartilhar"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "ActivityListView"
+          timeout: 15000
+          optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-diarios-compartilhar
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "50%,6%"
+- extendedWaitUntil:
+    visible: "Compartilhar"
+    timeout: 30000
+- waitForAnimationToEnd
+- runFlow: topo.yaml

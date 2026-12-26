@@ -1,6 +1,11 @@
 import { TERMO_MAX_GUESSES, type Game } from "@miolos/core";
-import { formatElapsed, formatShortDate, messages } from "@miolos/play/i18n";
-import type { TermoPlayRecord } from "@miolos/play/play/play-record";
+
+import { formatElapsed, formatShortDate, messages } from "../i18n";
+import {
+  isPlayedRecord,
+  type PlayRecord,
+  type TermoPlayRecord,
+} from "./play-record";
 
 export type ShareSubject =
   | TermoPlayRecord
@@ -45,4 +50,27 @@ export function buildShareText(
         ];
 
   return lines.join("\n");
+}
+
+export function shareSubject(
+  game: Game,
+  date: string,
+  stored: PlayRecord | undefined,
+  stamp: { readonly elapsedMs: number } | undefined,
+): ShareSubject | undefined {
+  if (stored?.game === "termo") {
+    return stored;
+  }
+  if (stored !== undefined) {
+    return {
+      game: stored.game,
+      date: stored.date,
+      elapsedMs: stored.elapsedMs,
+      played: isPlayedRecord(stored),
+    };
+  }
+  if (game === "termo" || stamp === undefined) {
+    return undefined;
+  }
+  return { game, date, elapsedMs: stamp.elapsedMs, played: false };
 }

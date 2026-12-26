@@ -14,7 +14,7 @@ import { mix } from "../src/theme";
 import { aDay, NOON_TODAY, TODAY } from "./a-day";
 import { held, never, reply } from "./api";
 import { cell, measure, openDaily, write } from "./open-daily";
-import { answers, felt, flat, hidden, inks, wait } from "./open-screen";
+import { answers, felt, flat, hidden, wait } from "./open-screen";
 import { digitKey, press, wrongDigit } from "./sudoku-helpers";
 
 jest.setTimeout(60_000);
@@ -284,7 +284,7 @@ describe.each(GAMES)("the daily %s", (game) => {
       "/day": answers(aDay(TODAY, { [game]: { status: "completed" } })),
     });
     expect(
-      screen.getByRole("header", { name: "Este você já fez." }),
+      screen.getByText(messages.conclusion.remote.completedBody),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("board-well")).toBeNull();
     await jest
@@ -399,14 +399,12 @@ describe("Campo Minado", () => {
       expect(felt.mock.calls).toEqual([["wrong"]]);
       expect(lost.said()).toContain(played.aria);
       expect(lost.api.to("/completions")[0]!.body).toMatchObject({ hit: 148 });
-      expect(inks()).toEqual([
-        [played.label, palette.ink, 30],
-        [played.detail, palette.ink, 22],
-        ["Campo Minado · 25 de dezembro de 2026", palette.ink2, 13],
-        ["3", palette.accentApp, 30],
-        ["dias de sequência — mantida por hoje.", palette.ink, 13],
-        ["Voltar para Hoje", palette.paperDesk, 14],
-      ]);
+      const stamp = within(screen.getByLabelText(played.aria));
+      expect(flat(stamp.getByText(played.label)).color).toBe(palette.ink2);
+      expect(flat(stamp.getByText(played.detail))).toMatchObject({
+        color: palette.ink2,
+        fontSize: 28,
+      });
       expect(
         screen.getByTestId("stamp-flourish-lost", hidden),
       ).toBeOnTheScreen();

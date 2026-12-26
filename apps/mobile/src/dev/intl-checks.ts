@@ -34,7 +34,20 @@ function saoPaulo(
   };
 }
 
+// The conclusion's top row writes any month, so the phone's words are compared.
+const shortMonths = "jan fev mar abr mai jun jul ago set out nov dez".split(
+  " ",
+);
+
 export const intlChecks: readonly GoldenCheck[] = [
+  ...shortMonths.map((month, index) => {
+    const date = `2026-${String(index + 1).padStart(2, "0")}-09`;
+    return {
+      name: `intl/short-date/${month}`,
+      expected: `9 ${month}`,
+      run: () => formatShortDate(date),
+    };
+  }),
   formatted("long-date", formatLongDate, "9 de março de 2026"),
   formatted("weekday", formatWeekday, "segunda-feira"),
   formatted("month", formatMonth, "março de 2026"),

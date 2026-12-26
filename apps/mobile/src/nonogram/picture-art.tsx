@@ -1,5 +1,4 @@
 import type { PictureTone } from "@miolos/games/colored-nonogram";
-import { messages } from "@miolos/play/i18n";
 import type { SolvedPicture } from "@miolos/play/free-play/use-free-picture-board";
 import {
   pictureOutline,
@@ -16,34 +15,39 @@ import Svg, { Path } from "react-native-svg";
 import { useTheme } from "../theme";
 import { toneFill } from "./tones";
 
-const SIDE = 132;
 const OUTLINE = 1.5;
 // Wide enough, turned 45 degrees, to start and end clear of both corners.
-const SWEEP = (SIDE * 2.4) / Math.SQRT2;
+const sweepOf = (side: number) => (side * 2.4) / Math.SQRT2;
 // Two unit squares side by side show a seam without a hair of overlap.
 const OVERLAP = 0.08;
 
-const wipe = {
-  animationName: { from: { width: 0 }, to: { width: SWEEP } },
+const wipe = (sweep: number) => ({
+  animationName: { from: { width: 0 }, to: { width: sweep } },
   animationDuration: durations.slow * 3.6,
   animationDelay: durations.slow,
-  animationTimingFunction: "ease-in-out",
-  animationFillMode: "both",
-} as const;
+  animationTimingFunction: "ease-in-out" as const,
+  animationFillMode: "both" as const,
+});
 
 export function PictureArt({
   picture: { size, cells, tones },
+  label,
+  side,
+  fresh,
 }: {
   readonly picture: SolvedPicture;
+  readonly label: string;
+  readonly side: number;
+  readonly fresh: boolean;
 }) {
   const { palette } = useTheme();
   const { endAnimation } = useSettings();
-  const lively = !useReducedMotion() && endAnimation;
+  const lively = !useReducedMotion() && endAnimation && fresh;
   const painted =
     tones !== undefined && tonesFit(tones, cells) ? tones : undefined;
 
   const drawing = (children: ReactNode) => (
-    <Svg width={SIDE} height={SIDE} viewBox={`0 0 ${size} ${size}`}>
+    <Svg width={side} height={side} viewBox={`0 0 ${size} ${size}`}>
       {children}
     </Svg>
   );
@@ -63,14 +67,14 @@ export function PictureArt({
       testID="picture"
       accessible
       accessibilityRole="image"
-      accessibilityLabel={messages.freePlay.solved.pictureAria}
-      style={{ width: SIDE, height: SIDE }}
+      accessibilityLabel={label}
+      style={{ width: side, height: side }}
     >
       {drawing(
         fill(picturePath(size, cells, 1), palette.accentNonogram, "silhouette"),
       )}
       {painted === undefined ? null : (
-        <DiagonalWipe on={lively}>
+        <DiagonalWipe on={lively} side={side}>
           {drawing(
             <>
               {[...new Set(painted.replaceAll(".", ""))].map((tone) =>
@@ -85,7 +89,7 @@ export function PictureArt({
                 d={pictureOutline(size, cells)}
                 fill="none"
                 stroke={palette.ink}
-                strokeWidth={(OUTLINE * size) / SIDE}
+                strokeWidth={(OUTLINE * size) / side}
                 strokeLinecap="square"
               />
             </>,
@@ -100,16 +104,19 @@ export function PictureArt({
 // picture turned back.
 function DiagonalWipe({
   on,
+  side,
   children,
 }: {
   readonly on: boolean;
+  readonly side: number;
   readonly children: ReactNode;
 }) {
   if (!on) {
     return <View style={StyleSheet.absoluteFill}>{children}</View>;
   }
-  const offset = (SIDE - SWEEP) / 2;
-  const square = { width: SWEEP, height: SWEEP };
+  const sweep = sweepOf(side);
+  const offset = (side - sweep) / 2;
+  const square = { width: sweep, height: sweep };
   return (
     <View
       style={{
@@ -122,7 +129,7 @@ function DiagonalWipe({
     >
       <Animated.View
         testID="wipe"
-        style={[{ height: SWEEP, overflow: "hidden" }, wipe]}
+        style={[{ height: sweep, overflow: "hidden" }, wipe(sweep)]}
       >
         <View
           style={{

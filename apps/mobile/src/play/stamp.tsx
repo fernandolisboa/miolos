@@ -3,7 +3,7 @@ import { useSettings } from "@miolos/play/settings/settings";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { durations, easeSettle, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -102,31 +102,59 @@ const dust = DUST.map((degrees) => {
   } as const;
 });
 
-export function Stamp({
+export function EndingFlourish({
   accent,
   outcome,
-  still = false,
+  fresh,
   children,
 }: {
   readonly accent: Accent;
   readonly outcome: "won" | "lost";
-  readonly still?: boolean;
+  readonly fresh: boolean;
   readonly children: ReactNode;
 }) {
   const { palette } = useTheme();
   const { endAnimation } = useSettings();
-  const lively = !useReducedMotion() && endAnimation && !still;
+  const lively = !useReducedMotion() && endAnimation && fresh;
   const color = palette[accentKey[accent]];
-  const pill = { borderWidth: 3, borderColor: color, borderRadius: 999 };
 
   return (
     <Animated.View
       testID="stamp"
       style={lively ? (outcome === "won" ? press : drop) : null}
     >
+      {children}
+      {lively ? (
+        <View
+          testID={`stamp-flourish-${outcome}`}
+          aria-hidden
+          style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}
+        >
+          {outcome === "won" ? <Burst color={color} /> : <Dust />}
+        </View>
+      ) : null}
+    </Animated.View>
+  );
+}
+
+export function Stamp({
+  accent,
+  outcome,
+  children,
+}: {
+  readonly accent: Accent;
+  readonly outcome: "won" | "lost";
+  readonly children: ReactNode;
+}) {
+  const { palette } = useTheme();
+
+  return (
+    <EndingFlourish accent={accent} outcome={outcome} fresh>
       <View
         style={{
-          ...pill,
+          borderWidth: 3,
+          borderColor: palette[accentKey[accent]],
+          borderRadius: 999,
           paddingVertical: spacing[3],
           paddingHorizontal: spacing[7],
           transform: [{ rotate: TILT }],
@@ -136,29 +164,20 @@ export function Stamp({
           {children}
         </Text>
       </View>
-      {lively ? (
-        <View
-          testID={`stamp-flourish-${outcome}`}
-          aria-hidden
-          style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}
-        >
-          {outcome === "won" ? <Burst color={color} pill={pill} /> : <Dust />}
-        </View>
-      ) : null}
-    </Animated.View>
+    </EndingFlourish>
   );
 }
 
-function Burst({
-  color,
-  pill,
-}: {
-  readonly color: string;
-  readonly pill: ViewStyle;
-}) {
+function Burst({ color }: { readonly color: string }) {
   return (
     <>
-      <Animated.View style={[StyleSheet.absoluteFill, pill, ring]} />
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          { borderWidth: 3, borderColor: color, borderRadius: 999 },
+          ring,
+        ]}
+      />
       {flicks.map((flick, index) => (
         <Animated.View
           key={index}

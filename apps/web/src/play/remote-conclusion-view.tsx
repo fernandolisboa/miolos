@@ -3,6 +3,10 @@
 import type { DayGameState, Game } from "@miolos/core";
 import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  nextPendingDaily,
+  playedOutcome,
+} from "@miolos/play/play/conclusion-day";
 import { useDayState } from "@miolos/play/play/day-state";
 import { termoOutcome } from "@miolos/play/play/termo-outcome";
 import type { ConclusionCopy } from "@miolos/play/play/types";
@@ -13,9 +17,7 @@ import {
   ConclusionAside,
   ConclusionCardHead,
   ConclusionTopBar,
-  nextPendingDaily,
   OutcomeStamp,
-  playedOutcome,
   ShippedStamp,
 } from "./conclusion-chrome";
 import { ConclusionStatsBody } from "./conclusion-stats";

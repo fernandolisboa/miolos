@@ -278,3 +278,41 @@ describe("T-LINT-S657: free play cannot reach the session, the day or a daily", 
     expect(await wallHits(source, "src/ui/eslint-probe.tsx")).toEqual([]);
   });
 });
+
+describe("T-LINT-S849: the app's free play never shares and never draws a day's result", () => {
+  it.each([
+    "@miolos/play/play/share-text",
+    "@miolos/play/play/conclusion-day",
+    "@miolos/play/stats/stats-bars",
+    "@miolos/play/stats/result-stats",
+  ])("bans %s, clean from the rest of the app", async (specifier) => {
+    const source = `export * from "${specifier}";`;
+    for (const file of [
+      "src/free-play/eslint-probe.tsx",
+      "src/app/modo-livre/eslint-probe.tsx",
+    ]) {
+      expect
+        .soft(await wallHits(source, file), file)
+        .toEqual(["no-restricted-imports"]);
+    }
+    expect(await wallHits(source, "src/ui/eslint-probe.tsx")).toEqual([]);
+  });
+});
+
+describe("T-LINT-S850: the app's free play never reaches the conclusion", () => {
+  it.each(["../conclusion", "../conclusion/conclusion"])(
+    "bans %s",
+    async (specifier) => {
+      const source = `export * from "${specifier}";`;
+      for (const file of [
+        "src/free-play/eslint-probe.tsx",
+        "src/app/modo-livre/eslint-probe.tsx",
+      ]) {
+        expect
+          .soft(await wallHits(source, file), file)
+          .toEqual(["no-restricted-imports"]);
+      }
+      expect(await wallHits(source, "src/daily/eslint-probe.tsx")).toEqual([]);
+    },
+  );
+});

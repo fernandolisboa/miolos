@@ -6,11 +6,11 @@ import {
   formatLongDate,
   formatShortDate,
   messages,
-  playRoutes,
   routes,
   type Route,
 } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
+import { chipValue } from "@miolos/play/play/conclusion-day";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import type { DayEntry } from "@miolos/play/play/day-state";
 import type {
@@ -25,13 +25,6 @@ import type { ReactNode } from "react";
 import { Wordmark } from "../components/brand-mark";
 import { accentVars } from "./accent";
 import styles from "./conclusion-view.module.css";
-
-export function playedOutcome(
-  copy: ConclusionCopy,
-  played: boolean,
-): ConclusionOutcome | undefined {
-  return played ? copy.played : undefined;
-}
 
 function StreakCard() {
   const streak = useStreak();
@@ -122,15 +115,6 @@ export function OutcomeStamp({
       </span>
     </div>
   );
-}
-
-export function nextPendingDaily(
-  entryOf: (game: Game) => DayEntry,
-): { readonly game: Game; readonly route: Route } | undefined {
-  const game = DAY_GAMES.find(
-    (candidate) => entryOf(candidate).status === "pending",
-  );
-  return game === undefined ? undefined : { game, route: playRoutes[game] };
 }
 
 export function ConclusionCardHead({
@@ -232,14 +216,6 @@ function DayChip({
   readonly entry: DayEntry;
 }) {
   const done = entry.status === "completed";
-  const value =
-    done && entry.elapsedMs !== undefined
-      ? formatElapsed(entry.elapsedMs)
-      : done
-        ? messages.conclusion.dayCard.done
-        : entry.status === "played"
-          ? messages.conclusion.dayCard.played
-          : messages.conclusion.dayCard.missing;
   return (
     <div
       className={`${styles.chip} ${
@@ -264,7 +240,7 @@ function DayChip({
           {messages.conclusion.dayCard.games[game]}
         </span>
       )}
-      <span className={styles.chipValue}>{value}</span>
+      <span className={styles.chipValue}>{chipValue(entry)}</span>
     </div>
   );
 }

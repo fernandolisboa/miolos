@@ -19,7 +19,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bodyOf, decl, stylesheet } from "./css-source";
-import { withoutComments } from "./ts-source";
+import { PLAY_SRC, withoutComments } from "./ts-source";
 import { jsonResponse, urlOf } from "./fetch-stub";
 
 const DATE = "2026-08-01";
@@ -346,8 +346,10 @@ describe("the name is composed once, in the wrapper (T-WEB-S326)", () => {
     expect(screenSource).toContain("useServerDayClaim");
 
     const wrapper = source("src/nonogram/nonogram-conclusion.tsx");
-    expect(wrapper.split("namedAria")).toHaveLength(2);
-    expect(wrapper.split("reveal.lead")).toHaveLength(2);
+    expect(wrapper.split("dayPicture(")).toHaveLength(2);
+    const picture = source(`${PLAY_SRC}/nonogram/day-picture.ts`);
+    expect(picture.split("namedAria")).toHaveLength(2);
+    expect(picture.split("reveal.lead")).toHaveLength(2);
 
     const shared = [
       "src/play/conclusion-view.tsx",

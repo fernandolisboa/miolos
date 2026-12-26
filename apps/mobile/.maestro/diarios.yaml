@@ -44,6 +44,7 @@ onFlowComplete:
 - extendedWaitUntil:
     visible: "Você acertou em 1 de 6 tentativas. A palavra de hoje era"
     timeout: 60000
+- runFlow: compartilhar.yaml
 - runFlow: { file: voltar.yaml, env: { JOGO: Termo, FEITOS: "1" } }
 
 - runFlow: { file: jogar.yaml, env: { JOGO: Cruzadinha } }
