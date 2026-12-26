@@ -6,10 +6,12 @@ import { type } from "./type";
 
 export function TextLink({
   label,
+  accessibilityLabel,
   quiet = false,
   onPress,
 }: {
   readonly label: string;
+  readonly accessibilityLabel?: string;
   readonly quiet?: boolean;
   readonly onPress: () => void;
 }) {
@@ -18,6 +20,7 @@ export function TextLink({
   return (
     <Pressable
       accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={{
         alignSelf: "flex-start",

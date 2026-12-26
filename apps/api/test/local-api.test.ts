@@ -1,8 +1,12 @@
 import {
+  addDays,
+  archiveDayResponseSchema,
+  archiveResponseSchema,
   dailyBinairoResponseSchema,
   dayResponseSchema,
   GAMES,
   nativeSessionResponseSchema,
+  recordFor,
   streakResponseSchema,
 } from "@miolos/core";
 import { isValidBinairoSolution } from "@miolos/games/binairo";
@@ -100,6 +104,29 @@ describe("the local API the app is driven against", () => {
 
     expect(log).toContain("GET /daily/binairo 200\n");
     expect(log).not.toContain(sessionToken);
+  });
+
+  it("T-API-S1226 serves an archive of yesterday, two days ago and days a month and a year back, every game in each", async () => {
+    const { date: today } = dailyBinairoResponseSchema.parse(
+      (await call("/daily/binairo")).json,
+    );
+    const { dates } = archiveResponseSchema.parse(
+      (await call("/archive")).json,
+    );
+    expect(dates).toEqual([-1, -2, -40, -400].map((n) => addDays(today, n)));
+
+    for (const date of dates) {
+      expect(
+        archiveDayResponseSchema.parse(
+          (await call(`/archive/day?date=${date}`)).json,
+        ),
+      ).toEqual({ date, games: recordFor(GAMES, () => true) });
+      for (const game of GAMES) {
+        expect(
+          (await call(`/archive/${game}?date=${date}`)).json,
+        ).toMatchObject({ game, date });
+      }
+    }
   });
 
   it("T-API-S1009 answers nothing while the network is cut, and answers again once restored", async () => {

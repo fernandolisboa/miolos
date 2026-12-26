@@ -2,7 +2,7 @@ import { nativeSessionResponseSchema } from "@miolos/core";
 import type { NextRequest } from "next/server";
 
 import { getDb } from "../../../src/db";
-import { tokenResponse } from "../../../src/http/responses";
+import { appResponse } from "../../../src/http/responses";
 import { crossSiteRefused } from "../../../src/session/origin-guard";
 import { mintSession } from "../../../src/session/service";
 import {
@@ -21,7 +21,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     getDb(),
     await hashSessionToken(sessionToken),
   );
-  return tokenResponse(
+  return appResponse(
     nativeSessionResponseSchema.parse({ ...minted, sessionToken }),
   );
 }

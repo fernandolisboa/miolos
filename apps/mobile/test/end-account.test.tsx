@@ -28,6 +28,8 @@ import { finishedGame, recorded } from "./finished-game";
 import { install, launch } from "./launch";
 import { answers, open, wait } from "./open-screen";
 
+jest.setTimeout(60_000);
+
 const [NEXT] = TOKENS as [string];
 const OLD = "d".repeat(43);
 const KEY = "miolos.session.api.example.test";

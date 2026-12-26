@@ -1,0 +1,19 @@
+# A new player on Hoje, scrolled past the two doors to the line under them: on iOS a
+# door in the last 34 points of the screen counts as visible, and a tap there is lost.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- runScript: arquivo-datas.js
+- scrollUntilVisible:
+    element: "Um puzzle novo de cada jogo, todo dia, igual para todo mundo."
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd

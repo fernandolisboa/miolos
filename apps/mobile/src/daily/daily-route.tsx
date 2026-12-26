@@ -1,10 +1,11 @@
-import type { Game } from "@miolos/core";
+import type { DayGameState, Game } from "@miolos/core";
 import { useFetchedFreeHints } from "@miolos/play/api/use-fetched-free-hints";
 import { FreeHintsContext } from "@miolos/play/play/free-hints";
 import { spacing } from "@miolos/ui/tokens";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
+import { ArchivedPuzzle } from "../archive/archived-puzzle";
 import { copy } from "../copy";
 import { FailureCard } from "../day/failure-card";
 import { retryKnownDay, useKnownDay } from "../day/known-day";
@@ -14,29 +15,44 @@ import { hasHints } from "../play/has-hints";
 import { useAnnouncement } from "../play/use-announcement";
 import { TextLink } from "../ui/text-link";
 import { DailyCardPage, DailyUnavailable } from "./daily-card";
-import { HeldRules } from "./daily-frame";
+import { HeldPlace } from "./daily-place";
 import {
   fetchDailyPuzzle,
   readDailyPuzzle,
   type DailyAnswer,
   type DailyPuzzle,
 } from "./daily-puzzle";
+import { useDailyClaim } from "./use-daily-claim";
 
 interface Daily<G extends Game> {
   readonly game: G;
   readonly loading: ReactNode;
-  readonly children: (daily: DailyPuzzle<G>) => ReactNode;
+  readonly children: (
+    daily: DailyPuzzle<G>,
+    claim: DayGameState | undefined,
+  ) => ReactNode;
+}
+
+export interface Archivable {
+  readonly date?: string | undefined;
 }
 
 export function DailyRoute<G extends Game>({
   rules,
+  date,
   ...daily
-}: Daily<G> & { readonly rules?: string }) {
+}: Daily<G> & Archivable & { readonly rules?: string }) {
   const account = useAccountEpoch();
   const route = (
-    <HeldRules key={account} game={daily.game} text={rules}>
-      <TodaysPuzzle {...daily} />
-    </HeldRules>
+    <HeldPlace key={account} game={daily.game} date={date} text={rules}>
+      {date === undefined ? (
+        <TodaysPuzzle {...daily} />
+      ) : (
+        <ArchivedPuzzle game={daily.game} date={date} loading={daily.loading}>
+          {(puzzle) => daily.children(puzzle, undefined)}
+        </ArchivedPuzzle>
+      )}
+    </HeldPlace>
   );
   return hasHints(daily.game) ? <FetchedHints>{route}</FetchedHints> : route;
 }
@@ -69,7 +85,11 @@ function TodaysPuzzle<G extends Game>({ game, loading, children }: Daily<G>) {
         {day !== undefined && puzzle.date < day ? (
           <PastDay date={puzzle.date} onLeave={leave} />
         ) : null}
-        <Fragment key={puzzle.date}>{children(puzzle)}</Fragment>
+        <Fragment key={puzzle.date}>
+          <TodaysClaim game={game} puzzle={puzzle}>
+            {children}
+          </TodaysClaim>
+        </Fragment>
       </View>
     );
   }
@@ -84,6 +104,16 @@ function TodaysPuzzle<G extends Game>({ game, loading, children }: Daily<G>) {
     );
   }
   return loading;
+}
+
+function TodaysClaim<G extends Game>({
+  game,
+  puzzle,
+  children,
+}: Pick<Daily<G>, "game" | "children"> & {
+  readonly puzzle: DailyPuzzle<G>;
+}) {
+  return children(puzzle, useDailyClaim(puzzle.date, game));
 }
 
 // The puzzle on the table stays there when the day moves on, until the player leaves it.

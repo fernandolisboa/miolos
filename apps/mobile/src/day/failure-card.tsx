@@ -9,21 +9,24 @@ import { MessageCard } from "../ui/message-card";
 
 export function FailureCard({
   because,
-  serverBody,
   onRetry,
+  texts,
 }: {
   readonly because: Failure;
-  readonly serverBody?: string;
   readonly onRetry: () => void;
+  readonly texts?: { readonly offline?: string; readonly serverFault: string };
 }) {
   const { palette } = useTheme();
   const { title, body } =
     because === "server"
       ? {
           title: copy.serverFault.title,
-          body: serverBody ?? copy.serverFault.body,
+          body: texts?.serverFault ?? copy.serverFault.body,
         }
-      : { title: copy.offline.title, body: messages.freePlay.offline };
+      : {
+          title: copy.offline.title,
+          body: texts?.offline ?? messages.freePlay.offline,
+        };
   useAnnouncement(title);
 
   return (

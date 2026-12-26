@@ -1,3 +1,4 @@
+import type { DayGameState } from "@miolos/core";
 import { crosswordHint } from "@miolos/play/crossword/hint";
 import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 import { messages } from "@miolos/play/i18n";
@@ -5,27 +6,27 @@ import { messages } from "@miolos/play/i18n";
 import { DailyBoard } from "../daily/daily-board";
 import { DailyPending } from "../daily/daily-pending";
 import type { DailyPuzzle } from "../daily/daily-puzzle";
-import { DailyRoute } from "../daily/daily-route";
-import { useDailyClaim } from "../daily/use-daily-claim";
+import { DailyRoute, type Archivable } from "../daily/daily-route";
 import { BoardHaptics } from "../play/board-haptics";
 import { crosswordPending, CrosswordView } from "./crossword-view";
 
 const loading = <DailyPending {...crosswordPending(7)} />;
 
-export function CrosswordDaily() {
+export function CrosswordDaily({ date }: Archivable) {
   return (
-    <DailyRoute game="crossword" loading={loading}>
-      {(daily) => <CrosswordGame daily={daily} />}
+    <DailyRoute date={date} game="crossword" loading={loading}>
+      {(daily, claim) => <CrosswordGame daily={daily} claim={claim} />}
     </DailyRoute>
   );
 }
 
 function CrosswordGame({
   daily,
+  claim,
 }: {
   readonly daily: DailyPuzzle<"crossword">;
+  readonly claim: DayGameState | undefined;
 }) {
-  const claim = useDailyClaim(daily.date, "crossword");
   const play = useCrosswordPlay(daily, claim !== undefined);
   const { state, elapsed, filled, total } = play;
 

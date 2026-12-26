@@ -200,6 +200,15 @@ export async function listArchivedDays(
   return options?.limit === undefined ? query : query.limit(options.limit);
 }
 
+export async function listArchivedDates(db: Db): Promise<readonly string[]> {
+  const rows = await db
+    .selectDistinct({ date: dailyPuzzles.date })
+    .from(dailyPuzzles)
+    .where(archivedWallPredicate())
+    .orderBy(desc(dailyPuzzles.date));
+  return rows.map((row) => row.date);
+}
+
 export async function listArchivedMonths(db: Db): Promise<readonly string[]> {
   const month = sql<string>`to_char(${dailyPuzzles.date}, 'YYYY-MM')`;
   const rows = await db

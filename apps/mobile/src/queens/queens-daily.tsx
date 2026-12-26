@@ -1,26 +1,31 @@
+import type { DayGameState } from "@miolos/core";
 import { queensReadouts } from "@miolos/play/queens/readouts";
 import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 
 import { DailyBoard } from "../daily/daily-board";
 import { DailyPending } from "../daily/daily-pending";
 import type { DailyPuzzle } from "../daily/daily-puzzle";
-import { DailyRoute } from "../daily/daily-route";
-import { useDailyClaim } from "../daily/use-daily-claim";
+import { DailyRoute, type Archivable } from "../daily/daily-route";
 import { BoardHaptics } from "../play/board-haptics";
 import { QueensWell, queensPending } from "./queens-well";
 
 const loading = <DailyPending {...queensPending(8)} />;
 
-export function QueensDaily() {
+export function QueensDaily({ date }: Archivable) {
   return (
-    <DailyRoute game="queens" loading={loading}>
-      {(daily) => <QueensGame daily={daily} />}
+    <DailyRoute date={date} game="queens" loading={loading}>
+      {(daily, claim) => <QueensGame daily={daily} claim={claim} />}
     </DailyRoute>
   );
 }
 
-function QueensGame({ daily }: { readonly daily: DailyPuzzle<"queens"> }) {
-  const claim = useDailyClaim(daily.date, "queens");
+function QueensGame({
+  daily,
+  claim,
+}: {
+  readonly daily: DailyPuzzle<"queens">;
+  readonly claim: DayGameState | undefined;
+}) {
   const play = useQueensPlay(daily, claim !== undefined);
   const { state, elapsed } = play;
   const { progressShort, ...readouts } = queensReadouts(play);

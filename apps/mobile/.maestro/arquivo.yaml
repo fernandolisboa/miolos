@@ -1,0 +1,62 @@
+# Yesterday's Binairo, from Hoje by the calendar: it counts as a game and not for the streak.
+appId: app.miolos
+---
+- runFlow: arquivo-abrir.yaml
+- runScript: resumo.js
+- evalScript: ${output.antes = output.partidas}
+- evalScript: ${output.sequenciaAntes = output.sequencia}
+- tapOn: "Arquivo"
+- extendedWaitUntil:
+    visible:
+      id: "day-${output.ontem}"
+    timeout: 60000
+
+- tapOn: "Mês anterior.*"
+- assertNotVisible:
+    id: "day-${output.ontem}"
+- tapOn: "Próximo mês.*"
+- assertVisible:
+    id: "day-${output.ontem}"
+
+# The title opens the months, then the years.
+- tapOn:
+    id: "calendar-title"
+- assertVisible:
+    id: "period-${output.mes}"
+- tapOn:
+    id: "calendar-title"
+- tapOn:
+    id: "period-${output.ano}"
+- tapOn:
+    id: "period-${output.mes}"
+- scrollUntilVisible:
+    element:
+      id: "day-${output.ontem}"
+    direction: DOWN
+- tapOn:
+    id: "day-${output.ontem}"
+
+- extendedWaitUntil:
+    visible: "Jogar Binairo de .*"
+    timeout: 60000
+- tapOn: "Jogar Binairo de .*"
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+    timeout: 60000
+- waitForAnimationToEnd
+- runFlow: arquivo-fim.yaml
+
+- scrollUntilVisible:
+    element: "Voltar para os puzzles de .*"
+    direction: DOWN
+- tapOn: "Voltar para os puzzles de .*"
+- extendedWaitUntil:
+    visible: "Ver o resultado do Binairo de .*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-arquivo-dia-feito
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.partidas == output.antes + 1 && output.sequencia == output.sequenciaAntes}
+    label: "one more game, the same streak"

@@ -10,7 +10,9 @@ import { join } from "node:path";
 import type { ComponentType } from "react";
 import { Linking, useColorScheme } from "react-native";
 
+import { GAMES } from "@miolos/core";
 import {
+  archiveGameRoute,
   messages,
   routes as paths,
   todaySaoPauloDate,
@@ -23,6 +25,8 @@ import NotFound from "../src/app/+not-found";
 import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
+import Archive from "../src/app/arquivo/index";
+import ArchiveDay from "../src/app/arquivo/[data]/index";
 import Binairo from "../src/app/binairo";
 import Crossword from "../src/app/cruzadinha";
 import Sudoku from "../src/app/sudoku";
@@ -72,6 +76,8 @@ const routes = {
   "partida-rainhas": QueensGame,
   "partida-campo-minado": MinesweeperGame,
   "partida-termo": TermoGame,
+  "arquivo/index": Archive,
+  "arquivo/[data]/index": ArchiveDay,
   "+not-found": NotFound,
 };
 
@@ -255,6 +261,17 @@ describe("every link the app draws", () => {
 
   it("T-MOB-S1516 opens a screen, a mail address or a secure page from every page it reaches", async () => {
     flags.devScreens = false;
+    const day = {
+      date: "2026-12-20",
+      games: Object.fromEntries(
+        GAMES.map((game) => [game, game === "binairo"]),
+      ),
+    };
+    fakeApi({
+      "/day": () => reply(200, aDay(todaySaoPauloDate(new Date()))),
+      "/archive": () => reply(200, { dates: [day.date] }),
+      [`/archive/day?date=${day.date}`]: () => reply(200, day),
+    });
     const table = onDisk();
     const outside = jest.spyOn(Linking, "openURL").mockResolvedValue();
     const queue = ["/"];
@@ -312,6 +329,8 @@ describe("every link the app draws", () => {
         paths.privacy,
         paths.terms,
         paths.freePlayTermo,
+        paths.archive,
+        archiveGameRoute(day.date, "binairo"),
         paths.binairo,
       ]),
     );
@@ -328,8 +347,40 @@ describe("every link the app draws", () => {
       .map(([name]) => name)
       .filter((name) => !name.endsWith("Conclusion"));
 
-    // attach is #490, archive is #491, admin stays on the site. A daily ends on
+    // attach is #490, admin stays on the site. A daily ends on
     // its own route, so no conclusion has a file.
-    expect(missing).toEqual(["attach", "admin", "archive"]);
+    expect(missing).toEqual(["attach", "admin"]);
+  });
+});
+
+describe("the archive", () => {
+  it("T-MOB-S1394 comes back from a day to the month it left, and then to Hoje", async () => {
+    fakeApi({
+      "/day": () => reply(200, aDay(todaySaoPauloDate(new Date()))),
+      "/archive": () => reply(200, { dates: ["2026-12-24", "2026-11-15"] }),
+      "/archive/day?date=2026-11-15": () => reply(404, {}),
+    });
+    await renderRouter(routes);
+    await fireEvent.press(
+      await screen.findByRole("link", { name: messages.hoje.links.archive }),
+    );
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /^Mês anterior/ }),
+    );
+    await fireEvent.press(screen.getByTestId("day-2026-11-15"));
+    expect(screen).toHavePathname("/arquivo/2026-11-15");
+    await fireEvent.press(
+      await screen.findByRole("link", {
+        name: "Voltar para novembro de 2026",
+      }),
+    );
+    expect(screen).toHavePathname("/arquivo");
+    expect(screen.getByTestId("calendar-title")).toHaveTextContent(
+      "novembro de 2026",
+    );
+    await fireEvent.press(
+      screen.getByRole("link", { name: messages.play.backAria }),
+    );
+    expect(screen).toHavePathname("/");
   });
 });

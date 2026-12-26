@@ -53,7 +53,7 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
       <View style={{ marginTop: 26 }}>
         <FailureCard
           because={failure()}
-          serverBody={copy.stats.fault}
+          texts={{ serverFault: copy.stats.fault }}
           onRetry={onRetry}
         />
       </View>

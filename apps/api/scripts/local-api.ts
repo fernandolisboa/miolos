@@ -137,7 +137,8 @@ Object.assign(globalThis, { __localDb: db });
 
 const today = await todaySaoPaulo(db);
 const seeds = boards();
-for (const date of [today, addDays(today, 1)]) {
+for (const offset of [-400, -40, -2, -1, 0, 1]) {
+  const date = addDays(today, offset);
   for (const [game, content] of Object.entries(seeds)) {
     await insertDailyPuzzle(db, {
       game: game as keyof typeof seeds,

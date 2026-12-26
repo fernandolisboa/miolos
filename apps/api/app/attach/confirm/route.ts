@@ -25,7 +25,7 @@ import {
   preflightResponse,
 } from "../../../src/cors";
 import { parseJsonBody } from "../../../src/http/json-body";
-import { errorResponse, tokenResponse } from "../../../src/http/responses";
+import { appResponse, errorResponse } from "../../../src/http/responses";
 import { getDb } from "../../../src/db";
 import { buildSessionCookie } from "../../../src/session/cookie";
 import { crossSiteRefused } from "../../../src/session/origin-guard";
@@ -221,7 +221,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   );
 
   if (carrier === "bearer") {
-    return tokenResponse(
+    return appResponse(
       nativeAttachConfirmResponseSchema.parse({ merged, sessionToken }),
     );
   }

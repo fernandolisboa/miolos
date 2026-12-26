@@ -1,0 +1,41 @@
+# The door, the calendar, its months, a past day, its puzzle and the late result,
+# for one screen size and theme.
+appId: app.miolos
+---
+- runFlow: arquivo-abrir.yaml
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-portas
+- tapOn: "Arquivo"
+- extendedWaitUntil:
+    visible:
+      id: "day-${output.ontem}"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-calendario
+- tapOn:
+    id: "calendar-title"
+- assertVisible:
+    id: "period-${output.mes}"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-meses
+- tapOn:
+    id: "period-${output.mes}"
+- scrollUntilVisible:
+    element:
+      id: "day-${output.ontem}"
+    direction: DOWN
+- tapOn:
+    id: "day-${output.ontem}"
+- extendedWaitUntil:
+    visible: "Jogar Binairo de .*"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-dia
+- tapOn: "Jogar Binairo de .*"
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-binairo
+- runFlow: arquivo-fim.yaml
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-binairo-fim

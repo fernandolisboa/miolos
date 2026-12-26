@@ -30,7 +30,3 @@ export function monthDayBounds(month: string): {
     to: `${month}-${String(lastDay).padStart(2, "0")}`,
   };
 }
-
-export function monthOf(date: string): string {
-  return date.slice(0, 7);
-}

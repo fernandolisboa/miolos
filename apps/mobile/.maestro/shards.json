@@ -12,12 +12,14 @@
     "termo",
     "conta",
     "diarios",
+    "arquivo",
     "dia"
   ],
   "android": ["sem-rede"],
   "aparencia": [
     "aparencia",
     "hoje-aparencia",
+    "arquivo-aparencia",
     "sudoku-aparencia",
     "nonogram-aparencia",
     "cruzadinha-aparencia",
@@ -27,7 +29,7 @@
     "conta-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 37, "390": 110, "360": 110 },
-    "ios": { "jogos": 35, "aparencia": 110 }
+    "android": { "jogos": 38, "390": 122, "360": 122 },
+    "ios": { "jogos": 36, "aparencia": 122 }
   }
 }

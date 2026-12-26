@@ -16,7 +16,7 @@ The API knew a session only as the `miolos_session` cookie. An installed app has
 2. **A separate mint, `POST /session/native`.** It always mints, ignores any presented session and returns `sessionToken` in the body. `POST /session` has no path that puts a token in a body, so a script injected into the site cannot use it to read the `HttpOnly` token.
 3. **401, not a new identity.** `POST /session` with a dead bearer answers 401 `no-session` and mints nothing. The app decides to start over; the web's cookie still re-mints as before.
 4. **A bearer confirm.** `POST /attach/confirm` resolves the bearer first and answers 401 before it claims the link, so a dead bearer does not burn it. On success the fresh token is in the body. The bearer only picks the carrier.
-5. **Token responses share `tokenResponse`:** `no-store`, no cookie, no CORS grant.
+5. **Token responses share `appResponse`:** `no-store`, no cookie, no CORS grant.
 6. **`/admin` takes the cookie only** (`cookieToken`). The app has no admin screen, so its carrier does not open the admin API, and a bearer beside a valid cookie is refused too.
 7. **The closed preflight is the guard.** `Access-Control-Allow-Headers` stays `Content-Type`, so no page on another origin, the site included, can send a bearer to the API. The mint has no `OPTIONS` and keeps the cross-site guard.
 

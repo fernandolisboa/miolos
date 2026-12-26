@@ -14,6 +14,7 @@ import {
   getPublishedDailyWithSolution,
   getPublishedNonogramMotif,
   getTodayDaily,
+  listArchivedDates,
   listArchivedDays,
   listArchivedMonths,
 } from "../src/published";
@@ -896,6 +897,36 @@ describe("the ARCHIVE wall (#31, ADR-0053 decision 4)", () => {
     expect(await listArchivedMonths(ctx.db)).toEqual([]);
   });
 
+  it("T-DB-S871: listArchivedDates returns each past date once, newest first, and none that is today's, future, unpublished or wholly killed", async () => {
+    const published = sql`now() - interval '100 days'`;
+    const older = await spDate(-40);
+    const newer = await spDate(-1);
+    for (const date of [older, newer]) {
+      await insertRow({ date, publishedAt: published });
+      await insertRow({ date, game: "sudoku", publishedAt: published });
+    }
+    await insertRow({
+      date: newer,
+      game: "termo",
+      publishedAt: published,
+      killedAt: sql`now()`,
+    });
+    for (const offset of [0, 1]) {
+      await insertRow({ date: await spDate(offset), publishedAt: published });
+    }
+    await insertRow({
+      date: await spDate(-2),
+      publishedAt: sql`now() + interval '1 day'`,
+    });
+    await insertRow({
+      date: await spDate(-3),
+      publishedAt: published,
+      killedAt: sql`now()`,
+    });
+
+    expect(await listArchivedDates(ctx.db)).toEqual([newer, older]);
+  });
+
   it("T-DB-S53a: the wall is ONE wall — the three shipped readers behave exactly as before over the same seeds", async () => {
     const today = await spDate(0);
     const past = await spDate(-1);
@@ -972,6 +1003,7 @@ describe("the ARCHIVE wall (#31, ADR-0053 decision 4)", () => {
     }
     const months = await listArchivedMonths(ctx.db);
     expect(months.every((month) => typeof month === "string")).toBe(true);
+    expect(await listArchivedDates(ctx.db)).toEqual([date]);
   });
 
   it("T-DB-S55: a row whose content fails to parse makes getArchivedDaily return undefined and log — the two shipped readers still throw", async () => {
@@ -1141,6 +1173,7 @@ describe("surface tripwires (ADR-0024, plan 014 D16 — the mechanical wall)", (
       "getPublishedDailyWithSolution",
       "getPublishedNonogramMotif",
       "getTodayDaily",
+      "listArchivedDates",
       "listArchivedDays",
       "listArchivedMonths",
       "listPublishedDailiesOnWonDates",
@@ -1158,6 +1191,7 @@ describe("surface tripwires (ADR-0024, plan 014 D16 — the mechanical wall)", (
       "getArchivedDaily",
       "getPublishedDaily",
       "getTodayDaily",
+      "listArchivedDates",
       "listArchivedDays",
       "listArchivedMonths",
       "pushSubscriptions",
@@ -1237,6 +1271,7 @@ describe("surface tripwires (ADR-0024, plan 014 D16 — the mechanical wall)", (
       "isIdentityClashError",
       "isWinnerLivenessError",
       "listAdminMembers",
+      "listArchivedDates",
       "listArchivedDays",
       "listArchivedMonths",
       "listBufferedDates",
@@ -1271,6 +1306,6 @@ describe("surface tripwires (ADR-0024, plan 014 D16 — the mechanical wall)", (
       "wasSeenOn",
     ]);
 
-    expect(surface).toHaveLength(60);
+    expect(surface).toHaveLength(61);
   });
 });

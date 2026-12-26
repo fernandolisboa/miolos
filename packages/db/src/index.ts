@@ -7,6 +7,7 @@ export {
   getArchivedDaily,
   getPublishedDaily,
   getTodayDaily,
+  listArchivedDates,
   listArchivedDays,
   listArchivedMonths,
   SAO_PAULO_TIME_ZONE,

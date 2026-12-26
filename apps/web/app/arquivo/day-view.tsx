@@ -1,4 +1,5 @@
 import type { Game } from "@miolos/core";
+import { monthOf } from "@miolos/play/archive/calendar";
 import {
   archiveGameRoute,
   archiveMonthRoute,
@@ -7,7 +8,6 @@ import {
   messages,
 } from "@miolos/play/i18n";
 
-import { monthOf } from "../../src/archive/parse-params";
 import { PageTopBar } from "../../src/components/page-top-bar";
 import { ArchiveDayCard } from "./day-card";
 import styles from "./arquivo.module.css";
