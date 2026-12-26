@@ -29,10 +29,7 @@ appId: app.miolos
 - scroll
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-calendario
-- scrollUntilVisible:
-    element: "Voltar para Hoje"
-    direction: UP
-    timeout: 90000
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 
 - tapOn: "Menu"
@@ -66,10 +63,7 @@ appId: app.miolos
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-excluir
 - tapOn: "Cancelar"
-- scrollUntilVisible:
-    element: "Voltar para Hoje"
-    direction: UP
-    timeout: 90000
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 
 - scrollUntilVisible:

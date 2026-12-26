@@ -30,13 +30,7 @@ appId: app.miolos
     element: "sequência de 1 dia"
     direction: DOWN
     timeout: 30000
-- scrollUntilVisible:
-    element: "Voltar para Hoje"
-    direction: UP
-# Maestro calls a clipped link visible.
-- swipe:
-    direction: DOWN
-- waitForAnimationToEnd
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 # Hoje keeps its place, so on a small phone its top is out of sight.
 - extendedWaitUntil:

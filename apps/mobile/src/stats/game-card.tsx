@@ -27,7 +27,6 @@ export function GameStatsCard({
   const { palette } = useTheme();
   const { kicker, name } = messages.games[game];
   const { rows, bars } = gameStats(game, stats);
-  const waiting = stats === undefined;
 
   return (
     <View
@@ -56,12 +55,15 @@ export function GameStatsCard({
         >
           {name}
         </Text>
-        <View aria-hidden={waiting}>
+        <View
+          aria-hidden={stats === undefined}
+          style={{ gap: spacing[5], marginTop: spacing[5] }}
+        >
           <StatRows rows={rows} />
           {game === "termo" ? (
-            <Distribution accent={game} bars={bars} waiting={waiting} />
+            <Distribution accent={game} bars={bars} today="all" />
           ) : (
-            <Histogram accent={game} bars={bars} />
+            <Histogram accent={game} bars={bars} today="all" />
           )}
         </View>
       </Raised>

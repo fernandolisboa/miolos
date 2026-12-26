@@ -27,7 +27,7 @@
     "conta-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 30, "390": 106, "360": 106 },
-    "ios": { "jogos": 28, "aparencia": 106 }
+    "android": { "jogos": 37, "390": 110, "360": 110 },
+    "ios": { "jogos": 35, "aparencia": 110 }
   }
 }

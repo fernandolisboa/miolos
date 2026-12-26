@@ -30,6 +30,7 @@ type ButtonProps = {
       readonly variant: "accent";
       readonly accent: Accent;
       readonly badge?: string;
+      readonly tall?: boolean;
     }
   | { readonly variant: "ink" | "paper" | "outline" | "quiet" | "confirm" }
 );
@@ -53,6 +54,7 @@ function lookOf(props: ButtonProps, palette: Palette, tight: boolean): Look {
     case "accent": {
       const fill = palette[accentKey[props.accent]];
       const frame = {
+        ...(props.tall ? { minHeight: 52 } : null),
         borderWidth: 1.5,
         paddingVertical: spacing[3],
         paddingHorizontal: tight ? spacing[3] : spacing[5],

@@ -1,53 +1,58 @@
-import type { StatBar } from "@miolos/play/stats/game-stats";
-import type { Accent } from "@miolos/ui/accents";
-import { accentKey } from "@miolos/ui/accents";
+import type { StatBar } from "@miolos/play/stats/stats-bars";
+import { accentKey, type Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 
-import { useTheme } from "../theme";
+import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
 
 export function Histogram({
-  accent,
   bars,
+  accent,
+  today,
 }: {
-  readonly accent: Accent;
   readonly bars: readonly StatBar[];
+  readonly accent: Accent;
+  readonly today: number | "all" | undefined;
 }) {
   const { palette } = useTheme();
-  const max = Math.max(...bars.map((bar) => bar.count), 1);
+  const narrow = useWindowDimensions().width < 360;
+  const track = today === "all" ? 64 : 56;
 
   return (
     <View
       style={{
         flexDirection: "row",
         alignItems: "flex-end",
-        gap: spacing[2],
-        marginTop: spacing[5],
+        gap: narrow ? spacing[1] : spacing[2],
       }}
     >
-      {bars.map((bar) => (
+      {bars.map(({ label, name, share }, index) => (
         <View
-          key={bar.key}
+          key={label}
+          testID={`bucket-${index}`}
           accessible
           accessibilityRole="image"
-          accessibilityLabel={bar.aria}
+          accessibilityLabel={name}
           style={{ flex: 1, alignItems: "center", gap: 6 }}
         >
           <View
             style={{
-              alignSelf: "stretch",
-              height: 64,
+              width: "100%",
+              height: track,
               justifyContent: "flex-end",
             }}
           >
             <View
-              testID="histogram-bar"
+              testID={`bucket-bar-${index}`}
               style={{
-                height: `${(bar.count / max) * 100}%`,
-                backgroundColor: palette[accentKey[accent]],
+                height: share * track,
                 borderTopLeftRadius: 3,
                 borderTopRightRadius: 3,
+                backgroundColor:
+                  today === "all" || index === today
+                    ? palette[accentKey[accent]]
+                    : accentTint(palette, accent, 0.25),
               }}
             />
           </View>
@@ -55,15 +60,13 @@ export function Histogram({
             numberOfLines={1}
             style={[
               type.note,
-              {
-                fontSize: 11,
-                lineHeight: 14,
-                fontVariant: ["tabular-nums"],
-                color: palette.ink,
-              },
+              { fontSize: 11, lineHeight: 17, color: palette.ink },
+              index === today
+                ? { fontFamily: type.pencilNoteMatch.fontFamily }
+                : null,
             ]}
           >
-            {bar.label}
+            {label}
           </Text>
         </View>
       ))}

@@ -3,11 +3,17 @@
 import type { Game } from "@miolos/core";
 import { messages, playRoutes } from "@miolos/play/i18n";
 import {
+  endedEntry,
+  nextPendingDaily,
+  playedOutcome,
+} from "@miolos/play/play/conclusion-day";
+import {
   refreshServerDay,
   useDayState,
   useServerDayClaim,
   type DayEntry,
 } from "@miolos/play/play/day-state";
+import { outcomeFace, timedFace } from "@miolos/play/play/stamp-face";
 import { startCompletionSync } from "@miolos/play/play/sync";
 import type {
   ConclusionAnswer,
@@ -26,10 +32,7 @@ import {
   ConclusionAside,
   ConclusionCardHead,
   ConclusionTopBar,
-  nextPendingDaily,
-  OutcomeStamp,
-  playedOutcome,
-  ShippedStamp,
+  Stamp,
 } from "./conclusion-chrome";
 import { ConclusionStats } from "./conclusion-stats";
 import styles from "./conclusion-view.module.css";
@@ -142,11 +145,7 @@ export function ConclusionView({
 
   const dayEntry = (dayGame: Game): DayEntry =>
     dayGame === game
-      ? outcome === undefined
-        ? { status: "completed", elapsedMs: stamp?.elapsedMs }
-        : outcome.state === "lost"
-          ? { status: "played", elapsedMs: undefined }
-          : { status: "completed", elapsedMs: undefined }
+      ? endedEntry(outcome, stamp?.elapsedMs)
       : dayState[dayGame];
   const next = nextPendingDaily(dayEntry);
 
@@ -164,10 +163,10 @@ export function ConclusionView({
           <EndingFlourish outcome={lost ? "lost" : "won"}>
             {outcome === undefined ? (
               stamp === undefined ? null : (
-                <ShippedStamp title={copy.title} stamp={stamp} />
+                <Stamp face={timedFace(game, stamp)} />
               )
             ) : (
-              <OutcomeStamp outcome={outcome} />
+              <Stamp face={outcomeFace(outcome)} />
             )}
           </EndingFlourish>
         </div>

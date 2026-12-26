@@ -2,22 +2,18 @@
 
 import type { Game } from "@miolos/core";
 import {
-  formatElapsed,
   formatLongDate,
   formatShortDate,
   messages,
-  playRoutes,
   routes,
   type Route,
 } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
+import { chipValue } from "@miolos/play/play/conclusion-day";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import type { DayEntry } from "@miolos/play/play/day-state";
-import type {
-  ConclusionCopy,
-  ConclusionOutcome,
-  ConclusionResult,
-} from "@miolos/play/play/types";
+import type { StampFace } from "@miolos/play/play/stamp-face";
+import type { ConclusionCopy } from "@miolos/play/play/types";
 import { useStreak } from "@miolos/play/streak/use-streak";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -25,13 +21,6 @@ import type { ReactNode } from "react";
 import { Wordmark } from "../components/brand-mark";
 import { accentVars } from "./accent";
 import styles from "./conclusion-view.module.css";
-
-export function playedOutcome(
-  copy: ConclusionCopy,
-  played: boolean,
-): ConclusionOutcome | undefined {
-  return played ? copy.played : undefined;
-}
 
 function StreakCard() {
   const streak = useStreak();
@@ -66,71 +55,36 @@ function StreakCard() {
   );
 }
 
-export function ShippedStamp({
-  title,
-  stamp,
+export function Stamp({
+  face: { label, value, hints, spoken, lost = false },
 }: {
-  readonly title: string;
-  readonly stamp: ConclusionResult;
+  readonly face: StampFace;
 }) {
-  const elapsed = formatElapsed(stamp.elapsedMs);
-
   return (
     <div
-      className={styles.stamp}
+      className={
+        lost
+          ? `${styles.stamp} ${styles.stampLost} ${styles.stampStill}`
+          : styles.stamp
+      }
       role="img"
-      aria-label={messages.conclusion.stampAria(
-        title,
-        elapsed,
-        stamp.hintsUsed,
-      )}
+      aria-label={spoken}
     >
       <span aria-hidden className={styles.stampLabel}>
-        {messages.conclusion.stampLabel}
+        {label}
       </span>
-      <span aria-hidden className={styles.stampTime}>
-        {elapsed}
-      </span>
-      <span aria-hidden className={styles.stampHints}>
-        {messages.conclusion.hints(stamp.hintsUsed)}
-      </span>
+      {value !== undefined && (
+        <span aria-hidden className={styles.stampTime}>
+          {value}
+        </span>
+      )}
+      {hints !== undefined && (
+        <span aria-hidden className={styles.stampHints}>
+          {hints}
+        </span>
+      )}
     </div>
   );
-}
-
-export function OutcomeStamp({
-  outcome,
-}: {
-  readonly outcome: ConclusionOutcome;
-}) {
-  const lost = outcome.state === "lost";
-  const chrome = [
-    styles.stamp,
-    lost ? styles.stampLost : "",
-    lost ? styles.stampStill : "",
-  ]
-    .filter((name) => name !== "")
-    .join(" ");
-
-  return (
-    <div className={chrome} role="img" aria-label={outcome.aria}>
-      <span aria-hidden className={styles.stampLabel}>
-        {outcome.label}
-      </span>
-      <span aria-hidden className={styles.stampGuesses}>
-        {outcome.detail}
-      </span>
-    </div>
-  );
-}
-
-export function nextPendingDaily(
-  entryOf: (game: Game) => DayEntry,
-): { readonly game: Game; readonly route: Route } | undefined {
-  const game = DAY_GAMES.find(
-    (candidate) => entryOf(candidate).status === "pending",
-  );
-  return game === undefined ? undefined : { game, route: playRoutes[game] };
 }
 
 export function ConclusionCardHead({
@@ -232,14 +186,6 @@ function DayChip({
   readonly entry: DayEntry;
 }) {
   const done = entry.status === "completed";
-  const value =
-    done && entry.elapsedMs !== undefined
-      ? formatElapsed(entry.elapsedMs)
-      : done
-        ? messages.conclusion.dayCard.done
-        : entry.status === "played"
-          ? messages.conclusion.dayCard.played
-          : messages.conclusion.dayCard.missing;
   return (
     <div
       className={`${styles.chip} ${
@@ -264,7 +210,7 @@ function DayChip({
           {messages.conclusion.dayCard.games[game]}
         </span>
       )}
-      <span className={styles.chipValue}>{value}</span>
+      <span className={styles.chipValue}>{chipValue(entry)}</span>
     </div>
   );
 }

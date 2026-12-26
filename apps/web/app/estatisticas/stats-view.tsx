@@ -4,11 +4,8 @@ import { type StatsResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import {
-  gameStats,
-  type StatBar,
-  type StatRow as Row,
-} from "@miolos/play/stats/game-stats";
+import { gameStats } from "@miolos/play/stats/game-stats";
+import type { StatBar, StatRow as Row } from "@miolos/play/stats/stats-bars";
 import { useFullDays } from "@miolos/play/stats/use-full-days";
 import { useStats } from "@miolos/play/stats/use-stats";
 
@@ -123,25 +120,20 @@ interface BarsProps {
   readonly waiting: boolean;
 }
 
-function maxCount(bars: readonly StatBar[]): number {
-  return Math.max(...bars.map((bar) => bar.count), 1);
-}
-
 function Histogram({ bars, waiting }: BarsProps) {
-  const max = maxCount(bars);
   return (
     <div className={styles.histogram} aria-hidden={waiting ? true : undefined}>
       {bars.map((bar) => (
         <div
-          key={bar.key}
+          key={bar.label}
           role="img"
-          aria-label={bar.aria}
+          aria-label={bar.name}
           className={styles.bucket}
         >
           <div aria-hidden className={styles.bucketTrack}>
             <div
               className={styles.bucketBar}
-              style={{ height: `${String((bar.count / max) * 100)}%` }}
+              style={{ height: `${String(bar.share * 100)}%` }}
             />
           </div>
           <span aria-hidden className={`${styles.bucketLabel} tabular-nums`}>
@@ -154,7 +146,6 @@ function Histogram({ bars, waiting }: BarsProps) {
 }
 
 function Distribution({ bars, waiting }: BarsProps) {
-  const max = maxCount(bars);
   return (
     <div
       className={styles.distribution}
@@ -162,9 +153,9 @@ function Distribution({ bars, waiting }: BarsProps) {
     >
       {bars.map((bar) => (
         <div
-          key={bar.key}
+          key={bar.label}
           role="img"
-          aria-label={bar.aria}
+          aria-label={bar.name}
           className={styles.distRow}
         >
           <span aria-hidden className={`${styles.distLabel} tabular-nums`}>
@@ -173,11 +164,11 @@ function Distribution({ bars, waiting }: BarsProps) {
           <div aria-hidden className={styles.distTrack}>
             <div
               className={styles.distBar}
-              style={{ width: `${String((bar.count / max) * 100)}%` }}
+              style={{ width: `${String(bar.share * 100)}%` }}
             />
           </div>
           <span aria-hidden className={`${styles.distCount} tabular-nums`}>
-            {waiting ? BLANK_VALUE : bar.count}
+            {bar.value}
           </span>
         </div>
       ))}

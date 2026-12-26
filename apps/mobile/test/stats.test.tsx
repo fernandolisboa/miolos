@@ -113,7 +113,7 @@ describe("the statistics screen", () => {
     expect(card("sudoku").getAllByText(words.rows.best, hidden)).toHaveLength(
       1,
     );
-    expect(card("sudoku").getAllByTestId("histogram-bar", hidden)).toHaveLength(
+    expect(card("sudoku").getAllByTestId(/^bucket-bar-/, hidden)).toHaveLength(
       6,
     );
   });
@@ -127,22 +127,18 @@ describe("the statistics screen", () => {
     expect(card("sudoku").getByText(formatElapsed(391_000))).toBeOnTheScreen();
     expect(card("binairo").getAllByText(words.emptyValue)).toHaveLength(2);
 
-    const bars = card("sudoku").getAllByTestId("histogram-bar", hidden);
-    expect(bars.map((bar) => flat(bar).height)).toEqual([
-      "20%",
-      "0%",
-      "100%",
-      "0%",
-      "0%",
-      "20%",
-    ]);
+    const bars = card("sudoku").getAllByTestId(/^bucket-bar-/, hidden);
+    expect(bars.map((bar) => flat(bar).height)).toEqual(
+      [0.2, 0, 1, 0, 0, 0.2].map((share) => share * 64),
+    );
+    expect(new Set(bars.map((bar) => flat(bar).backgroundColor)).size).toBe(1);
     expect(
       card("sudoku").getByRole("image", {
         name: words.histogram.aria("entre 6 e 8 minutos", 5),
       }),
     ).toBeOnTheScreen();
 
-    const rows = card("termo").getAllByTestId("distribution-bar", hidden);
+    const rows = card("termo").getAllByTestId(/^guess-bar-/, hidden);
     expect(rows.map((bar) => flat(bar).width)).toEqual([
       "0%",
       "20%",

@@ -46,7 +46,14 @@ describe("a game's rows and bars", () => {
 
   it("T-PLAY-S1496: its bars are the game's own time buckets with their counts", () => {
     const { bars } = gameStats("sudoku", STATS);
-    expect(bars.map((bar) => bar.count)).toEqual([1, 0, 5, 0, 0, 1]);
+    expect(bars.map((bar) => bar.value)).toEqual([
+      "1",
+      "0",
+      "5",
+      "0",
+      "0",
+      "1",
+    ]);
     expect(bars.map((bar) => bar.label)).toEqual([
       "<4",
       "4–6",
@@ -55,8 +62,7 @@ describe("a game's rows and bars", () => {
       "12–16",
       ">16",
     ]);
-    expect(bars[2]?.aria).toBe(copy.histogram.aria("entre 6 e 8 minutos", 5));
-    expect(new Set(bars.map((bar) => bar.key)).size).toBe(6);
+    expect(bars[2]?.name).toBe(copy.histogram.aria("entre 6 e 8 minutos", 5));
   });
 
   it("T-PLAY-S1497: Termo shows the solved count and seven rows, the last for a miss", () => {
@@ -71,8 +77,8 @@ describe("a game's rows and bars", () => {
       "6",
       copy.termo.fail,
     ]);
-    expect(bars[3]?.aria).toBe(copy.termo.rowAria(4, 5));
-    expect(bars[6]?.aria).toBe(copy.termo.failAria(3));
+    expect(bars[3]?.name).toBe(copy.termo.rowAria(4, 5));
+    expect(bars[6]?.name).toBe(copy.termo.failAria(3));
   });
 
   it("T-PLAY-S1498: waiting keeps every row and bar with blank values", () => {
@@ -82,7 +88,7 @@ describe("a game's rows and bars", () => {
         waiting.rows.map(() => BLANK_VALUE),
       );
       expect(waiting.bars).toHaveLength(game === "termo" ? 7 : 6);
-      expect(waiting.bars.every((bar) => bar.count === 0)).toBe(true);
+      expect(waiting.bars.every((bar) => bar.share === 0)).toBe(true);
     }
   });
 

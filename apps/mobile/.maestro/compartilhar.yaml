@@ -1,0 +1,61 @@
+# From the ending of a Termo won in one try, the system's share sheet and back. The
+# sheet is another process: the screenshot shows the text it was given.
+appId: app.miolos
+---
+# The page grows until the numbers land, and would move the button.
+- extendedWaitUntil:
+    visible: "1 vitória em 1 tentativa"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Compartilhar"
+    direction: DOWN
+# Maestro calls a clipped button visible.
+- scroll
+- waitForAnimationToEnd
+- tapOn: "Compartilhar"
+# These two waits only time the screenshot: what the system names may change.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "ActivityListView"
+          timeout: 15000
+          optional: true
+      # The sheet arrives empty and fills in later.
+      - extendedWaitUntil:
+          visible: "Copy|Copiar"
+          timeout: 20000
+          optional: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: ".*miolos.app/arquivo/.*"
+          timeout: 15000
+          optional: true
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-diarios-compartilhar
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: "50%,15%"
+      - runFlow:
+          when:
+            visible:
+              id: "ActivityListView"
+          commands:
+            - swipe:
+                start: "50%,50%"
+                end: "50%,95%"
+- waitForAnimationToEnd
+- runFlow: topo.yaml

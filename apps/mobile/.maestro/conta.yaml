@@ -13,10 +13,7 @@ appId: app.miolos
     element: "1 jogo —.*"
     direction: DOWN
     timeout: 90000
-- scrollUntilVisible:
-    element: "Voltar para Hoje"
-    direction: UP
-    timeout: 90000
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 
 - tapOn: "Menu"
@@ -72,10 +69,7 @@ appId: app.miolos
 - extendedWaitUntil:
     visible: "Conta excluída."
     timeout: 60000
-- scrollUntilVisible:
-    element: "Voltar para Hoje"
-    direction: UP
-    timeout: 90000
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 - extendedWaitUntil:
     visible: "0 de 7 concluídos"

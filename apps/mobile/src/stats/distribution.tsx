@@ -1,70 +1,66 @@
-import { BLANK_VALUE } from "@miolos/play/play/blank-value";
-import type { StatBar } from "@miolos/play/stats/game-stats";
+import type { StatBar } from "@miolos/play/stats/stats-bars";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
 import { Text, View } from "react-native";
 
-import { useTheme } from "../theme";
+import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
 
 export function Distribution({
-  accent,
   bars,
-  waiting,
+  accent,
+  today,
 }: {
-  readonly accent: Accent;
   readonly bars: readonly StatBar[];
-  readonly waiting: boolean;
+  readonly accent: Accent;
+  readonly today: number | "all" | undefined;
 }) {
   const { palette } = useTheme();
-  const max = Math.max(...bars.map((bar) => bar.count), 1);
-  const figure = [type.button, { color: palette.ink }];
+  const figure = [
+    type.button,
+    { color: palette.ink, fontVariant: ["tabular-nums" as const] },
+  ];
 
   return (
-    <View style={{ gap: spacing[2], marginTop: spacing[5] }}>
-      {bars.map((bar) => (
+    <View style={{ gap: spacing[2] }}>
+      {bars.map(({ label, name, value, share }, index) => (
         <View
-          key={bar.key}
+          key={label}
+          testID={`guess-${index}`}
           accessible
           accessibilityRole="image"
-          accessibilityLabel={bar.aria}
+          accessibilityLabel={name}
           style={{
             flexDirection: "row",
             alignItems: "center",
             gap: spacing[2],
           }}
         >
-          <Text
-            style={[
-              figure,
-              { width: 16, fontSize: 12, fontVariant: ["tabular-nums"] },
-            ]}
-          >
-            {bar.label}
-          </Text>
+          <Text style={[figure, { width: 16, fontSize: 12 }]}>{label}</Text>
           <View style={{ flex: 1, height: 14, flexDirection: "row" }}>
             <View
-              testID="distribution-bar"
+              testID={`guess-bar-${index}`}
               style={{
-                width: `${(bar.count / max) * 100}%`,
-                backgroundColor: palette[accentKey[accent]],
+                width: `${share * 100}%`,
                 borderTopRightRadius: 3,
                 borderBottomRightRadius: 3,
+                backgroundColor:
+                  today === "all" || index === today
+                    ? palette[accentKey[accent]]
+                    : accentTint(palette, accent, 0.25),
               }}
             />
           </View>
           <Text
             style={[
               figure,
-              {
-                minWidth: 18,
-                fontSize: 13,
-                textAlign: "right",
-                fontVariant: ["tabular-nums"],
-              },
+              { minWidth: 18, textAlign: "right", fontSize: 13 },
+              index === today
+                ? { fontFamily: type.pencilNoteMatch.fontFamily }
+                : null,
             ]}
           >
-            {waiting ? BLANK_VALUE : bar.count}
+            {value}
           </Text>
         </View>
       ))}

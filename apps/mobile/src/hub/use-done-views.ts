@@ -5,8 +5,9 @@ import {
   type DoneView,
 } from "@miolos/play/hub/done-summary";
 import { useServerDayClaim, type DayEntry } from "@miolos/play/play/day-state";
+import { useIsFocused } from "expo-router";
 
-import { useTermoStats } from "../day/termo-stats";
+import { useServerStats } from "../day/server-stats";
 
 export type DoneViews = (game: Game) => DoneView | undefined;
 
@@ -15,7 +16,8 @@ export function useDoneViews(
   entries: Readonly<Record<Game, DayEntry>>,
 ): DoneViews {
   const claim = useServerDayClaim(date, "termo");
-  const stats = useTermoStats(claim?.status === "completed");
+  const focused = useIsFocused();
+  const stats = useServerStats(focused && claim?.status === "completed");
 
   return (game) => {
     const entry = entries[game];

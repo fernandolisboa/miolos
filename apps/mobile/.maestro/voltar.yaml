@@ -4,9 +4,13 @@ appId: app.miolos
 - extendedWaitUntil:
     visible: "${JOGO} concluído em ([0-9]+:[0-9]+, sem dicas|1 de 6 tentativas.)"
     timeout: 60000
-- extendedWaitUntil:
-    visible: "sequência de 1 dia"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-diarios-fim-${JOGO}
+- scrollUntilVisible:
+    element: "sequência de 1 dia"
+    direction: DOWN
     timeout: 30000
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 - extendedWaitUntil:
     visible: "${FEITOS} de 7 concluídos"

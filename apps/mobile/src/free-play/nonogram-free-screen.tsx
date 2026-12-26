@@ -226,7 +226,16 @@ function PictureFreeBoard({
         hint,
         ...edits,
       }}
-      picture={picture === null ? undefined : <PictureArt picture={picture} />}
+      picture={
+        picture === null ? undefined : (
+          <PictureArt
+            picture={picture}
+            label={messages.freePlay.solved.pictureAria}
+            side={132}
+            fresh
+          />
+        )
+      }
     />
   );
 }
