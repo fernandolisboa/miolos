@@ -1,0 +1,51 @@
+# A new account that wins the daily Binairo and is back at the top of Hoje.
+# clearKeychain: an iPhone keeps the account of an earlier flow.
+appId: app.miolos
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Jogar Binairo"
+    direction: DOWN
+- runFlow: { file: jogar.yaml, env: { JOGO: Binairo } }
+- tapOn:
+    id: "cell-1"
+- extendedWaitUntil:
+    visible: "63 de 64"
+    timeout: 10000
+- tapOn:
+    id: "cell-3"
+- extendedWaitUntil:
+    visible: "Binairo concluído em .*"
+    timeout: 60000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "sequência de 1 dia"
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Voltar para Hoje"
+    direction: UP
+# Maestro calls a clipped link visible.
+- swipe:
+    direction: DOWN
+- waitForAnimationToEnd
+- tapOn: "Voltar para Hoje"
+# Hoje keeps its place, so on a small phone its top is out of sight.
+- extendedWaitUntil:
+    visible: "Feitos hoje|1 de 7 concluídos"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "puzzles de raciocínio, novos todo dia"
+    direction: UP
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 30000

@@ -1,29 +1,8 @@
 # The menu, Estatísticas, Ajustes and the two legal pages, for one screen size and
-# theme. A medal needs a win, and clearKeychain gives the iPhone a new account.
+# theme. A medal needs a win.
 appId: app.miolos
 ---
-- launchApp:
-    clearState: true
-    clearKeychain: true
-- extendedWaitUntil:
-    visible: "0 de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Jogar Binairo"
-    direction: DOWN
-- runFlow: { file: jogar.yaml, env: { JOGO: Binairo } }
-- tapOn:
-    id: "cell-1"
-- extendedWaitUntil:
-    visible: "63 de 64"
-    timeout: 10000
-- tapOn:
-    id: "cell-3"
-- runFlow: { file: voltar.yaml, env: { JOGO: Binairo, FEITOS: "1" } }
-- scrollUntilVisible:
-    element: "puzzles de raciocínio, novos todo dia"
-    direction: UP
-- waitForAnimationToEnd
+- runFlow: primeira-vitoria.yaml
 
 - tapOn: "Menu"
 - extendedWaitUntil:

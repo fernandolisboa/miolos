@@ -9,6 +9,9 @@ import { PageFrame } from "../ui/page-frame";
 import { SectionHeading } from "../ui/section-heading";
 import { type } from "../ui/type";
 
+const LINE = 22;
+const BULLET = 5;
+
 export function LegalScreen({
   page,
   children,
@@ -41,7 +44,7 @@ function open(href: string): void {
 
 function Block({ block }: { readonly block: LegalBlock }) {
   const { palette } = useTheme();
-  const body = [type.body, { lineHeight: 22, color: palette.ink }];
+  const body = [type.body, { lineHeight: LINE, color: palette.ink }];
   const spaced = [body, { marginTop: spacing[3] }];
 
   switch (block.kind) {
@@ -52,9 +55,16 @@ function Block({ block }: { readonly block: LegalBlock }) {
         <View style={{ marginTop: spacing[3], gap: spacing[2] }}>
           {block.items.map((item) => (
             <View key={item} style={{ flexDirection: "row" }}>
-              <Text aria-hidden style={[body, { width: spacing[5] }]}>
-                •
-              </Text>
+              <View
+                style={{
+                  width: BULLET,
+                  height: BULLET,
+                  marginTop: (LINE - BULLET) / 2,
+                  marginRight: spacing[5] - BULLET,
+                  borderRadius: BULLET / 2,
+                  backgroundColor: palette.ink,
+                }}
+              />
               <Text style={[body, { flex: 1 }]}>{item}</Text>
             </View>
           ))}
@@ -71,7 +81,7 @@ function Block({ block }: { readonly block: LegalBlock }) {
             }}
             style={{
               textDecorationLine: "underline",
-              textDecorationColor: palette.line,
+              textDecorationColor: palette.ink2,
             }}
           >
             {block.label}

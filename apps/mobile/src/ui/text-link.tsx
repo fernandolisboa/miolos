@@ -27,12 +27,19 @@ export function TextLink({
     >
       <Text
         style={[
-          quiet ? type.note : type.button,
-          {
-            color: quiet ? palette.ink2 : palette.ink,
-            textDecorationLine: "underline",
-            textDecorationColor: quiet ? palette.ink2 : palette.line,
-          },
+          quiet
+            ? [
+                type.note,
+                { color: palette.ink2, textDecorationLine: "underline" },
+              ]
+            : [
+                type.button,
+                {
+                  color: palette.ink,
+                  borderBottomWidth: 2,
+                  borderColor: palette.line,
+                },
+              ],
         ]}
       >
         {label}

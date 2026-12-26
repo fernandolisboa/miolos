@@ -1,4 +1,5 @@
 import { messages, routes } from "@miolos/play/i18n";
+import { light } from "@miolos/ui/tokens";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { Linking } from "react-native";
@@ -42,9 +43,7 @@ describe("the privacy page", () => {
       expect(screen.getByText(text)).toBeOnTheScreen();
     }
     const shown = texts();
-    expect(
-      shown.slice(shown.indexOf(collected.account) + 1).find((t) => t !== "•"),
-    ).toBe(collected.appKey);
+    expect(shown[shown.indexOf(collected.account) + 1]).toBe(collected.appKey);
   });
 
   it("T-MOB-S1462 ends with the deletion section", async () => {
@@ -59,6 +58,7 @@ describe("the privacy page", () => {
     const links = screen.getAllByRole("link", { name: mail });
 
     expect(links).toHaveLength(2);
+    expect(links[0]).toHaveStyle({ textDecorationColor: light.ink2 });
     for (const link of links) {
       await fireEvent.press(link);
     }
