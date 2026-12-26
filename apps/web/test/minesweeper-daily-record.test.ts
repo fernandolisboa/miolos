@@ -13,11 +13,11 @@ import {
   type MinesweeperPlayRecord,
   type TermoPlayRecord,
 } from "@miolos/play/play/play-record";
+import { buildShareText } from "@miolos/play/play/share-text";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { archiveCardStatus } from "@miolos/play/archive/card-status";
-import { buildShareText } from "../src/play/share-text";
 
 const DATE = "2026-10-16";
 const CELLS = DAILY_MINESWEEPER_SIZE.rows * DAILY_MINESWEEPER_SIZE.columns;

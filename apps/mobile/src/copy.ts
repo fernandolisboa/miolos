@@ -35,11 +35,9 @@ export const copy = {
     pastDay: (date: string) =>
       `Virou o dia! Este puzzle é de ${formatDayAndMonth(date)}.`,
     openToday: "Abrir o de hoje",
-    elsewhere: {
-      completed: "Este você já fez.",
-      played: "Este você já jogou.",
-      body: "O resultado está na sua conta; as jogadas não estão neste aparelho.",
-    },
+  },
+  share: {
+    failed: "Não deu para abrir o compartilhamento. Tente de novo.",
   },
   archive: {
     loading: "Abrindo o arquivo…",

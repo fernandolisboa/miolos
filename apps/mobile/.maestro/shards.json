@@ -27,7 +27,7 @@
     "termo-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 30, "390": 100, "360": 100 },
-    "ios": { "jogos": 28, "aparencia": 100 }
+    "android": { "jogos": 37, "390": 104, "360": 104 },
+    "ios": { "jogos": 35, "aparencia": 104 }
   }
 }

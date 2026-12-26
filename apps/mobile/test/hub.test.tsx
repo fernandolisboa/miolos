@@ -352,6 +352,9 @@ describe("the guesses of a done Termo", () => {
     api.routes["/stats"] = answers(statsOf(3));
     jest.mocked(useIsFocused).mockReturnValue(false);
     await redraw();
+    expect(api.to("/stats")).toHaveLength(1);
+    jest.mocked(useIsFocused).mockReturnValue(true);
+    await redraw();
     await wait();
     expect(chip("done-termo")).toBe(tries);
   });
@@ -370,6 +373,21 @@ describe("the guesses of a done Termo", () => {
     await wait(5_000);
     expect(chip("done-termo")).toBe(tries);
     expect(api.to("/stats")).toHaveLength(2);
+  });
+
+  it("T-MOB-S1287 are not asked for while Hoje is covered, and are asked for on return", async () => {
+    jest.mocked(useIsFocused).mockReturnValue(false);
+    const { api, redraw } = await openHoje(
+      { "/day": answers(won), "/stats": answers(statsOf(3)) },
+      won,
+    );
+    await wait();
+    expect(api.to("/stats")).toHaveLength(0);
+
+    jest.mocked(useIsFocused).mockReturnValue(true);
+    await redraw();
+    await wait();
+    expect(api.to("/stats")).toHaveLength(1);
   });
 
   it("T-MOB-S1236c stay in place when the network goes", async () => {
@@ -404,6 +422,9 @@ describe("the guesses of a done Termo", () => {
     );
     api.routes["/stats"] = answers(statsOf(3));
     jest.mocked(useIsFocused).mockReturnValue(false);
+    await redraw();
+    expect(api.to("/stats")).toHaveLength(1);
+    jest.mocked(useIsFocused).mockReturnValue(true);
     await redraw();
     await wait();
     expect(chip("done-termo")).toBe(tries);

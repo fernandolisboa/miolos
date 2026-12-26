@@ -714,7 +714,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
 
   it("T-LINT-S39: play/share-text AND play/share-button are banned from free play, clean from a daily path", async () => {
     const source = [
-      'import { buildShareText } from "../play/share-text";',
+      'import { buildShareText } from "@miolos/play/play/share-text";',
       "",
       "export const probe = buildShareText;",
       "",
@@ -746,7 +746,11 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
   });
 
   it("T-LINT-S40: the dynamic-import evasion of the share-text and share-button bans reds; a local dynamic import stays clean", async () => {
-    for (const specifier of ["../play/share-text", "../play/share-button"]) {
+    for (const specifier of [
+      "@miolos/play/play/share-text",
+      "../play/share-text",
+      "../play/share-button",
+    ]) {
       const dynamic = [
         "export const load = () =>",
         `  import("${specifier}");`,
@@ -758,7 +762,7 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     }
     const source = [
       "export const load = () =>",
-      '  import("../play/share-text");',
+      '  import("@miolos/play/play/share-text");',
       "",
     ].join("\n");
     expect(ruleIds(await lintProbe(FREE_PATH, source))).toContain(
@@ -772,6 +776,30 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     ].join("\n");
     expect(wallHits(await lintProbe(FREE_PATH, clean))).toEqual([]);
   });
+
+  it.each([
+    ["T-LINT-S846", "@miolos/play/play/conclusion-day"],
+    ["T-LINT-S847", "@miolos/play/stats/stats-bars"],
+    ["T-LINT-S848", "@miolos/play/stats/result-stats"],
+    ["T-LINT-S851", "@miolos/play/play/stamp-face"],
+    ["T-LINT-S852", "@miolos/play/nonogram/day-picture"],
+  ])(
+    "%s: %s is banned from free play, static and dynamic, clean from a daily path",
+    async (_id, specifier) => {
+      const fixed = `import * as banned from "${specifier}";\n\nexport const probe = banned;\n`;
+      const dynamic = `export const load = () => import("${specifier}");\n`;
+
+      for (const path of [FREE_PATH, ROUTE_PATH]) {
+        expect
+          .soft(ruleIds(await lintProbe(path, fixed)), path)
+          .toContain("no-restricted-imports");
+        expect
+          .soft(ruleIds(await lintProbe(path, dynamic)), path)
+          .toContain("no-restricted-syntax");
+      }
+      expect(wallHits(await lintProbe(DAILY_PATH, fixed))).toEqual([]);
+    },
+  );
 
   it("T-LINT-S47: the day modules — client, store and the bare barrel form — red from free play, clean from a daily path", async () => {
     const doors = [

@@ -11,7 +11,7 @@ import { accentTint } from "../src/theme";
 import { aDay, NOON_TODAY, TODAY, YESTERDAY } from "./a-day";
 import { never, noAnswer, reply, type Route } from "./api";
 import { cell, measure, openDaily, record, write } from "./open-daily";
-import { answers, felt, flat, hidden, inks, wait } from "./open-screen";
+import { answers, felt, flat, hidden, wait } from "./open-screen";
 
 jest.setTimeout(60_000);
 
@@ -240,41 +240,26 @@ describe("the ending", () => {
       await write(left[0]!, "1");
       await wait(3_000);
 
-      expect(screen.getByText("Concluído")).toBeOnTheScreen();
       const words = "Binairo concluído em 01:00, com 1 dica";
-      expect(screen.getByLabelText(words)).toHaveTextContent(
-        "01:00 · com 1 dica",
-      );
-      expect(flat(screen.getByLabelText(words)).color).toBe(palette.ink);
+      const stamp = within(screen.getByLabelText(words));
+      expect(stamp.getByText("Concluído")).toBeOnTheScreen();
+      expect(flat(stamp.getByText("01:00")).color).toBe(palette.ink);
+      expect(stamp.getByText("com 1 dica")).toBeOnTheScreen();
       expect(said()).toContain(words);
-      expect(
-        screen.getByText("Binairo · 25 de dezembro de 2026"),
-      ).toBeOnTheScreen();
+      expect(screen.getByLabelText("25 de dezembro de 2026")).toHaveTextContent(
+        "25 dez",
+      );
       expect(api.to("/completions")).toHaveLength(1);
 
-      const streak = within(screen.getByTestId("ending-streak"));
+      const streak = within(screen.getByTestId("streak-card"));
       expect(screen.getByLabelText("sequência de 3 dias")).toBeOnTheScreen();
       expect(flat(streak.getByText("3"))).toMatchObject({
         fontFamily: "Fraunces-600-30",
         color: palette.accentApp,
       });
-      expect(
-        streak.getByText("dias de sequência — mantida por hoje."),
-      ).toBeOnTheScreen();
-      expect(flat(back())).toMatchObject({
-        minHeight: 44,
-        backgroundColor: palette.accentBinairo,
-      });
-      expect(inks()).toEqual([
-        ["Concluído", palette.ink, 30],
-        ["01:00 · com 1 dica", palette.ink, 22],
-        ["Binairo · 25 de dezembro de 2026", palette.ink2, 13],
-        ["3", palette.accentApp, 30],
-        ["dias de sequência — mantida por hoje.", palette.ink, 13],
-        ["Voltar para Hoje", palette.paperDesk, 14],
-      ]);
-      expect(flat(screen.getByTestId("tape", hidden))).toMatchObject({
-        width: 78,
+      expect(streak.getByText("— mantida por hoje.")).toBeOnTheScreen();
+      expect(flat(screen.getAllByTestId("tape", hidden)[0]!)).toMatchObject({
+        width: 58,
         backgroundColor: accentTint(palette, "binairo", 0.32),
       });
       await fireEvent.press(back());
@@ -310,8 +295,9 @@ describe("the ending", () => {
     await openBinairo({}, { page: () => LostMines });
     const { label, detail, aria } =
       messages.games.minesweeper.conclusion.played;
-    expect(screen.getByText(label)).toBeOnTheScreen();
-    expect(screen.getByLabelText(aria)).toHaveTextContent(detail);
+    const stamp = within(screen.getByLabelText(aria));
+    expect(stamp.getByText(label)).toBeOnTheScreen();
+    expect(stamp.getByText(detail)).toBeOnTheScreen();
     expect(screen.queryByText("00:09", { exact: false })).toBeNull();
   });
 
@@ -322,13 +308,13 @@ describe("the ending", () => {
     expect(
       screen.getByText(messages.conclusion.sync.pending),
     ).toBeOnTheScreen();
-    expect(screen.queryByTestId("ending-streak")).toBeNull();
-    expect(flat(screen.getByTestId("ending-sync")).minHeight).toBe(60);
+    expect(screen.queryByTestId("streak-card")).toBeNull();
+    expect(screen.queryByTestId("conclusion-stats", hidden)).toBeNull();
 
     api.routes["/completions"] = record;
     await wait(10_000);
     expect(screen.queryByText(messages.conclusion.sync.pending)).toBeNull();
-    expect(screen.getByTestId("ending-streak")).toBeOnTheScreen();
+    expect(screen.getByTestId("streak-card")).toBeOnTheScreen();
   });
 
   it("T-MOB-S1182a a refused result says so and shows no streak", async () => {
@@ -338,7 +324,7 @@ describe("the ending", () => {
     expect(
       screen.getByText(messages.conclusion.sync.rejected),
     ).toBeOnTheScreen();
-    expect(screen.queryByTestId("ending-streak")).toBeNull();
+    expect(screen.queryByTestId("streak-card")).toBeNull();
     logged.mockRestore();
   });
 
@@ -360,7 +346,9 @@ describe("the ending", () => {
     expect(screen.queryByTestId("board-well")).toBeNull();
     expect(screen.queryByTestId("stamp-flourish-won", hidden)).toBeNull();
     expect(screen.getByText("Concluído")).toBeOnTheScreen();
-    expect(screen.getByText("04:12 · com 1 dica")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Binairo concluído em 04:12, com 1 dica"),
+    ).toBeOnTheScreen();
     expect(said().filter((text) => /concluído/.test(text))).toEqual([]);
     expect(felt).not.toHaveBeenCalled();
   });
@@ -391,49 +379,69 @@ describe("what was already played", () => {
     expect(felt).toHaveBeenCalledTimes(3);
   });
 
-  const body =
-    "O resultado está na sua conta; as jogadas não estão neste aparelho.";
+  const { completedNote, completedBody, playedNote, playedBody } =
+    messages.conclusion.remote;
 
   it.each([
     [
       { status: "completed", elapsedMs: 252_000, hintsUsed: 1 },
-      "Este você já fez.",
-      "Concluído",
-      "04:12 · com 1 dica",
+      "Binairo concluído em 04:12, com 1 dica",
+      ["Concluído", "04:12", "com 1 dica"],
+      "04:12",
+      [completedNote, completedBody],
     ],
     [
       { status: "completed", elapsedMs: 252_000 },
-      "Este você já fez.",
-      "Concluído",
+      "Binairo concluído em 04:12",
+      ["Concluído", "04:12"],
       "04:12",
+      [completedNote, completedBody],
     ],
-    [{ status: "completed" }, "Este você já fez.", "Concluído", undefined],
-    [{ status: "played" }, "Este você já jogou.", "Jogado", undefined],
+    [
+      { status: "completed" },
+      "Binairo concluído",
+      ["Concluído"],
+      "feito",
+      [completedNote, completedBody],
+    ],
+    [
+      { status: "played" },
+      "Binairo concluído",
+      ["Concluído"],
+      "jogado",
+      [playedNote, playedBody],
+    ],
   ] as const)(
     "T-MOB-S1185 a game done elsewhere shows the server's result (%#)",
-    async (claim, title, stamp, detail) => {
+    async (claim, spoken, stamp, chip, [note, body]) => {
       const { said } = await openBinairo(
         { "/day": answers(aDay(TODAY, { binairo: claim })) },
         { theme: "dark" },
       );
       await wait();
-      expect(inks()).toEqual([
-        [stamp, dark.ink, 30],
-        [title, dark.ink, 30],
-        ...(detail === undefined ? [] : [[detail, dark.ink, 22]]),
-        [body, dark.ink2, 14],
-        ["3", dark.accentApp, 30],
-        ["dias de sequência — mantida por hoje.", dark.ink, 13],
-        ["Voltar para Hoje", dark.paperDesk, 14],
-      ]);
-      expect(flat(screen.getByTestId("raised-face"))).toMatchObject({
+      const face = screen.getByLabelText(spoken);
+      expect(
+        within(face)
+          .getAllByText(/./)
+          .map((t) => t.children[0]),
+      ).toEqual(stamp);
+      expect(flat(within(face).getByText("Concluído")).color).toBe(dark.ink);
+      expect(screen.getByRole("header", { name: "Binairo" })).toBeOnTheScreen();
+      expect(flat(screen.getByText(note)).color).toBe(dark.ink2);
+      expect(flat(screen.getByText(body)).color).toBe(dark.ink2);
+      expect(
+        within(screen.getByTestId("chip-binairo")).getByText(chip),
+      ).toBeOnTheScreen();
+      expect(flat(screen.getAllByTestId("raised-face")[0]!)).toMatchObject({
         backgroundColor: dark.paperCard,
         borderColor: dark.line,
       });
-      expect(screen.getByRole("header", { name: title })).toBeOnTheScreen();
       expect(screen.queryByTestId(/^stamp-flourish/, hidden)).toBeNull();
-      expect(said().at(-1)).toBe(title);
+      expect(said().at(-1)).toBe(body);
       expect(screen.queryByTestId("board-well")).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: messages.share.label }),
+      ).toBeNull();
       await fireEvent.press(back());
       expect(router.dismissTo).toHaveBeenLastCalledWith("/");
     },
@@ -447,7 +455,7 @@ describe("what was already played", () => {
     });
     await refreshDay(aDay(TODAY));
     expect(
-      screen.getByRole("header", { name: "Este você já fez." }),
+      screen.getByText(messages.conclusion.remote.completedBody),
     ).toBeOnTheScreen();
     expect(screen.queryByTestId("board-well")).toBeNull();
   });

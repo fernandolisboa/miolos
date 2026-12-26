@@ -12,7 +12,7 @@ import { statsOf } from "./a-stats";
 import { held, never, noAnswer, reply, type Route } from "./api";
 import { changeAppState } from "./app-state";
 import { measure, openDaily } from "./open-daily";
-import { answers, felt, flat, hidden, inks, wait } from "./open-screen";
+import { answers, felt, flat, hidden, wait } from "./open-screen";
 import { finishedGame } from "./finished-game";
 import { press } from "./sudoku-helpers";
 
@@ -246,19 +246,14 @@ describe("the end of the day's word", () => {
 
       expect(felt).toHaveBeenLastCalledWith("wrong");
       expect(lost.said()).toContain(outcome.lostAria(6));
-      expect(screen.getByLabelText(outcome.lostAria(6))).toHaveTextContent(
-        "X/6",
-      );
-      expect(inks()).toEqual([
-        ["Jogado", palette.ink, 30],
-        ["X/6", palette.ink, 22],
-        ["Termo · 25 de dezembro de 2026", palette.ink2, 13],
-        [`${dayWord.lost(6)} ${dayWord.lead}`, palette.ink2, 14],
-        [ANSWER, palette.ink, 34],
-        ["3", palette.accentApp, 30],
-        ["dias de sequência — mantida por hoje.", palette.ink, 13],
-        ["Voltar para Hoje", palette.paperDesk, 14],
-      ]);
+      const stamp = within(screen.getByLabelText(outcome.lostAria(6)));
+      expect(flat(stamp.getByText("X/6")).color).toBe(palette.ink2);
+      expect(flat(screen.getByText(dayWord.lost(6))).color).toBe(palette.ink2);
+      expect(flat(screen.getByText(dayWord.lead)).color).toBe(palette.ink2);
+      expect(flat(screen.getByText(ANSWER))).toMatchObject({
+        color: palette.ink,
+        fontSize: 24,
+      });
       expect(
         screen.getByTestId("stamp-flourish-lost", hidden),
       ).toBeOnTheScreen();
@@ -272,7 +267,7 @@ describe("the end of the day's word", () => {
         },
       ]);
       await fireEvent.press(
-        screen.getByRole("link", { name: "Voltar para Hoje" }),
+        screen.getByRole("link", { name: messages.conclusion.backAria }),
       );
       expect(router.dismissTo).toHaveBeenLastCalledWith("/");
       await lost.close();
@@ -298,13 +293,12 @@ describe("the end of the day's word", () => {
     expect(screen.queryByText("Concluído")).toBeNull();
     await wait(3_000);
 
-    expect(screen.getByText("Concluído")).toBeOnTheScreen();
     const words = outcome.wonAria(2, 6);
     expect(said()).toContain(words);
-    expect(screen.getByLabelText(words)).toHaveTextContent("2/6");
-    expect(
-      screen.getByText(`${dayWord.won(2, 6)} ${dayWord.lead}`),
-    ).toBeOnTheScreen();
+    const stamp = within(screen.getByLabelText(words));
+    expect(stamp.getByText("Concluído")).toBeOnTheScreen();
+    expect(stamp.getByText("2/6")).toBeOnTheScreen();
+    expect(screen.getByText(dayWord.won(2, 6))).toBeOnTheScreen();
     expect(screen.getByText(ANSWER)).toBeOnTheScreen();
     expect(screen.queryByText(/sem dicas/)).toBeNull();
     expect(screen.getByLabelText("sequência de 3 dias")).toBeOnTheScreen();
@@ -312,7 +306,7 @@ describe("the end of the day's word", () => {
       guesses: ["raios", "orfao"],
     });
     await refreshDay(aDay(TODAY, { termo: { status: "completed" } }));
-    expect(api.to("/stats")).toHaveLength(0);
+    expect(api.to("/stats")).toHaveLength(1);
   });
 
   it("T-MOB-S1234a a day the server has dropped says so", async () => {
@@ -326,14 +320,19 @@ describe("the end of the day's word", () => {
   it.each([
     [
       { status: "completed" },
-      "Este você já fez.",
+      messages.conclusion.remote.completedBody,
       "3/6",
       outcome.wonAria(3, 6),
     ],
-    [{ status: "played" }, "Este você já jogou.", "X/6", outcome.lostAria(6)],
+    [
+      { status: "played" },
+      messages.conclusion.remote.playedBody,
+      "X/6",
+      outcome.lostAria(6),
+    ],
   ] as const)(
     "T-MOB-S1237 done elsewhere shows the server's tries and no word (%#)",
-    async (claim, title, tries, aria) => {
+    async (claim, body, tries, aria) => {
       const { api, asked } = await open(
         {
           "/day": answers(aDay(TODAY, { termo: claim })),
@@ -345,9 +344,11 @@ describe("the end of the day's word", () => {
           before: (app) => void app.writePlayRecord(finishedGame),
         },
       );
-      expect(screen.getByRole("header", { name: title })).toBeOnTheScreen();
-      expect(flat(screen.getByLabelText(aria)).color).toBe(dark.ink);
-      expect(screen.getByLabelText(aria)).toHaveTextContent(tries);
+      expect(screen.getByText(body)).toBeOnTheScreen();
+      expect(
+        within(screen.getByLabelText(aria)).getByText(tries),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText(dayWord.lead)).toBeNull();
       expect(screen.queryByTestId("board-well")).toBeNull();
       expect(asked()).toEqual([]);
       expect(api.to("/session")).toHaveLength(1);

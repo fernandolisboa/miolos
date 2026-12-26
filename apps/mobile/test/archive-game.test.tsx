@@ -12,6 +12,7 @@ import { fireEvent, screen, within } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import Storage from "expo-sqlite/kv-store";
 import type { ComponentType } from "react";
+import type * as ReactNative from "react-native";
 
 import { copy } from "../src/copy";
 import { aDay, NOON_TODAY } from "./a-day";
@@ -194,7 +195,9 @@ describe.each(DAY_GAMES)("the archived %s", (game) => {
   it("T-MOB-S1341 plays to the late result, and was already done on the way back", async () => {
     const sync = held();
     const daily = await openArchived(game, { "/completions": sync.route });
-    expect(screen.queryByText("Este você já fez.")).toBeNull();
+    expect(
+      screen.queryByText(messages.conclusion.remote.completedBody),
+    ).toBeNull();
     await first();
     expect(asked(daily)).toEqual([]);
     expect(daily.api.to(pathOf(game))).toHaveLength(1);
@@ -216,7 +219,7 @@ describe.each(DAY_GAMES)("the archived %s", (game) => {
     sync.resolve(record(sent!));
     await wait(2_000);
     expect(screen.getByText(result.late)).toBeOnTheScreen();
-    expect(screen.queryByTestId("ending-streak")).toBeNull();
+    expect(screen.queryByTestId("streak-card")).toBeNull();
     expect(asked(daily).filter((path) => path === "/stats")).toEqual([]);
     expect(dailySlots()).toEqual([]);
     expect(await follow(toDay)).toBe(`/arquivo/${DATE}`);
@@ -272,6 +275,30 @@ describe("an archived address that changes in place", () => {
   });
 });
 
+describe("the share of a late result", () => {
+  it("T-MOB-S1353 is the site's text, with the archive's own address", async () => {
+    await openArchived("binairo");
+    await GAMES.binairo.first();
+    await GAMES.binairo.last();
+    await wait(6_000);
+    const sheet = jest
+      .spyOn(
+        jest.requireActual<typeof ReactNative>("react-native").Share,
+        "share",
+      )
+      .mockResolvedValue({ action: "sharedAction", activityType: undefined });
+    await fireEvent.press(
+      screen.getByRole("button", { name: messages.share.label }),
+    );
+    expect(sheet).toHaveBeenCalledTimes(1);
+    const [content] = sheet.mock.calls[0]!;
+    expect(Object.keys(content)).toEqual(["message"]);
+    expect(content.message).toMatch(
+      /^Miolos · Binairo · 20 dez\n00:0\d\n\nhttps:\/\/miolos\.app\/arquivo\/2026-12-20\/binairo$/,
+    );
+  });
+});
+
 describe("a late result this phone could not keep", () => {
   it("T-MOB-S1350 says so, though the result was sent, and shows Termo's word at once", async () => {
     const { api } = await openArchived("termo");
@@ -294,6 +321,7 @@ describe("a late result this phone could not keep", () => {
     expect(refused).toHaveBeenCalled();
     expect(api.to("/completions")).toHaveLength(1);
     expect(screen.getByText(result.notStored)).toBeOnTheScreen();
+    expect(screen.queryByText(messages.share.label)).toBeNull();
     refused.mockRestore();
   });
 });

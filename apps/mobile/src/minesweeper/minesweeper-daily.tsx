@@ -9,8 +9,11 @@ import { DailyBoard } from "../daily/daily-board";
 import { DailyFrame } from "../daily/daily-frame";
 import type { DailyPuzzle } from "../daily/daily-puzzle";
 import { DailyRoute, type Archivable } from "../daily/daily-route";
+import { FinishedMinefield } from "./minefield";
 import { MinesweeperPending, MinesweeperWell } from "./minesweeper-well";
 import { MinefieldHaptics } from "./use-minefield-haptics";
+
+const FINISHED_WIDTH = 220;
 
 const loading = (
   <DailyFrame game="minesweeper" state={{ kind: "loading" }}>
@@ -53,6 +56,13 @@ function MinesweeperGame({
       loading={loading}
       haptics={<MinefieldHaptics game={state.game} />}
       elapsed={elapsed}
+      figure={() => (
+        <FinishedMinefield
+          game={state.game}
+          turned={false}
+          room={FINISHED_WIDTH}
+        />
+      )}
       readouts={{
         progress: minesweeperMessages.progressShort(minesLeft),
         mistakesLeft: null,

@@ -35,5 +35,6 @@ describe("the remote conclusion carries no local-play machinery (T-WEB-S1002)", 
 
     expect(reached).toContain("play/conclusion-chrome");
     expect(reached).toContain("play/conclusion-stats");
+    expect(reached).toContain("play/conclusion-day");
   });
 });

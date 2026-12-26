@@ -12,9 +12,9 @@ import type {
 import type { ReactNode } from "react";
 
 import { LateResult } from "../archive/late-result";
+import { LocalConclusion, RemoteConclusion } from "../conclusion/conclusion";
 import { EndingStage } from "../play/ending-stage";
 import { DailyUnavailable } from "./daily-card";
-import { DailyEnding, ElsewhereEnding } from "./daily-ending";
 import { useDailyPlace } from "./daily-place";
 
 export function DailyScreen({
@@ -28,7 +28,7 @@ export function DailyScreen({
   outcome,
   answer,
   lead,
-  elsewhere,
+  figure,
   children,
 }: {
   readonly game: Game;
@@ -41,7 +41,7 @@ export function DailyScreen({
   readonly outcome?: ConclusionOutcome | undefined;
   readonly answer?: ConclusionAnswer | undefined;
   readonly lead?: number;
-  readonly elsewhere?: (claim: DayGameState) => ReactNode;
+  readonly figure?: (fresh: boolean) => ReactNode;
   readonly children: (glowing: boolean) => ReactNode;
 }) {
   const phase = dailyPhase({ state, claim, unavailable });
@@ -58,9 +58,7 @@ export function DailyScreen({
   }
   if (phase.kind === "elsewhere") {
     return (
-      elsewhere?.(phase.claim) ?? (
-        <ElsewhereEnding game={game} claim={phase.claim} />
-      )
+      <RemoteConclusion game={game} date={state.date} claim={phase.claim} />
     );
   }
 
@@ -74,7 +72,7 @@ export function DailyScreen({
         lead={lead}
         ending={() =>
           archived === undefined ? (
-            <DailyEnding
+            <LocalConclusion
               game={game}
               date={state.date}
               result={result}
@@ -86,6 +84,7 @@ export function DailyScreen({
               }
               answer={answer}
               fresh={fresh}
+              figure={figure?.(fresh)}
             />
           ) : (
             <LateResult

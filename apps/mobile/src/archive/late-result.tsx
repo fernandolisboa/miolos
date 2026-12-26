@@ -14,6 +14,7 @@ import { accentKey } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
 import { Text, View } from "react-native";
 
+import { ShareButton } from "../conclusion/share-button";
 import { RevealedWords } from "../play/revealed-words";
 import { EndingFlourish } from "../play/stamp";
 import { useAnnouncement } from "../play/use-announcement";
@@ -43,6 +44,7 @@ export function LateResult({
 }) {
   const { palette } = useTheme();
   const snapshot = useRecordSnapshot(game, date);
+  const record = snapshot.hydrated ? snapshot.record : undefined;
   const title =
     outcome === "won" ? archive.result.wonTitle : archive.result.lostTitle;
   const longDate = formatLongDate(date);
@@ -72,7 +74,7 @@ export function LateResult({
         >
           {title}
         </Text>
-        <EndingFlourish accent={game} outcome={outcome} still={!fresh}>
+        <EndingFlourish accent={game} outcome={outcome} fresh={fresh}>
           <View
             aria-hidden
             style={{
@@ -108,6 +110,12 @@ export function LateResult({
         {word === undefined ? null : (
           <RevealedWords lead={archive.result.wordLead} words={[word]} />
         )}
+        <ShareButton
+          game={game}
+          date={date}
+          stored={record?.concluded ? record : undefined}
+          stamp={undefined}
+        />
         <View
           style={{
             flexDirection: "row",
