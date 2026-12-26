@@ -1,4 +1,6 @@
 import { messages } from "@miolos/play/i18n";
+import { dayPicture } from "@miolos/play/nonogram/day-picture";
+import { submittedCells } from "@miolos/play/nonogram/engine";
 import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
 import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import { hintReadout } from "@miolos/play/play/hint-readout";
@@ -10,6 +12,7 @@ import { DailyRoute } from "../daily/daily-route";
 import { useDailyClaim } from "../daily/use-daily-claim";
 import { BoardHaptics } from "../play/board-haptics";
 import { ClassicWell, useNonogramPending } from "./nonogram-well";
+import { PictureFigure } from "./picture-figure";
 
 const loading = <Loading />;
 
@@ -40,6 +43,16 @@ function NonogramGame({ daily }: { readonly daily: DailyPuzzle<"nonogram"> }) {
       loading={loading}
       haptics={<BoardHaptics state={state} />}
       elapsed={elapsed}
+      figure={(fresh) => (
+        <PictureFigure
+          picture={dayPicture(
+            size,
+            submittedCells(state.entries, size ** 2)!,
+            claim,
+          )}
+          fresh={fresh}
+        />
+      )}
       readouts={{
         progress: messages.games.nonogram.play.progressShort(
           size,

@@ -21,13 +21,11 @@ export function ResultCard({
   game,
   stamp,
   lost,
-  still,
   children,
 }: {
   readonly game: Game;
   readonly stamp: string;
   readonly lost: boolean;
-  readonly still?: boolean;
   readonly children: ReactNode;
 }) {
   const { palette } = useTheme();
@@ -57,11 +55,7 @@ export function ResultCard({
             }}
           >
             <View style={{ marginVertical: spacing[8] }}>
-              <Stamp
-                accent={game}
-                outcome={lost ? "lost" : "won"}
-                still={still}
-              >
+              <Stamp accent={game} outcome={lost ? "lost" : "won"}>
                 {stamp}
               </Stamp>
             </View>

@@ -15,9 +15,9 @@ import {
   type SudokuPlayRecord,
   type TermoPlayRecord,
 } from "@miolos/play/play/play-record";
+import { buildShareText } from "@miolos/play/play/share-text";
 import { describe, expect, it } from "vitest";
 
-import { buildShareText } from "../src/play/share-text";
 import { closureFilesOf } from "./module-graph";
 import { PLAY_SRC } from "./ts-source";
 
@@ -28,7 +28,7 @@ const ELAPSED_MS = 432_000;
 
 const SRC = join(import.meta.dirname, "..", "src");
 const PLAY = join(import.meta.dirname, "..", PLAY_SRC);
-const SHARE_TEXT = join(SRC, "play", "share-text.ts");
+const SHARE_TEXT = join(PLAY, "play", "share-text.ts");
 
 const SOURCE = readFileSync(SHARE_TEXT, "utf8");
 

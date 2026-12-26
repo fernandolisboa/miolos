@@ -74,7 +74,7 @@ function stateOf(container: HTMLElement): string | null | undefined {
 const DURATION = /\d{1,2}:\d{2}/;
 
 function stampSlotText(container: HTMLElement): string | null | undefined {
-  return container.querySelector(`.${styles.stampGuesses ?? ""}`)?.textContent;
+  return container.querySelector(`.${styles.stampTime ?? ""}`)?.textContent;
 }
 
 const LOST: ConclusionOutcome = {
@@ -290,7 +290,6 @@ describe("the day's word (T-WEB-S98)", () => {
   });
 
   it("sits below the stamp's own slot, at both viewports", () => {
-    expect(decl(bodyOf(css, ".stampGuesses"), "composes")).toBe("stampTime");
     expect(pixels(decl(bodyOf(css, ".dayWord"), "font-size"))).toBe(34);
     expect(pixels(decl(bodyOf(css, ".stampTime"), "font-size"))).toBe(40);
     const mobile = bodyOf(css, "@media (max-width: 768px)");

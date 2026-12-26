@@ -31,7 +31,7 @@ const OG_PATHS = [
   MONTH_CARD_ROUTE_PATH,
 ];
 
-const SHARE_TEXT_PATH = "apps/web/src/play/share-text.ts";
+const SHARE_BUTTON_PATH = "apps/web/src/play/share-button.tsx";
 const PAGE_PATH = "apps/web/app/sudoku/page.tsx";
 
 describe("the OG import wall (#34, ADR-0054 decision 8)", () => {
@@ -55,7 +55,7 @@ describe("the OG import wall (#34, ADR-0054 decision 8)", () => {
       }
       if (door.startsWith("@miolos/")) {
         expect
-          .soft(wallHits(await lintProbe(SHARE_TEXT_PATH, source)), door)
+          .soft(wallHits(await lintProbe(SHARE_BUTTON_PATH, source)), door)
           .toEqual([]);
         expect
           .soft(wallHits(await lintProbe(PAGE_PATH, source)), door)
@@ -85,7 +85,7 @@ describe("the OG import wall (#34, ADR-0054 decision 8)", () => {
     expect(
       wallHits(
         await lintProbe(
-          SHARE_TEXT_PATH,
+          SHARE_BUTTON_PATH,
           'export const load = () => import("@miolos/games/nonogram");\n',
         ),
       ),
@@ -135,7 +135,7 @@ describe("the OG import wall (#34, ADR-0054 decision 8)", () => {
       "",
     ].join("\n");
     expect
-      .soft(wallHits(await lintProbe(SHARE_TEXT_PATH, packageSpelling)))
+      .soft(wallHits(await lintProbe(SHARE_BUTTON_PATH, packageSpelling)))
       .toEqual([]);
     expect
       .soft(wallHits(await lintProbe(PAGE_PATH, packageSpelling)))
@@ -338,7 +338,7 @@ describe("the OG import wall (#34, ADR-0054 decision 8)", () => {
       ],
       [
         "play/share-text",
-        'import { buildShareText } from "../../src/play/share-text";\nexport const p = buildShareText;\n',
+        'import { buildShareText } from "@miolos/play/play/share-text";\nexport const p = buildShareText;\n',
       ],
       [
         "@miolos/db root entry",
@@ -386,7 +386,7 @@ describe("the OG import wall (#34, ADR-0054 decision 8)", () => {
   });
 
   it("T-LINT-S65: a relative path into packages/games/src reds everywhere in apps/web, static and dynamic; the package specifier stays clean off the OG surface", async () => {
-    const paths = [SHARE_TEXT_PATH, PAGE_PATH, FREE_PLAY_PAGE_PATH];
+    const paths = [SHARE_BUTTON_PATH, PAGE_PATH, FREE_PLAY_PAGE_PATH];
     const doors = [
       "../../../packages/games/src/nonogram",
       "../../node_modules/@miolos/games/src/nonogram",

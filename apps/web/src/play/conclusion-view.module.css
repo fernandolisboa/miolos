@@ -173,10 +173,6 @@
   font-size: 13px;
 }
 
-.stampGuesses {
-  composes: stampTime;
-}
-
 /* Loss chrome (ADR-0043): declared after `.stamp`, so at equal specificity
    source order lets its overrides win. */
 .stampLost {

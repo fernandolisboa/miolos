@@ -46,7 +46,7 @@ jest.mock(
 );
 
 jest.mock("expo-router", () => ({
-  router: { dismissTo: jest.fn(), push: jest.fn() },
+  router: { dismissTo: jest.fn(), push: jest.fn(), replace: jest.fn() },
   useIsFocused: jest.fn(() => true),
 }));
 

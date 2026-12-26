@@ -6,9 +6,10 @@ import {
   type TimedGame,
   type TimedGameStats,
 } from "@miolos/core";
-import { formatElapsed, messages } from "@miolos/play/i18n";
+import { messages } from "@miolos/play/i18n";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { timeBuckets } from "@miolos/play/stats/time-buckets";
+import { guessBars, timeBars, timedRows } from "@miolos/play/stats/stats-bars";
 import { useFullDays } from "@miolos/play/stats/use-full-days";
 import { useStats } from "@miolos/play/stats/use-stats";
 
@@ -16,8 +17,6 @@ import { MedalsSection } from "../../src/medals/medals-section";
 import { accentVars } from "../../src/play/accent";
 import styles from "./page.module.css";
 import { StatsCalendar } from "./stats-calendar";
-
-const BLANK_VALUE = " ";
 
 const TIMED_ZERO: TimedGameStats = {
   solved: 0,
@@ -127,32 +126,11 @@ function TimedBlock({
   return (
     <div data-stats-state={block === undefined ? "skeleton" : "value"}>
       <div className={styles.statRows}>
-        <StatRow
-          label={messages.stats.rows.best}
-          value={
-            block === undefined
-              ? BLANK_VALUE
-              : block.bestMs === null
-                ? messages.stats.emptyValue
-                : formatElapsed(block.bestMs)
-          }
-        />
-        <StatRow
-          label={messages.stats.rows.average}
-          value={
-            block === undefined
-              ? BLANK_VALUE
-              : block.averageMs === null
-                ? messages.stats.emptyValue
-                : formatElapsed(block.averageMs)
-          }
-        />
-        <StatRow
-          label={messages.stats.rows.solved[game]}
-          value={block === undefined ? BLANK_VALUE : String(block.solved)}
-        />
+        {timedRows(game, block).map((row) => (
+          <StatRow key={row.label} label={row.label} value={row.value} />
+        ))}
       </div>
-      <Histogram game={game} histogram={block?.histogram} />
+      <Histogram game={game} block={block} />
     </div>
   );
 }
@@ -174,37 +152,31 @@ function StatRow({
 
 function Histogram({
   game,
-  histogram,
+  block,
 }: {
   readonly game: TimedGame;
-  readonly histogram: TimedGameStats["histogram"] | undefined;
+  readonly block: TimedGameStats | undefined;
 }) {
-  const counts = histogram ?? TIMED_ZERO.histogram;
-  const max = Math.max(...counts, 1);
-  const buckets = timeBuckets(game);
   return (
     <div
       className={styles.histogram}
-      aria-hidden={histogram === undefined ? true : undefined}
+      aria-hidden={block === undefined ? true : undefined}
     >
-      {counts.map((count, index) => (
+      {timeBars(game, block).map((bar) => (
         <div
-          key={buckets[index]?.label}
+          key={bar.label}
           role="img"
-          aria-label={messages.stats.histogram.aria(
-            buckets[index]?.name ?? "",
-            count,
-          )}
+          aria-label={bar.name}
           className={styles.bucket}
         >
           <div aria-hidden className={styles.bucketTrack}>
             <div
               className={styles.bucketBar}
-              style={{ height: `${String((count / max) * 100)}%` }}
+              style={{ height: `${String(bar.share * 100)}%` }}
             />
           </div>
           <span aria-hidden className={`${styles.bucketLabel} tabular-nums`}>
-            {buckets[index]?.label}
+            {bar.label}
           </span>
         </div>
       ))}
@@ -219,8 +191,6 @@ function TermoBlock({
 }) {
   const block =
     stats === undefined ? undefined : stats === null ? TERMO_ZERO : stats.termo;
-  const counts = block?.distribution ?? TERMO_ZERO.distribution;
-  const max = Math.max(...counts, 1);
   return (
     <div data-stats-state={block === undefined ? "skeleton" : "value"}>
       <div className={styles.statRows}>
@@ -233,34 +203,27 @@ function TermoBlock({
         className={styles.distribution}
         aria-hidden={block === undefined ? true : undefined}
       >
-        {counts.map((count, index) => {
-          const fail = index === 6;
-          return (
-            <div
-              key={fail ? messages.stats.termo.fail : index + 1}
-              role="img"
-              aria-label={
-                fail
-                  ? messages.stats.termo.failAria(count)
-                  : messages.stats.termo.rowAria(index + 1, count)
-              }
-              className={styles.distRow}
-            >
-              <span aria-hidden className={`${styles.distLabel} tabular-nums`}>
-                {fail ? messages.stats.termo.fail : index + 1}
-              </span>
-              <div aria-hidden className={styles.distTrack}>
-                <div
-                  className={styles.distBar}
-                  style={{ width: `${String((count / max) * 100)}%` }}
-                />
-              </div>
-              <span aria-hidden className={`${styles.distCount} tabular-nums`}>
-                {block === undefined ? BLANK_VALUE : count}
-              </span>
+        {guessBars(block).map((bar) => (
+          <div
+            key={bar.label}
+            role="img"
+            aria-label={bar.name}
+            className={styles.distRow}
+          >
+            <span aria-hidden className={`${styles.distLabel} tabular-nums`}>
+              {bar.label}
+            </span>
+            <div aria-hidden className={styles.distTrack}>
+              <div
+                className={styles.distBar}
+                style={{ width: `${String(bar.share * 100)}%` }}
+              />
             </div>
-          );
-        })}
+            <span aria-hidden className={`${styles.distCount} tabular-nums`}>
+              {bar.value}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

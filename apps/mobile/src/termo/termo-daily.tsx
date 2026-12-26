@@ -1,4 +1,3 @@
-import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { platform } from "@miolos/play/platform";
 import { elapsedMs } from "@miolos/play/play/timer";
 import { termoAnswer, termoOutcome } from "@miolos/play/play/termo-outcome";
@@ -11,7 +10,6 @@ import type { DailyPuzzle } from "../daily/daily-puzzle";
 import { DailyRoute } from "../daily/daily-route";
 import { DailyScreen } from "../daily/daily-screen";
 import { useDailyClaim } from "../daily/use-daily-claim";
-import { useTermoStats } from "../day/termo-stats";
 import { TO_HOJE } from "../ui/back-link";
 import { REVEAL_MS } from "./termo-board";
 import { TermoFrame } from "./termo-frame";
@@ -58,16 +56,10 @@ function TermoGame({ daily }: { readonly daily: DailyPuzzle<"termo"> }) {
   const play = useTermoPlay(daily, claim !== undefined);
   const game = useClassicGame(play);
   const { state, used, retry } = play;
-  const open = state.status === "playing";
-  const stats = useTermoStats(open && claim?.status === "completed");
   useEffect(() => platform().lifecycle.listen("show", retry), [retry]);
 
-  const lost = open ? claim?.status === "played" : state.status === "lost";
-  const wonIn = lost
-    ? null
-    : open
-      ? (termoGuessesOn(stats, daily.date) ?? undefined)
-      : used;
+  const over = state.status !== "playing";
+  const wonIn = state.status === "lost" ? null : used;
 
   return (
     <DailyScreen
@@ -78,9 +70,9 @@ function TermoGame({ daily }: { readonly daily: DailyPuzzle<"termo"> }) {
       loading={loading}
       haptics={<TermoHaptics game={game} />}
       result={{ elapsedMs: elapsedMs(state.timer, state.now), hintsUsed: 0 }}
-      outcome={wonIn === undefined ? undefined : termoOutcome(wonIn)}
+      outcome={over ? termoOutcome(wonIn) : undefined}
       answer={
-        wonIn === undefined || state.answer === undefined
+        !over || state.answer === undefined
           ? undefined
           : termoAnswer(wonIn, state.answer)
       }

@@ -1,4 +1,4 @@
-# Hoje, the Binairo daily, its ending, the onboarding card and a Termo word
+# Hoje, the Binairo daily, its ending, the onboarding card, a lost Campo Minado and a Termo word
 # that waits for the network, for one screen size and theme.
 # clearKeychain: an iPhone keeps the account, whose Binairo the last run finished.
 appId: app.miolos
@@ -36,11 +36,22 @@ onFlowComplete:
     timeout: 10000
 - tapOn:
     id: "cell-3"
+# The bar of the game just played: the numbers are there.
 - extendedWaitUntil:
-    visible: "sequência de 1 dia"
+    visible: "1 jogo — .*"
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-binairo-fim
+- scrollUntilVisible:
+    element: "sequência de 1 dia"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Compartilhar"
+    direction: DOWN
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-binairo-fim-resto
+- runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 - scrollUntilVisible:
     element: "Binairo concluído em [0-9]+:[0-9]+"
@@ -51,9 +62,34 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-feito
 
+# A lost field: cell 158 is a mine. Maestro calls a button under the status bar visible,
+# and a tap there is lost: go up to what is above it, then down to what is below it.
+- scrollUntilVisible:
+    element: "Jogar Nonogram"
+    direction: UP
+- scrollUntilVisible:
+    element: "Feitos hoje"
+    direction: DOWN
+- runFlow: { file: jogar.yaml, env: { JOGO: Campo Minado } }
+- scrollUntilVisible:
+    element:
+      id: "cell-159"
+    direction: DOWN
+- tapOn: { id: "cell-158" }
+- extendedWaitUntil:
+    visible: "Campo Minado jogado: uma mina explodiu."
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-campo-minado-fim
+- tapOn: "Voltar para Hoje"
+- waitForAnimationToEnd
+
+- scrollUntilVisible:
+    element: "puzzles de raciocínio, novos todo dia"
+    direction: UP
 - scrollUntilVisible:
     element: "Jogar Termo"
-    direction: UP
+    direction: DOWN
 - runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
 - runFlow: teclado.yaml
 - runScript: { file: rede.js, env: { ESTADO: cut } }

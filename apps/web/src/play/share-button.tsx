@@ -4,15 +4,14 @@ import type { Game } from "@miolos/core";
 import { archiveGameRoute, messages } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import {
-  isPlayedRecord,
   playRecordsWritable,
   type PlayRecord,
 } from "@miolos/play/play/play-record";
+import { buildShareText, shareSubject } from "@miolos/play/play/share-text";
 import { useEffect, useState } from "react";
 
 import { absoluteUrl } from "../site-origin";
 import styles from "./share-button.module.css";
-import { buildShareText, type ShareSubject } from "./share-text";
 
 export interface ShareStamp {
   readonly elapsedMs: number;
@@ -48,29 +47,6 @@ async function deliverShare(text: string): Promise<ShareStatus> {
   } catch {
     return "failed";
   }
-}
-
-function shareSubject(
-  game: Game,
-  date: string,
-  stored: PlayRecord | undefined,
-  stamp: ShareStamp | undefined,
-): ShareSubject | undefined {
-  if (stored?.game === "termo") {
-    return stored;
-  }
-  if (stored !== undefined) {
-    return {
-      game: stored.game,
-      date: stored.date,
-      elapsedMs: stored.elapsedMs,
-      played: isPlayedRecord(stored),
-    };
-  }
-  if (game === "termo" || stamp === undefined) {
-    return undefined;
-  }
-  return { game, date, elapsedMs: stamp.elapsedMs, played: false };
 }
 
 export function ShareButton({

@@ -11,12 +11,12 @@ import {
   type SudokuPlayRecord,
   type TermoPlayRecord,
 } from "@miolos/play/play/play-record";
+import type { ShareSubject } from "@miolos/play/play/share-text";
 import { render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConclusionView } from "../src/play/conclusion-view";
-import type { ShareSubject } from "../src/play/share-text";
 import { absoluteUrl } from "../src/site-origin";
 
 vi.mock("@miolos/play/play/sync", () => ({
@@ -29,10 +29,11 @@ vi.mock("@miolos/play/stats/use-stats", () => ({ useStats: () => null }));
 const composed = vi.hoisted(() =>
   vi.fn<(subject: unknown, options: { readonly url: string }) => void>(),
 );
-vi.mock("../src/play/share-text", async (importOriginal) => {
+vi.mock("@miolos/play/play/share-text", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../src/play/share-text")>();
+    await importOriginal<typeof import("@miolos/play/play/share-text")>();
   return {
+    ...actual,
     buildShareText: (
       subject: ShareSubject,
       options: { readonly url: string },
