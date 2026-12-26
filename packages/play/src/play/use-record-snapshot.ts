@@ -53,9 +53,13 @@ export function subscribeToPlayRecords(onStoreChange: () => void): () => void {
   };
 }
 
-export function useRecordSnapshot(game: Game, date: string): RecordSnapshot {
+export function useRecordSnapshot(
+  game: Game,
+  date: string,
+  subscribe = subscribeToPlayRecords,
+): RecordSnapshot {
   return useSyncExternalStore(
-    subscribeToPlayRecords,
+    subscribe,
     useCallback(() => readSnapshot(game, date), [game, date]),
     serverSnapshot,
   );

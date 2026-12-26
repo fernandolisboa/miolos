@@ -1,6 +1,9 @@
 import type { Game } from "@miolos/core";
 import { monthOf } from "@miolos/play/archive/calendar";
-import { lateNote } from "@miolos/play/archive/late-note";
+import {
+  lateNote,
+  subscribeToLateRecord,
+} from "@miolos/play/archive/late-note";
 import {
   archiveDayRoute,
   formatDayNumber,
@@ -42,7 +45,7 @@ export function LateResult({
   readonly fresh: boolean;
 }) {
   const { palette } = useTheme();
-  const snapshot = useRecordSnapshot(game, date);
+  const snapshot = useRecordSnapshot(game, date, subscribeToLateRecord);
   const title =
     outcome === "won" ? archive.result.wonTitle : archive.result.lostTitle;
   const longDate = formatLongDate(date);

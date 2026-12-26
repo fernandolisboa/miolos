@@ -4,7 +4,7 @@ import { lateNote } from "../src/archive/late-note";
 import { messages } from "../src/i18n";
 import type { PlayRecord } from "../src/play/play-record";
 
-const { pending, late } = messages.archive.result;
+const { notStored, late } = messages.archive.result;
 
 const noted = (concluded: boolean) =>
   lateNote(
@@ -20,8 +20,8 @@ const noted = (concluded: boolean) =>
   );
 
 describe("the late result's sentence", () => {
-  it("T-PLAY-S1460 says nothing was sent until the stored game is concluded", () => {
-    expect(noted(false)).toBe(pending);
+  it("T-PLAY-S1460 says this device kept nothing while the stored game is not concluded", () => {
+    expect(noted(false)).toBe(notStored);
     expect(noted(true)).toBe(late);
   });
 });

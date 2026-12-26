@@ -405,6 +405,15 @@ export function readPlayRecord(
     : undefined;
 }
 
+const concludedListeners = new Set<() => void>();
+
+export function onConcludedWrite(listener: () => void): () => void {
+  concludedListeners.add(listener);
+  return () => {
+    concludedListeners.delete(listener);
+  };
+}
+
 export function writePlayRecord(record: PlayRecord): void {
   const store = storage();
   if (store === undefined) {
@@ -422,6 +431,12 @@ export function writePlayRecord(record: PlayRecord): void {
     );
   } catch {
     // A blocked or full store loses the local copy, never the turn.
+    return;
+  }
+  if (clamped.concluded) {
+    for (const listener of concludedListeners) {
+      listener();
+    }
   }
 }
 

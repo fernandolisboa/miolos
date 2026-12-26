@@ -19,7 +19,7 @@ The site reads the archive from the database while it renders, so no API route s
 
 ## Consequences
 
-- The archive does not open offline. A board in progress stays in the play record, and so does a finished one within the 50 newest past records, as on the site.
+- The archive does not open offline. A past board, in progress or finished, stays in the play record while it is among the 50 newest past ones, as on the site; a result still waiting to be sent always stays.
 - Yesterday's puzzle, solved today by a player the server saw yesterday, counts for the streak. That is ADR-0066, the same as on the site.
 - A daily left at midnight goes on from the archive: both use the same record.
 - No link inside the app leads to today's date or to a month. Links from outside (#490, #494) decide whether both must open.

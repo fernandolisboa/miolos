@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { ArchiveAnswer } from "./archive-read";
 
-// Reads while `wanted`, and again when the network returns or `again` is called.
 export function useArchiveAnswer<T>(
   read: () => Promise<ArchiveAnswer<T>>,
   wanted: (last: ArchiveAnswer<T> | undefined) => boolean,

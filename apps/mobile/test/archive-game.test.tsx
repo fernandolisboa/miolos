@@ -273,20 +273,37 @@ describe("an archived address that changes in place", () => {
 });
 
 describe("a late result this phone could not keep", () => {
-  it("T-MOB-S1350 says it was not sent, and shows Termo's word at once", async () => {
-    await openArchived("termo");
+  it("T-MOB-S1350 says so, though the result was sent, and shows Termo's word at once", async () => {
+    const { api } = await openArchived("termo");
     await guess(...MISSES.slice(0, 5));
+    // The app was loaded after a module reset, so its disk is another object.
     const refused = jest
-      .spyOn(Storage, "setItemSync")
+      .spyOn(
+        jest.requireMock<{ default: typeof Storage }>("expo-sqlite/kv-store")
+          .default,
+        "setItemSync",
+      )
       .mockImplementation(() => {
         throw new Error("full");
       });
     await guess(MISSES[5]!);
 
     expect(screen.getByText(ANSWER)).toBeOnTheScreen();
-    expect(screen.getByText(result.pending)).toBeOnTheScreen();
-    expect(screen.queryByText(result.late)).toBeNull();
+    expect(screen.getByText(result.notStored)).toBeOnTheScreen();
+    await wait(6_000);
+    expect(refused).toHaveBeenCalled();
+    expect(api.to("/completions")).toHaveLength(1);
+    expect(screen.getByText(result.notStored)).toBeOnTheScreen();
     refused.mockRestore();
+  });
+
+  it("T-MOB-S1353 never says so when the result was kept", async () => {
+    await openArchived("termo", { "/completions": held().route });
+    await guess(...MISSES.slice(0, 5));
+    await guess(MISSES[5]!);
+
+    expect(screen.queryByText(result.notStored)).toBeNull();
+    expect(screen.getByText(result.pending)).toBeOnTheScreen();
   });
 });
 
