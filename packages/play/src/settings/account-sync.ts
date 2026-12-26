@@ -34,9 +34,9 @@ function markPending(pending: boolean): void {
   }
 }
 
-async function push(): Promise<void> {
+async function push(): Promise<boolean> {
   if (!readSyncState().on) {
-    return;
+    return true;
   }
   const sent = current();
   const response = await apiPostRaw(
@@ -45,13 +45,14 @@ async function push(): Promise<void> {
     ABSENCE,
   );
   if (response === undefined || response.status >= 500) {
-    markPending(true);
-    return;
+    markPending(!neverRead);
+    return false;
   }
   if (response.ok) {
     lastSynced = sent;
   }
   markPending(current() !== sent);
+  return true;
 }
 
 function onLocalChange(): void {
@@ -68,8 +69,7 @@ function onLocalChange(): void {
 async function reconcile(baseline: string): Promise<boolean> {
   await ensureSession();
   if (readSyncState().pending) {
-    await push();
-    return true;
+    return (await push()) || !neverRead;
   }
   const remote = await apiGet(
     "/account/game-settings/state",

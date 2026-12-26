@@ -7,6 +7,7 @@ const API_URL = "https://api.example.test";
 const FLAG = "miolos-settings-sync";
 const READ = "/account/game-settings/state";
 const WRITE = "/account/game-settings";
+const SESSION = "/session";
 
 type Route = (body: unknown) => Promise<HttpResponse>;
 
@@ -16,6 +17,8 @@ const reply = (body: unknown, status = 200): Promise<HttpResponse> =>
     status,
     json: () => Promise.resolve(body),
   });
+const opens: Route = () =>
+  reply({ userId: "0f8fad5b-d9cb-469f-a165-70867728950e", created: false });
 const offline: Route = () => Promise.reject(new TypeError("offline"));
 const turn = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
@@ -36,6 +39,7 @@ async function load(flag?: { on: boolean; pending: boolean }) {
   const routes: Record<string, Route> = {
     [READ]: () => reply({ settings: account }),
     [WRITE]: saves,
+    [SESSION]: opens,
   };
   const { installPlatform, platform } = await import("../src/platform");
   installPlatform({
@@ -45,11 +49,8 @@ async function load(flag?: { on: boolean; pending: boolean }) {
       baseUrl: () => API_URL,
       send: (url, request) => {
         const path = url.replace(API_URL, "");
-        if (path === "/session") {
-          return reply({
-            userId: "0f8fad5b-d9cb-469f-a165-70867728950e",
-            created: false,
-          });
+        if (path === SESSION) {
+          return routes[SESSION]!(undefined);
         }
         sent.push(path);
         return routes[path]!(JSON.parse(request?.body ?? "null"));
@@ -59,10 +60,12 @@ async function load(flag?: { on: boolean; pending: boolean }) {
   const settings = await import("../src/settings/settings");
   const sync = await import("../src/settings/account-sync");
   const goOffline = () => {
+    routes[SESSION] = offline;
     routes[READ] = offline;
     routes[WRITE] = offline;
   };
   const goOnline = () => {
+    routes[SESSION] = opens;
     routes[READ] = () => reply({ settings: account });
     routes[WRITE] = saves;
   };
@@ -142,30 +145,50 @@ it("T-PLAY-S1492: a device that never read the account's copy does not write ove
   expect(app.flag()).toEqual({ on: true, pending: true });
 });
 
-it("T-PLAY-S1492a: a change made while that first read is out does not go over the account's copy either", async () => {
-  const app = await load();
-  let fail: () => void = () => {};
-  app.routes[READ] = () =>
-    new Promise((_resolve, reject) => {
-      fail = () => {
-        reject(new TypeError("offline"));
-      };
-    });
-  const first = app.turnSyncOn();
-  await turn();
-  app.change({ endAnimation: false });
-  fail();
-  await first;
-  await turn(800);
+it.each([
+  ["the read fails at once", READ, 0],
+  ["the read fails while the push is out", READ, 1_000],
+  ["the session fails at once", SESSION, 0],
+  ["the session fails while the push is out", SESSION, 1_000],
+])(
+  "T-PLAY-S1492a: a change made during that first try does not go over the account's copy either, when %s",
+  async (_name, path, after) => {
+    const app = await load();
+    app.goOffline();
+    app.routes[WRITE] = () =>
+      new Promise((_resolve, reject) => {
+        setTimeout(() => {
+          reject(new TypeError("offline"));
+        }, 500);
+      });
+    let fail: () => void = () => {};
+    app.routes[path] = () =>
+      new Promise((_resolve, reject) => {
+        fail = () => {
+          reject(new TypeError("offline"));
+        };
+      });
+    if (path === READ) {
+      app.routes[SESSION] = opens;
+    }
+    const first = app.turnSyncOn();
+    await turn();
+    app.change({ endAnimation: false });
+    await turn(after);
+    fail();
+    await turn(2_000);
+    await first;
+    expect(app.flag()).toEqual({ on: true, pending: false });
 
-  app.goOnline();
-  await app.resyncSettings();
-  expect(app.pushed).toEqual([]);
-  expect(app.readSettings()).toMatchObject({
-    showClock: false,
-    endAnimation: true,
-  });
-});
+    app.goOnline();
+    await app.resyncSettings();
+    expect(app.pushed).toEqual([]);
+    expect(app.readSettings()).toMatchObject({
+      showClock: false,
+      endAnimation: true,
+    });
+  },
+);
 
 it("T-PLAY-S1493: a resync takes what another device changed, and joins a first read that is still out", async () => {
   const app = await load({ on: true, pending: false });
