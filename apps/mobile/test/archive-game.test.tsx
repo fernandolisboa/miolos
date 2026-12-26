@@ -8,7 +8,7 @@ import { deriveBoardStatus, evaluateGuess } from "@miolos/games/termo";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { fireEvent, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import Storage from "expo-sqlite/kv-store";
 import type { ComponentType } from "react";
@@ -190,6 +190,27 @@ describe.each(DAY_GAMES)("the archived %s", (game) => {
     waiting();
     expect(await follow(toDay)).toBe(`/arquivo/${DATE}`);
     expect(asked(daily)).toEqual([]);
+  });
+
+  it("T-MOB-S1519 starts over when the account is deleted under it", async () => {
+    await openArchived(game, { "/account/delete": answers({ deleted: true }) });
+    await first();
+    await last();
+    await wait(6_000);
+    expect(late()).toBeOnTheScreen();
+
+    const { deleteAccountHere } = jest.requireActual<
+      typeof import("../src/account/end-account")
+    >("../src/account/end-account");
+    await act(async () => {
+      await deleteAccountHere();
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    await wait();
+    expect(screen.queryByTestId("late-result")).toBeNull();
+    await measure();
+    await first();
+    expect(screen.queryByTestId("late-result")).toBeNull();
   });
 
   it("T-MOB-S1341 plays to the late result, and was already done on the way back", async () => {

@@ -11,7 +11,10 @@ import { feel } from "../src/play/haptics";
 import { squareGrid } from "../src/play/square-grid";
 import { CANCEL, DOWN, MOVE, sendTouch, UP } from "./touch";
 
-jest.mock("../src/play/haptics", () => ({ feel: jest.fn() }));
+jest.mock("../src/play/haptics", () => ({
+  feel: jest.fn(),
+  setHaptics: jest.fn(),
+}));
 
 jest.setTimeout(60_000);
 

@@ -5,9 +5,18 @@ import {
   screen,
 } from "expo-router/testing-library";
 import Storage from "expo-sqlite/kv-store";
-import { useColorScheme } from "react-native";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import type { ComponentType } from "react";
+import { Linking, useColorScheme } from "react-native";
 
-import { messages, todaySaoPauloDate } from "@miolos/play/i18n";
+import { GAMES } from "@miolos/core";
+import {
+  archiveGameRoute,
+  messages,
+  routes as paths,
+  todaySaoPauloDate,
+} from "@miolos/play/i18n";
 import { writePlayRecord } from "@miolos/play/play/play-record";
 import { router } from "expo-router";
 
@@ -215,6 +224,133 @@ describe("status bar", () => {
       expect(top?.props.statusBarStyle).toBe(icons);
     },
   );
+});
+
+const APP = join(__dirname, "../src/app");
+
+describe("every link the app draws", () => {
+  const onDisk = () =>
+    Object.fromEntries(
+      readdirSync(APP, { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith(".tsx"))
+        .map((file) => [
+          file.slice(0, -".tsx".length),
+          jest.requireActual<{ default: ComponentType }>(join(APP, file))
+            .default,
+        ]),
+    );
+
+  const settle = async () => {
+    for (let turn = 0; turn < 3; turn += 1) {
+      await act(() => jest.advanceTimersByTimeAsync(0));
+    }
+  };
+
+  const show = async (table: ReturnType<typeof onDisk>, path: string) => {
+    const view = await renderRouter(table, { initialUrl: path });
+    await settle();
+    const menu = screen.queryByRole("button", {
+      name: messages.hoje.menu.label,
+    });
+    if (menu !== null) {
+      await fireEvent.press(menu);
+    }
+    return view;
+  };
+
+  it("T-MOB-S1516 opens a screen, a mail address or a secure page from every page it reaches", async () => {
+    flags.devScreens = false;
+    const day = {
+      date: "2026-12-20",
+      games: Object.fromEntries(
+        GAMES.map((game) => [game, game === "binairo"]),
+      ),
+    };
+    fakeApi({
+      "/day": () => reply(200, aDay(todaySaoPauloDate(new Date()))),
+      "/archive": () => reply(200, { dates: [day.date] }),
+      [`/archive/day?date=${day.date}`]: () => reply(200, day),
+    });
+    const table = onDisk();
+    const outside = jest.spyOn(Linking, "openURL").mockResolvedValue();
+    const queue = ["/"];
+    const visited = new Set(queue);
+    const broken: string[] = [];
+
+    for (const path of queue) {
+      await show(table, path);
+      const count = screen.queryAllByRole("link").length;
+      if (count === 0) {
+        broken.push(`${path} has no link at all`);
+      }
+      for (let at = 0; at < count; at += 1) {
+        const view = await show(table, path);
+        outside.mockClear();
+        // The router binds its methods again on each render, so spy after it.
+        const goes = (
+          ["push", "navigate", "replace", "dismissTo"] as const
+        ).map((how) => [how, jest.spyOn(router, how)] as const);
+        const link = screen.getAllByRole("link")[at]!;
+        await fireEvent.press(link);
+        await settle();
+
+        const asked = goes.flatMap(([how, spy]) =>
+          spy.mock.calls.map(([href]) => ({
+            how,
+            href: typeof href === "string" ? href : href.pathname,
+          })),
+        )[0];
+        const external = outside.mock.calls.map(([url]) => url);
+        const where = `${path}, link ${at + 1}`;
+        if (asked === undefined) {
+          if (!external.some((url) => /^(mailto|https):/.test(url))) {
+            broken.push(`${where} goes nowhere: ${external.join()}`);
+          }
+          continue;
+        }
+        const wanted = asked.href.replace(/[?#].*$/, "");
+        const landed = view.getPathname();
+        const home = landed === "/" && asked.how !== "dismissTo";
+        if (landed !== wanted || home) {
+          broken.push(`${where} asked for ${asked.href}, landed on ${landed}`);
+        } else if (!visited.has(landed)) {
+          visited.add(landed);
+          queue.push(landed);
+        }
+      }
+    }
+
+    expect(broken).toEqual([]);
+    expect([...visited]).toEqual(
+      expect.arrayContaining([
+        paths.stats,
+        paths.settings,
+        paths.privacy,
+        paths.terms,
+        paths.freePlayTermo,
+        paths.archive,
+        archiveGameRoute(day.date, "binairo"),
+        paths.binairo,
+      ]),
+    );
+  });
+
+  it("T-MOB-S1517 has a screen for every route the site names, but the ones written here", () => {
+    const missing = Object.entries(paths)
+      .filter(([, path]) => {
+        const file = path === "/" ? "/index" : path;
+        return ![`${file}.tsx`, `${file}/index.tsx`].some((name) =>
+          existsSync(join(APP, name)),
+        );
+      })
+      .map(([name]) => name)
+      .filter((name) => !name.endsWith("Conclusion"));
+
+    // attach is #490, admin stays on the site. A daily ends on
+    // its own route, so no conclusion has a file.
+    expect(missing).toEqual(["attach", "admin"]);
+  });
 });
 
 describe("the archive", () => {

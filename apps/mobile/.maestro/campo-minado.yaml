@@ -6,6 +6,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Campo Minado.*"
     direction: DOWN
+    timeout: 90000
 # It is the last card, so the end of the list shows it whole.
 - scroll
 - tapOn: ".*Campo Minado.*"

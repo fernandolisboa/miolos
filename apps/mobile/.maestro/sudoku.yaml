@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Sudoku.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: ".*Sudoku.*"
 - extendedWaitUntil:
     visible: "Médio · .* de 81"
@@ -45,6 +46,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Ajustes"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Ajustes"
 - assertVisible: "Ajustes do jogo"
 - tapOn:

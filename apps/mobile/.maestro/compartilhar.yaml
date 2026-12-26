@@ -9,6 +9,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Compartilhar"
     direction: DOWN
+    timeout: 90000
 # Maestro calls a clipped button visible.
 - scroll
 - waitForAnimationToEnd

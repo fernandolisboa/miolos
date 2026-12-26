@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { MEDAL_DEFINITIONS, MEDAL_IDS } from "@miolos/core";
 import { describe, expect, it } from "vitest";
 
-import { medalCopy } from "../src/medals/copy";
+import { medalCopy } from "@miolos/play/medals/copy";
 
 const testDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(testDir, "..", "..", "..");

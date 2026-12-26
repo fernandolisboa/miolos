@@ -5,6 +5,7 @@ import { copy } from "../copy";
 import { FailureCard } from "../day/failure-card";
 import { retryKnownDay, useKnownDay, type KnownDay } from "../day/known-day";
 import { Notice } from "../day/notice";
+import { useAccountEpoch } from "../platform/session";
 import { useAnnouncement } from "../play/use-announcement";
 import { DayProgress, MetaText } from "./day-progress";
 import { CardGrid, HubBoard } from "./hub-board";
@@ -13,6 +14,7 @@ import { OnboardingCard } from "./onboarding-card";
 
 export function Hoje() {
   const known = useKnownDay();
+  const account = useAccountEpoch();
   const date = known.state === "none" ? undefined : known.day?.date;
 
   return (
@@ -24,7 +26,7 @@ export function Hoje() {
       ) : date === undefined ? (
         <WaitingCards />
       ) : (
-        <DayCards known={known} date={date} />
+        <DayCards key={account} known={known} date={date} />
       )}
     </HubPage>
   );

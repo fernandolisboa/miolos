@@ -14,6 +14,7 @@ import { useStreak } from "../streak/streak";
 import { accentTint, alpha, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Raised } from "../ui/raised";
+import { TextLink } from "../ui/text-link";
 import { type } from "../ui/type";
 import { Tape } from "./tape";
 
@@ -38,6 +39,14 @@ export function ConclusionAside({
       <DayCard ended={game} entryOf={entryOf} />
       <NextButton date={date} entryOf={entryOf} />
       {share}
+      <View style={{ alignSelf: "center" }}>
+        <TextLink
+          label={conclusion.stats}
+          onPress={() => {
+            router.push(routes.stats);
+          }}
+        />
+      </View>
     </>
   );
 }

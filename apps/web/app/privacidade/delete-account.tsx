@@ -1,10 +1,10 @@
 "use client";
 
+import { deleteAccount } from "@miolos/play/account/delete-account";
 import { deleteAccountAnchor, messages } from "@miolos/play/i18n";
 import { writeSyncState } from "@miolos/play/settings/sync-state";
 import { useState } from "react";
 
-import { deleteAccount } from "../../src/attach/attach-client";
 import { ConfirmAction } from "../../src/components/confirm-action";
 import { forgetServerDone } from "../../src/hub/server-done";
 import styles from "./page.module.css";
@@ -26,7 +26,7 @@ export function DeleteAccount() {
       ) : (
         <ConfirmAction
           labels={copy}
-          run={deleteAccount}
+          run={async () => (await deleteAccount()) === "deleted"}
           onDone={() => {
             writeSyncState({ on: false, pending: false });
             forgetServerDone();

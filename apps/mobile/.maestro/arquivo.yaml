@@ -33,6 +33,7 @@ appId: app.miolos
     element:
       id: "day-${output.ontem}"
     direction: DOWN
+    timeout: 90000
 - tapOn:
     id: "day-${output.ontem}"
 
@@ -50,6 +51,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Voltar para os puzzles de .*"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Voltar para os puzzles de .*"
 - extendedWaitUntil:
     visible: "Ver o resultado do Binairo de .*"

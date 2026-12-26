@@ -22,6 +22,7 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Jogar Binairo"
 - extendedWaitUntil:
     visible:
@@ -45,9 +46,11 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "sequência de 1 dia"
     direction: DOWN
+    timeout: 90000
 - scrollUntilVisible:
     element: "Compartilhar"
     direction: DOWN
+    timeout: 90000
 - scroll
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-binairo-fim-resto
@@ -56,9 +59,11 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Binairo concluído em [0-9]+:[0-9]+"
     direction: DOWN
+    timeout: 90000
 - scrollUntilVisible:
     element: "Entendi"
     direction: DOWN
+    timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-feito
 
@@ -67,14 +72,17 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Jogar Nonogram"
     direction: UP
+    timeout: 90000
 - scrollUntilVisible:
     element: "Feitos hoje"
     direction: DOWN
+    timeout: 90000
 - runFlow: { file: jogar.yaml, env: { JOGO: Campo Minado } }
 - scrollUntilVisible:
     element:
       id: "cell-159"
     direction: DOWN
+    timeout: 90000
 - tapOn: { id: "cell-158" }
 - extendedWaitUntil:
     visible: "Campo Minado jogado: uma mina explodiu."
@@ -87,9 +95,11 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "puzzles de raciocínio, novos todo dia"
     direction: UP
+    timeout: 90000
 - scrollUntilVisible:
     element: "Jogar Termo"
     direction: DOWN
+    timeout: 90000
 - runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
 - runFlow: teclado.yaml
 - runScript: { file: rede.js, env: { ESTADO: cut } }

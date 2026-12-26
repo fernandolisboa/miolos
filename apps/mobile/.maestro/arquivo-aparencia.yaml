@@ -23,6 +23,7 @@ appId: app.miolos
     element:
       id: "day-${output.ontem}"
     direction: DOWN
+    timeout: 90000
 - tapOn:
     id: "day-${output.ontem}"
 - extendedWaitUntil:

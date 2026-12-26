@@ -25,7 +25,7 @@ vi.mock("@miolos/play/stats/stats-client", () => clients);
 const medalsClient = vi.hoisted(() => ({
   fetchMedals: vi.fn(),
 }));
-vi.mock("../src/medals/medals-client", () => medalsClient);
+vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
 
 const STATS = statsResponseSchema.parse({
   date: "2026-08-02",

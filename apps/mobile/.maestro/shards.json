@@ -10,6 +10,7 @@
     "rainhas",
     "campo-minado",
     "termo",
+    "conta",
     "diarios",
     "arquivo",
     "dia"
@@ -24,10 +25,11 @@
     "cruzadinha-aparencia",
     "rainhas-aparencia",
     "campo-minado-aparencia",
-    "termo-aparencia"
+    "termo-aparencia",
+    "conta-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 37, "390": 104, "360": 104 },
-    "ios": { "jogos": 35, "aparencia": 104 }
+    "android": { "jogos": 38, "390": 122, "360": 122 },
+    "ios": { "jogos": 36, "aparencia": 122 }
   }
 }

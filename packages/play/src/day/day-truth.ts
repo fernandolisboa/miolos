@@ -19,6 +19,8 @@ let readAgain = false;
 
 let mintRepairSpent = false;
 
+let resets = 0;
+
 function getSnapshot(): DayResponse | undefined {
   return payload;
 }
@@ -52,9 +54,13 @@ function refresh(): void {
     return;
   }
   inFlight = true;
+  const before = resets;
   let noTruthYet = false;
   void fetchDayTruth()
     .then((next) => {
+      if (resets !== before) {
+        return;
+      }
       noTruthYet = next === undefined && payload === undefined;
       if (
         next !== undefined &&
@@ -71,6 +77,9 @@ function refresh(): void {
     })
     .catch(() => {})
     .finally(() => {
+      if (resets !== before) {
+        return;
+      }
       inFlight = false;
       if (readAgain) {
         readAgain = false;
@@ -156,6 +165,16 @@ export function refreshDayTruth(): void {
 export function rereadDayTruth(): void {
   readAgain = inFlight;
   refresh();
+}
+
+export function resetDayTruth(): void {
+  resets += 1;
+  inFlight = false;
+  readAgain = false;
+  payload = undefined;
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 export function seedDayTruth(day: DayResponse): void {

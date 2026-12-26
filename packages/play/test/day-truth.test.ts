@@ -100,3 +100,33 @@ it("T-PLAY-S1329: a seed never replaces what the server said", async () => {
 
   expect(store.read.mock.calls[1]![0]).toBe(store.read.mock.calls[0]![0]);
 });
+
+it("T-PLAY-S1489: a reset drops the read that was out and lets the next one start at once", async () => {
+  store.refreshDayTruth();
+  store.rereadDayTruth();
+  store.resetDayTruth();
+  store.refreshDayTruth();
+  expect(answers).toHaveLength(2);
+
+  answers[0]!(dayOf("2026-12-24"));
+  await settle();
+  expect(store.read).not.toHaveBeenCalled();
+  store.refreshDayTruth();
+  expect(answers).toHaveLength(2);
+
+  answers[1]!(dayOf("2026-12-25"));
+  await settle();
+  expect(store.read.mock.calls).toEqual([[dayOf("2026-12-25")]]);
+  expect(answers).toHaveLength(2);
+});
+
+it("T-PLAY-S1490: a reset forgets the day, so another can be seeded", async () => {
+  store.seedDayTruth(dayOf("2026-12-24"));
+  store.resetDayTruth();
+  const seeded = dayOf("2026-12-24");
+  store.seedDayTruth(seeded);
+  store.refreshDayTruth();
+  answers[0]!(dayOf("2026-12-24"));
+  await settle();
+  expect(store.read.mock.calls[0]![0]).toBe(seeded);
+});

@@ -432,6 +432,19 @@ describe("a game that ended here", () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
+  it("T-MOB-S1518 opens the statistics, for a game that ended here or elsewhere", async () => {
+    const press = () =>
+      fireEvent.press(screen.getByRole("link", { name: conclusion.stats }));
+
+    await local();
+    await press();
+    expect(router.push).toHaveBeenLastCalledWith("/estatisticas");
+
+    await remote("sudoku", { status: "completed", elapsedMs: 252_000 });
+    await press();
+    expect(router.push).toHaveBeenLastCalledWith("/estatisticas");
+  });
+
   it("T-MOB-S1272 keeps the streak's place until the number lands", async () => {
     await local({}, { "/streak": never }, keeping(finished()));
     const card = screen.getByTestId("streak-card", hidden);

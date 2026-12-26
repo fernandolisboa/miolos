@@ -143,7 +143,8 @@ mechanism, so no sentence of ADR-0008 is contradicted.
    (since #206: `authenticatedRead` in `apps/api/src/http/`).
    Three deliberate choices:
    - **No names or descriptions on the wire.** The client owns them:
-     `medalCopy` lives in its own module, `apps/web/src/medals/copy.ts`,
+     `medalCopy` lives in its own module, `packages/play/src/medals/copy.ts`
+     (moved from `apps/web` at #492, when the app came to draw them too),
      imported only by the medal section — deliberately **not** a
      `messages.ts` export and **never re-exported by the i18n barrel**,
      because measurement showed the barrel/messages home carried the ~2 KB of

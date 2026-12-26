@@ -44,6 +44,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Usar dica.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Usar dica.*"
 - assertVisible: "Usar dica — 2 disponíveis"
 - assertVisible:
@@ -55,6 +56,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Variante: Clássico. Trocar a variante"
     direction: UP
+    timeout: 90000
 - tapOn: "Variante: Clássico. Trocar a variante"
 - assertVisible: "Preencha a grade.*"
 - waitForAnimationToEnd

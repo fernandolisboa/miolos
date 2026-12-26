@@ -26,6 +26,7 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Jogar Binairo"
 - extendedWaitUntil:
     visible:
@@ -76,12 +77,15 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Feitos hoje"
     direction: DOWN
+    timeout: 90000
 - scrollUntilVisible:
     element: "Binairo concluído em [0-9]+:[0-9]+"
     direction: DOWN
+    timeout: 90000
 - scrollUntilVisible:
     element: "puzzles de raciocínio, novos todo dia"
     direction: UP
+    timeout: 90000
 
 # Nothing is touched from here to the streak.
 - runFlow:

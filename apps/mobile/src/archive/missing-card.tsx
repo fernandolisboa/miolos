@@ -1,3 +1,5 @@
+import { router } from "expo-router";
+
 import { copy } from "../copy";
 import { useAnnouncement } from "../play/use-announcement";
 import { alpha, useTheme } from "../theme";
@@ -14,7 +16,13 @@ export function MissingCard() {
       {...copy.archive.missing}
       shadowColor={alpha(palette.ink, 0.14)}
     >
-      <TextLink {...TO_CALENDAR} />
+      <TextLink
+        label={TO_CALENDAR.label}
+        accessibilityLabel={TO_CALENDAR.accessibilityLabel}
+        onPress={() => {
+          router.dismissTo(TO_CALENDAR.href);
+        }}
+      />
     </MessageCard>
   );
 }

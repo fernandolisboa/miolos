@@ -37,14 +37,16 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 
 | Area     | Next free | Highest in use | Bare series closed at |
 | -------- | --------- | -------------- | --------------------- |
-| `T-CORE` | `S730`    | `S389`         | never used            |
-| `T-DB`   | `S891`    | `S871`         | `T-DB-21`             |
-| `T-API`  | `S1238`   | `S1226`        | `T-API-16`            |
-| `T-PLAY` | `S1480`   | `S1460`        | never used            |
-| `T-WEB`  | `S2372`   | `S2352`        | `T-WEB-23`            |
-| `T-UI`   | `S323`    | `S2`           | never used            |
-| `T-MOB`  | `S1420`   | `S1394`        | never used            |
-| `T-LINT` | `S886`    | `S852`         | `T-LINT-10`           |
+| `T-CORE` | `S760`    | `S389`         | never used            |
+| `T-DB`   | `S921`    | `S871`         | `T-DB-21`             |
+| `T-API`  | `S1268`   | `S1245`        | `T-API-16`            |
+| `T-PLAY` | `S1520`   | `S1508`        | never used            |
+| `T-WEB`  | `S2402`   | `S2380`        | `T-WEB-23`            |
+| `T-UI`   | `S373`    | `S2`           | never used            |
+| `T-MOB`  | `S1520`   | `S1519`        | never used            |
+| `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
+
+#492 (Estatísticas, Ajustes and the legal pages in the app, ADR-0195, ADR-0196) spent **`T-API-S1238…S1245`** (`account-game-settings.test.ts`: a write merges into the account's copy, races, bounds, a bad stored copy, a missing user), **`T-PLAY-S1480…S1482`** (`delete-account.test.ts`: the three outcomes), **`S1483…S1488`** (`sync-reset.test.ts`), **`S1489…S1490`** (`day-truth.test.ts`: the reset), **`S1491…S1494`**, **`S1492a…S1492f`** and **`S1494a`** (`account-sync.test.ts`: resync), **`S1495…S1504`** (`stats-shared.test.ts`: rows, bars, day marks, medal art), **`S1505…S1508`** (`legal.test.ts`: every item and link of the two legal pages), **`T-MOB-S1420…S1437`** (`end-account.test.tsx`: what a deletion leaves, late answers, the mint and the Keychain), **`S1438`** (`daily.test.tsx`: a deletion under an open daily), **`S1439`** (`shards.test.ts`: every scroll of a device flow waits 90 s), **`S1450…S1460`**, **`S1456a`** and **`S1457a`** (`stats.test.tsx`), **`S1461…S1465`** (`legal.test.tsx`), **`S1480…S1485`** (`device-choices.test.ts`: theme, vibration and settings sync at start), **`S1490…S1493`** (`delete-account.test.tsx`), **`S1500…S1511`** (`settings-screen.test.tsx`), **`S1512…S1515`** (`hub-menu.test.tsx`), **`S1516…S1517`** (`routes.test.tsx`: every link from Hoje opens a screen, every route has one or is on a written list), **`S1518`** (`conclusion.test.tsx`: *Ver estatísticas*), **`S1519`** (`archive-game.test.tsx`: a deletion under an open archived game), **`T-WEB-S2372`** (`privacidade.test.tsx`), **`S2380`** (same file: every item shows) and **`T-LINT-S886…S887`** (the account wall of free play). The rest of its reserved ranges (`T-API` to `S1267`, `T-PLAY` and `T-MOB-S1420` to `S1519`, `T-WEB-S2372…S2401`, `T-LINT` to `S915`, and `T-CORE-S730…S759`, `T-DB-S891…S920`, `T-UI-S343…S372`) is **burned**; the ids between the last table and these ranges belong to #489 and #491. Widened: `T-API-S364`, `T-MOB-S1142`, `S1172b`, `S1176`, `T-WEB-S136`, `S352`, `S363` and `S780`. `T-WEB-S361` lost its deletion cases to `T-PLAY-S1480…S1482`.
 
 #491 (Arquivo in the app, ADR-0194) spent **`T-DB-S871`** (`published.test.ts`: every past date once, newest first), **`T-API-S1218…S1225`** (`archive.test.ts`: the three reads serve past days only, one same 404 for today, the future, a withdrawn puzzle and no puzzle, `no-store`, no solution), **`S1226`** (`local-api.test.ts`: the past days it seeds), **`T-PLAY-S1460`** (`late-note.test.ts`: an open stored game waits, a refused one says so), **`T-WEB-S2352`** (`archive-result.test.tsx`: the same on the site), **`T-MOB-S1340…S1353`** (`archive-game.test.tsx`, `archive.test.tsx`: the seven games from an archived day to the late result, with no day store) and **`S1380…S1394`** (`archive.test.tsx`, `hub.test.tsx`, `routes.test.tsx`: the calendar, its picker, the reads on focus, the day's cards, the two doors, the way back). It starts 170 (`T-MOB`: 80, `T-PLAY`: 40) above the frontier because #489 and #492 allocate at the same time; the ids skipped are not free. The rest of its reservation (`T-DB` to `S890`, `T-API` to `S1237`, `T-MOB` to `S1419`, `T-PLAY-S1440…S1479`, `T-CORE-S710…S729`, `T-WEB-S2353…S2371`, `T-LINT-S866…S885`) is **burned**. Widened: `T-DB-9a`, `T-DB-9b`, `T-DB-S5`, `S54`, `T-API-S100`, `S184`, `T-MOB-S1142`, `S1148`, `S1172b`, `S1176`.
 

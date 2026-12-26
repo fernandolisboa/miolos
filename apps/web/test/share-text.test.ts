@@ -26,7 +26,6 @@ const SHORT_DATE = formatShortDate(DATE);
 const URL = "https://miolos.app/arquivo/2026-08-14/termo";
 const ELAPSED_MS = 432_000;
 
-const SRC = join(import.meta.dirname, "..", "src");
 const PLAY = join(import.meta.dirname, "..", PLAY_SRC);
 const SHARE_TEXT = join(PLAY, "play", "share-text.ts");
 
@@ -269,7 +268,7 @@ describe("the three grid games, and the exclusion list (T-WEB-S191)", () => {
     const graph = closureFilesOf(SHARE_TEXT);
 
     for (const forbidden of [
-      join(SRC, "medals"),
+      join(PLAY, "medals"),
       join(PLAY, "streak"),
       join(PLAY, "stats"),
       join(PLAY, "play", "day-state"),

@@ -35,7 +35,7 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
     "streak fetch skipped, the hub keeps the zero state",
   ],
   [
-    "src/medals/medals-client.ts",
+    `${PLAY_SRC}/medals/medals-client.ts`,
     "medals fetch skipped, the screen keeps the zero state",
   ],
   [

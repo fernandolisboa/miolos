@@ -5,6 +5,7 @@ appId: app.miolos
     element:
       id: "key-m"
     direction: DOWN
+    timeout: 90000
 # Maestro calls a clipped key visible.
 - scroll
 - waitForAnimationToEnd

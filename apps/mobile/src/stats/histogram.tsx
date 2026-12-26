@@ -6,8 +6,6 @@ import { Text, useWindowDimensions, View } from "react-native";
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
 
-const TRACK = 56;
-
 export function Histogram({
   bars,
   accent,
@@ -15,10 +13,11 @@ export function Histogram({
 }: {
   readonly bars: readonly StatBar[];
   readonly accent: Accent;
-  readonly today: number | undefined;
+  readonly today: number | "all" | undefined;
 }) {
   const { palette } = useTheme();
   const narrow = useWindowDimensions().width < 360;
+  const track = today === "all" ? 64 : 56;
 
   return (
     <View
@@ -40,18 +39,18 @@ export function Histogram({
           <View
             style={{
               width: "100%",
-              height: TRACK,
+              height: track,
               justifyContent: "flex-end",
             }}
           >
             <View
               testID={`bucket-bar-${index}`}
               style={{
-                height: share * TRACK,
+                height: share * track,
                 borderTopLeftRadius: 3,
                 borderTopRightRadius: 3,
                 backgroundColor:
-                  index === today
+                  today === "all" || index === today
                     ? palette[accentKey[accent]]
                     : accentTint(palette, accent, 0.25),
               }}

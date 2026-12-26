@@ -60,8 +60,18 @@ it("T-MOB-S1142 counts each shard's screenshots, and they add up to the full run
   });
   const sum = (counts: Record<string, number>) =>
     Object.values(counts).reduce((a, b) => a + b, 0);
-  expect(sum(shards.screens.android)).toBe(245);
-  expect(sum(shards.screens.ios)).toBe(139);
+  expect(sum(shards.screens.android)).toBe(282);
+  expect(sum(shards.screens.ios)).toBe(158);
+});
+
+// One swipe on a busy simulator took 24 seconds, and Maestro's own limit is 20.
+it("T-MOB-S1439 gives every scroll in a flow the time a slow device needs", () => {
+  const short = flows.flatMap((flow) =>
+    [...read(flow).matchAll(/^( *)- scrollUntilVisible:\n(?:\1 {4}.*\n)+/gm)]
+      .filter(([step]) => !step.includes("timeout: 90000"))
+      .map(([step]) => `${flow}: ${step}`),
+  );
+  expect(short).toEqual([]);
 });
 
 it.each([

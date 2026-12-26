@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import StatsPage from "../app/estatisticas/page";
 import styles from "../src/medals/medals-section.module.css";
-import { medalCopy } from "../src/medals/copy";
+import { medalCopy } from "@miolos/play/medals/copy";
 
 const clients = vi.hoisted(() => ({
   fetchStats: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock("@miolos/play/stats/stats-client", () => clients);
 const medalsClient = vi.hoisted(() => ({
   fetchMedals: vi.fn(),
 }));
-vi.mock("../src/medals/medals-client", () => medalsClient);
+vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
 
 beforeEach(() => {
   clients.fetchStats.mockReturnValue(new Promise(() => undefined));

@@ -3,7 +3,7 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { messages } from "@miolos/play/i18n";
 import type { BinairoPlayRecord } from "@miolos/play/play/play-record";
 import { dark, light } from "@miolos/ui/tokens";
-import { fireEvent, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 import Storage from "expo-sqlite/kv-store";
 
@@ -93,6 +93,33 @@ describe("getting today's puzzle", () => {
       screen.getByRole("link", { name: messages.play.backAria }),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("radio")).toBeNull();
+  });
+
+  it("T-MOB-S1438 starts the puzzle over when the account is deleted under it", async () => {
+    await openBinairo({ "/account/delete": answers({ deleted: true }) });
+    await measure();
+    await write(first, "1");
+    await wait();
+    expect(screen.getByText("63 de 64")).toBeOnTheScreen();
+
+    const { deleteAccountHere } = jest.requireActual<
+      typeof import("../src/account/end-account")
+    >("../src/account/end-account");
+    await act(async () => {
+      await deleteAccountHere();
+      await jest.advanceTimersByTimeAsync(0);
+    });
+    await wait();
+    await measure();
+
+    expect(screen.getByText("62 de 64")).toBeOnTheScreen();
+    await write(second, "1");
+    const stored = Storage.getItemSync(`miolos:play:binairo:${TODAY}`)!;
+    expect(
+      (JSON.parse(stored) as BinairoPlayRecord).entries.filter(
+        (entry) => entry !== null,
+      ),
+    ).toHaveLength(1);
   });
 
   it("T-MOB-S1177b opens the puzzle this phone already has, with no request", async () => {

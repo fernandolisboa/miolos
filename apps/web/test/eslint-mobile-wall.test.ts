@@ -131,6 +131,24 @@ describe("T-LINT-S135: apps/mobile holds no colour literal", () => {
   });
 });
 
+it.each([
+  "src/free-play/eslint-probe.tsx",
+  "src/app/modo-livre/eslint-probe.tsx",
+])(
+  "T-LINT-S887: %s may not reach the account, in the app or in the shared code",
+  async (file) => {
+    for (const door of [
+      "@miolos/play/account/delete-account",
+      "../account/end-account",
+      "../account",
+    ]) {
+      expect
+        .soft(await wallHits(`export * from "${door}";`, file), door)
+        .toContain("no-restricted-imports");
+    }
+  },
+);
+
 describe("T-LINT-S525: what the app's free play may not import", () => {
   const FREE_PLAY = [
     "src/free-play/eslint-probe.tsx",

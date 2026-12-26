@@ -1,6 +1,7 @@
 # ADR-0051 — Statistics are read-time derivations on closed contracts
 
 **Status:** Accepted — 2026-08-13
+**Amended at #492, for the app only:** when the statistics, the full days or the calendar cannot be read, Estatísticas shows a failure card with *Tentar de novo* in place of everything, never zeros or an empty month; medals that cannot be read are left out, as on the site. Its calendar takes today from the server's last day, not from the phone's clock.
 **Amended by:** [ADR-0168](./0168-contracts-only-grow-once-apps-are-installed.md) (#481) — the response schemas are `z.object`: an unknown key is dropped, not refused.
 **Depends on:** [ADR-0008](./0008-completion-and-streak-semantics-across-play-modes.md), [ADR-0009](./0009-account-merge-recomputes-from-the-union-of-completions.md), [ADR-0010](./0010-publication-is-time-driven-published-at-plus-buffer.md), [ADR-0026](./0026-completions-are-write-once-rows-on-time-is-derived.md), [ADR-0044](./0044-a-lost-termo-is-played-not-pending.md), [ADR-0045](./0045-the-termo-screen-ships-no-hint-and-no-clock.md), [ADR-0048](./0048-the-streak-is-a-client-fetched-server-computed-value.md), [ADR-0049](./0049-account-merge-one-pure-function-one-idempotent-operation.md)
 **Amended by:** [ADR-0086](./0086-the-cruzadinha-daily-ships-its-letters.md) — decision 4's *"three timed games"* becomes four: `TIMED_GAMES` gains the Cruzadinha, so `/stats` carries a crossword block in `timedGameStatsSchema`'s own shape.

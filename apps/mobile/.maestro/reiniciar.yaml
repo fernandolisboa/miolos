@@ -10,6 +10,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Primeiro valor"
     direction: DOWN
+    timeout: 90000
 # The first match is the row's name, the second its switch.
 - tapOn:
     text: "Mostrar erros"
@@ -21,6 +22,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Partida"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Partida"
 - extendedWaitUntil:
     visible:

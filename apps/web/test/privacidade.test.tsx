@@ -1,3 +1,4 @@
+import type { AccountDeletion } from "@miolos/play/account/delete-account";
 import { messages } from "@miolos/play/i18n";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,14 +7,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DeleteAccount } from "../app/privacidade/delete-account";
 import PrivacyPage from "../app/privacidade/page";
 
-const deleteAccountMock = vi.hoisted(() => vi.fn(() => Promise.resolve(true)));
-vi.mock("../src/attach/attach-client", () => ({
+const deleteAccountMock = vi.hoisted(() =>
+  vi.fn<() => Promise<AccountDeletion>>(),
+);
+vi.mock("@miolos/play/account/delete-account", () => ({
   deleteAccount: deleteAccountMock,
 }));
 
 beforeEach(() => {
   deleteAccountMock.mockClear();
-  deleteAccountMock.mockResolvedValue(true);
+  deleteAccountMock.mockResolvedValue("deleted");
 });
 
 describe("the privacy policy page (T-WEB-S141)", () => {
@@ -95,7 +98,7 @@ describe("the deletion island (T-WEB-S142)", () => {
       screen.getByRole("button", { name: messages.deleteAccount.start }),
     ).toBeVisible();
 
-    deleteAccountMock.mockResolvedValue(false);
+    deleteAccountMock.mockResolvedValue("failed");
     fireEvent.click(
       screen.getByRole("button", { name: messages.deleteAccount.start }),
     );
@@ -104,6 +107,19 @@ describe("the deletion island (T-WEB-S142)", () => {
     );
     expect(await screen.findByText(messages.deleteAccount.error)).toBeVisible();
   });
+});
+
+it("T-WEB-S2372: a session that already ended is an error on the site, never a deletion", async () => {
+  deleteAccountMock.mockResolvedValue("gone");
+  render(<DeleteAccount />);
+  fireEvent.click(
+    screen.getByRole("button", { name: messages.deleteAccount.start }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: messages.deleteAccount.confirm }),
+  );
+  expect(await screen.findByText(messages.deleteAccount.error)).toBeVisible();
+  expect(screen.queryByText(messages.deleteAccount.done)).toBeNull();
 });
 
 describe("a deleted account takes this device's sync flag with it (T-WEB-S1032)", () => {
@@ -116,7 +132,7 @@ describe("a deleted account takes this device's sync flag with it (T-WEB-S1032)"
       "miolos:hub-server-done",
       JSON.stringify({ date: "2026-07-31", games: ["termo"] }),
     );
-    deleteAccountMock.mockResolvedValue(false);
+    deleteAccountMock.mockResolvedValue("failed");
     render(<DeleteAccount />);
     fireEvent.click(
       screen.getByRole("button", { name: messages.deleteAccount.start }),
@@ -132,7 +148,7 @@ describe("a deleted account takes this device's sync flag with it (T-WEB-S1032)"
       window.localStorage.getItem("miolos:hub-server-done"),
     ).not.toBeNull();
 
-    deleteAccountMock.mockResolvedValue(true);
+    deleteAccountMock.mockResolvedValue("deleted");
     fireEvent.click(
       await screen.findByRole("button", {
         name: messages.deleteAccount.confirm,
@@ -144,5 +160,20 @@ describe("a deleted account takes this device's sync flag with it (T-WEB-S1032)"
     expect(messages.privacy.collected.gameSettings).toContain(
       messages.settings.games.sync.label,
     );
+  });
+});
+
+describe("the privacy page leaves no collected item out (T-WEB-S2380)", () => {
+  it("shows every string under what is collected and why, the app's key right after the account", () => {
+    const { container } = render(<PrivacyPage />);
+    const { collected, why } = messages.privacy;
+
+    for (const text of [...Object.values(collected), ...Object.values(why)]) {
+      expect(container.textContent).toContain(text);
+    }
+    const items = [...container.querySelectorAll("li")].map(
+      (item) => item.textContent,
+    );
+    expect(items[items.indexOf(collected.account) + 1]).toBe(collected.appKey);
   });
 });

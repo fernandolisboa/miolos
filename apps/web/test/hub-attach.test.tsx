@@ -85,7 +85,7 @@ describe("HubAttach dismissal (T-WEB-S136)", () => {
       `${PLAY_SRC}/api/client.ts`,
       `${PLAY_SRC}/api/use-mount-fetch.ts`,
       `${PLAY_SRC}/streak/use-streak.ts`,
-      "src/medals/use-medals.ts",
+      `${PLAY_SRC}/medals/use-medals.ts`,
       `${PLAY_SRC}/stats/use-stats.ts`,
       `${PLAY_SRC}/stats/use-stats-calendar.ts`,
     ]) {

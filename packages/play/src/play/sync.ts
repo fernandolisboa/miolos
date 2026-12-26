@@ -41,6 +41,7 @@ function retryIsOwned(startedIn: number): boolean {
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
 const memoryQueue = new Map<string, PlayRecord>();
+let resets = 0;
 
 const queueKey = (record: PlayRecord) => `${record.game}:${record.date}`;
 
@@ -80,8 +81,17 @@ export function flushPendingCompletions(record?: PlayRecord): Promise<void> {
   return inFlight;
 }
 
+// The caller also removes the stored records: this empties only the memory.
+export function resetCompletionSync(): void {
+  resets += 1;
+  memoryQueue.clear();
+  cancelRetries();
+}
+
 async function flush(): Promise<void> {
   const startedIn = era;
+  const before = resets;
+  const wanted = () => resets === before;
   flushEra = era;
   try {
     const pending = pendingQueue();
@@ -101,7 +111,10 @@ async function flush(): Promise<void> {
 
     let stillPending = false;
     for (const record of pending) {
-      const verdict = await syncRecord(apiUrl, record);
+      if (!wanted()) {
+        break;
+      }
+      const verdict = await syncRecord(apiUrl, record, wanted);
       stillPending = verdict.stillPending || stillPending;
 
       if (verdict.capped) {
@@ -159,6 +172,7 @@ interface SyncVerdict {
 async function syncRecord(
   apiUrl: string,
   record: PlayRecord,
+  wanted: () => boolean,
 ): Promise<SyncVerdict> {
   const body = buildBody(record);
   if (body === undefined) {
@@ -170,8 +184,8 @@ async function syncRecord(
   }
 
   let response = await postJson(`${apiUrl}/completions`, body);
-  if (response?.status === 401) {
-    if (await remintSession()) {
+  if (response?.status === 401 && wanted()) {
+    if ((await remintSession()) && wanted()) {
       response = await postJson(`${apiUrl}/completions`, body);
       if (response?.ok === true) {
         confirmSession();
@@ -179,13 +193,13 @@ async function syncRecord(
     }
   }
 
-  if (response === undefined) {
+  if (response === undefined || !wanted()) {
     return { stillPending: true, capped: false };
   }
 
   if (response.ok) {
     return {
-      stillPending: !(await acceptResponse(record, response)),
+      stillPending: !(await acceptResponse(record, response, wanted)),
       capped: false,
     };
   }
@@ -243,6 +257,7 @@ function bodyOf(
 async function acceptResponse(
   record: PlayRecord,
   response: HttpResponse,
+  wanted: () => boolean,
 ): Promise<boolean> {
   let stored;
   try {
@@ -251,6 +266,9 @@ async function acceptResponse(
     console.error(
       `completion for ${record.game} ${record.date} came back 200 with an unreadable body; keeping it queued`,
     );
+    return false;
+  }
+  if (!wanted()) {
     return false;
   }
 

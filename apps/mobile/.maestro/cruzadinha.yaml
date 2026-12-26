@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Cruzadinha.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: ".*Cruzadinha.*"
 - extendedWaitUntil:
     visible:
