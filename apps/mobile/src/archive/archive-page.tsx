@@ -55,7 +55,7 @@ export function ArchivePage({
               <Text
                 style={[
                   type.body,
-                  { marginTop: spacing[3], color: palette.ink2 },
+                  { marginTop: spacing[4], color: palette.ink2 },
                 ]}
               >
                 {lead}

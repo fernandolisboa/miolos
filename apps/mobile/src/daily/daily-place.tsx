@@ -1,18 +1,13 @@
 import { calendarDateString, type Game } from "@miolos/core";
-import {
-  archiveDayRoute,
-  formatLongDate,
-  messages,
-  routes,
-} from "@miolos/play/i18n";
+import { archiveDayRoute, formatLongDate, messages } from "@miolos/play/i18n";
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
 
 import { PlayNote } from "../play/play-note";
-import { TO_HOJE, type BackTarget } from "../ui/back-link";
+import { TO_CALENDAR, TO_HOJE, type BackTarget } from "../ui/back-link";
 import type { OwnedRules } from "../ui/play-title";
 import { RulesSheet } from "../ui/rules-sheet";
 
-export interface DailyPlace {
+interface DailyPlace {
   readonly rules: OwnedRules | undefined;
   readonly back: BackTarget;
   readonly note: ReactNode;
@@ -72,19 +67,15 @@ export function HeldPlace({
 
 // The date comes from the address, so it may be no date at all.
 function backTo(date: string): BackTarget {
-  const { backToDay, backToDayAria, backToIndex, backToIndexAria } =
-    messages.archive;
+  const { backToDay, backToDayAria } = messages.archive;
   if (!calendarDateString.safeParse(date).success) {
-    return {
-      href: routes.archive,
-      label: backToIndex,
-      accessibilityLabel: backToIndexAria,
-    };
+    return { ...TO_CALENDAR, replacesKicker: true };
   }
   const longDate = formatLongDate(date);
   return {
     href: archiveDayRoute(date),
     label: backToDay(longDate),
     accessibilityLabel: backToDayAria(longDate),
+    replacesKicker: true,
   };
 }

@@ -257,6 +257,39 @@ describe("an archived game that is lost", () => {
   });
 });
 
+describe("an archived address that changes in place", () => {
+  it("T-MOB-S1349 deals the other day's puzzle", async () => {
+    const other = "2026-12-19";
+    const { api, redraw } = await openArchived("binairo");
+    const path = `/archive/binairo?date=${other}`;
+    api.routes[path] = answers({ ...GAMES.binairo.puzzle, date: other });
+    jest.mocked(useLocalSearchParams).mockReturnValue({ data: other });
+    await redraw();
+    await wait();
+
+    expect(api.to(path)).toHaveLength(1);
+    expect(link(archive.backToDayAria("19 de dezembro de 2026"))).toBeTruthy();
+  });
+});
+
+describe("a late result this phone could not keep", () => {
+  it("T-MOB-S1350 says it was not sent, and shows Termo's word at once", async () => {
+    await openArchived("termo");
+    await guess(...MISSES.slice(0, 5));
+    const refused = jest
+      .spyOn(Storage, "setItemSync")
+      .mockImplementation(() => {
+        throw new Error("full");
+      });
+    await guess(MISSES[5]!);
+
+    expect(screen.getByText(ANSWER)).toBeOnTheScreen();
+    expect(screen.getByText(result.pending)).toBeOnTheScreen();
+    expect(screen.queryByText(result.late)).toBeNull();
+    refused.mockRestore();
+  });
+});
+
 describe("an archived puzzle that cannot be read", () => {
   it.each([
     ["no answer", noAnswer, copy.offline.title, copy.archive.offline],

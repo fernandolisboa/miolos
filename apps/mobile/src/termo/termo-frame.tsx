@@ -31,7 +31,7 @@ export function TermoFrame({
   return (
     <PlayPage
       back={back}
-      kicker={underTitle === undefined ? kicker : undefined}
+      kicker={kicker}
       underTitle={underTitle}
       picker={picker}
       {...(used === null

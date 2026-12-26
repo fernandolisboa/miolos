@@ -93,6 +93,7 @@ export function DailyScreen({
               date={state.date}
               outcome={state.status === "solved" ? "won" : "lost"}
               alreadyConcluded={alreadyConcluded}
+              word={answer?.canonical}
               fresh={fresh}
             />
           )

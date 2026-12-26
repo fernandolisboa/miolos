@@ -16,6 +16,7 @@ import { NOON_TODAY, YESTERDAY } from "./a-day";
 import { held, noAnswer, reply, type Route } from "./api";
 import { finishedGame } from "./finished-game";
 import type { launch } from "./launch";
+import { changeAppState } from "./app-state";
 import { answers, flat, hidden, open, wait } from "./open-screen";
 
 jest.mock("expo-router", () => ({
@@ -235,6 +236,17 @@ describe("the calendar", () => {
     expect(linkedDays()).toEqual([YESTERDAY]);
   });
 
+  it("T-MOB-S1351 rereads when the app comes back to the front", async () => {
+    const { api } = await openCalendar();
+    api.routes["/archive"] = published([YESTERDAY]);
+    await act(() => {
+      changeAppState("background");
+      changeAppState("active");
+    });
+    await wait();
+    expect(linkedDays()).toEqual([YESTERDAY]);
+  });
+
   it("T-MOB-S1387 says when the archive has nothing yet", async () => {
     await openCalendar(published([]));
     expect(screen.getByText(messages.archive.empty)).toBeOnTheScreen();
@@ -351,5 +363,30 @@ describe("an archived day", () => {
     await press(messages.freePlay.error.retry);
     await wait();
     expect(cardNames()).toEqual(GAMES);
+  });
+
+  it("T-MOB-S1352 shows the other day when the address changes in place", async () => {
+    const other = "2026-11-15";
+    const { api, redraw } = await openDay();
+    const answer = held();
+    api.routes[`/archive/day?date=${other}`] = answer.route;
+    jest.mocked(useLocalSearchParams).mockReturnValue({ data: other });
+    await redraw();
+    await wait();
+    expect(cardNames()).toEqual([]);
+
+    await act(() => {
+      answer.resolve(
+        reply(200, {
+          date: other,
+          games: Object.fromEntries(GAMES.map((g) => [g, g === "termo"])),
+        }),
+      );
+    });
+    await wait();
+    expect(
+      screen.getByRole("header", { name: formatLongDate(other) }),
+    ).toBeOnTheScreen();
+    expect(cardNames()).toEqual(["termo"]);
   });
 });

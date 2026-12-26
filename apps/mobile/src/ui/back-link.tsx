@@ -10,12 +10,20 @@ export interface BackTarget {
   readonly href: Href;
   readonly label: string;
   readonly accessibilityLabel: string;
+  // A back link this long takes the room of the play page's kicker.
+  readonly replacesKicker?: true;
 }
 
 export const TO_HOJE: BackTarget = {
   href: routes.home,
   label: messages.play.back,
   accessibilityLabel: messages.play.backAria,
+};
+
+export const TO_CALENDAR: BackTarget = {
+  href: routes.archive,
+  label: messages.archive.backToIndex,
+  accessibilityLabel: messages.archive.backToIndexAria,
 };
 
 export const TO_FREE_PLAY: BackTarget = {
@@ -35,6 +43,7 @@ export function BackLink({ href, label, accessibilityLabel }: BackTarget) {
         router.dismissTo(href);
       }}
       style={{
+        flexShrink: 1,
         minHeight: touchTargetMin,
         justifyContent: "center",
         paddingRight: spacing[3],

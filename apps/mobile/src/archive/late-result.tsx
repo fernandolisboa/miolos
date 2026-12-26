@@ -11,15 +11,15 @@ import {
 } from "@miolos/play/i18n";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { accentKey } from "@miolos/ui/accents";
-import { spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { router, type Href } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { spacing } from "@miolos/ui/tokens";
+import { Text, View } from "react-native";
 
 import { RevealedWords } from "../play/revealed-words";
 import { EndingFlourish } from "../play/stamp";
 import { useAnnouncement } from "../play/use-announcement";
 import { useTheme } from "../theme";
 import { Desk } from "../ui/desk";
+import { TextLink } from "../ui/text-link";
 import { type } from "../ui/type";
 
 const STAMP = 150;
@@ -31,18 +31,18 @@ export function LateResult({
   date,
   outcome,
   alreadyConcluded,
+  word,
   fresh,
 }: {
   readonly game: Game;
   readonly date: string;
   readonly outcome: "won" | "lost";
   readonly alreadyConcluded: boolean;
+  readonly word?: string | undefined;
   readonly fresh: boolean;
 }) {
   const { palette } = useTheme();
   const snapshot = useRecordSnapshot(game, date);
-  const record = snapshot.hydrated ? snapshot.record : undefined;
-  const word = record?.game === "termo" ? record.answer : undefined;
   const title =
     outcome === "won" ? archive.result.wonTitle : archive.result.lostTitle;
   const longDate = formatLongDate(date);
@@ -58,7 +58,8 @@ export function LateResult({
           alignItems: "center",
           justifyContent: "center",
           gap: spacing[6],
-          paddingVertical: spacing[8],
+          paddingTop: spacing[8] + spacing[2],
+          paddingBottom: spacing[8],
           paddingHorizontal: spacing[5],
         }}
       >
@@ -115,12 +116,12 @@ export function LateResult({
             columnGap: spacing[6],
           }}
         >
-          <LateLink
+          <TextLink
             href={archiveDayRoute(date)}
             label={archive.backToDay(longDate)}
             accessibilityLabel={archive.backToDayAria(longDate)}
           />
-          <LateLink
+          <TextLink
             href={routes.archive}
             label={archive.backToMonth(month)}
             accessibilityLabel={archive.backToMonthAria(month)}
@@ -128,41 +129,5 @@ export function LateResult({
         </View>
       </View>
     </Desk>
-  );
-}
-
-function LateLink({
-  href,
-  label,
-  accessibilityLabel,
-}: {
-  readonly href: Href;
-  readonly label: string;
-  readonly accessibilityLabel: string;
-}) {
-  const { palette } = useTheme();
-
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={accessibilityLabel}
-      onPress={() => {
-        router.dismissTo(href);
-      }}
-      style={{ minHeight: touchTargetMin, justifyContent: "center" }}
-    >
-      <Text
-        style={[
-          type.button,
-          {
-            color: palette.ink,
-            borderBottomWidth: 2,
-            borderColor: palette.line,
-          },
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
   );
 }

@@ -907,7 +907,7 @@ describe("the foot of the page", () => {
       });
     }
     const days = screen.getAllByTestId("archive-mark-day", hidden);
-    expect(days).toHaveLength(35);
+    expect(days).toHaveLength(21);
     expect(
       days.flatMap((day, at) =>
         flat(day).backgroundColor === light.ink ? [at] : [],

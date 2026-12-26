@@ -7,31 +7,27 @@ import {
   routes,
 } from "@miolos/play/i18n";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
-import { Pressable, Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { FailureCard } from "../day/failure-card";
 import { useAnnouncement } from "../play/use-announcement";
 import { WaitingNote } from "../play/waiting-note";
-import { alpha, useTheme } from "../theme";
-import type { BackTarget } from "../ui/back-link";
-import { MessageCard } from "../ui/message-card";
-import { type } from "../ui/type";
+import { TO_CALENDAR, type BackTarget } from "../ui/back-link";
 import { ArchivePage } from "./archive-page";
 import { readArchiveDay } from "./archive-read";
 import { ArchiveDayCard } from "./day-card";
+import { MissingCard } from "./missing-card";
 import { useArchiveRead } from "./use-archive-read";
-
-const TO_CALENDAR: BackTarget = {
-  href: routes.archive,
-  label: messages.archive.backToIndex,
-  accessibilityLabel: messages.archive.backToIndexAria,
-};
 
 export function ArchiveDayScreen() {
   const { data } = useLocalSearchParams<{ data: string }>();
+  return <ArchivedDay key={data} data={data} />;
+}
+
+function ArchivedDay({ data }: { readonly data: string }) {
   const read = useCallback(() => readArchiveDay(data), [data]);
   const { answer, retry } = useArchiveRead(read);
   useAnnouncement(answer === undefined ? copy.archive.loading : null);
@@ -54,7 +50,7 @@ export function ArchiveDayScreen() {
             texts={copy.archive}
           />
         ) : answer.kind === "missing" || date === undefined ? (
-          <Missing />
+          <MissingCard />
         ) : (
           answer.value.map((game, index) => (
             <ArchiveDayCard
@@ -77,33 +73,4 @@ function toMonth(date: string): BackTarget {
     label: messages.archive.backToMonth(month),
     accessibilityLabel: messages.archive.backToMonthAria(month),
   };
-}
-
-function Missing() {
-  const { palette } = useTheme();
-
-  return (
-    <MessageCard
-      {...copy.archive.missing}
-      shadowColor={alpha(palette.ink, 0.14)}
-    >
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={TO_CALENDAR.accessibilityLabel}
-        onPress={() => {
-          router.dismissTo(TO_CALENDAR.href);
-        }}
-        style={{ minHeight: touchTargetMin, justifyContent: "center" }}
-      >
-        <Text
-          style={[
-            type.button,
-            { color: palette.ink, textDecorationLine: "underline" },
-          ]}
-        >
-          {TO_CALENDAR.label}
-        </Text>
-      </Pressable>
-    </MessageCard>
-  );
 }

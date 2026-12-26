@@ -2,7 +2,7 @@ import { View } from "react-native";
 
 import { useTheme } from "../theme";
 
-const WEEKS = 5;
+const WEEKS = 3;
 const DAYS = 7;
 const INKED = 19;
 

@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { copy } from "../copy";
+import { MissingCard } from "../archive/missing-card";
 import { PlayPage } from "../play/play-page";
 import { useAnnouncement } from "../play/use-announcement";
 import { accentTint, useTheme } from "../theme";
@@ -19,54 +19,43 @@ export function DailyCardPage({
   readonly game: Game;
   readonly children: ReactNode;
 }) {
-  const { back, archived } = useDailyPlace();
+  const { back } = useDailyPlace();
 
   return (
-    <PlayPage
-      back={back}
-      // The back link to an archived day needs the room.
-      kicker={archived === undefined ? messages.games[game].kicker : undefined}
-      title={null}
-    >
+    <PlayPage back={back} kicker={messages.games[game].kicker} title={null}>
       <View style={{ flex: 1, justifyContent: "center" }}>{children}</View>
     </PlayPage>
   );
 }
 
 export function DailyUnavailable({ game }: { readonly game: Game }) {
-  const { palette } = useTheme();
   const { archived } = useDailyPlace();
-  const { title, body, cta, ctaAria, href } =
-    archived === undefined
-      ? {
-          ...messages.games[game].play.unavailable,
-          ctaAria: undefined,
-          href: routes.home,
-        }
-      : {
-          ...copy.archive.missing,
-          cta: messages.archive.backToIndex,
-          ctaAria: messages.archive.backToIndexAria,
-          href: routes.archive,
-        };
-  useAnnouncement(title);
 
   return (
     <DailyCardPage game={game}>
-      <MessageCard
-        title={title}
-        body={body}
-        shadowColor={accentTint(palette, game, 0.22)}
-      >
-        <AccentLink
-          accent={game}
-          label={cta}
-          accessibilityLabel={ctaAria}
-          onPress={() => {
-            router.dismissTo(href);
-          }}
-        />
-      </MessageCard>
+      {archived === undefined ? <NotToday game={game} /> : <MissingCard />}
     </DailyCardPage>
+  );
+}
+
+function NotToday({ game }: { readonly game: Game }) {
+  const { palette } = useTheme();
+  const { title, body, cta } = messages.games[game].play.unavailable;
+  useAnnouncement(title);
+
+  return (
+    <MessageCard
+      title={title}
+      body={body}
+      shadowColor={accentTint(palette, game, 0.22)}
+    >
+      <AccentLink
+        accent={game}
+        label={cta}
+        onPress={() => {
+          router.dismissTo(routes.home);
+        }}
+      />
+    </MessageCard>
   );
 }

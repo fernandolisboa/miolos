@@ -1,6 +1,5 @@
 import { calendarDateString, type Game } from "@miolos/core";
-import { platform } from "@miolos/play/platform";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 
 import { copy } from "../copy";
 import { DailyCardPage, DailyUnavailable } from "../daily/daily-card";
@@ -8,6 +7,7 @@ import type { DailyPuzzle } from "../daily/daily-puzzle";
 import { FailureCard } from "../day/failure-card";
 import { useAnnouncement } from "../play/use-announcement";
 import { readArchivedPuzzle, type ArchiveAnswer } from "./archive-read";
+import { useArchiveAnswer } from "./use-archive-read";
 
 // Read on each opening and never stored, so a withdrawn puzzle is gone at once.
 export function ArchivedPuzzle<G extends Game>({
@@ -21,39 +21,19 @@ export function ArchivedPuzzle<G extends Game>({
   readonly loading: ReactNode;
   readonly children: (puzzle: DailyPuzzle<G>) => ReactNode;
 }) {
-  const [answer, setAnswer] = useState<
-    ArchiveAnswer<DailyPuzzle<G>> | undefined
-  >(() =>
-    calendarDateString.safeParse(date).success
-      ? undefined
-      : { kind: "missing" },
+  const read = useCallback(
+    (): Promise<ArchiveAnswer<DailyPuzzle<G>>> =>
+      calendarDateString.safeParse(date).success
+        ? readArchivedPuzzle(game, date)
+        : Promise.resolve({ kind: "missing" }),
+    [game, date],
   );
-  const asks = answer === undefined;
-  const failed = answer?.kind === "failed";
-  useAnnouncement(asks ? copy.daily.loading : null);
-
-  useEffect(() => {
-    if (!asks) {
-      return;
-    }
-    let current = true;
-    void readArchivedPuzzle(game, date).then((next) => {
-      if (current) {
-        setAnswer(next);
-      }
-    });
-    return () => {
-      current = false;
-    };
-  }, [asks, game, date]);
-
-  useEffect(() => {
-    if (failed) {
-      return platform().lifecycle.listen("online", () => {
-        setAnswer(undefined);
-      });
-    }
-  }, [failed]);
+  // A puzzle that came stays on the board: only a failed read is made again.
+  const { answer, retry } = useArchiveAnswer(
+    read,
+    (last) => last === undefined || last.kind === "failed",
+  );
+  useAnnouncement(answer === undefined ? copy.daily.loading : null);
 
   if (answer?.kind === "read") {
     return children(answer.value);
@@ -67,9 +47,7 @@ export function ArchivedPuzzle<G extends Game>({
         <FailureCard
           because={answer.because}
           texts={copy.archive}
-          onRetry={() => {
-            setAnswer(undefined);
-          }}
+          onRetry={retry}
         />
       </DailyCardPage>
     );

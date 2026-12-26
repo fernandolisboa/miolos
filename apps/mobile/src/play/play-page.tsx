@@ -75,7 +75,9 @@ const TopRow = memo(function TopRow({
     >
       <BackLink {...back} />
       {picker ?? (
-        <Text style={[type.kicker, { color: palette.ink2 }]}>{kicker}</Text>
+        <Text style={[type.kicker, { color: palette.ink2 }]}>
+          {back.replacesKicker ? null : kicker}
+        </Text>
       )}
       {clock === undefined ? null : <TimerReadout elapsedMs={clock} />}
       {progress === undefined ? null : (

@@ -9,7 +9,7 @@ export function lateNote(
   if (!snapshot.hydrated || snapshot.record === undefined) {
     return copy.notStored;
   }
-  if (snapshot.record.pendingSync) {
+  if (!snapshot.record.concluded || snapshot.record.pendingSync) {
     return copy.pending;
   }
   if (snapshot.record.syncOutcome === "rejected") {

@@ -140,7 +140,7 @@ export function PlayFrame({
   return (
     <PlayPage
       back={back}
-      kicker={underTitle === undefined ? kicker : undefined}
+      kicker={kicker}
       underTitle={underTitle}
       picker={picker}
       clock={showClock ? clock : undefined}

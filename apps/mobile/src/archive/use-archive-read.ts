@@ -1,30 +1,25 @@
 import { platform } from "@miolos/play/platform";
 import { useIsFocused } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { ArchiveAnswer } from "./archive-read";
 
-// Kept in memory alone, so a killed puzzle is gone at the next look.
-export function useArchiveRead<T>(read: () => Promise<ArchiveAnswer<T>>) {
+// Reads while `wanted`, and again when the network returns or `again` is called.
+export function useArchiveAnswer<T>(
+  read: () => Promise<ArchiveAnswer<T>>,
+  wanted: (last: ArchiveAnswer<T> | undefined) => boolean,
+) {
   const [answer, setAnswer] = useState<ArchiveAnswer<T>>();
-  const [returns, setReturns] = useState(0);
-  const focused = useIsFocused();
-
-  useEffect(() => {
-    const again = () => {
-      setReturns((count) => count + 1);
-    };
-    const { lifecycle } = platform();
-    const leaveShow = lifecycle.listen("show", again);
-    const leaveOnline = lifecycle.listen("online", again);
-    return () => {
-      leaveShow();
-      leaveOnline();
-    };
+  const [turn, setTurn] = useState(0);
+  const reading = wanted(answer);
+  const again = useCallback(() => {
+    setTurn((count) => count + 1);
   }, []);
 
+  useEffect(() => platform().lifecycle.listen("online", again), [again]);
+
   useEffect(() => {
-    if (!focused) {
+    if (!reading) {
       return;
     }
     let current = true;
@@ -40,13 +35,22 @@ export function useArchiveRead<T>(read: () => Promise<ArchiveAnswer<T>>) {
     return () => {
       current = false;
     };
-  }, [read, focused, returns]);
+  }, [read, reading, turn]);
 
   return {
     answer,
+    again,
     retry: () => {
       setAnswer(undefined);
-      setReturns((count) => count + 1);
+      again();
     },
   };
+}
+
+export function useArchiveRead<T>(read: () => Promise<ArchiveAnswer<T>>) {
+  const focused = useIsFocused();
+  const latest = useArchiveAnswer(read, () => focused);
+  const { again } = latest;
+  useEffect(() => platform().lifecycle.listen("show", again), [again]);
+  return latest;
 }
