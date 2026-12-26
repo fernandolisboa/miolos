@@ -68,8 +68,8 @@ describe("getting today's puzzle", () => {
   it("T-MOB-S1177 says it is looking, on an empty board with a way back", async () => {
     const { said } = await openBinairo({ "/daily/binairo": never });
     await measure();
-    expect(screen.getByText("Buscando o puzzle de hoje…")).toBeOnTheScreen();
-    expect(said()).toEqual(["Buscando o puzzle de hoje…"]);
+    expect(screen.getByText("Buscando o puzzle…")).toBeOnTheScreen();
+    expect(said()).toEqual(["Buscando o puzzle…"]);
     expect(screen.queryByTestId("cell-0")).toBeNull();
     expect(screen.getByTestId("board-card", hidden)).toBeOnTheScreen();
     await fireEvent.press(
@@ -120,7 +120,7 @@ describe("getting today's puzzle", () => {
       const { api, said } = await openBinairo({ "/daily/binairo": route });
       expect(screen.getByRole("header", { name: title })).toBeOnTheScreen();
       expect(screen.getByText(body)).toBeOnTheScreen();
-      expect(said()).toEqual(["Buscando o puzzle de hoje…", title]);
+      expect(said()).toEqual(["Buscando o puzzle…", title]);
       expect(
         screen.getByRole("link", { name: messages.play.backAria }),
       ).toBeOnTheScreen();

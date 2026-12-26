@@ -10,7 +10,7 @@ import { TimerReadout } from "./timer-readout";
 
 interface TopRowProps {
   readonly back?: BackTarget;
-  readonly kicker?: string;
+  readonly kicker?: string | undefined;
   readonly picker?: ReactNode;
   readonly clock?: number | undefined;
   readonly progress?: string;
@@ -19,11 +19,13 @@ interface TopRowProps {
 
 export function PlayPage({
   title,
+  underTitle,
   onTouchStart,
   children,
   ...top
 }: TopRowProps & {
   readonly title: ReactNode;
+  readonly underTitle?: ReactNode;
   readonly onTouchStart?: () => void;
   readonly children: ReactNode;
 }) {
@@ -41,7 +43,10 @@ export function PlayPage({
       >
         <TopRow {...top} />
         {title === null ? null : (
-          <View style={{ marginTop: 13, marginBottom: 7 }}>{title}</View>
+          <View style={{ marginTop: 13, marginBottom: 7 }}>
+            {title}
+            {underTitle}
+          </View>
         )}
         {children}
       </View>

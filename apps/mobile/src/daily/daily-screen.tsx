@@ -1,4 +1,5 @@
 import type { DayGameState, Game } from "@miolos/core";
+import { usePriorConclusion } from "@miolos/play/archive/use-prior-conclusion";
 import { messages } from "@miolos/play/i18n";
 import { dailyPhase } from "@miolos/play/play/daily-phase";
 import { useSawPlay } from "@miolos/play/play/just-ended";
@@ -10,9 +11,11 @@ import type {
 } from "@miolos/play/play/types";
 import type { ReactNode } from "react";
 
+import { LateResult } from "../archive/late-result";
 import { EndingStage } from "../play/ending-stage";
 import { DailyUnavailable } from "./daily-card";
 import { DailyEnding, ElsewhereEnding } from "./daily-ending";
+import { useDailyPlace } from "./daily-place";
 
 export function DailyScreen({
   game,
@@ -25,6 +28,7 @@ export function DailyScreen({
   outcome,
   answer,
   lead,
+  elsewhere,
   children,
 }: {
   readonly game: Game;
@@ -37,10 +41,14 @@ export function DailyScreen({
   readonly outcome?: ConclusionOutcome | undefined;
   readonly answer?: ConclusionAnswer | undefined;
   readonly lead?: number;
+  readonly elsewhere?: (claim: DayGameState) => ReactNode;
   readonly children: (glowing: boolean) => ReactNode;
 }) {
   const phase = dailyPhase({ state, claim, unavailable });
   const fresh = useSawPlay(phase.kind === "board");
+  const { archived } = useDailyPlace();
+  // Read while the board is up: a game won here must not count as won before.
+  const alreadyConcluded = usePriorConclusion(game, state.date);
 
   if (phase.kind === "missing") {
     return <DailyUnavailable game={game} />;
@@ -50,7 +58,9 @@ export function DailyScreen({
   }
   if (phase.kind === "elsewhere") {
     return (
-      <ElsewhereEnding game={game} claim={phase.claim} outcome={outcome} />
+      elsewhere?.(phase.claim) ?? (
+        <ElsewhereEnding game={game} claim={phase.claim} />
+      )
     );
   }
 
@@ -62,21 +72,31 @@ export function DailyScreen({
         over={phase.kind === "over"}
         won={fresh && state.status === "solved"}
         lead={lead}
-        ending={() => (
-          <DailyEnding
-            game={game}
-            date={state.date}
-            result={result}
-            outcome={
-              outcome ??
-              (state.status === "lost" && "played" in conclusion
-                ? conclusion.played
-                : undefined)
-            }
-            answer={answer}
-            fresh={fresh}
-          />
-        )}
+        ending={() =>
+          archived === undefined ? (
+            <DailyEnding
+              game={game}
+              date={state.date}
+              result={result}
+              outcome={
+                outcome ??
+                (state.status === "lost" && "played" in conclusion
+                  ? conclusion.played
+                  : undefined)
+              }
+              answer={answer}
+              fresh={fresh}
+            />
+          ) : (
+            <LateResult
+              game={game}
+              date={state.date}
+              outcome={state.status === "solved" ? "won" : "lost"}
+              alreadyConcluded={alreadyConcluded}
+              fresh={fresh}
+            />
+          )
+        }
       >
         {children}
       </EndingStage>

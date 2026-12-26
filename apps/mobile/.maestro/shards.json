@@ -11,12 +11,14 @@
     "campo-minado",
     "termo",
     "diarios",
+    "arquivo",
     "dia"
   ],
   "android": ["sem-rede"],
   "aparencia": [
     "aparencia",
     "hoje-aparencia",
+    "arquivo-aparencia",
     "sudoku-aparencia",
     "nonogram-aparencia",
     "cruzadinha-aparencia",
@@ -25,7 +27,7 @@
     "termo-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 29, "390": 88, "360": 88 },
-    "ios": { "jogos": 27, "aparencia": 88 }
+    "android": { "jogos": 30, "390": 100, "360": 100 },
+    "ios": { "jogos": 28, "aparencia": 100 }
   }
 }

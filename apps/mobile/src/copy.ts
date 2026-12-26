@@ -30,7 +30,7 @@ export const copy = {
       storedDay("Não deu para atualizar agora.", date),
   },
   daily: {
-    loading: "Buscando o puzzle de hoje…",
+    loading: "Buscando o puzzle…",
     loadingDay: "Buscando os jogos de hoje…",
     pastDay: (date: string) =>
       `Virou o dia! Este puzzle é de ${formatDayAndMonth(date)}.`,
@@ -39,6 +39,16 @@ export const copy = {
       completed: "Este você já fez.",
       played: "Este você já jogou.",
       body: "O resultado está na sua conta; as jogadas não estão neste aparelho.",
+    },
+  },
+  archive: {
+    loading: "Abrindo o arquivo…",
+    offline:
+      "Sem conexão. O arquivo espera a internet voltar; o modo livre funciona assim mesmo.",
+    serverFault: "Não deu para abrir o arquivo. Tente de novo daqui a pouco.",
+    missing: {
+      title: "Este não está mais aqui.",
+      body: "O arquivo não tem esse puzzle. Os outros dias continuam no calendário.",
     },
   },
   update: {

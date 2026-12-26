@@ -16,6 +16,10 @@ import {
 } from "./contracts/account";
 import { appStatusResponseSchema } from "./contracts/app";
 import {
+  archiveDayResponseSchema,
+  archiveResponseSchema,
+} from "./contracts/archive";
+import {
   attachConfirmSchema,
   attachDismissResponseSchema,
   attachDismissSchema,
@@ -77,7 +81,7 @@ import {
   termoGuessRequestSchema,
   termoGuessResponseSchema,
 } from "./contracts/termo-guess";
-import { GAMES, recordFor } from "./game";
+import { type Game, GAMES, recordFor } from "./game";
 
 export interface AppEndpoint {
   readonly request?: z.ZodType;
@@ -188,16 +192,9 @@ const phones = [
   { platform: "android", token: `dQw4-_:${"A1b2".repeat(254)}` },
 ];
 
-export const APP_ERROR: AppEndpoint = { response: apiErrorResponseSchema };
-
-export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
-  "GET /app/status": { response: appStatusResponseSchema },
-
-  "POST /session": { response: sessionResponseSchema },
-  "POST /session/native": { response: nativeSessionResponseSchema },
-
-  "GET /daily/binairo": { response: dailyBinairoResponseSchema },
-  "GET /daily/crossword": {
+const daily = {
+  binairo: { response: dailyBinairoResponseSchema },
+  crossword: {
     response: dailyCrosswordResponseSchema,
     refused: [
       ...[1, 2, 3, 4, 6].map((side) =>
@@ -211,7 +208,7 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
       crossword(rows(5, null)),
     ],
   },
-  "GET /daily/minesweeper": {
+  minesweeper: {
     response: dailyMinesweeperResponseSchema,
     refused: [
       {
@@ -224,11 +221,11 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
       },
     ],
   },
-  "GET /daily/nonogram": {
+  nonogram: {
     response: dailyNonogramResponseSchema,
     refused: [nonogram(5, 4, 5), nonogram(5, 5, 4), nonogram(8, 8, 8)],
   },
-  "GET /daily/queens": {
+  queens: {
     response: dailyQueensResponseSchema,
     refused: [
       queens(sevenRegions.slice(1)),
@@ -236,8 +233,25 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
       queens(cells(7, 0)),
     ],
   },
-  "GET /daily/sudoku": { response: dailySudokuResponseSchema },
-  "GET /daily/termo": { response: dailyTermoResponseSchema },
+  sudoku: { response: dailySudokuResponseSchema },
+  termo: { response: dailyTermoResponseSchema },
+} satisfies Record<Game, AppEndpoint>;
+
+export const APP_ERROR: AppEndpoint = { response: apiErrorResponseSchema };
+
+export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
+  "GET /app/status": { response: appStatusResponseSchema },
+
+  "POST /session": { response: sessionResponseSchema },
+  "POST /session/native": { response: nativeSessionResponseSchema },
+
+  "GET /daily/binairo": daily.binairo,
+  "GET /daily/crossword": daily.crossword,
+  "GET /daily/minesweeper": daily.minesweeper,
+  "GET /daily/nonogram": daily.nonogram,
+  "GET /daily/queens": daily.queens,
+  "GET /daily/sudoku": daily.sudoku,
+  "GET /daily/termo": daily.termo,
   "POST /termo/guess": {
     request: termoGuessRequestSchema,
     requests: [{ game: "termo", date, guesses: ["carta", "porta"] }],
@@ -259,6 +273,22 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
     response: completionResponseSchema,
   },
   "GET /hints": { response: hintAllowanceResponseSchema },
+
+  "GET /archive": {
+    response: archiveResponseSchema,
+    refused: [{ dates: [notADate] }],
+  },
+  "GET /archive/day": {
+    response: archiveDayResponseSchema,
+    refused: [{ date: notADate, games: recordFor(GAMES, () => true) }],
+  },
+  "GET /archive/binairo": daily.binairo,
+  "GET /archive/crossword": daily.crossword,
+  "GET /archive/minesweeper": daily.minesweeper,
+  "GET /archive/nonogram": daily.nonogram,
+  "GET /archive/queens": daily.queens,
+  "GET /archive/sudoku": daily.sudoku,
+  "GET /archive/termo": daily.termo,
 
   "GET /day": { response: dayResponseSchema, refused: unfinishedClaims },
   "GET /streak": { response: streakResponseSchema },

@@ -1,4 +1,4 @@
-import { DAILY_MINESWEEPER_SIZE } from "@miolos/core";
+import { DAILY_MINESWEEPER_SIZE, type DayGameState } from "@miolos/core";
 import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
 import type { TapMode } from "@miolos/play/minesweeper/state";
 import { useMinesweeperPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
@@ -8,8 +8,7 @@ import { copy } from "../copy";
 import { DailyBoard } from "../daily/daily-board";
 import { DailyFrame } from "../daily/daily-frame";
 import type { DailyPuzzle } from "../daily/daily-puzzle";
-import { DailyRoute } from "../daily/daily-route";
-import { useDailyClaim } from "../daily/use-daily-claim";
+import { DailyRoute, type Archivable } from "../daily/daily-route";
 import { MinesweeperPending, MinesweeperWell } from "./minesweeper-well";
 import { MinefieldHaptics } from "./use-minefield-haptics";
 
@@ -22,24 +21,26 @@ const loading = (
   </DailyFrame>
 );
 
-export function MinesweeperDaily() {
+export function MinesweeperDaily({ date }: Archivable) {
   return (
     <DailyRoute
+      date={date}
       game="minesweeper"
       loading={loading}
       rules={copy.minesweeper.rules}
     >
-      {(daily) => <MinesweeperGame daily={daily} />}
+      {(daily, claim) => <MinesweeperGame daily={daily} claim={claim} />}
     </DailyRoute>
   );
 }
 
 function MinesweeperGame({
   daily,
+  claim,
 }: {
   readonly daily: DailyPuzzle<"minesweeper">;
+  readonly claim: DayGameState | undefined;
 }) {
-  const claim = useDailyClaim(daily.date, "minesweeper");
   const play = useMinesweeperPlay(daily, claim !== undefined);
   const [mode, setMode] = useState<TapMode>("open");
   const { state, elapsed, minesLeft } = play;

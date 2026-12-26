@@ -105,12 +105,45 @@ const dust = DUST.map((degrees) => {
 export function Stamp({
   accent,
   outcome,
+  still,
+  children,
+}: {
+  readonly accent: Accent;
+  readonly outcome: "won" | "lost";
+  readonly still?: boolean | undefined;
+  readonly children: ReactNode;
+}) {
+  const { palette } = useTheme();
+
+  return (
+    <EndingFlourish accent={accent} outcome={outcome} still={still}>
+      <View
+        style={{
+          borderWidth: 3,
+          borderColor: palette[accentKey[accent]],
+          borderRadius: 999,
+          paddingVertical: spacing[3],
+          paddingHorizontal: spacing[7],
+          transform: [{ rotate: TILT }],
+        }}
+      >
+        <Text style={[type.stamp, { lineHeight: 45, color: palette.ink }]}>
+          {children}
+        </Text>
+      </View>
+    </EndingFlourish>
+  );
+}
+
+export function EndingFlourish({
+  accent,
+  outcome,
   still = false,
   children,
 }: {
   readonly accent: Accent;
   readonly outcome: "won" | "lost";
-  readonly still?: boolean;
+  readonly still?: boolean | undefined;
   readonly children: ReactNode;
 }) {
   const { palette } = useTheme();
@@ -124,18 +157,7 @@ export function Stamp({
       testID="stamp"
       style={lively ? (outcome === "won" ? press : drop) : null}
     >
-      <View
-        style={{
-          ...pill,
-          paddingVertical: spacing[3],
-          paddingHorizontal: spacing[7],
-          transform: [{ rotate: TILT }],
-        }}
-      >
-        <Text style={[type.stamp, { lineHeight: 45, color: palette.ink }]}>
-          {children}
-        </Text>
-      </View>
+      {children}
       {lively ? (
         <View
           testID={`stamp-flourish-${outcome}`}

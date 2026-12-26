@@ -1,0 +1,14 @@
+# The two open cells of the archived Binairo, to its late result.
+appId: app.miolos
+---
+- tapOn:
+    id: "cell-1"
+- extendedWaitUntil:
+    visible: "63 de 64"
+    timeout: 10000
+- tapOn:
+    id: "cell-3"
+- extendedWaitUntil:
+    visible: "Resultado registrado — o arquivo não conta para a sua sequência."
+    timeout: 60000
+- waitForAnimationToEnd

@@ -4,12 +4,13 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { copy } from "../copy";
 import { PlayPage } from "../play/play-page";
 import { useAnnouncement } from "../play/use-announcement";
 import { accentTint, useTheme } from "../theme";
 import { AccentLink } from "../ui/accent-link";
-import { TO_HOJE } from "../ui/back-link";
 import { MessageCard } from "../ui/message-card";
+import { useDailyPlace } from "./daily-place";
 
 export function DailyCardPage({
   game,
@@ -18,8 +19,15 @@ export function DailyCardPage({
   readonly game: Game;
   readonly children: ReactNode;
 }) {
+  const { back, archived } = useDailyPlace();
+
   return (
-    <PlayPage back={TO_HOJE} kicker={messages.games[game].kicker} title={null}>
+    <PlayPage
+      back={back}
+      // The back link to an archived day needs the room.
+      kicker={archived === undefined ? messages.games[game].kicker : undefined}
+      title={null}
+    >
       <View style={{ flex: 1, justifyContent: "center" }}>{children}</View>
     </PlayPage>
   );
@@ -27,7 +35,20 @@ export function DailyCardPage({
 
 export function DailyUnavailable({ game }: { readonly game: Game }) {
   const { palette } = useTheme();
-  const { title, body, cta } = messages.games[game].play.unavailable;
+  const { archived } = useDailyPlace();
+  const { title, body, cta, ctaAria, href } =
+    archived === undefined
+      ? {
+          ...messages.games[game].play.unavailable,
+          ctaAria: undefined,
+          href: routes.home,
+        }
+      : {
+          ...copy.archive.missing,
+          cta: messages.archive.backToIndex,
+          ctaAria: messages.archive.backToIndexAria,
+          href: routes.archive,
+        };
   useAnnouncement(title);
 
   return (
@@ -40,8 +61,9 @@ export function DailyUnavailable({ game }: { readonly game: Game }) {
         <AccentLink
           accent={game}
           label={cta}
+          accessibilityLabel={ctaAria}
           onPress={() => {
-            router.dismissTo(routes.home);
+            router.dismissTo(href);
           }}
         />
       </MessageCard>

@@ -21,8 +21,12 @@ export function readResponse(body: unknown, status = 200): Response {
   });
 }
 
-export function tokenResponse(body: unknown): Response {
-  return Response.json(body, { headers: NO_STORE });
+export function appResponse(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: NO_STORE });
+}
+
+export function appErrorResponse(status: number, error: string): Response {
+  return appResponse(apiErrorResponseSchema.parse({ error }), status);
 }
 
 export function readErrorResponse(status: number, error: string): Response {

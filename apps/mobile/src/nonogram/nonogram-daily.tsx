@@ -1,3 +1,4 @@
+import type { DayGameState } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { nonogramHintExplanation } from "@miolos/play/nonogram/hint";
 import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
@@ -6,17 +7,16 @@ import { hintReadout } from "@miolos/play/play/hint-readout";
 import { DailyBoard } from "../daily/daily-board";
 import { DailyPending } from "../daily/daily-pending";
 import type { DailyPuzzle } from "../daily/daily-puzzle";
-import { DailyRoute } from "../daily/daily-route";
-import { useDailyClaim } from "../daily/use-daily-claim";
+import { DailyRoute, type Archivable } from "../daily/daily-route";
 import { BoardHaptics } from "../play/board-haptics";
 import { ClassicWell, useNonogramPending } from "./nonogram-well";
 
 const loading = <Loading />;
 
-export function NonogramDaily() {
+export function NonogramDaily({ date }: Archivable) {
   return (
-    <DailyRoute game="nonogram" loading={loading}>
-      {(daily) => <NonogramGame daily={daily} />}
+    <DailyRoute date={date} game="nonogram" loading={loading}>
+      {(daily, claim) => <NonogramGame daily={daily} claim={claim} />}
     </DailyRoute>
   );
 }
@@ -25,8 +25,13 @@ function Loading() {
   return <DailyPending {...useNonogramPending(10, "classico")} />;
 }
 
-function NonogramGame({ daily }: { readonly daily: DailyPuzzle<"nonogram"> }) {
-  const claim = useDailyClaim(daily.date, "nonogram");
+function NonogramGame({
+  daily,
+  claim,
+}: {
+  readonly daily: DailyPuzzle<"nonogram">;
+  readonly claim: DayGameState | undefined;
+}) {
   const play = useNonogramPlay(daily, claim !== undefined);
   const { state, elapsed, filled, target } = play;
   const { size, hint } = state;

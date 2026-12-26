@@ -94,7 +94,7 @@ export function ElsewhereEnding({
 }: {
   readonly game: Game;
   readonly claim: DayGameState;
-  readonly outcome: ConclusionOutcome | undefined;
+  readonly outcome?: ConclusionOutcome | undefined;
 }) {
   const { palette } = useTheme();
   const { body, ...titles } = copy.daily.elsewhere;

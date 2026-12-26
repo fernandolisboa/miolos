@@ -57,6 +57,7 @@ export function PlayFrame({
   choices = NO_CHOICES,
   picker,
   rules,
+  underTitle,
   clock,
   state,
   children,
@@ -66,6 +67,7 @@ export function PlayFrame({
   readonly choices?: readonly Choice[];
   readonly picker?: ReactNode;
   readonly rules?: OwnedRules | string | undefined;
+  readonly underTitle?: ReactNode;
   readonly clock?: number;
   readonly state:
     | { readonly kind: "playing"; readonly readouts: PlayReadouts }
@@ -85,7 +87,7 @@ export function PlayFrame({
   const { used, explain, cell, ready, onReveal } = readouts?.hint ?? NO_HINT;
   const clocked = clock !== undefined;
   const { showClock } = useSettings();
-  const note = useMemo(
+  const hintNote = useMemo(
     () =>
       explain === null || cell === null || closed === used
         ? null
@@ -138,7 +140,8 @@ export function PlayFrame({
   return (
     <PlayPage
       back={back}
-      kicker={kicker}
+      kicker={underTitle === undefined ? kicker : undefined}
+      underTitle={underTitle}
       picker={picker}
       clock={showClock ? clock : undefined}
       onTouchStart={() => {
@@ -185,7 +188,7 @@ export function PlayFrame({
       >
         <Choices game={game} choices={choices} />
         <View style={{ flex: 1, justifyContent: "center" }}>
-          <HintContext value={note}>{children}</HintContext>
+          <HintContext value={hintNote}>{children}</HintContext>
         </View>
       </Animated.View>
       {controls}

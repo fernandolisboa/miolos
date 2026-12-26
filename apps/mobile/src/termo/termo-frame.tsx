@@ -14,6 +14,7 @@ export function TermoFrame({
   back,
   picker,
   rules,
+  underTitle,
   used,
   children,
 }: {
@@ -21,6 +22,7 @@ export function TermoFrame({
   readonly back?: BackTarget;
   readonly picker?: ReactNode;
   readonly rules?: OwnedRules | undefined;
+  readonly underTitle?: ReactNode;
   readonly used: number | null;
   readonly children: ReactNode;
 }) {
@@ -29,7 +31,8 @@ export function TermoFrame({
   return (
     <PlayPage
       back={back}
-      kicker={kicker}
+      kicker={underTitle === undefined ? kicker : undefined}
+      underTitle={underTitle}
       picker={picker}
       {...(used === null
         ? null

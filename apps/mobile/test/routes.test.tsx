@@ -16,6 +16,8 @@ import NotFound from "../src/app/+not-found";
 import Layout from "../src/app/_layout";
 import Gallery from "../src/app/galeria";
 import Home from "../src/app/index";
+import Archive from "../src/app/arquivo/index";
+import ArchiveDay from "../src/app/arquivo/[data]/index";
 import Binairo from "../src/app/binairo";
 import Crossword from "../src/app/cruzadinha";
 import Sudoku from "../src/app/sudoku";
@@ -65,6 +67,8 @@ const routes = {
   "partida-rainhas": QueensGame,
   "partida-campo-minado": MinesweeperGame,
   "partida-termo": TermoGame,
+  "arquivo/index": Archive,
+  "arquivo/[data]/index": ArchiveDay,
   "+not-found": NotFound,
 };
 
@@ -211,4 +215,36 @@ describe("status bar", () => {
       expect(top?.props.statusBarStyle).toBe(icons);
     },
   );
+});
+
+describe("the archive", () => {
+  it("T-MOB-S1394 comes back from a day to the month it left, and then to Hoje", async () => {
+    fakeApi({
+      "/day": () => reply(200, aDay(todaySaoPauloDate(new Date()))),
+      "/archive": () => reply(200, { dates: ["2026-12-24", "2026-11-15"] }),
+      "/archive/day?date=2026-11-15": () => reply(404, {}),
+    });
+    await renderRouter(routes);
+    await fireEvent.press(
+      await screen.findByRole("link", { name: messages.hoje.links.archive }),
+    );
+    await fireEvent.press(
+      await screen.findByRole("button", { name: /^Mês anterior/ }),
+    );
+    await fireEvent.press(screen.getByTestId("day-2026-11-15"));
+    expect(screen).toHavePathname("/arquivo/2026-11-15");
+    await fireEvent.press(
+      await screen.findByRole("link", {
+        name: "Voltar para novembro de 2026",
+      }),
+    );
+    expect(screen).toHavePathname("/arquivo");
+    expect(screen.getByTestId("calendar-title")).toHaveTextContent(
+      "novembro de 2026",
+    );
+    await fireEvent.press(
+      screen.getByRole("link", { name: messages.play.backAria }),
+    );
+    expect(screen).toHavePathname("/");
+  });
 });
