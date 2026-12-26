@@ -176,6 +176,12 @@ export {
   type TermoGuessResponse,
   type TermoTiles,
 } from "./contracts/termo-guess";
+export {
+  archiveDayResponseSchema,
+  archiveResponseSchema,
+  type ArchiveDayResponse,
+  type ArchiveResponse,
+} from "./contracts/archive";
 export { dayResponseSchema, type DayResponse } from "./contracts/day";
 export { streakResponseSchema, type StreakResponse } from "./contracts/streak";
 export {

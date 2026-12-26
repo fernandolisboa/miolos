@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { archiveCalendarMonth } from "@miolos/play/archive/calendar";
 import { describe, expect, it } from "vitest";
 
-import { archiveCalendarMonth } from "../src/archive/calendar";
+import { PLAY_SRC } from "./ts-source";
 
 describe("the archive calendar model (T-WEB-S310)", () => {
   it("marks exactly the published dates linked, every other in-month day inert", () => {
@@ -80,7 +81,7 @@ describe("the archive calendar model (T-WEB-S310)", () => {
 
     const source = code(
       readFileSync(
-        join(import.meta.dirname, "..", "src", "archive", "calendar.ts"),
+        join(import.meta.dirname, "..", PLAY_SRC, "archive", "calendar.ts"),
         "utf8",
       ),
     );

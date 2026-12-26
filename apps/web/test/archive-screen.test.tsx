@@ -9,7 +9,7 @@ const stubs = vi.hoisted(() => ({
   usePriorConclusion: vi.fn((): boolean => false),
 }));
 
-vi.mock("../src/archive/use-prior-conclusion", () => ({
+vi.mock("@miolos/play/archive/use-prior-conclusion", () => ({
   usePriorConclusion: stubs.usePriorConclusion,
 }));
 

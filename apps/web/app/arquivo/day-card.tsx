@@ -1,10 +1,10 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { archiveCardStatus } from "@miolos/play/archive/card-status";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import Link from "next/link";
 
-import { archiveCardStatus } from "../../src/archive/card-status";
 import { accentVars } from "../../src/play/accent";
 import styles from "./arquivo.module.css";
 

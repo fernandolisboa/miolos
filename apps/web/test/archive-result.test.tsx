@@ -14,7 +14,7 @@ import { render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LateResult } from "../src/archive/late-result";
-import { usePriorConclusion } from "../src/archive/use-prior-conclusion";
+import { usePriorConclusion } from "@miolos/play/archive/use-prior-conclusion";
 
 const DATE = "2026-03-02";
 

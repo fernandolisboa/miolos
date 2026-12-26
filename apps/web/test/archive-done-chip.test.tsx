@@ -19,7 +19,7 @@ import {
 } from "@miolos/play/play/play-record";
 
 import { ArchiveDayView } from "../app/arquivo/day-view";
-import { archiveCardStatus } from "../src/archive/card-status";
+import { archiveCardStatus } from "@miolos/play/archive/card-status";
 import { bodyOf, decl, pixels, stylesheet, token } from "./css-source";
 
 const DATE = "2026-08-01";

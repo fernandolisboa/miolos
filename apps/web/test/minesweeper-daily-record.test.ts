@@ -16,7 +16,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { archiveCardStatus } from "../src/archive/card-status";
+import { archiveCardStatus } from "@miolos/play/archive/card-status";
 import { buildShareText } from "../src/play/share-text";
 
 const DATE = "2026-10-16";

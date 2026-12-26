@@ -1,7 +1,5 @@
-"use client";
-
 import type { Game } from "@miolos/core";
-import { readPlayRecord } from "@miolos/play/play/play-record";
+import { readPlayRecord } from "../play/play-record";
 import { useCallback, useSyncExternalStore } from "react";
 
 let priorCache:

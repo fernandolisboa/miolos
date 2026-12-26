@@ -1,6 +1,7 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { usePriorConclusion } from "@miolos/play/archive/use-prior-conclusion";
 import { messages } from "@miolos/play/i18n";
 import { useSawPlay } from "@miolos/play/play/just-ended";
 import type { PlayCore } from "@miolos/play/play/types";
@@ -11,7 +12,6 @@ import { DailyUnavailable } from "../components/daily-unavailable";
 import { EndingStage } from "../play/ending-stage";
 import { JustEnded } from "../play/just-ended";
 import { LateResult } from "./late-result";
-import { usePriorConclusion } from "./use-prior-conclusion";
 
 export function ArchiveScreen({
   game,
