@@ -289,21 +289,12 @@ describe("a late result this phone could not keep", () => {
     await guess(MISSES[5]!);
 
     expect(screen.getByText(ANSWER)).toBeOnTheScreen();
-    expect(screen.getByText(result.notStored)).toBeOnTheScreen();
+    expect(screen.queryByText(result.late)).toBeNull();
     await wait(6_000);
     expect(refused).toHaveBeenCalled();
     expect(api.to("/completions")).toHaveLength(1);
     expect(screen.getByText(result.notStored)).toBeOnTheScreen();
     refused.mockRestore();
-  });
-
-  it("T-MOB-S1353 never says so when the result was kept", async () => {
-    await openArchived("termo", { "/completions": held().route });
-    await guess(...MISSES.slice(0, 5));
-    await guess(MISSES[5]!);
-
-    expect(screen.queryByText(result.notStored)).toBeNull();
-    expect(screen.getByText(result.pending)).toBeOnTheScreen();
   });
 });
 

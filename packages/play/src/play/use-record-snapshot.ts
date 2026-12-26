@@ -2,11 +2,19 @@ import type { Game } from "@miolos/core";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { platform } from "../platform";
-import { readPlayRecord, type PlayRecord } from "./play-record";
+import {
+  conclusionWasRefused,
+  readPlayRecord,
+  type PlayRecord,
+} from "./play-record";
 
 export type RecordSnapshot =
   | { readonly hydrated: false }
-  | { readonly hydrated: true; readonly record: PlayRecord | undefined };
+  | {
+      readonly hydrated: true;
+      readonly record: PlayRecord | undefined;
+      readonly refused: boolean;
+    };
 
 const SERVER_SNAPSHOT: RecordSnapshot = { hydrated: false };
 
@@ -24,13 +32,17 @@ const cachedSnapshots = new Map<string, CachedSnapshot>();
 
 function readSnapshot(game: Game, date: string): RecordSnapshot {
   const next = readPlayRecord(game, date);
+  const refused = conclusionWasRefused(game, date);
   const key = `${game}|${date}`;
   const cached = cachedSnapshots.get(key);
-  if (cached !== undefined && sameToTheReader(cached.snapshot.record, next)) {
+  if (
+    cached?.snapshot.refused === refused &&
+    sameToTheReader(cached.snapshot.record, next)
+  ) {
     cached.lastReadAt = Date.now();
     return cached.snapshot;
   }
-  const snapshot = { hydrated: true, record: next } as const;
+  const snapshot = { hydrated: true, record: next, refused } as const;
   cachedSnapshots.set(key, { snapshot, lastReadAt: Date.now() });
   return snapshot;
 }
@@ -53,13 +65,9 @@ export function subscribeToPlayRecords(onStoreChange: () => void): () => void {
   };
 }
 
-export function useRecordSnapshot(
-  game: Game,
-  date: string,
-  subscribe = subscribeToPlayRecords,
-): RecordSnapshot {
+export function useRecordSnapshot(game: Game, date: string): RecordSnapshot {
   return useSyncExternalStore(
-    subscribe,
+    subscribeToPlayRecords,
     useCallback(() => readSnapshot(game, date), [game, date]),
     serverSnapshot,
   );

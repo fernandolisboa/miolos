@@ -405,13 +405,10 @@ export function readPlayRecord(
     : undefined;
 }
 
-const concludedListeners = new Set<() => void>();
+const refusedConclusions = new Set<string>();
 
-export function onConcludedWrite(listener: () => void): () => void {
-  concludedListeners.add(listener);
-  return () => {
-    concludedListeners.delete(listener);
-  };
+export function conclusionWasRefused(game: Game, date: string): boolean {
+  return refusedConclusions.has(playRecordKey(game, date));
 }
 
 export function writePlayRecord(record: PlayRecord): void {
@@ -424,18 +421,14 @@ export function writePlayRecord(record: PlayRecord): void {
 
     elapsedMs: Math.min(Math.max(record.elapsedMs, 0), ELAPSED_CAP_MS),
   };
+  const key = playRecordKey(clamped.game, clamped.date);
   try {
-    store.setItem(
-      playRecordKey(clamped.game, clamped.date),
-      JSON.stringify(clamped),
-    );
+    store.setItem(key, JSON.stringify(clamped));
+    refusedConclusions.delete(key);
   } catch {
     // A blocked or full store loses the local copy, never the turn.
-    return;
-  }
-  if (clamped.concluded) {
-    for (const listener of concludedListeners) {
-      listener();
+    if (clamped.concluded) {
+      refusedConclusions.add(key);
     }
   }
 }

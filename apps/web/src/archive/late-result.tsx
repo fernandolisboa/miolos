@@ -2,10 +2,7 @@
 
 import type { Game } from "@miolos/core";
 import { monthOf } from "@miolos/play/archive/calendar";
-import {
-  lateNote,
-  subscribeToLateRecord,
-} from "@miolos/play/archive/late-note";
+import { lateNote } from "@miolos/play/archive/late-note";
 import {
   archiveDayRoute,
   archiveMonthRoute,
@@ -37,7 +34,7 @@ export function LateResult({
 }) {
   const copy = messages.archive;
 
-  const snapshot = useRecordSnapshot(game, date, subscribeToLateRecord);
+  const snapshot = useRecordSnapshot(game, date);
   const record = snapshot.hydrated ? snapshot.record : undefined;
 
   const answer = record?.game === "termo" ? record.answer : undefined;

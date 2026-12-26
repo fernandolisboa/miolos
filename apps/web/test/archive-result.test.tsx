@@ -5,12 +5,13 @@ import {
   routes,
 } from "@miolos/play/i18n";
 import {
+  conclusionWasRefused,
   playRecordKey,
   prunePlayRecords,
   writePlayRecord,
   type PlayRecord,
 } from "@miolos/play/play/play-record";
-import { render, renderHook, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LateResult } from "../src/archive/late-result";
@@ -195,6 +196,40 @@ describe("AC 4's UI half (T-WEB-S178)", () => {
 
     expect(screen.getByText(messages.archive.result.notStored)).toBeVisible();
     expect(screen.queryByText(messages.archive.result.late)).toBeNull();
+  });
+
+  it("T-WEB-S2352 an open record waits for its last write, and says so when the device refuses it", () => {
+    writePlayRecord(
+      settledRecord({ concluded: false, syncOutcome: "pending" }),
+    );
+    render(
+      <LateResult
+        game="sudoku"
+        date={DATE}
+        outcome="lost"
+        alreadyConcluded={false}
+      />,
+    );
+    expect(screen.getByText(messages.archive.result.pending)).toBeVisible();
+
+    const full = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("full");
+      });
+    writePlayRecord(settledRecord());
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    expect(screen.getByText(messages.archive.result.notStored)).toBeVisible();
+
+    full.mockRestore();
+    writePlayRecord(settledRecord());
+    act(() => {
+      vi.advanceTimersByTime(1_000);
+    });
+    expect(screen.getByText(messages.archive.result.late)).toBeVisible();
+    expect(conclusionWasRefused("sudoku", DATE)).toBe(false);
   });
 
   it("a LOST archived board is a result, not an unfinished one", () => {
