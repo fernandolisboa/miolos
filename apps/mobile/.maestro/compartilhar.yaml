@@ -1,7 +1,11 @@
-# From an ending, the system's share sheet and back. The sheet is another process,
-# so the flow reads nothing in it: the screenshot shows the text it was given.
+# From the ending of a Termo won in one try, the system's share sheet and back. The
+# sheet is another process: the screenshot shows the text it was given.
 appId: app.miolos
 ---
+# The page grows until the numbers land, and would move the button.
+- extendedWaitUntil:
+    visible: "1 vitória em 1 tentativa"
+    timeout: 60000
 - scrollUntilVisible:
     element: "Compartilhar"
     direction: DOWN
@@ -48,8 +52,5 @@ appId: app.miolos
             - swipe:
                 start: "50%,50%"
                 end: "50%,95%"
-- extendedWaitUntil:
-    visible: "Compartilhar"
-    timeout: 30000
 - waitForAnimationToEnd
 - runFlow: topo.yaml

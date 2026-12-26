@@ -606,6 +606,7 @@ describe("a loss", () => {
       expect(screen.getByTestId("conclusion-stats")).toBeOnTheScreen();
       expect(lit(/^bucket-bar-/, light.accentMinesweeper)).toEqual([]);
       expect(screen.queryByText(conclusion.closingFaster)).toBeNull();
+      expect(screen.queryByText(conclusion.closingSlower)).toBeNull();
       expect(
         within(screen.getByTestId("chip-minesweeper")).getByText("jogado"),
       ).toBeOnTheScreen();

@@ -41,28 +41,31 @@ export function timedFace(
   };
 }
 
+function bareFace(game: Game, label: string): StampFace {
+  return {
+    label,
+    spoken: conclusion.remote.stampBareAria(games[game].conclusion.title),
+  };
+}
+
 export function remoteFace(
   game: Game,
   { status, elapsedMs, hintsUsed }: DayGameState,
   termoGuesses: number | null,
 ): StampFace {
-  const copy = games[game].conclusion;
   const played = status === "played";
-  const outcome =
-    game !== "termo"
-      ? playedOutcome(copy, played)
-      : played || termoGuesses !== null
-        ? termoOutcome(played ? null : termoGuesses)
-        : undefined;
+  if (game === "termo") {
+    return played || termoGuesses !== null
+      ? outcomeFace(termoOutcome(played ? null : termoGuesses))
+      : bareFace(game, games.termo.outcome.wonLabel);
+  }
+  const copy = games[game].conclusion;
+  const outcome = playedOutcome(copy, played);
   if (outcome !== undefined) {
     return outcomeFace(outcome);
   }
-  if (elapsedMs === undefined || game === "termo") {
-    return {
-      label:
-        game === "termo" ? games.termo.outcome.wonLabel : conclusion.stampLabel,
-      spoken: conclusion.remote.stampBareAria(copy.title),
-    };
+  if (elapsedMs === undefined) {
+    return bareFace(game, conclusion.stampLabel);
   }
   if (hintsUsed !== undefined) {
     return timedFace(game, { elapsedMs, hintsUsed });
