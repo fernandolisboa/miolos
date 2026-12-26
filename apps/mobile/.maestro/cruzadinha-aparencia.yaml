@@ -22,6 +22,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Usar dica.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Usar dica.*"
 - assertVisible: "Usar dica — 2 disponíveis"
 - assertVisible:
@@ -34,11 +35,13 @@ appId: app.miolos
     element:
       id: "clues-toggle"
     direction: UP
+    timeout: 90000
 - tapOn:
     id: "clues-toggle"
 - scrollUntilVisible:
     element: "1 vertical — Junta, liga"
     direction: DOWN
+    timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-cruzadinha-pistas
 # The open list shrank the board to its floor: 32.4 dp a cell.
@@ -67,6 +70,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "4 horizontal — Mulher do filho"
     direction: DOWN
+    timeout: 90000
 - tapOn: "4 horizontal — Mulher do filho"
 - assertNotVisible: "1 vertical — Junta, liga"
 - assertVisible: "4 horizontal · Mulher do filho"
@@ -80,6 +84,7 @@ appId: app.miolos
     element:
       id: "cell-5"
     direction: UP
+    timeout: 90000
 - assertVisible:
     id: "cell-5"
     text: "linha 2, coluna 1: vazia"
@@ -87,6 +92,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Tamanho: 7 por 7"
     direction: UP
+    timeout: 90000
 - tapOn: "Tamanho: 7 por 7"
 - extendedWaitUntil:
     visible:

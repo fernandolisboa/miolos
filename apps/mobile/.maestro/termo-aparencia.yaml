@@ -43,6 +43,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Mais uma"
     direction: DOWN
+    timeout: 90000
 # Maestro calls a clipped button visible.
 - scroll
 - tapOn: "Mais uma"
@@ -53,6 +54,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Variante: Clássico. Trocar a variante"
     direction: UP
+    timeout: 90000
 - tapOn: "Variante: Clássico. Trocar a variante"
 - tapOn: "Variante: Dueto"
 - extendedWaitUntil:
@@ -85,6 +87,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Variante: Dueto. Trocar a variante"
     direction: UP
+    timeout: 90000
 - tapOn: "Variante: Dueto. Trocar a variante"
 - tapOn: "Variante: Quarteto"
 - extendedWaitUntil:

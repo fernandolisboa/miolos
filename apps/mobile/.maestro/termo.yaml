@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Termo.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: ".*Termo.*"
 - extendedWaitUntil:
     visible:
@@ -63,6 +64,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Mais uma"
     direction: DOWN
+    timeout: 90000
 # Maestro calls a clipped button visible.
 - scroll
 - tapOn: "Mais uma"
@@ -78,6 +80,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Variante: Clássico. Trocar a variante"
     direction: UP
+    timeout: 90000
 - tapOn: "Variante: Clássico. Trocar a variante"
 - tapOn: "Variante: Quarteto"
 - extendedWaitUntil:
@@ -135,6 +138,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "odeia"
     direction: DOWN
+    timeout: 90000
 - assertVisible: "As palavras eram"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-termo-palavras

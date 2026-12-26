@@ -14,6 +14,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
+    timeout: 90000
 - runFlow: { file: jogar.yaml, env: { JOGO: Binairo } }
 - tapOn:
     id: "cell-1"
@@ -29,7 +30,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "sequência de 1 dia"
     direction: DOWN
-    timeout: 30000
+    timeout: 90000
 - runFlow: topo.yaml
 - tapOn: "Voltar para Hoje"
 # Hoje keeps its place, which can be anywhere on the page.

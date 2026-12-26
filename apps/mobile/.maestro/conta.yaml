@@ -64,6 +64,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Excluir de vez"
     direction: DOWN
+    timeout: 90000
 - scroll
 - tapOn: "Excluir de vez"
 - extendedWaitUntil:

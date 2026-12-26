@@ -19,6 +19,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Primeiro carimbo"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Primeiro carimbo"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-medalha
@@ -48,6 +49,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Riscar números resolvidos"
     direction: DOWN
+    timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-ajustes-nonogram
 - scrollUntilVisible:
@@ -59,6 +61,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Excluir de vez"
     direction: DOWN
+    timeout: 90000
 - scroll
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-excluir
@@ -80,6 +83,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "O Miolos é feito pela.*"
     direction: DOWN
+    timeout: 90000
 - tapOn: "Termos de Uso"
 - extendedWaitUntil:
     visible: "Voltar para Hoje"
