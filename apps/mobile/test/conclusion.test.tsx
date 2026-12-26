@@ -389,7 +389,7 @@ describe("a game that ended here", () => {
       expect(within(chip("minesweeper")).getByText("jogado")).toBeOnTheScreen();
       expect(within(chip("nonogram")).getByText("Nono.")).toBeOnTheScreen();
       expect(flat(chip("sudoku"))).toMatchObject({
-        backgroundColor: accentTint(palette, "sudoku", 0.1),
+        backgroundColor: accentTint(palette, "binairo", 0.1),
       });
       expect(flat(chip("sudoku"))).not.toHaveProperty("borderWidth");
       expect(flat(chip("minesweeper"))).toMatchObject({

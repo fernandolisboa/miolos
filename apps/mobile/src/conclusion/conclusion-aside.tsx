@@ -20,11 +20,13 @@ import { Tape } from "./tape";
 const { conclusion, games } = messages;
 
 export function ConclusionAside({
+  game,
   date,
   streak,
   entryOf,
   share,
 }: {
+  readonly game: Game;
   readonly date: string;
   readonly streak: boolean;
   readonly entryOf: (game: Game) => DayEntry;
@@ -33,7 +35,7 @@ export function ConclusionAside({
   return (
     <>
       {streak ? <StreakCard /> : null}
-      <DayCard entryOf={entryOf} />
+      <DayCard ended={game} entryOf={entryOf} />
       <NextButton date={date} entryOf={entryOf} />
       {share}
     </>
@@ -110,7 +112,13 @@ function StreakCard() {
   );
 }
 
-function DayCard({ entryOf }: { readonly entryOf: (game: Game) => DayEntry }) {
+function DayCard({
+  ended,
+  entryOf,
+}: {
+  readonly ended: Game;
+  readonly entryOf: (game: Game) => DayEntry;
+}) {
   const { palette } = useTheme();
 
   return (
@@ -147,7 +155,12 @@ function DayCard({ entryOf }: { readonly entryOf: (game: Game) => DayEntry }) {
           }}
         >
           {DAY_GAMES.map((game) => (
-            <DayChip key={game} game={game} entry={entryOf(game)} />
+            <DayChip
+              key={game}
+              game={game}
+              accent={ended}
+              entry={entryOf(game)}
+            />
           ))}
         </View>
       </Raised>
@@ -157,9 +170,11 @@ function DayCard({ entryOf }: { readonly entryOf: (game: Game) => DayEntry }) {
 
 function DayChip({
   game,
+  accent,
   entry,
 }: {
   readonly game: Game;
+  readonly accent: Game;
   readonly entry: DayEntry;
 }) {
   const { palette } = useTheme();
@@ -179,7 +194,7 @@ function DayChip({
           borderRadius: radii.base,
         },
         done
-          ? { backgroundColor: accentTint(palette, game, 0.1) }
+          ? { backgroundColor: accentTint(palette, accent, 0.1) }
           : {
               borderWidth: 1.5,
               borderStyle: entry.status === "played" ? "solid" : "dashed",

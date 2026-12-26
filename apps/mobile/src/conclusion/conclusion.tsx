@@ -78,6 +78,7 @@ export function LocalConclusion({
       fresh={fresh}
       aside={
         <ConclusionAside
+          game={game}
           date={date}
           streak={sync === "recorded"}
           entryOf={(other) =>
@@ -141,6 +142,7 @@ export function RemoteConclusion({
       fresh={false}
       aside={
         <ConclusionAside
+          game={game}
           date={date}
           streak
           entryOf={(other) =>
