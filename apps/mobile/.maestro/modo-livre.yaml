@@ -1,6 +1,6 @@
-# A fresh install, on the Modo livre list. It is the last card of Hoje, and the
-# onboarding card above it comes a moment after the day. This is
-# the first scroll of a just booted device, up to three times slower than the next.
+# A fresh install, on the Modo livre list. Its card is the last of Hoje, and the scroll
+# goes on to the line under it: on iOS a card in the last 34 points of the screen counts
+# as visible, and a tap there is lost. The first scroll of a just booted device is slow.
 appId: app.miolos
 ---
 - launchApp:
@@ -9,7 +9,7 @@ appId: app.miolos
     visible: ".* de 7 concluídos"
     timeout: 60000
 - scrollUntilVisible:
-    element: "Modo livre"
+    element: "Um puzzle novo de cada jogo, todo dia, igual para todo mundo."
     direction: DOWN
     timeout: 90000
 - waitForAnimationToEnd
