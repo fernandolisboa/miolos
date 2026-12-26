@@ -1,15 +1,19 @@
 import type { DayGameState, Game } from "@miolos/core";
 import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import {
-  formatElapsed,
   formatLongDate,
   formatShortDate,
   messages,
   routes,
 } from "@miolos/play/i18n";
-import { endedEntry, playedOutcome } from "@miolos/play/play/conclusion-day";
+import { endedEntry } from "@miolos/play/play/conclusion-day";
 import { useDayState } from "@miolos/play/play/day-state";
-import { termoOutcome } from "@miolos/play/play/termo-outcome";
+import {
+  outcomeFace,
+  remoteFace,
+  timedFace,
+  type StampFace,
+} from "@miolos/play/play/stamp-face";
 import type {
   ConclusionAnswer,
   ConclusionOutcome,
@@ -29,7 +33,7 @@ import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import { ConclusionAside } from "./conclusion-aside";
 import { ConclusionStats } from "./conclusion-stats";
-import { RoundStamp, type StampFace } from "./round-stamp";
+import { RoundStamp } from "./round-stamp";
 import { ShareButton } from "./share-button";
 import { Tape } from "./tape";
 
@@ -62,7 +66,7 @@ export function LocalConclusion({
   const lost = outcome?.state === "lost";
   const face =
     outcome === undefined
-      ? timedFace(game, elapsedMs, hintsUsed)
+      ? timedFace(game, { elapsedMs, hintsUsed })
       : outcomeFace(outcome);
   useAnnouncement(fresh ? face.spoken : null);
 
@@ -127,10 +131,7 @@ export function RemoteConclusion({
   const { remote } = conclusion;
   const body = played ? remote.playedBody : remote.completedBody;
   useAnnouncement(body);
-  const face =
-    game === "termo"
-      ? remoteTermoFace(played, termoGuessesOn(stats, date))
-      : remoteFace(game, claim);
+  const face = remoteFace(game, claim, termoGuessesOn(stats, date));
 
   return (
     <ConclusionPage
@@ -165,68 +166,6 @@ export function RemoteConclusion({
       )}
     </ConclusionPage>
   );
-}
-
-function outcomeFace({
-  state,
-  label,
-  detail,
-  aria,
-}: ConclusionOutcome): StampFace {
-  return { label, value: detail, spoken: aria, lost: state === "lost" };
-}
-
-function timedFace(game: Game, elapsedMs: number, hintsUsed: number) {
-  const value = formatElapsed(elapsedMs);
-  return {
-    label: conclusion.stampLabel,
-    value,
-    hints: conclusion.hints(hintsUsed),
-    spoken: conclusion.stampAria(
-      games[game].conclusion.title,
-      value,
-      hintsUsed,
-    ),
-  };
-}
-
-function bareFace(game: Game, label: string): StampFace {
-  return {
-    label,
-    spoken: conclusion.remote.stampBareAria(games[game].conclusion.title),
-  };
-}
-
-function remoteTermoFace(played: boolean, guesses: number | null): StampFace {
-  if (played) {
-    return outcomeFace(termoOutcome(null));
-  }
-  return guesses === null
-    ? bareFace("termo", games.termo.outcome.wonLabel)
-    : outcomeFace(termoOutcome(guesses));
-}
-
-function remoteFace(
-  game: Game,
-  { status, elapsedMs, hintsUsed }: DayGameState,
-): StampFace {
-  const copy = games[game].conclusion;
-  const outcome = playedOutcome(copy, status === "played");
-  if (outcome !== undefined) {
-    return outcomeFace(outcome);
-  }
-  if (elapsedMs === undefined) {
-    return bareFace(game, conclusion.stampLabel);
-  }
-  if (hintsUsed !== undefined) {
-    return timedFace(game, elapsedMs, hintsUsed);
-  }
-  const value = formatElapsed(elapsedMs);
-  return {
-    label: conclusion.stampLabel,
-    value,
-    spoken: conclusion.remote.stampTimeAria(copy.title, value),
-  };
 }
 
 function ConclusionPage({

@@ -42,7 +42,7 @@ onFlowComplete:
 # Nothing is touched until the word is judged.
 - runScript: { file: rede.js, env: { ESTADO: restored } }
 - extendedWaitUntil:
-    visible: "Você acertou em 1 de 6 tentativas. A palavra de hoje era"
+    visible: "Você acertou em 1 de 6 tentativas."
     timeout: 60000
 - runFlow: compartilhar.yaml
 - runFlow: { file: voltar.yaml, env: { JOGO: Termo, FEITOS: "1" } }

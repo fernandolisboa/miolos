@@ -220,7 +220,7 @@ function TermoBlock({
               />
             </div>
             <span aria-hidden className={`${styles.distCount} tabular-nums`}>
-              {block === undefined ? BLANK_VALUE : bar.count}
+              {bar.value}
             </span>
           </div>
         ))}

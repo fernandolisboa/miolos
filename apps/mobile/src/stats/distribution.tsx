@@ -1,4 +1,3 @@
-import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import type { StatBar } from "@miolos/play/stats/stats-bars";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
@@ -11,12 +10,10 @@ export function Distribution({
   bars,
   accent,
   today,
-  blank,
 }: {
   readonly bars: readonly StatBar[];
   readonly accent: Accent;
   readonly today: number | undefined;
-  readonly blank: boolean;
 }) {
   const { palette } = useTheme();
   const figure = [
@@ -26,7 +23,7 @@ export function Distribution({
 
   return (
     <View style={{ gap: spacing[2] }}>
-      {bars.map(({ label, name, count, share }, index) => (
+      {bars.map(({ label, name, value, share }, index) => (
         <View
           key={label}
           testID={`guess-${index}`}
@@ -63,7 +60,7 @@ export function Distribution({
                 : null,
             ]}
           >
-            {blank ? BLANK_VALUE : count}
+            {value}
           </Text>
         </View>
       ))}

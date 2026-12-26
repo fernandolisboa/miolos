@@ -283,6 +283,8 @@ describe("T-LINT-S849: the app's free play never shares and never draws a day's 
   it.each([
     "@miolos/play/play/share-text",
     "@miolos/play/play/conclusion-day",
+    "@miolos/play/play/stamp-face",
+    "@miolos/play/nonogram/day-picture",
     "@miolos/play/stats/stats-bars",
     "@miolos/play/stats/result-stats",
   ])("bans %s, clean from the rest of the app", async (specifier) => {

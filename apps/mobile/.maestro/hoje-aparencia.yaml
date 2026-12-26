@@ -36,10 +36,9 @@ onFlowComplete:
     timeout: 10000
 - tapOn:
     id: "cell-3"
-# The bars are named only once the numbers are there.
+# The bar of the game just played: the numbers are there.
 - extendedWaitUntil:
-    visible:
-      id: "bucket-0"
+    visible: "1 jogo — .*"
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-binairo-fim

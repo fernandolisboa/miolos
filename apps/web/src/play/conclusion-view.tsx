@@ -13,6 +13,7 @@ import {
   useServerDayClaim,
   type DayEntry,
 } from "@miolos/play/play/day-state";
+import { outcomeFace, timedFace } from "@miolos/play/play/stamp-face";
 import { startCompletionSync } from "@miolos/play/play/sync";
 import type {
   ConclusionAnswer,
@@ -31,8 +32,7 @@ import {
   ConclusionAside,
   ConclusionCardHead,
   ConclusionTopBar,
-  OutcomeStamp,
-  ShippedStamp,
+  Stamp,
 } from "./conclusion-chrome";
 import { ConclusionStats } from "./conclusion-stats";
 import styles from "./conclusion-view.module.css";
@@ -163,10 +163,10 @@ export function ConclusionView({
           <EndingFlourish outcome={lost ? "lost" : "won"}>
             {outcome === undefined ? (
               stamp === undefined ? null : (
-                <ShippedStamp title={copy.title} stamp={stamp} />
+                <Stamp face={timedFace(game, stamp)} />
               )
             ) : (
-              <OutcomeStamp outcome={outcome} />
+              <Stamp face={outcomeFace(outcome)} />
             )}
           </EndingFlourish>
         </div>

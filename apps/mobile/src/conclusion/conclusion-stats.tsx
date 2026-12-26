@@ -39,7 +39,6 @@ export function ConclusionStats({
           bars={guessBars(stats?.termo)}
           accent={game}
           today={today}
-          blank={stats === undefined}
         />
       ) : (
         <>

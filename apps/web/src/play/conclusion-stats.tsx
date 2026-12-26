@@ -1,7 +1,6 @@
 "use client";
 
 import type { Game, StatsResponse } from "@miolos/core";
-import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { closingLine, todayBar } from "@miolos/play/stats/result-stats";
 import { guessBars, timeBars, timedRows } from "@miolos/play/stats/stats-bars";
 import { useStats } from "@miolos/play/stats/use-stats";
@@ -76,7 +75,7 @@ export function ConclusionStatsBody({
                 />
               </div>
               <span aria-hidden className={`${styles.distCount} tabular-nums`}>
-                {loaded ? bar.count : BLANK_VALUE}
+                {bar.value}
               </span>
             </div>
           ))}

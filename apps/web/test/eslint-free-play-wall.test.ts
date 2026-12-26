@@ -781,6 +781,8 @@ describe("the free-play import wall (#28, ADR-0046)", () => {
     ["T-LINT-S846", "@miolos/play/play/conclusion-day"],
     ["T-LINT-S847", "@miolos/play/stats/stats-bars"],
     ["T-LINT-S848", "@miolos/play/stats/result-stats"],
+    ["T-LINT-S851", "@miolos/play/play/stamp-face"],
+    ["T-LINT-S852", "@miolos/play/nonogram/day-picture"],
   ])(
     "%s: %s is banned from free play, static and dynamic, clean from a daily path",
     async (_id, specifier) => {

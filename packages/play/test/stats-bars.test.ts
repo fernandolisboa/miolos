@@ -42,13 +42,13 @@ describe("the statistics' drawings", () => {
     expect(bars[1]).toEqual({
       label: buckets[1]!.label,
       name: histogram.aria(buckets[1]!.name, 4),
-      count: 4,
+      value: "4",
       share: 1,
     });
     expect(bars.map((bar) => bar.share)).toEqual([0.25, 1, 0.5, 0, 0, 0]);
     expect(
-      timeBars("sudoku", undefined).map((bar) => [bar.count, bar.share]),
-    ).toEqual(Array.from({ length: 6 }, () => [0, 0]));
+      timeBars("sudoku", undefined).map((bar) => [bar.value, bar.share]),
+    ).toEqual(Array.from({ length: 6 }, () => [BLANK_VALUE, 0]));
   });
 
   it("T-PLAY-S1407: seven guess bars, the last one the fail row", () => {
@@ -69,13 +69,13 @@ describe("the statistics' drawings", () => {
     expect(bars[2]).toEqual({
       label: "3",
       name: termo.rowAria(3, 2),
-      count: 2,
+      value: "2",
       share: 1,
     });
     expect(bars[6]).toEqual({
       label: termo.fail,
       name: termo.failAria(1),
-      count: 1,
+      value: "1",
       share: 0.5,
     });
     expect(guessBars(undefined).map((bar) => bar.share)).toEqual(

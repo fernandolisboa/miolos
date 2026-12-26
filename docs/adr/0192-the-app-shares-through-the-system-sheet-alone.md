@@ -2,7 +2,7 @@
 
 **Status:** Accepted — 2026-12-26 (issue #489)
 **Depends on:** [ADR-0013](./0013-canonical-domain-and-pt-br-routes.md), [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md), [ADR-0191](./0191-the-app-carries-its-session-in-the-transport-and-hoje-shows-only-the-servers-day.md)
-**Amends, for the app only:** [ADR-0054](./0054-the-share-is-plain-text-and-the-card-is-a-nameplate.md) decision 4 (one mechanism, not two) and decision 5 (where the origin comes from); [ADR-0065](./0065-a-cross-device-done-day-opens-a-completed-view.md) decision 1 and [ADR-0191](./0191-the-app-carries-its-session-in-the-transport-and-hoje-shows-only-the-servers-day.md) (what #489 owed is paid: a game done elsewhere now opens the site's whole completed view)
+**Amends, for the app only:** [ADR-0054](./0054-the-share-is-plain-text-and-the-card-is-a-nameplate.md) decision 4 (one mechanism, not two) and decision 5 (where the origin comes from); [ADR-0065](./0065-a-cross-device-done-day-opens-a-completed-view.md) decision 1 and [ADR-0191](./0191-the-app-carries-its-session-in-the-transport-and-hoje-shows-only-the-servers-day.md) (what #489 owed is paid: a game done elsewhere now opens the site's completed view, except *Ver estatísticas*, which comes with #492)
 
 ## Context
 
@@ -20,7 +20,7 @@ A finished daily in the app ends on the site's conclusion, with its share button
 - No new dependency and no clipboard permission notice.
 - A share from a test build or the local API points at the real site, where that day may show another puzzle.
 - If the site's address changes, the app needs a release. Old versions keep pasting the old address, which must then redirect.
-- The device flows open the sheet once and close it. They read nothing inside it, because it is another process: a unit test proves the string on each side.
+- The device flows open the sheet once and close it. It is another process, so they only time and record it: a unit test proves the string on each side.
 
 ## Rejected
 

@@ -56,7 +56,6 @@ export function ShareButton({
         label={messages.share.label}
         onPress={() => {
           setFailed(false);
-          // `message` alone: with a `url` too, iOS hands over two items.
           void Share.share({
             message: buildShareText(subject, {
               url: `${SITE_ORIGIN}${archiveGameRoute(date, game)}`,

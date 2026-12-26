@@ -2,7 +2,6 @@
 
 import type { Game } from "@miolos/core";
 import {
-  formatElapsed,
   formatLongDate,
   formatShortDate,
   messages,
@@ -13,11 +12,8 @@ import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { chipValue } from "@miolos/play/play/conclusion-day";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import type { DayEntry } from "@miolos/play/play/day-state";
-import type {
-  ConclusionCopy,
-  ConclusionOutcome,
-  ConclusionResult,
-} from "@miolos/play/play/types";
+import type { StampFace } from "@miolos/play/play/stamp-face";
+import type { ConclusionCopy } from "@miolos/play/play/types";
 import { useStreak } from "@miolos/play/streak/use-streak";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -59,60 +55,34 @@ function StreakCard() {
   );
 }
 
-export function ShippedStamp({
-  title,
-  stamp,
+export function Stamp({
+  face: { label, value, hints, spoken, lost = false },
 }: {
-  readonly title: string;
-  readonly stamp: ConclusionResult;
+  readonly face: StampFace;
 }) {
-  const elapsed = formatElapsed(stamp.elapsedMs);
-
   return (
     <div
-      className={styles.stamp}
+      className={
+        lost
+          ? `${styles.stamp} ${styles.stampLost} ${styles.stampStill}`
+          : styles.stamp
+      }
       role="img"
-      aria-label={messages.conclusion.stampAria(
-        title,
-        elapsed,
-        stamp.hintsUsed,
-      )}
+      aria-label={spoken}
     >
       <span aria-hidden className={styles.stampLabel}>
-        {messages.conclusion.stampLabel}
+        {label}
       </span>
-      <span aria-hidden className={styles.stampTime}>
-        {elapsed}
-      </span>
-      <span aria-hidden className={styles.stampHints}>
-        {messages.conclusion.hints(stamp.hintsUsed)}
-      </span>
-    </div>
-  );
-}
-
-export function OutcomeStamp({
-  outcome,
-}: {
-  readonly outcome: ConclusionOutcome;
-}) {
-  const lost = outcome.state === "lost";
-  const chrome = [
-    styles.stamp,
-    lost ? styles.stampLost : "",
-    lost ? styles.stampStill : "",
-  ]
-    .filter((name) => name !== "")
-    .join(" ");
-
-  return (
-    <div className={chrome} role="img" aria-label={outcome.aria}>
-      <span aria-hidden className={styles.stampLabel}>
-        {outcome.label}
-      </span>
-      <span aria-hidden className={styles.stampGuesses}>
-        {outcome.detail}
-      </span>
+      {value !== undefined && (
+        <span aria-hidden className={styles.stampTime}>
+          {value}
+        </span>
+      )}
+      {hints !== undefined && (
+        <span aria-hidden className={styles.stampHints}>
+          {hints}
+        </span>
+      )}
     </div>
   );
 }

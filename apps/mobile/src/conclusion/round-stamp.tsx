@@ -1,3 +1,4 @@
+import type { StampFace } from "@miolos/play/play/stamp-face";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { durations, easeSettle } from "@miolos/ui/tokens";
 import { Text } from "react-native";
@@ -22,14 +23,6 @@ const settle = {
   animationTimingFunction: cubicBezier(...easeSettle),
   animationFillMode: "both",
 } as const;
-
-export interface StampFace {
-  readonly label: string;
-  readonly value?: string;
-  readonly hints?: string;
-  readonly spoken: string;
-  readonly lost?: boolean;
-}
 
 export function RoundStamp({
   accent,

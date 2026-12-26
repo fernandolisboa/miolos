@@ -10,6 +10,7 @@ import { evaluateGuess } from "@miolos/games/termo";
 import { generateBinairo } from "@miolos/games/binairo";
 import { messages } from "@miolos/play/i18n";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { termoOutcome } from "@miolos/play/play/termo-outcome";
 import type {
   BinairoPlayRecord,
   TermoPlayRecord,
@@ -439,6 +440,21 @@ describe("a game that ended here", () => {
     expect(screen.getAllByTestId("tape", hidden)).toHaveLength(2);
   });
 
+  it("T-MOB-S1291 says the streak is kept only when today counts for it", async () => {
+    const counting = (todayCounts: boolean) =>
+      local(
+        {},
+        { "/streak": answers({ date: TODAY, streak: 2, todayCounts }) },
+        keeping(finished()),
+      );
+    const kept = await counting(true);
+    expect(screen.getByText(conclusion.streak.maintained)).toBeOnTheScreen();
+    await kept.close();
+    await counting(false);
+    expect(screen.getByLabelText("sequência de 2 dias")).toBeOnTheScreen();
+    expect(screen.queryByText(conclusion.streak.maintained)).toBeNull();
+  });
+
   it("T-MOB-S1273 has no streak card when the day could not be read", async () => {
     await local(
       {},
@@ -519,6 +535,101 @@ describe("the numbers", () => {
       "accessibilityLabel",
       messages.stats.termo.failAria(0),
     );
+  });
+});
+
+describe("a loss", () => {
+  const numbers = (): StatsResponse => ({
+    ...statsWith(),
+    termo: { solved: 4, distribution: [0, 1, 0, 0, 0, 0, 2] },
+  });
+  const lit = (bar: RegExp, accent: string) =>
+    screen
+      .getAllByTestId(bar)
+      .filter((each) => flat(each).backgroundColor === accent)
+      .map((each) => each.props.testID as string);
+
+  const record = {
+    v: 1,
+    date: TODAY,
+    elapsedMs: 252_000,
+    hintsUsed: 0,
+    concluded: true,
+    pendingSync: false,
+    syncOutcome: "recorded",
+  } as const;
+  const lostField = () =>
+    local(
+      { game: "minesweeper", outcome: games.minesweeper.conclusion.played },
+      { "/stats": answers(numbers()) },
+      {
+        before: (app) =>
+          void app.writePlayRecord({
+            ...record,
+            game: "minesweeper",
+            entries: Array.from({ length: 160 }, () => 0),
+            hit: 5,
+          }),
+      },
+    );
+  const lostWord = () =>
+    local(
+      { game: "termo", outcome: termoOutcome(null) },
+      { "/stats": answers(numbers()) },
+      keeping({
+        ...record,
+        game: "termo",
+        guesses: Array.from({ length: 6 }, () => ({
+          guess: "raios",
+          tiles: [...evaluateGuess("raios", "termo")],
+        })),
+        answer: "termo",
+        outcome: "lost",
+      }),
+    );
+
+  it.each([
+    ["here", lostField],
+    [
+      "elsewhere",
+      () =>
+        remote(
+          "minesweeper",
+          { status: "played" },
+          { "/stats": answers(numbers()) },
+        ),
+    ],
+  ])(
+    "T-MOB-S1288 of a timed game, %s, lights no bar and compares no time",
+    async (_, show) => {
+      await show();
+      expect(screen.getByTestId("conclusion-stats")).toBeOnTheScreen();
+      expect(lit(/^bucket-bar-/, light.accentMinesweeper)).toEqual([]);
+      expect(screen.queryByText(conclusion.closingFaster)).toBeNull();
+      expect(
+        within(screen.getByTestId("chip-minesweeper")).getByText("jogado"),
+      ).toBeOnTheScreen();
+    },
+  );
+
+  it.each([
+    ["here", lostWord],
+    [
+      "elsewhere",
+      () =>
+        remote("termo", { status: "played" }, { "/stats": answers(numbers()) }),
+    ],
+  ])("T-MOB-S1289 of a Termo, %s, lights the row of the X", async (_, show) => {
+    await show();
+    expect(lit(/^guess-bar-/, light.accentTermo)).toEqual(["guess-bar-6"]);
+  });
+
+  it("T-MOB-S1290 with no record left is not offered as a timed win", async () => {
+    await local({
+      game: "minesweeper",
+      outcome: games.minesweeper.conclusion.played,
+    });
+    expect(shareButton()).toBeNull();
   });
 });
 
@@ -719,6 +830,7 @@ describe("what the game leaves behind", () => {
     await measure();
     await fireEvent(screen.getByTestId("cell-148"), "accessibilityTap");
     await wait(3_000);
-    expect(screen.getByTestId("finished-minefield")).toBeOnTheScreen();
+    const field = screen.getByTestId("finished-minefield");
+    expect(flat(field.children[0] as typeof field).width).toBe(218);
   });
 });
