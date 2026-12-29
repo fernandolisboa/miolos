@@ -111,18 +111,17 @@ jobs:
             ${{ runner.temp }}/emulator.log
 
   ios-build:
-    # Intel while GitHub is short of arm64 Macs (actions/runner-images#15291).
-    runs-on: macos-26-intel
-    timeout-minutes: 90
+    runs-on: macos-26
+    timeout-minutes: 60
     env:
       EXPO_PUBLIC_API_URL: http://localhost:3001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version-file: .nvmrc
-      # pnpm/action-setup fails on Intel: pnpm 11 ships no native binary for it.
-      - run: corepack enable
+          cache: pnpm
       - run: pnpm install --frozen-lockfile --filter "@miolos/mobile..."
       - name: Build the app
         working-directory: apps/mobile
@@ -133,7 +132,7 @@ jobs:
             -configuration Release -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$RUNNER_TEMP/build" \
-            ARCHS=x86_64 CODE_SIGN_IDENTITY=- -quiet
+            ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet
       # The Keychain refuses an app with no application identifier. A simulator
       # build carries its entitlements in a section of the binary, not in the
       # signature, so both places are read.
@@ -158,19 +157,19 @@ jobs:
 
   ios:
     needs: ios-build
-    runs-on: macos-26-intel
-    timeout-minutes: 180
+    runs-on: macos-26
+    timeout-minutes: 135
     strategy:
       fail-fast: false
       matrix:
         shard: [jogos, aparencia]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version-file: .nvmrc
-      # pnpm/action-setup fails on Intel: pnpm 11 ships no native binary for it.
-      - run: corepack enable
+          cache: pnpm
       - run: pnpm install --frozen-lockfile --filter "@miolos/api..."
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
