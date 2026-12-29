@@ -1,11 +1,11 @@
 import { GAMES } from "@miolos/core";
+import { freePlayDescription } from "@miolos/play/free-play/description";
 import { freePlayRoutes, messages, routes } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { accentVars } from "../../src/play/accent";
 import { PageTopBar } from "../../src/components/page-top-bar";
-import { freePlayDescription } from "../../src/free-play/metadata";
 import { OfflineNote } from "../../src/free-play/offline-note";
 import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import styles from "./page.module.css";

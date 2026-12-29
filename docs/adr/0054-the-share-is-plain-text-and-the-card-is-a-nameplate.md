@@ -1320,7 +1320,7 @@ not come.
   occurrence outside generated `.next/` output in either app.)*
 - **A page-level `title` or `description` on the daily routes.** It would move
   the SERP snippet on a surface ADR-0028 says is not an SEO surface, and would
-  buy nothing AC 2 or AC 4 needs.
+  buy nothing AC 2 or AC 4 needs. *(Taken up at #540, see decision 10.)*
 - **`alternates.canonical` on the daily routes.** Self-canonical is the default
   assumption; pointing at the permalink would name a redirect whose meaning
   changes at midnight.

@@ -21,10 +21,6 @@ export function dailyMetadata(game: ProjectedGame): Metadata {
   };
 }
 
-export function conclusionMetadata(game: ProjectedGame): Metadata {
-  return metadataCopy.result(game);
-}
-
 export async function dailyPage<G extends ProjectedGame>(
   game: G,
   render: (daily: Extract<DailyPuzzleResponse, { game: G }>) => ReactNode,

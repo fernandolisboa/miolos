@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { routes } from "@miolos/play/i18n";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { Children, isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -13,6 +14,7 @@ vi.mock("next/font/google", () => ({
 
 import ErrorPage from "../app/error";
 import GlobalError from "../app/global-error";
+import RootLayout from "../app/layout";
 import NotFound, { metadata } from "../app/not-found";
 import { errorCopy } from "../src/errors/copy";
 import { ThemeSync } from "../src/theme/theme-sync";
@@ -73,6 +75,20 @@ describe("the stored theme on a client-rendered shell (T-WEB-S2447)", () => {
     render(<ThemeSync />);
 
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+});
+
+describe("both shells mount the theme on the client (T-WEB-S2447a)", () => {
+  const mounts = (node: ReactNode): boolean =>
+    Children.toArray(node).some(
+      (child) =>
+        isValidElement<{ children?: ReactNode }>(child) &&
+        (child.type === ThemeSync || mounts(child.props.children)),
+    );
+
+  it("so a 404 or a 500 keeps the player's choice", () => {
+    expect(mounts(RootLayout({ children: null }))).toBe(true);
+    expect(mounts(GlobalError({ retry: () => undefined }))).toBe(true);
   });
 });
 
