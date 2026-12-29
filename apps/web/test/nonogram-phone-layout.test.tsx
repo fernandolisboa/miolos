@@ -50,6 +50,16 @@ describe("the frame stays 3px and the inner group rules are thinner (T-WEB-S1106
   });
 });
 
+describe("a ruled cell draws only the borders the sheet declares (T-WEB-S2502)", () => {
+  it("clears the button border ahead of the two hairlines", () => {
+    const cell = bodyOf(GAME_CSS, ".cell");
+    expect(decl(cell, "border")).toBe("0");
+    expect(cell.indexOf("border: 0;")).toBeLessThan(
+      cell.indexOf("border-top:"),
+    );
+  });
+});
+
 function variant(selected: string, onSelect = vi.fn()) {
   return {
     ...choice({
