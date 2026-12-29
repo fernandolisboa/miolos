@@ -46,6 +46,8 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-MOB`  | `S1620`   | `S1604`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
 
+#538 (Hoje: the false zero, the stale day and the onboarding card, ADR-0197) spent **`T-WEB-S2402…S2403`** (`hub-new-day.test.tsx`: the one refresh for a later `/day` date, and the new day on the refreshed hub), **`S2404`** (`hub-onboarding.test.tsx`: a finished daily acknowledges the card) and **`T-MOB-S1520`** (`hub.test.tsx`: the same in the app). Widened in place: `T-WEB-S125`, `T-WEB-S244`, `T-MOB-S1142`.
+
 #542 (the Cruzadinha's look) spent **`T-PLAY-S1600…S1601`** (`crossword-clue-text.test.ts`), **`T-WEB-S2482…S2483`** (`crossword-look.test.ts`: the keys, the block, the small cell, the clue bar), **`T-MOB-S1600…S1604`** (`crossword.test.tsx`: the number and the lowered letter, the block, the listed clue, the key) and **`T-UI-S453`** (the dark block's contrast). The rest of its reserved ranges (`T-PLAY` and `T-MOB` to `S1619`, `T-WEB` to `S2501`, `T-UI` to `S472`) is **burned**; the ids below them belong to threads that were allocating at the same time and are not free. Widened: `T-WEB-S434…S441`, `S604`, `S605`, `S675` and `T-MOB-S807…S808`.
 
 #529 (the browser's button border on the Nonogram's cells) spent **`T-WEB-S2502`** (`nonogram-phone-layout.test.tsx`: `.cell` clears the border ahead of the two hairlines). It starts 100 above the frontier because other threads were allocating at the same time; the ids skipped are not free.

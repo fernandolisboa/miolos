@@ -390,6 +390,13 @@ function parseAt(store: KeyValueStore, key: string): PlayRecord | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
+function recordAt(store: KeyValueStore, key: string): PlayRecord | undefined {
+  const record = parseAt(store, key);
+  return record !== undefined && playRecordKey(record.game, record.date) === key
+    ? record
+    : undefined;
+}
+
 export function readPlayRecord(
   game: Game,
   date: string,
@@ -398,11 +405,7 @@ export function readPlayRecord(
   if (store === undefined) {
     return undefined;
   }
-  const key = playRecordKey(game, date);
-  const record = parseAt(store, key);
-  return record !== undefined && playRecordKey(record.game, record.date) === key
-    ? record
-    : undefined;
+  return recordAt(store, playRecordKey(game, date));
 }
 
 const refusedConclusions = new Set<string>();
@@ -433,6 +436,16 @@ export function writePlayRecord(record: PlayRecord): void {
   }
 }
 
+export function hasConcludedRecord(): boolean {
+  const store = storage();
+  return (
+    store !== undefined &&
+    playRecordKeys(store).some(
+      (key) => recordAt(store, key)?.concluded === true,
+    )
+  );
+}
+
 export function listPendingRecords(): PlayRecord[] {
   const store = storage();
   if (store === undefined) {
@@ -440,11 +453,8 @@ export function listPendingRecords(): PlayRecord[] {
   }
   const pending: PlayRecord[] = [];
   for (const key of playRecordKeys(store)) {
-    const record = parseAt(store, key);
-    if (
-      record?.pendingSync === true &&
-      playRecordKey(record.game, record.date) === key
-    ) {
+    const record = recordAt(store, key);
+    if (record?.pendingSync === true) {
       pending.push(record);
     }
   }
