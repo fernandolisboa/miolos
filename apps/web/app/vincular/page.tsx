@@ -2,11 +2,12 @@ import { messages } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 
 import { PageTopBar } from "../../src/components/page-top-bar";
+import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import { AttachConfirm } from "./attach-confirm";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: `${messages.confirm.title} — ${messages.brand.wordmark}`,
+  title: wordmarkTitle(messages.confirm.title),
   robots: { index: false, follow: false },
 };
 

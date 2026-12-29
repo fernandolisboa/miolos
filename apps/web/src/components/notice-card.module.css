@@ -7,8 +7,12 @@
   padding: var(--space-12) 80px;
 }
 
-.page a:hover {
-  color: var(--accent-binairo);
+.app {
+  --notice-accent: var(--accent-app);
+}
+
+.binairo {
+  --notice-accent: var(--accent-binairo);
 }
 
 .card {
@@ -19,7 +23,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg)
-    color-mix(in srgb, var(--accent-binairo) 22%, transparent);
+    color-mix(in srgb, var(--notice-accent) 22%, transparent);
   padding: var(--space-12);
   transform: rotate(-0.5deg);
 }
@@ -31,7 +35,7 @@
   width: 78px;
   height: 24px;
   border-radius: var(--radius-tape);
-  background: color-mix(in srgb, var(--accent-binairo) 32%, transparent);
+  background: color-mix(in srgb, var(--notice-accent) 32%, transparent);
   transform: rotate(-4deg);
 }
 
@@ -54,11 +58,13 @@
 .cta {
   display: inline-block;
   margin-top: var(--space-7);
-  background: var(--accent-binairo);
+  border: 0;
+  cursor: pointer;
+  background: var(--notice-accent);
   color: var(--paper-desk);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm)
-    color-mix(in srgb, var(--accent-binairo) 25%, transparent);
+    color-mix(in srgb, var(--notice-accent) 25%, transparent);
   padding: 14px 26px;
   font: var(--text-button);
   text-decoration: none;
@@ -70,13 +76,21 @@
 .cta:active {
   transform: translate(1px, 1px);
   box-shadow: 2px 2px 0
-    color-mix(in srgb, var(--accent-binairo) 25%, transparent);
+    color-mix(in srgb, var(--notice-accent) 25%, transparent);
 }
 
 .cta:hover {
   /* The solid CTA keeps its paper ink on hover: the global accent hover
      would make the label vanish into its own background. */
   color: var(--paper-desk);
+}
+
+.secondary {
+  display: block;
+  width: fit-content;
+  margin-top: var(--space-4);
+  padding: var(--space-3) 0;
+  font: var(--text-button);
 }
 
 @media (prefers-reduced-motion: reduce) {

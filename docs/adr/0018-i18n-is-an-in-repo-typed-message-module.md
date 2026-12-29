@@ -7,6 +7,7 @@
 **Amended by:** [ADR-0150](./0150-free-play-campo-minado-keeps-a-best-time-per-level-and-offers-a-custom-size.md) (#425) — free-play Campo Minado's level, Personalizado and best-time copy lives in `minesweeper/free-messages.ts`, so the daily routes stop shipping it. Same contract: typed, in-repo, `as const`, not re-exported by the barrel.
 **Amended by:** [ADR-0167](./0167-the-shared-play-logic-is-a-package-behind-platform-ports.md) (#476) — the module lives in `packages/play/src/i18n/`. Its second consumer is the native app (#151, #477), and the move lands just ahead of it. The contract holds: typed, in-repo, `as const`, and the split per-game copy modules stay out of the barrel.
 **Amended by:** [ADR-0165](./0165-the-native-clients-are-expo-with-screens-written-for-native.md) (#481) — copy that only the installed app shows lives in `apps/mobile/src/copy.ts`, under the same contract; words both show stay in `messages.ts`.
+**Amended at #540** — the 404 and error copy lives in `apps/web/src/errors/copy.ts`: error boundaries ship with every route and must not depend on the shared module. The titles and descriptions of the web's pages live in `apps/web/src/metadata/copy.ts`: only the server reads them, and in `messages.ts` they would reach every client and the app. Same contract: typed, in-repo, not re-exported by the barrel.
 **Depends on:** [ADR-0013](./0013-canonical-domain-and-pt-br-routes.md)
 
 ## Context

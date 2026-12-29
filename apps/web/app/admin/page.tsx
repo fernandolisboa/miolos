@@ -2,12 +2,13 @@ import { messages } from "@miolos/play/i18n";
 import type { Metadata } from "next";
 
 import { PageTopBar } from "../../src/components/page-top-bar";
+import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import settings from "../ajustes/page.module.css";
 import { AdminConfigSection } from "./admin-config-section";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = {
-  title: `${messages.admin.title} — ${messages.brand.wordmark}`,
+  title: wordmarkTitle(messages.admin.title),
   robots: { index: false, follow: false },
 };
 

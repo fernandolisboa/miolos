@@ -6,11 +6,13 @@ import type { ReactNode } from "react";
 
 import { DailyUnavailable } from "../components/daily-unavailable";
 import { getDb } from "../db";
+import { metadataCopy } from "../metadata/copy";
 import { ogCopy } from "../og/copy";
 import { OG_DEFAULTS } from "../og/defaults";
 
 export function dailyMetadata(game: ProjectedGame): Metadata {
   return {
+    ...metadataCopy.daily(game),
     openGraph: {
       ...OG_DEFAULTS,
       title: ogCopy.dailyTitle(messages.games[game].name),

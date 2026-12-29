@@ -247,6 +247,12 @@ three screens #27 does not otherwise touch.
    binairo today — it loses the exception together with its literal (step-7
    finding A-F8).
 
+   *(Amended at #540 — `daily-unavailable`'s `.page a:hover` rule is gone. Its
+   card is now `components/notice-card`, shared with the 404 and error pages,
+   whose accent is a variable, and the rule outranked the solid button's own
+   hover ink. Links on it take the global `a:hover`. Row 10 of the table below
+   records the rule as it was.)*
+
 ## Rejected
 
 - **Darkening the four accent tokens to clear 4.5:1 on `--paper-desk`.**

@@ -1,7 +1,7 @@
 import { routes } from "@miolos/play/i18n";
 import Link from "next/link";
 
-import styles from "./daily-unavailable.module.css";
+import { noticeActions, NoticeCard } from "./notice-card";
 
 export interface DailyUnavailableCopy {
   readonly title: string;
@@ -15,16 +15,10 @@ export function DailyUnavailable({
   readonly copy: DailyUnavailableCopy;
 }) {
   return (
-    <main className={styles.page}>
-      <article className={styles.card}>
-        <div aria-hidden className={styles.tape} />
-
-        <h1 className={styles.title}>{copy.title}</h1>
-        <p className={styles.body}>{copy.body}</p>
-        <Link className={styles.cta} href={routes.home}>
-          {copy.cta}
-        </Link>
-      </article>
-    </main>
+    <NoticeCard accent="binairo" title={copy.title} body={copy.body}>
+      <Link className={noticeActions.cta} href={routes.home}>
+        {copy.cta}
+      </Link>
+    </NoticeCard>
   );
 }
