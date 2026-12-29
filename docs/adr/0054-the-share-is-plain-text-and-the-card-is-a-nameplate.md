@@ -810,6 +810,17 @@ verdicts, so this record is readable without it:
     unchanged. The four `/<jogo>/concluido` pages gain nothing: a conclusion is
     not a share target, the permalink is.
 
+    *(**Amended at #540** — every page now has a `<title>` and a description of
+    its own. The daily routes export both beside `openGraph`
+    (`dailyMetadata`, `apps/web/src/metadata/copy.ts`), and the
+    `/<jogo>/concluido` pages gain a title and a description, so this
+    decision's *"`openGraph` and nothing else"*, *"gain nothing"*, the
+    byte-unchanged paragraph below and the browser-tab cost it states no longer
+    hold. What still holds: no canonical and no `og:url` on these routes, the
+    card's `og:` strings are unchanged, and they stay out of the sitemap. Two
+    pages with one title fail WCAG 2.4.2 for a screen reader, which is why the
+    title came; T-WEB-S2442 walks every page.)*
+
     **`openGraph` only, and that is stronger than carrying a description.**
     `description` is the SERP snippet, not a chat bubble. Verified on a
     Turbopack production build: with `metadata = { openGraph: {...} }` and no

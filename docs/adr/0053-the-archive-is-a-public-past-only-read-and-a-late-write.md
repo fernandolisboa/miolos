@@ -1099,6 +1099,8 @@ the text (the first is I42, from the step-7 round):
   page whose own title is generic — which theirs is. No design changes; the
   record gains the sentence. An `og:` tag is a sharing affordance and the
   sitemap is the crawl posture.)*
+  *(Amended at #540 — the daily routes now export their own `<title>` and
+  description, ADR-0054 decision 10.)*
 - **`ACCEPTED_DAYS_BACK` survives in `docs/` only as history — original ADR
   sentences that now carry an amendment annotation, plus point-in-time plans
   and handoffs — never as a live prescription**, and nowhere at all in

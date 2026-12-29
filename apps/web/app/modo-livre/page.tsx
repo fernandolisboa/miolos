@@ -5,10 +5,14 @@ import Link from "next/link";
 
 import { accentVars } from "../../src/play/accent";
 import { PageTopBar } from "../../src/components/page-top-bar";
+import { freePlayDescription } from "../../src/free-play/metadata";
 import { OfflineNote } from "../../src/free-play/offline-note";
+import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
+  title: wordmarkTitle(messages.freePlay.title),
+  description: messages.freePlay.lead,
   alternates: { canonical: routes.freePlay },
 };
 
@@ -40,8 +44,7 @@ export default function FreePlayIndexPage() {
                 {messages.games[game].name}
               </span>
               <span className={styles.cardDescription}>
-                {messages.freePlay.descriptions[game] ??
-                  messages.games[game].description}
+                {freePlayDescription(game)}
               </span>
             </span>
           </Link>
