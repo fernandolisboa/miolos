@@ -496,7 +496,7 @@ describe("the day-truth seam is one function body wide (T-WEB-S244)", () => {
     return out;
   }
 
-  it("`src/day` is imported by `play/day-state.ts` and by nothing else", () => {
+  it("`src/day` is imported by `play/day-state.ts` and Hoje's new-day refresh, and by nothing else", () => {
     const files = [
       ...sourceFiles(join(WEB_ROOT, "src")),
       ...sourceFiles(join(WEB_ROOT, "app")),
@@ -511,7 +511,10 @@ describe("the day-truth seam is one function body wide (T-WEB-S244)", () => {
       )
       .map((path) => relative(WEB_ROOT, path).replaceAll("\\", "/"));
 
-    expect(importers).toEqual([`${PLAY_SRC}/play/day-state.ts`]);
+    expect(importers).toEqual([
+      "app/hub-new-day.tsx",
+      `${PLAY_SRC}/play/day-state.ts`,
+    ]);
   });
 });
 

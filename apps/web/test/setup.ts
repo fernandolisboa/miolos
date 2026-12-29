@@ -11,6 +11,13 @@ vi.mock("@miolos/play/platform", async (importOriginal) => {
   return actual;
 });
 
+// The app router is only there inside a Next page.
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+  const router = { refresh: () => {} };
+  return { ...actual, useRouter: () => router };
+});
+
 afterEach(() => {
   cleanup();
 });

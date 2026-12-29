@@ -20,6 +20,16 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje
 - scrollUntilVisible:
+    element: "Entendi"
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-cartao
+- scrollUntilVisible:
+    element: "puzzles de raciocínio, novos todo dia"
+    direction: UP
+    timeout: 90000
+- scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
     timeout: 90000
@@ -60,10 +70,12 @@ onFlowComplete:
     element: "Binairo concluído em [0-9]+:[0-9]+"
     direction: DOWN
     timeout: 90000
+# The finished game took the onboarding card away; it sat right above this link.
 - scrollUntilVisible:
-    element: "Entendi"
+    element: "Modo livre"
     direction: DOWN
     timeout: 90000
+- assertNotVisible: "Entendi"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-hoje-feito
 
