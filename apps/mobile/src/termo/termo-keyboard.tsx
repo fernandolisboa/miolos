@@ -16,17 +16,16 @@ import { memo, useCallback, type ReactNode } from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
 import Svg, { Line } from "react-native-svg";
 
-import { alpha, useTheme } from "../theme";
+import { useTheme } from "../theme";
+import { KEY_EDGE, KeyFace } from "../ui/key-face";
 import { KeyGlyph } from "../ui/key-glyph";
 import { KeyRows } from "../ui/key-rows";
 import { LinedLetter } from "../ui/lined-letter";
-import { Raised } from "../ui/raised";
 import { TapKey } from "../ui/tap-key";
 import { inRows } from "./layout";
 
 const LETTER_WIDTH = 100 / 11;
 const LETTER_SIZE = 15;
-const EDGE = 1.5;
 
 type KeyStates = readonly (KeyboardState | null)[];
 
@@ -167,19 +166,12 @@ function Face({
 
   return (
     <View testID={`keyface-${id}`}>
-      <Raised
+      <KeyFace
+        height={48}
+        face={face}
+        edge={edge}
         offset={tile === "absent" ? 0 : 2}
-        shadowColor={alpha(palette.ink, 0.1)}
-        travel={1}
         pressed={pressed}
-        faceStyle={{
-          height: 48,
-          alignItems: "center",
-          justifyContent: "center",
-          borderWidth: EDGE,
-          borderColor: edge,
-          backgroundColor: face,
-        }}
       >
         {marks === undefined ? null : <Segments marks={marks} />}
         {id === "enter" || id === "erase" ? (
@@ -205,7 +197,7 @@ function Face({
             }
           />
         )}
-      </Raised>
+      </KeyFace>
     </View>
   );
 }
@@ -237,7 +229,7 @@ function Segment({ mark }: { readonly mark: KeyMark }) {
   const { palette } = useTheme();
   const look = {
     correct: { backgroundColor: palette.accentTermo },
-    present: { borderWidth: EDGE, borderColor: palette.ink },
+    present: { borderWidth: KEY_EDGE, borderColor: palette.ink },
     absent: { backgroundColor: palette.paperTint },
   };
 

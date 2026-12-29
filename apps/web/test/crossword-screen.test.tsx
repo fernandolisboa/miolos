@@ -272,7 +272,7 @@ describe("physical typing after a clue or an on-screen key (T-WEB-S441)", () => 
     render(<CrosswordScreen daily={DAILY} />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} — verbo`,
+        name: `${copy.clueLabel(2, "down")} · verbo`,
       }),
     );
     expect(document.activeElement).toBe(cellAt(2));
@@ -342,13 +342,13 @@ describe("the clue bar and lists (T-WEB-S438)", () => {
 
     expect(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} — verbo`,
+        name: `${copy.clueLabel(2, "down")} · verbo`,
       }),
     ).toBeDefined();
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} — verbo`,
+        name: `${copy.clueLabel(2, "down")} · verbo`,
       }),
     );
 
@@ -403,7 +403,7 @@ describe("the clue list folds behind a Pistas button on a narrow board (T-WEB-S6
 
     fireEvent.click(
       within(lists()).getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} — verbo`,
+        name: `${copy.clueLabel(2, "down")} · verbo`,
       }),
     );
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
@@ -506,7 +506,7 @@ describe("the clue bar keeps one height for every clue (T-WEB-S605)", () => {
     render(<CrosswordScreen daily={DAILY} />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} — verbo`,
+        name: `${copy.clueLabel(2, "down")} · verbo`,
       }),
     );
 

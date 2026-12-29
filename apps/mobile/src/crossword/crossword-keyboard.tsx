@@ -1,18 +1,19 @@
 import { messages } from "@miolos/play/i18n";
 import { qwertySlots } from "@miolos/play/play/qwerty";
-import { radii } from "@miolos/ui/tokens";
 import { memo, useCallback } from "react";
-import { Text, View, type ViewStyle } from "react-native";
+import { View, type ViewStyle } from "react-native";
 
 import { useTheme } from "../theme";
+import { KeyFace } from "../ui/key-face";
 import { KeyGlyph } from "../ui/key-glyph";
 import { KeyRows } from "../ui/key-rows";
+import { LinedLetter } from "../ui/lined-letter";
 import { TapKey } from "../ui/tap-key";
-import { type } from "../ui/type";
 
 const KEY_ROWS = qwertySlots(["erase"]);
 const KEY_HEIGHT = 44;
 const LETTER = 8.9;
+const LETTER_SIZE = 15;
 
 const copy = messages.games.crossword.play.keyboard;
 
@@ -81,40 +82,26 @@ function Face({
   readonly pressed: boolean;
 }) {
   const { palette } = useTheme();
-  const move = pressed ? 1 : 0;
 
   return (
-    <View
-      testID={`keyface-${id}`}
-      style={{
-        height: KEY_HEIGHT,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: 1.5,
-        borderColor: palette.line,
-        borderRadius: radii.base,
-        backgroundColor: palette.paperCard,
-        transform: [{ translateX: move }, { translateY: move }],
-      }}
-    >
-      {id === "erase" ? (
-        <KeyGlyph name="backspace" size={20} color={palette.ink} />
-      ) : (
-        <Text
-          allowFontScaling={false}
-          style={[
-            type.button,
-            {
-              fontSize: 16,
-              lineHeight: 19,
-              textTransform: "uppercase",
-              color: palette.ink,
-            },
-          ]}
-        >
-          {id}
-        </Text>
-      )}
+    <View testID={`keyface-${id}`}>
+      <KeyFace
+        height={KEY_HEIGHT}
+        face={palette.paperCard}
+        edge={palette.line}
+        pressed={pressed}
+      >
+        {id === "erase" ? (
+          <KeyGlyph name="backspace" size={19} color={palette.ink} />
+        ) : (
+          <LinedLetter
+            letter={id}
+            size={LETTER_SIZE}
+            color={palette.ink}
+            line={null}
+          />
+        )}
+      </KeyFace>
     </View>
   );
 }

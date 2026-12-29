@@ -1,4 +1,8 @@
-import { clueBarText, clueListText } from "@miolos/play/crossword/cell-view";
+import {
+  clueBarText,
+  clueListText,
+  clueName,
+} from "@miolos/play/crossword/cell-view";
 import {
   activeEntry,
   indexOf,
@@ -81,6 +85,7 @@ function ClueRow({
           {
             flex: 1,
             height: 2 * (LINE_HEIGHT * fontScale + spacing[2] + BORDER),
+            justifyContent: "center",
             paddingVertical: spacing[2],
             paddingHorizontal: spacing[3],
             backgroundColor: palette.paperTint,
@@ -157,6 +162,7 @@ function ClueList({
                   key={clue.number}
                   testID={`clue-${direction}-${clue.number}`}
                   accessibilityRole="button"
+                  accessibilityLabel={clueName(clue)}
                   accessibilityState={{ selected: current }}
                   onPress={() => {
                     onSelect(clue);
