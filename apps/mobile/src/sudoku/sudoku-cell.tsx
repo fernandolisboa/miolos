@@ -216,7 +216,7 @@ function Notes({
         height: track,
         alignItems: "center",
         justifyContent: "center",
-        borderRadius: 3,
+        borderRadius: Math.min(3, track / 4),
         backgroundColor: digit === match ? palette.accentSudoku : undefined,
       }}
     >

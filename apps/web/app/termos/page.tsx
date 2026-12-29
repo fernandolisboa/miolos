@@ -4,9 +4,14 @@ import type { Metadata } from "next";
 
 import { LegalSections } from "../../src/components/legal-sections";
 import { PageTopBar } from "../../src/components/page-top-bar";
+import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { alternates: { canonical: routes.terms } };
+export const metadata: Metadata = {
+  title: wordmarkTitle(termsPage.title),
+  description: termsPage.intro,
+  alternates: { canonical: routes.terms },
+};
 
 export default function TermsPage() {
   return (
