@@ -555,13 +555,13 @@ export const messages = {
     meta: {
       indexTitle: "Arquivo — Miolos",
       indexDescription:
-        "Todos os puzzles do dia do Miolos: Binairo, Sudoku, Nonogram e Termo, dia a dia, de graça.",
+        "Todos os puzzles do dia do Miolos, desde o começo, de graça.",
       monthTitle: (month: string) => `Arquivo de ${month} — Miolos`,
       monthDescription: (month: string) =>
-        `Os puzzles do dia de ${month}: Binairo, Sudoku, Nonogram e Termo, um por dia.`,
+        `Os puzzles de ${month}, dia a dia, de graça.`,
       dayTitle: (longDate: string) => `Puzzles de ${longDate} — Miolos`,
       dayDescription: (longDate: string) =>
-        `Os puzzles do dia de ${longDate} no Miolos. Jogue de graça, quando quiser.`,
+        `Os puzzles de ${longDate} no Miolos. Jogue de graça, quando quiser.`,
       gameTitle: (game: string, longDate: string) =>
         `${game} de ${longDate} — Miolos`,
       gameDescription: (game: string, longDate: string) =>

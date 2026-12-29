@@ -66,14 +66,14 @@ const ARCHIVE_PAGES = {
   minesweeper: await import("../app/arquivo/[data]/campo-minado/page"),
 } as const;
 
-describe("the daily play routes carry openGraph and NOTHING else (T-WEB-S198)", () => {
+describe("the daily play routes keep their share card, and name no canonical (T-WEB-S198)", () => {
   it("every member of @miolos/core's GAMES is covered by both page maps", () => {
     const covered = [...GAMES].sort();
     expect(Object.keys(DAILY_PAGES).sort()).toEqual(covered);
     expect(Object.keys(ARCHIVE_PAGES).sort()).toEqual(covered);
   });
 
-  it("each game's card copy is its own, and the object has no title, no description and no canonical", () => {
+  it("each game's card copy is its own, apart from the page's title and description", () => {
     const titles = new Set<unknown>();
     const descriptions = new Set<unknown>();
 
@@ -81,7 +81,11 @@ describe("the daily play routes carry openGraph and NOTHING else (T-WEB-S198)", 
       const { metadata } = DAILY_PAGES[game];
       const name = messages.games[game].name;
 
-      expect(Object.keys(metadata), game).toEqual(["openGraph"]);
+      expect(Object.keys(metadata).sort(), game).toEqual([
+        "description",
+        "openGraph",
+        "title",
+      ]);
 
       expect(metadata.openGraph?.title, game).toBe(ogCopy.dailyTitle(name));
       expect(metadata.openGraph?.description, game).toBe(

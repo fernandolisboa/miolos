@@ -46,6 +46,8 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-MOB`  | `S1542`   | `S1541`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
 
+#540 (the 404 and error pages, a title for every page; wave 1 of #537) spent **`T-WEB-S2442…S2448`** out of the `S2442…S2461` the coordinator reserved: `S2442`/`S2443` (and `S2443a`) in `page-titles.test.ts`, `S2444…S2448` (and `S2447a`) in `error-pages.test.tsx`. `T-WEB-S198` was re-aimed in place. The sibling wave 1 threads hold ranges around this one, so the table above is not moved.
+
 #538 (Hoje: the false zero, the stale day and the onboarding card, ADR-0197) spent **`T-WEB-S2402…S2403`** (`hub-new-day.test.tsx`: the one refresh for a later `/day` date, and the new day on the refreshed hub), **`S2404`** (`hub-onboarding.test.tsx`: a finished daily acknowledges the card) and **`T-MOB-S1520`** (`hub.test.tsx`: the same in the app). Widened in place: `T-WEB-S125`, `T-WEB-S244`, `T-MOB-S1142`.
 
 #529 (the browser's button border on the Nonogram's cells) spent **`T-WEB-S2502`** (`nonogram-phone-layout.test.tsx`: `.cell` clears the border ahead of the two hairlines). It starts 100 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
