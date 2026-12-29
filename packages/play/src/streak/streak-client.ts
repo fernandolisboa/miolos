@@ -6,6 +6,6 @@ export async function fetchStreak(): Promise<StreakResponse | undefined> {
   return await apiGet(
     "/streak",
     streakResponseSchema,
-    "streak fetch skipped, the hub keeps the zero state",
+    "streak fetch skipped, the hub shows no number",
   );
 }

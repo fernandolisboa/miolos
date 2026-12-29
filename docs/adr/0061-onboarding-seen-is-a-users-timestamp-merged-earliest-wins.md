@@ -1,6 +1,7 @@
 # ADR-0061 — "Seen the introduction" is a `users` timestamp, merged earliest-wins, never device storage
 
 **Status:** Accepted — 2026-08-19 (issue #35, shipped in #150)
+**Amended by:** [ADR-0197](./0197-hoje-shows-no-guessed-streak-no-past-day-and-no-welcome-after-a-finished-daily.md) (#538) — decision 3: device storage is now read while the card is owed, and a finished play record triggers the same acknowledgement as *Entendi*. The fact is still stored only on the server.
 **Depends on:** [ADR-0003](./0003-anonymous-first-identity-with-email-recovery.md), [ADR-0022](./0022-opaque-session-tokens-in-a-sessions-table.md), [ADR-0048](./0048-the-streak-is-a-client-fetched-server-computed-value.md), [ADR-0049](./0049-account-merge-one-pure-function-one-idempotent-operation.md), [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md)
 **Amended by:** [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md) — decision 2's column enumeration (annotation (a))
 
