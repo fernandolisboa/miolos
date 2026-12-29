@@ -410,21 +410,32 @@ describe("the board", () => {
     await open();
     await tap(empty[0]!);
     await press(copy.keypad.notingAria);
-    for (const digit of [1, 2, 4]) {
+    for (const digit of [1, 2, 3, 4, 5, 6, 7, 8, 9] as const) {
       await press(copy.keypad.noteDigitAria(digit));
     }
-    const [one, two, four] = screen
+    await tap(given);
+    const boxes = screen
       .getAllByTestId("note", hidden)
       .map(
         ({ props }) =>
           StyleSheet.flatten(props.style as ViewStyle) as Record<
             "left" | "top" | "width" | "height",
             number
-          >,
+          > &
+            ViewStyle,
       );
-    expect(one!.left + one!.width).toBeLessThanOrEqual(two!.left + 1e-6);
-    expect(one!.top + one!.height).toBeLessThanOrEqual(four!.top + 1e-6);
-    expect(two!.width).toBe(one!.width);
+    expect(boxes).toHaveLength(9);
+    expect(
+      boxes.filter((box) => box.backgroundColor === light.accentSudoku),
+    ).toHaveLength(1);
+    const covers = (a: (typeof boxes)[number], b: (typeof boxes)[number]) =>
+      a.left + a.width > b.left + 1e-6 &&
+      b.left + b.width > a.left + 1e-6 &&
+      a.top + a.height > b.top + 1e-6 &&
+      b.top + b.height > a.top + 1e-6;
+    expect(
+      boxes.filter((a) => boxes.some((b) => b !== a && covers(a, b))),
+    ).toEqual([]);
   });
 
   it("T-MOB-S660 sizes digits and notes by the card, as the site does", async () => {

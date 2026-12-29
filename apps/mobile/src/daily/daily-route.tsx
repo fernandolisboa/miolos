@@ -79,14 +79,18 @@ function TodaysPuzzle<G extends Game>({ game, loading, children }: Daily<G>) {
   const missing = answer?.kind === "missing";
   const waiting = puzzle === undefined && failed === undefined && !missing;
   useAnnouncement(waiting ? copy.daily.loading : null);
+  const past =
+    puzzle !== undefined && day !== undefined && puzzle.date < day
+      ? puzzle.date
+      : undefined;
+  // Said here: the notice mounts again with every page the puzzle draws.
+  useAnnouncement(past === undefined ? null : copy.daily.pastDay(past));
 
   if (puzzle !== undefined) {
     return (
       <DeskNotice
         value={
-          day !== undefined && puzzle.date < day ? (
-            <PastDay date={puzzle.date} onLeave={leave} />
-          ) : null
+          past === undefined ? null : <PastDay date={past} onLeave={leave} />
         }
       >
         <Fragment key={puzzle.date}>
@@ -178,7 +182,7 @@ function PastDay({
 }) {
   return (
     <View style={{ paddingTop: spacing[3], paddingHorizontal: spacing[4] }}>
-      <Notice text={copy.daily.pastDay(date)}>
+      <Notice text={copy.daily.pastDay(date)} quiet>
         <TextLink label={copy.daily.openToday} onPress={onLeave} />
       </Notice>
     </View>

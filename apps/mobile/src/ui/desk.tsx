@@ -74,7 +74,7 @@ function StatusScrim({
         right: 0,
         height,
         pointerEvents: "none",
-        backgroundImage: `linear-gradient(${alpha(color, 0.95)} 60%, ${alpha(color, 0)})`,
+        backgroundImage: `linear-gradient(${alpha(color, 0.95)} 80%, ${alpha(color, 0)})`,
       }}
     />
   );
