@@ -27,6 +27,8 @@ import { inRows } from "./layout";
 const LETTER_WIDTH = 100 / 11;
 const LETTER_SIZE = 15;
 const EDGE = 1.5;
+const STRIP_HEIGHT = 18;
+const STRIP_INSET = 2;
 
 type KeyStates = readonly (KeyboardState | null)[];
 
@@ -47,12 +49,18 @@ export const TermoKeyboard = memo(function TermoKeyboard({
   );
 });
 
-export function TermoKeyboardSkeleton({ gap }: { readonly gap: number }) {
+export function TermoKeyboardSkeleton({
+  gap,
+  split,
+}: {
+  readonly gap: number;
+  readonly split: boolean;
+}) {
   return (
     <Keys gap={gap}>
       {(id, style) => (
         <View style={style}>
-          <Face id={id} pressed={false} />
+          <Face id={id} pressed={false} split={split} />
         </View>
       )}
     </Keys>
@@ -104,7 +112,9 @@ function Key({
 
   return (
     <TapKey testID={`key-${id}`} label={label} onTap={press} style={style}>
-      {(pressed) => <Face id={id} pressed={pressed} {...look} />}
+      {(pressed) => (
+        <Face id={id} pressed={pressed} split={states.length > 1} {...look} />
+      )}
     </TapKey>
   );
 }
@@ -154,16 +164,19 @@ function keyLook(palette: Palette, tile: TileState | undefined) {
 function Face({
   id,
   pressed,
+  split,
   tile,
   marks,
 }: {
   readonly id: string;
   readonly pressed: boolean;
+  readonly split: boolean;
   readonly tile?: TileState | undefined;
   readonly marks?: readonly KeyMark[];
 }) {
   const { palette } = useTheme();
   const { face, edge, ink, line } = keyLook(palette, tile);
+  const command = id === "enter" || id === "erase";
 
   return (
     <View testID={`keyface-${id}`}>
@@ -175,35 +188,24 @@ function Face({
         faceStyle={{
           height: 48,
           alignItems: "center",
-          justifyContent: "center",
+          // A variant's letter sits above the strip, marked or not.
+          ...(split && !command
+            ? { justifyContent: "flex-start", paddingTop: STRIP_INSET }
+            : { justifyContent: "center" }),
           borderWidth: EDGE,
           borderColor: edge,
           backgroundColor: face,
         }}
       >
         {marks === undefined ? null : <Segments marks={marks} />}
-        {id === "enter" || id === "erase" ? (
+        {command ? (
           <KeyGlyph
             name={id === "enter" ? "enter" : "backspace"}
             size={19}
             color={ink}
           />
         ) : (
-          <LinedLetter
-            letter={id}
-            size={LETTER_SIZE}
-            color={ink}
-            line={line}
-            textStyle={
-              marks === undefined
-                ? null
-                : {
-                    textShadowColor: palette.paperCard,
-                    textShadowOffset: { width: 0, height: 0 },
-                    textShadowRadius: 2,
-                  }
-            }
-          />
+          <LinedLetter letter={id} size={LETTER_SIZE} color={ink} line={line} />
         )}
       </Raised>
     </View>
@@ -215,10 +217,10 @@ function Segments({ marks }: { readonly marks: readonly KeyMark[] }) {
     <View
       style={{
         position: "absolute",
-        top: 3,
-        right: 3,
-        bottom: 3,
-        left: 3,
+        right: STRIP_INSET,
+        bottom: STRIP_INSET,
+        left: STRIP_INSET,
+        height: STRIP_HEIGHT,
         gap: 2,
       }}
     >

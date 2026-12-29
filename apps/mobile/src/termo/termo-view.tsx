@@ -158,7 +158,7 @@ export function TermoSkeleton({
       </TermoWell>
       <Notice text={null} height={noticeHeight} />
       <View aria-hidden>
-        <TermoKeyboardSkeleton gap={keyboardGap} />
+        <TermoKeyboardSkeleton gap={keyboardGap} split={boards > 1} />
       </View>
     </>
   );
