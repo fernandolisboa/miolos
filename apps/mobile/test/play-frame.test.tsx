@@ -618,8 +618,12 @@ describe("ending", () => {
     const scrim = StyleSheet.flatten(
       screen.getByTestId("status-scrim").props.style as ViewStyle,
     );
-    expect(scrim).toMatchObject({ top: 0, height: 47, pointerEvents: "none" });
-    expect(scrim).toHaveProperty("backgroundColor");
+    expect(scrim).toMatchObject({
+      top: 0,
+      height: 47,
+      pointerEvents: "none",
+      backgroundColor: light.paperDesk,
+    });
     expect(scrim).not.toHaveProperty("backgroundImage");
     expect(screen.getByText("aviso")).toBeOnTheScreen();
   });

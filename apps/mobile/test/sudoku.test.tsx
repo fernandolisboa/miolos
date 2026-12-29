@@ -444,7 +444,7 @@ describe("the board", () => {
     ).toEqual([]);
   });
 
-  it("T-MOB-S1646 gives a note's digit its whole line on the smallest card", async () => {
+  it("T-MOB-S1646 gives a note's digit its whole line", async () => {
     await open();
     await tap(empty[0]!);
     await press(copy.keypad.notingAria);
