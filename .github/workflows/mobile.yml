@@ -111,8 +111,9 @@ jobs:
             ${{ runner.temp }}/emulator.log
 
   ios-build:
-    runs-on: macos-26
-    timeout-minutes: 60
+    # Intel while GitHub is short of arm64 Macs (actions/runner-images#15291).
+    runs-on: macos-26-intel
+    timeout-minutes: 90
     env:
       EXPO_PUBLIC_API_URL: http://localhost:3001
     steps:
@@ -132,7 +133,7 @@ jobs:
             -configuration Release -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath "$RUNNER_TEMP/build" \
-            ARCHS=arm64 CODE_SIGN_IDENTITY=- -quiet
+            ARCHS=x86_64 CODE_SIGN_IDENTITY=- -quiet
       # The Keychain refuses an app with no application identifier. A simulator
       # build carries its entitlements in a section of the binary, not in the
       # signature, so both places are read.
@@ -157,8 +158,8 @@ jobs:
 
   ios:
     needs: ios-build
-    runs-on: macos-26
-    timeout-minutes: 135
+    runs-on: macos-26-intel
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
