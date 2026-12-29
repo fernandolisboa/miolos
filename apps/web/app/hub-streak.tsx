@@ -6,18 +6,20 @@ import { useStreak } from "@miolos/play/streak/use-streak";
 import styles from "./page.module.css";
 
 export function HubStreak() {
-  const streakCount = useStreak()?.streak ?? 0;
+  const days = useStreak()?.streak;
   return (
     <div
       className={styles.streakStamp}
-      aria-label={messages.hoje.streak.aria(streakCount)}
+      role={days === undefined ? undefined : "img"}
+      aria-hidden={days === undefined}
+      aria-label={
+        days === undefined ? undefined : messages.hoje.streak.aria(days)
+      }
     >
-      <div aria-hidden className={`${styles.streakNumeral} tabular-nums`}>
-        {streakCount}
+      <div className={`${styles.streakNumeral} tabular-nums`}>
+        {days ?? "\u00A0"}
       </div>
-      <div aria-hidden className={styles.streakLabel}>
-        {messages.hoje.streak.label}
-      </div>
+      <div className={styles.streakLabel}>{messages.hoje.streak.label}</div>
     </div>
   );
 }

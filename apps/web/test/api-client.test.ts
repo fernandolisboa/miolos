@@ -32,7 +32,7 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
   ],
   [
     `${PLAY_SRC}/streak/streak-client.ts`,
-    "streak fetch skipped, the hub keeps the zero state",
+    "streak fetch skipped, the hub shows no number",
   ],
   [
     `${PLAY_SRC}/medals/medals-client.ts`,

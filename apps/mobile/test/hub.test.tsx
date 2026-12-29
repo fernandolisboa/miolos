@@ -783,6 +783,26 @@ describe("the first visit", () => {
     expect(screen.queryByTestId("onboarding")).toBeNull();
   });
 
+  it("T-MOB-S1520 a finished daily on this device takes the card away for good", async () => {
+    const { api, app } = await openHoje(newcomer);
+    app.writePlayRecord({
+      ...finishedGame,
+      date: TODAY,
+      concluded: false,
+      pendingSync: false,
+    });
+    await wait(1_000);
+    expect(screen.getByTestId("onboarding")).toBeOnTheScreen();
+    expect(api.to("/onboarding/seen")).toEqual([]);
+
+    app.writePlayRecord({ ...finishedGame, date: TODAY, pendingSync: false });
+    await wait(1_000);
+    await wait(1_000);
+
+    expect(screen.queryByTestId("onboarding")).toBeNull();
+    expect(api.to("/onboarding/seen")).toHaveLength(1);
+  });
+
   it.each([
     ["waits", never],
     ["cannot be reached", noAnswer],
