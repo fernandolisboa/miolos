@@ -11,6 +11,7 @@ import { CrosswordKeyboard } from "../src/crossword/crossword-keyboard";
 import { nativePlatform } from "../src/platform/native-platform";
 import { cardGrid } from "../src/termo/layout";
 import { TermoBoards } from "../src/termo/termo-board";
+import { TermoSkeleton } from "../src/termo/termo-view";
 import { touchKey } from "./key-touch";
 import { hidden } from "./sudoku-helpers";
 import {
@@ -20,6 +21,7 @@ import {
   flat,
   guess,
   open,
+  start,
   styleById,
   type,
   type Node,
@@ -378,11 +380,17 @@ const keyFace = (id: string) => {
     inside: kids(drawn),
   };
 };
-const keyBox = (backgroundColor: string, borderColor: string) => ({
+const centred = { justifyContent: "center" };
+const lifted = { justifyContent: "flex-start", paddingTop: 2 };
+const keyBox = (
+  backgroundColor: string,
+  borderColor: string,
+  place: object = centred,
+) => ({
   borderRadius: 6,
   height: 48,
   alignItems: "center",
-  justifyContent: "center",
+  ...place,
   borderWidth: 1.5,
   borderColor,
   backgroundColor,
@@ -565,6 +573,14 @@ describe("a split key", () => {
     return drawn === undefined ? null : flat(drawn.props.style);
   };
   const box = { flex: 1, borderRadius: 2, overflow: "hidden" };
+  const strip = {
+    position: "absolute",
+    right: 2,
+    bottom: 2,
+    left: 2,
+    height: 18,
+    gap: 2,
+  };
 
   it.each(THEMES)(
     "T-MOB-S1076 shows one mark per board in the %s theme",
@@ -577,25 +593,12 @@ describe("a split key", () => {
       const absent = { ...box, backgroundColor: palette.paperTint };
       const marks = (id: string) => {
         const { face: drawn, shadow, inside } = keyFace(id);
-        expect(drawn).toEqual(keyBox(palette.paperCard, palette.line));
+        expect(drawn).toEqual(keyBox(palette.paperCard, palette.line, lifted));
         expect(shadow).not.toBeNull();
         expect(inside).toHaveLength(2);
         const [segments, letter] = inside as [Node, Node];
-        expect(flat(segments.props.style)).toEqual({
-          position: "absolute",
-          top: 3,
-          right: 3,
-          bottom: 3,
-          left: 3,
-          gap: 2,
-        });
-        expect(parts(letter).text).toEqual(
-          textAt(15, palette.ink, {
-            textShadowColor: palette.paperCard,
-            textShadowOffset: { width: 0, height: 0 },
-            textShadowRadius: 2,
-          }),
-        );
+        expect(flat(segments.props.style)).toEqual(strip);
+        expect(parts(letter).text).toEqual(textAt(15, palette.ink));
         expect(parts(letter).line.opacity).toBe(0);
         return kids(segments).map((row) => {
           expect(flat(row.props.style)).toEqual({
@@ -637,7 +640,7 @@ describe("a split key", () => {
     await open("dueto");
     await guess("termo");
     const struck = keyFace("t");
-    expect(struck.face).toEqual(keyBox(light.paperTint, light.ink2));
+    expect(struck.face).toEqual(keyBox(light.paperTint, light.ink2, lifted));
     expect(struck.shadow).toBeNull();
     expect(struck.inside).toHaveLength(1);
     expect(parts(struck.inside[0]!)).toMatchObject({
@@ -647,6 +650,49 @@ describe("a split key", () => {
     expect(keyFace("q").inside).toHaveLength(1);
     expect(keyFace("m").inside).toHaveLength(2);
   });
+
+  it.each(["dueto", "quarteto"] as const)(
+    "T-MOB-S1580 no mark reaches a letter's box on the %s keyboard",
+    async (variant) => {
+      await open(variant);
+      const checked = () => {
+        for (const id of "qwertyuiopasdfghjklzxcvbnm") {
+          const { face: drawn, inside } = keyFace(id);
+          const letter = parts(inside.at(-1)!).text;
+          const marks =
+            inside.length > 1 ? flat(inside[0]!.props.style) : strip;
+          const below =
+            Number(drawn.paddingTop) +
+            Number(letter.lineHeight) +
+            Number(marks.height) +
+            Number(marks.bottom);
+          expect(drawn).toMatchObject(lifted);
+          expect(below + 2 * Number(drawn.borderWidth)).toBeLessThanOrEqual(
+            Number(drawn.height),
+          );
+        }
+        for (const id of ["enter", "erase"]) {
+          expect(keyFace(id).face).toMatchObject(centred);
+        }
+      };
+      checked();
+      await guess("termo", "manga");
+      checked();
+    },
+  );
+
+  it.each([
+    ["classico", centred],
+    ["dueto", lifted],
+    ["quarteto", lifted],
+  ] as const)(
+    "T-MOB-S1581 the %s skeleton puts its letters where the keys will",
+    async (variant, place) => {
+      await start(<TermoSkeleton variant={variant} />);
+      expect(keyFace("q").face).toMatchObject(place);
+      expect(keyFace("enter").face).toMatchObject(centred);
+    },
+  );
 
   it("T-MOB-S1078 a new variant's keyboard starts clean", async () => {
     await open("dueto");

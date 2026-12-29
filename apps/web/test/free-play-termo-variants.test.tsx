@@ -324,6 +324,49 @@ describe("the split key marks each open board (T-WEB-S893)", () => {
   });
 });
 
+describe("a split key keeps its letter above the marks (T-WEB-S2462)", () => {
+  const css = stylesheet("src/free-play/termo-variants.module.css");
+  const key = bodyOf(css, "button.splitKey");
+  const segments = bodyOf(css, ".segments");
+
+  it("leaves the strip below the letter's line box in the 48px key", () => {
+    const termo = stylesheet("src/termo/termo-board.module.css");
+    const border = 1.5;
+
+    expect(decl(bodyOf(termo, ".keyboard"), "grid-template-rows")).toBe(
+      "repeat(3, 48px)",
+    );
+    expect(decl(key, "align-items")).toBe("flex-start");
+    expect(decl(segments, "inset")).toBe("auto 2px 2px");
+    expect(
+      border +
+        pixels(decl(key, "padding-top")) +
+        pixels(decl(key, "line-height")),
+    ).toBeLessThanOrEqual(48 - border - 2 - pixels(decl(segments, "height")));
+  });
+
+  it("lifts every letter, marked or not, and leaves the commands centred", () => {
+    render(
+      <SplitKeyboard
+        states={[{ a: "correct", d: "absent" }, { d: "absent" }]}
+        onLetter={vi.fn()}
+        onEnter={vi.fn()}
+        onErase={vi.fn()}
+      />,
+    );
+    const lifted = variantStyles.splitKey ?? "";
+
+    for (const letter of ["a", "d", "q"]) {
+      expect(
+        screen.getByRole("button", { name: new RegExp(`^letra ${letter}`) }),
+      ).toHaveClass(lifted);
+    }
+    for (const name of [play.keyboard.enterAria, play.keyboard.eraseAria]) {
+      expect(screen.getByRole("button", { name })).not.toHaveClass(lifted);
+    }
+  });
+});
+
 describe("Dueto ends on the free-play card with every word (T-WEB-S894)", () => {
   it("wins to a card naming the variant, both words and both boards, with no I/O", async () => {
     const fetchMock = vi.fn(() => {
