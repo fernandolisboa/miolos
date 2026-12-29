@@ -8,7 +8,7 @@ import { useFreeCrosswordBoard } from "@miolos/play/free-play/use-free-crossword
 import { messages } from "@miolos/play/i18n";
 import { installPlatform } from "@miolos/play/platform";
 import { settingsFrom, writeSettings } from "@miolos/play/settings/settings";
-import { light } from "@miolos/ui/tokens";
+import { dark, light } from "@miolos/ui/tokens";
 import {
   fireEvent,
   render,
@@ -19,6 +19,7 @@ import {
   AccessibilityInfo,
   StyleSheet,
   type TextStyle,
+  useColorScheme,
   type ViewStyle,
 } from "react-native";
 import { GestureHandlerRootView, State } from "react-native-gesture-handler";
@@ -310,12 +311,33 @@ describe("the native Cruzadinha", () => {
     },
   );
 
-  it("T-MOB-S1601 a block has its own colour", async () => {
+  // Dark only: on light the block is the ink.
+  it("T-MOB-S1601 a dark block has its own colour", async () => {
+    jest.mocked(useColorScheme).mockReturnValue("dark");
     await open();
     expect(styleOf("cell-3")).toMatchObject({
-      backgroundColor: light.cellBlock,
+      backgroundColor: dark.cellBlock,
     });
+    jest.mocked(useColorScheme).mockReturnValue("light");
   });
+
+  it.each([
+    [5, 0],
+    [7, -2.29],
+  ] as const)(
+    "T-MOB-S1604 a %ix board's letter rests %i below its line",
+    async (size, margin) => {
+      await open(size);
+      await layout(358);
+      await tap(0);
+      await type("q");
+      const letter = within(screen.getByTestId("face-0")).getByText("q");
+      expect(
+        (StyleSheet.flatten(letter.props.style as TextStyle) as TextStyle)
+          .marginBottom,
+      ).toBeCloseTo(margin, 1);
+    },
+  );
 
   it("T-MOB-S1602 a listed clue drops the direction a reader still hears", async () => {
     await open();
@@ -324,6 +346,7 @@ describe("the native Cruzadinha", () => {
       "1 vertical · Junta, liga",
     );
     expect(screen.getByText("1 · Junta, liga")).toBeOnTheScreen();
+    expect(styleOf("clue-bar")).toMatchObject({ justifyContent: "center" });
   });
 
   it("T-MOB-S1603 a key casts Termo's shadow and uses its letter", async () => {

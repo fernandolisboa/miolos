@@ -77,6 +77,8 @@ appId: app.miolos
     id: "clue-across-4"
 - assertNotVisible:
     id: "clue-down-1"
+- assertNotVisible:
+    id: "clue-list"
 - assertVisible: "4 horizontal · Mulher do filho"
 
 # A scroll that starts on a key types nothing.
