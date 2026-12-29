@@ -18,6 +18,7 @@ import { HubAttach } from "./hub-attach";
 import { HubBoard } from "./hub-board";
 import { HubCardAction, HubProgress } from "./hub-day-state";
 import { HubMenu } from "./hub-menu";
+import { HubNewDay } from "./hub-new-day";
 import { HubOnboarding } from "./hub-onboarding";
 import { HubStreak } from "./hub-streak";
 import styles from "./page.module.css";
@@ -87,7 +88,7 @@ export default function HojePage() {
           </div>
 
           <div className={styles.headerEnd}>
-            <HubStreak />
+            <HubStreak key={date} />
             <HubMenu />
           </div>
         </header>
@@ -120,6 +121,8 @@ export default function HojePage() {
         <HubOnboarding />
 
         <HubAttach />
+
+        <HubNewDay date={date} />
 
         <nav className={styles.doors} aria-label={messages.hoje.links.aria}>
           <Door

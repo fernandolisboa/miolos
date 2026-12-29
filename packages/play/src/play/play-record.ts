@@ -433,6 +433,14 @@ export function writePlayRecord(record: PlayRecord): void {
   }
 }
 
+export function hasConcludedRecord(): boolean {
+  const store = storage();
+  return (
+    store !== undefined &&
+    playRecordKeys(store).some((key) => parseAt(store, key)?.concluded === true)
+  );
+}
+
 export function listPendingRecords(): PlayRecord[] {
   const store = storage();
   if (store === undefined) {

@@ -4,12 +4,22 @@ import {
   routes,
   todaySaoPauloDate,
 } from "@miolos/play/i18n";
-import { playRecordKey } from "@miolos/play/play/play-record";
+import {
+  playRecordKey,
+  writePlayRecord,
+  type BinairoPlayRecord,
+} from "@miolos/play/play/play-record";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,7 +42,20 @@ vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => {
   return { ...actual, ensureSession: bootstrapMock.ensureSession };
 });
 
+const binairoRecord = (concluded: boolean): BinairoPlayRecord => ({
+  v: 1,
+  game: "binairo",
+  date: "2026-07-31",
+  entries: Array.from({ length: 64 }, () => null),
+  elapsedMs: 407_000,
+  hintsUsed: 0,
+  concluded,
+  pendingSync: false,
+  syncOutcome: "recorded",
+});
+
 beforeEach(() => {
+  window.localStorage.clear();
   clientMock.fetchOnboardingState.mockReset();
   clientMock.markOnboardingSeen.mockClear();
   bootstrapMock.ensureSession.mockReset();
@@ -118,6 +141,45 @@ describe("HubOnboarding dismissal (T-WEB-S251)", () => {
     );
     expect(clientMock.markOnboardingSeen).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(messages.onboarding.invitation)).toBeNull();
+  });
+});
+
+describe("a finished daily acknowledges the introduction (T-WEB-S2383)", () => {
+  it("removes the card for one on this device, and posts the acknowledgement once", async () => {
+    await renderShownCard();
+
+    writePlayRecord(binairoRecord(true));
+    act(() => {
+      window.dispatchEvent(new Event("storage"));
+    });
+    expect(screen.queryByText(messages.onboarding.invitation)).toBeNull();
+    act(() => {
+      window.dispatchEvent(new Event("storage"));
+    });
+
+    expect(clientMock.markOnboardingSeen).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the card while the game is still open", async () => {
+    writePlayRecord(binairoRecord(false));
+
+    await renderShownCard();
+
+    expect(clientMock.markOnboardingSeen).not.toHaveBeenCalled();
+  });
+
+  it("posts nothing when the server says the card was already seen", async () => {
+    writePlayRecord(binairoRecord(true));
+    clientMock.fetchOnboardingState.mockResolvedValue({ show: false });
+    const read = vi.spyOn(Storage.prototype, "getItem");
+
+    const { container } = render(<HubOnboarding />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    expect(container.innerHTML).toBe("");
+    expect(read).not.toHaveBeenCalled();
+    expect(clientMock.markOnboardingSeen).not.toHaveBeenCalled();
+    read.mockRestore();
   });
 });
 
