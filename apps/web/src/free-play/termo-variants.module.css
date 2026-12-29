@@ -32,14 +32,19 @@
   gap: var(--space-2);
 }
 
-.splitKey {
+/* Letter on top, marks in the strip under it, marked or not, so no letter moves
+   as its marks arrive. `button` outranks the shared `.key`. */
+button.splitKey {
   position: relative;
-  overflow: hidden;
+  align-items: flex-start;
+  padding-top: 2px;
+  line-height: 20px;
 }
 
 .segments {
   position: absolute;
-  inset: 3px;
+  inset: auto 2px 2px;
+  height: 18px;
   display: grid;
   grid-template-columns: repeat(var(--boards-across), 1fr);
   gap: 2px;
@@ -67,14 +72,6 @@
       transparent calc(50% + 0.6px)
     ),
     var(--paper-tint);
-}
-
-.glyph {
-  position: relative;
-  text-shadow:
-    0 0 2px var(--paper-card),
-    0 0 2px var(--paper-card),
-    0 0 1px var(--paper-card);
 }
 
 @media (max-width: 1119px) {
