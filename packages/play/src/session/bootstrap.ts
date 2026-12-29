@@ -35,13 +35,24 @@ export function remintSession(): Promise<boolean> {
     return Promise.resolve(false);
   }
   remintSpent = true;
+  return startMint();
+}
+
+export function retryFailedMint(): Promise<void> {
+  if (mintFailed && reminting === undefined) {
+    void startMint();
+  }
+  return ensureSession();
+}
+
+// The one slot for any mint after the first: two in flight make two accounts.
+function startMint(): Promise<boolean> {
   const attempt = mintSession()
     .catch(() => false)
     .then((minted) => {
       reminting = undefined;
-      if (minted) {
-        mintFailed = false;
-      } else {
+      mintFailed = !minted;
+      if (!minted) {
         remintSpent = false;
       }
       return minted;
@@ -50,15 +61,6 @@ export function remintSession(): Promise<boolean> {
 
   pending = attempt.then(() => undefined);
   return attempt;
-}
-
-// For a read's retry button: it leaves the write paths' one re-mint unspent.
-export function retryFailedMint(): Promise<void> {
-  if (mintFailed) {
-    mintFailed = false;
-    pending = undefined;
-  }
-  return ensureSession();
 }
 
 export function confirmSession(): void {
