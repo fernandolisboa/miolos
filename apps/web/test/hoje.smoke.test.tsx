@@ -137,9 +137,6 @@ describe("Hoje page", () => {
       screen.getByText(messages.hoje.completedOfTotal(0, GAMES.length)),
     ).toBeInTheDocument();
     expect(screen.getByText(messages.hoje.streak.label)).toBeInTheDocument();
-    expect(
-      screen.getByLabelText(messages.hoje.streak.aria(0)),
-    ).toBeInTheDocument();
   });
 
   it("renders all five game cards pending, with copy from the messages module", () => {
@@ -391,7 +388,8 @@ describe("the hub's first paint stays fetch-free (T-WEB-S127)", () => {
     expect(clock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
 
-    expect(markup).toContain(messages.hoje.streak.aria(0));
+    expect(markup).toContain(messages.hoje.streak.label);
+    expect(markup).not.toContain(messages.hoje.streak.aria(0));
   });
 
   it("control: the island's mount effect does fire the same spy", async () => {

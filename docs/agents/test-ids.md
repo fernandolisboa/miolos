@@ -43,8 +43,10 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-PLAY` | `S1520`   | `S1508`        | never used            |
 | `T-WEB`  | `S2503`   | `S2502`        | `T-WEB-23`            |
 | `T-UI`   | `S373`    | `S2`           | never used            |
-| `T-MOB`  | `S1520`   | `S1519`        | never used            |
+| `T-MOB`  | `S1521`   | `S1520`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
+
+#538 (Hoje: the false zero, the stale day and the onboarding card, ADR-0197) spent **`T-WEB-S2402…S2403`** (`hub-new-day.test.tsx`: the one refresh for a later `/day` date, and the new day on the refreshed hub), **`S2404`** (`hub-onboarding.test.tsx`: a finished daily acknowledges the card) and **`T-MOB-S1520`** (`hub.test.tsx`: the same in the app). Widened in place: `T-WEB-S125`, `T-WEB-S244`, `T-MOB-S1142`.
 
 #529 (the browser's button border on the Nonogram's cells) spent **`T-WEB-S2502`** (`nonogram-phone-layout.test.tsx`: `.cell` clears the border ahead of the two hairlines). It starts 100 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 

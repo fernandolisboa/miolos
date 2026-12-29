@@ -1,6 +1,7 @@
 # ADR-0048 — The streak is a client-fetched, server-computed value, alive until the rollover
 
 **Status:** Accepted — 2026-08-13
+**Amended by:** [ADR-0197](./0197-hoje-shows-no-guessed-streak-no-past-day-and-no-welcome-after-a-finished-daily.md) (#538) — decision 4: the site's stamp shows no number until the server answers, not a zero.
 **Amended by:** [ADR-0191](./0191-the-app-carries-its-session-in-the-transport-and-hoje-shows-only-the-servers-day.md) (#488) — in the app the stamp shows no number until the server answers.
 **Amended by:** [ADR-0168](./0168-contracts-only-grow-once-apps-are-installed.md) (#481) — decision 3: a response is tolerant and may gain a field in place; removing, renaming or widening one is a break.
 **Amended by:** [ADR-0097](./0097-admins-are-an-env-allow-list-and-edit-remote-config-through-the-api.md) (#304) — the admin state response may gain a key in place; admin-only, and the skew window closes when both apps redeploy from one commit.
