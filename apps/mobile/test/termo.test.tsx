@@ -659,11 +659,13 @@ describe("a split key", () => {
         for (const id of "qwertyuiopasdfghjklzxcvbnm") {
           const { face: drawn, inside } = keyFace(id);
           const letter = parts(inside.at(-1)!).text;
+          const marks =
+            inside.length > 1 ? flat(inside[0]!.props.style) : strip;
           const below =
             Number(drawn.paddingTop) +
             Number(letter.lineHeight) +
-            strip.height +
-            strip.bottom;
+            Number(marks.height) +
+            Number(marks.bottom);
           expect(drawn).toMatchObject(lifted);
           expect(below + 2 * Number(drawn.borderWidth)).toBeLessThanOrEqual(
             Number(drawn.height),
