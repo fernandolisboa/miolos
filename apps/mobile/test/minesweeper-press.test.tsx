@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import type { ManualGestureConfig } from "react-native-gesture-handler";
 
-import { useCellPress } from "../src/minesweeper/use-cell-press";
+import { useCellPress } from "../src/play/use-cell-press";
 import { squareGrid } from "../src/play/square-grid";
 import { ScrollGrabs } from "../src/ui/desk";
 import { CANCEL, DOWN, MOVE, sendTouch, UP } from "./touch";

@@ -13,6 +13,7 @@ import { Notice } from "../day/notice";
 import { useAccountEpoch } from "../platform/session";
 import { hasHints } from "../play/has-hints";
 import { useAnnouncement } from "../play/use-announcement";
+import { DeskNotice } from "../ui/desk";
 import { TextLink } from "../ui/text-link";
 import { DailyCardPage, DailyUnavailable } from "./daily-card";
 import { HeldPlace } from "./daily-place";
@@ -81,16 +82,19 @@ function TodaysPuzzle<G extends Game>({ game, loading, children }: Daily<G>) {
 
   if (puzzle !== undefined) {
     return (
-      <View style={{ flex: 1 }}>
-        {day !== undefined && puzzle.date < day ? (
-          <PastDay date={puzzle.date} onLeave={leave} />
-        ) : null}
+      <DeskNotice
+        value={
+          day !== undefined && puzzle.date < day ? (
+            <PastDay date={puzzle.date} onLeave={leave} />
+          ) : null
+        }
+      >
         <Fragment key={puzzle.date}>
           <TodaysClaim game={game} puzzle={puzzle}>
             {children}
           </TodaysClaim>
         </Fragment>
-      </View>
+      </DeskNotice>
     );
   }
   if (missing) {

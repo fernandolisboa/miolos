@@ -18,7 +18,7 @@ import { boardHighlights } from "@miolos/play/sudoku/highlights";
 import type { SudokuDigit, SudokuPlayState } from "@miolos/play/sudoku/state";
 import { dark, light } from "@miolos/ui/tokens";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet, type TextStyle } from "react-native";
+import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 
 import { nativePlatform } from "../src/platform/native-platform";
 import { cellLook } from "../src/sudoku/cell-look";
@@ -390,7 +390,12 @@ describe("the board", () => {
     await press(copy.keypad.noteDigitAria(other));
 
     const notes = () =>
-      digitStyles().filter(({ position }) => position === "absolute");
+      screen
+        .getAllByTestId("note", hidden)
+        .map(
+          ({ props }) =>
+            StyleSheet.flatten(props.style as ViewStyle) as ViewStyle,
+        );
     expect(notes()).toHaveLength(2);
     expect(notes().every((style) => style.backgroundColor === undefined)).toBe(
       true,
@@ -399,6 +404,27 @@ describe("the board", () => {
     expect(
       notes().filter((style) => style.backgroundColor === light.accentSudoku),
     ).toHaveLength(1);
+  });
+
+  it("T-MOB-S1643 keeps a matched note's chip off the notes beside it", async () => {
+    await open();
+    await tap(empty[0]!);
+    await press(copy.keypad.notingAria);
+    for (const digit of [1, 2, 4]) {
+      await press(copy.keypad.noteDigitAria(digit));
+    }
+    const [one, two, four] = screen
+      .getAllByTestId("note", hidden)
+      .map(
+        ({ props }) =>
+          StyleSheet.flatten(props.style as ViewStyle) as Record<
+            "left" | "top" | "width" | "height",
+            number
+          >,
+      );
+    expect(one!.left + one!.width).toBeLessThanOrEqual(two!.left + 1e-6);
+    expect(one!.top + one!.height).toBeLessThanOrEqual(four!.top + 1e-6);
+    expect(two!.width).toBe(one!.width);
   });
 
   it("T-MOB-S660 sizes digits and notes by the card, as the site does", async () => {

@@ -20,6 +20,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { cubicBezier, useReducedMotion } from "react-native-reanimated";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { nativePlatform } from "../src/platform/native-platform";
 import { BoardWell } from "../src/play/board-well";
@@ -29,7 +30,7 @@ import { squareGrid } from "../src/play/square-grid";
 import { Stamp } from "../src/play/stamp";
 import { SettingsSheet } from "../src/settings/settings-sheet";
 import { BackLink } from "../src/ui/back-link";
-import { Desk, ScrollGrabs } from "../src/ui/desk";
+import { Desk, DeskNotice, ScrollGrabs } from "../src/ui/desk";
 import { Raised } from "../src/ui/raised";
 
 jest.mock("../src/ui/raised", () => {
@@ -599,5 +600,26 @@ describe("ending", () => {
     await render(stamp);
     expect(screen.queryAllByTestId("dust", hidden)).toHaveLength(0);
     expect(styleOf("stamp")).not.toHaveProperty("animationName");
+  });
+
+  it("T-MOB-S1644 pads the page by the system bars and keeps a scrim under the status bar", async () => {
+    await render(
+      <SafeAreaInsetsContext value={{ top: 47, right: 0, bottom: 34, left: 0 }}>
+        <DeskNotice value={<Text>aviso</Text>}>
+          <Desk>
+            <Text>página</Text>
+          </Desk>
+        </DeskNotice>
+      </SafeAreaInsetsContext>,
+    );
+    expect(
+      screen.getByTestId("desk").props.contentContainerStyle,
+    ).toMatchObject({ paddingTop: 47, paddingBottom: 34 });
+    expect(
+      StyleSheet.flatten(
+        screen.getByTestId("status-scrim").props.style as ViewStyle,
+      ),
+    ).toMatchObject({ top: 0, height: 47, pointerEvents: "none" });
+    expect(screen.getByText("aviso")).toBeOnTheScreen();
   });
 });
