@@ -4,10 +4,13 @@ import { type StatsResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { gameStats } from "@miolos/play/stats/game-stats";
+import { remintSession } from "@miolos/play/session/bootstrap";
+import { gameStats, hasNoResults } from "@miolos/play/stats/game-stats";
 import type { StatBar, StatRow as Row } from "@miolos/play/stats/stats-bars";
 import { useFullDays } from "@miolos/play/stats/use-full-days";
 import { useStats } from "@miolos/play/stats/use-stats";
+import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
+import { useState, type ReactNode } from "react";
 
 import { MedalsSection } from "../../src/medals/medals-section";
 import { accentVars } from "../../src/play/accent";
@@ -15,36 +18,82 @@ import styles from "./page.module.css";
 import { StatsCalendar } from "./stats-calendar";
 
 export function StatsView() {
-  const stats = useStats();
-  const fullDaysRead = useFullDays();
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => {
+    // A first visit with the API down left no session to read with.
+    void remintSession();
+    setAttempt((past) => past + 1);
+  };
 
+  return <Statistics key={attempt} onRetry={retry} />;
+}
+
+function Statistics({ onRetry }: { readonly onRetry: () => void }) {
+  const stats = useStats();
+  const fullDays = useFullDays();
+  const calendar = useStatsCalendar();
+
+  if (stats === null || fullDays === null || calendar === null) {
+    return (
+      <Notice role="alert" body={messages.stats.fault}>
+        <button type="button" className={styles.retry} onClick={onRetry}>
+          {messages.freePlay.error.retry}
+        </button>
+      </Notice>
+    );
+  }
+
+  const empty = stats !== undefined && hasNoResults(stats);
   return (
     <>
-      <div className={styles.summaries}>
-        {fullDaysRead !== null && (
+      {empty ? (
+        <Notice
+          title={messages.stats.empty.title}
+          body={messages.stats.empty.body}
+        />
+      ) : (
+        <div className={styles.summaries}>
           <SummaryCount
             copy={messages.stats.fullDays}
-            count={fullDaysRead?.dates.length}
+            count={fullDays?.dates.length}
           />
-        )}
-        <SummaryCount
-          copy={messages.stats.perfectDays}
-          count={stats === undefined ? undefined : (stats?.perfectDays ?? 0)}
-        />
-      </div>
+          <SummaryCount
+            copy={messages.stats.perfectDays}
+            count={stats?.perfectDays}
+          />
+        </div>
+      )}
 
       <MedalsSection />
-      <section className={styles.games}>
-        {DAY_GAMES.map((game) => (
-          <GameBlock key={game} game={game} stats={stats} />
-        ))}
-      </section>
-      <StatsCalendar
-        fullDates={
-          fullDaysRead === undefined ? undefined : (fullDaysRead?.dates ?? [])
-        }
-      />
+      {!empty && (
+        <section className={styles.games}>
+          {DAY_GAMES.map((game) => (
+            <GameBlock key={game} game={game} stats={stats} />
+          ))}
+        </section>
+      )}
+      <StatsCalendar calendar={calendar} fullDates={fullDays?.dates} />
     </>
+  );
+}
+
+function Notice({
+  role,
+  title,
+  body,
+  children,
+}: {
+  readonly role?: "alert";
+  readonly title?: string;
+  readonly body: string;
+  readonly children?: ReactNode;
+}) {
+  return (
+    <div className={styles.notice} role={role}>
+      {title !== undefined && <h2 className={styles.noticeTitle}>{title}</h2>}
+      <p className={styles.noticeBody}>{body}</p>
+      {children}
+    </div>
   );
 }
 
@@ -53,7 +102,7 @@ function SummaryCount({
   count,
 }: {
   readonly copy: {
-    readonly label: string;
+    readonly label: (n?: number) => string;
     readonly aria: (n: number) => string;
   };
   readonly count: number | undefined;
@@ -70,7 +119,7 @@ function SummaryCount({
         {loaded ? count : BLANK_VALUE}
       </span>
       <span aria-hidden className={styles.summaryLabel}>
-        {copy.label}
+        {copy.label(count)}
       </span>
     </section>
   );
@@ -81,7 +130,7 @@ function GameBlock({
   stats,
 }: {
   readonly game: (typeof DAY_GAMES)[number];
-  readonly stats: StatsResponse | null | undefined;
+  readonly stats: StatsResponse | undefined;
 }) {
   const { rows, bars } = gameStats(game, stats);
   const waiting = stats === undefined;

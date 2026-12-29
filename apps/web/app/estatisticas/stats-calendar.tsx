@@ -1,15 +1,9 @@
 "use client";
 
-import type { DayMark } from "@miolos/core";
-import {
-  formatDayNumber,
-  formatMonth,
-  messages,
-  todaySaoPauloDate,
-} from "@miolos/play/i18n";
+import type { DayMark, StatsCalendarResponse } from "@miolos/core";
+import { formatDayNumber, formatMonth, messages } from "@miolos/play/i18n";
 import {
   calendarMonths,
-  neutralMonth,
   type CalendarCell,
   type CalendarMonth,
 } from "@miolos/play/stats/calendar-month";
@@ -19,17 +13,17 @@ import {
   marksByDate,
   shownMarks,
 } from "@miolos/play/stats/day-marks";
-import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
 
 import pageStyles from "./page.module.css";
 import styles from "./stats-calendar.module.css";
 
 export function StatsCalendar({
+  calendar,
   fullDates,
 }: {
+  readonly calendar: StatsCalendarResponse | undefined;
   readonly fullDates: readonly string[] | undefined;
 }) {
-  const calendar = useStatsCalendar();
   const copy = messages.stats.calendar;
   if (calendar === undefined || fullDates === undefined) {
     return (
@@ -40,42 +34,39 @@ export function StatsCalendar({
     );
   }
 
-  const today = todaySaoPauloDate(new Date());
-  const months =
-    calendar === null ? [neutralMonth(today)] : calendarMonths(calendar.days);
-  const markOf = marksByDate(calendar?.days ?? [], fullDates);
+  // The server's days end on its own today.
+  const today = calendar.days.at(-1)?.date;
+  const markOf = marksByDate(calendar.days, fullDates);
   return (
     <section className={styles.calendar} data-stats-state="value">
       <h2 className={pageStyles.sectionHeading}>{copy.title}</h2>
 
-      {calendar !== null && (
-        <div className={styles.legend}>
-          {LEGEND_STATES.map((state) => (
-            <span key={state} className={styles.legendItem}>
-              <span
-                aria-hidden
-                className={styles.legendSwatch}
-                data-state={state}
-              />
-              {copy.legend[state]}
+      <div className={styles.legend}>
+        {LEGEND_STATES.map((state) => (
+          <span key={state} className={styles.legendItem}>
+            <span
+              aria-hidden
+              className={styles.legendSwatch}
+              data-state={state}
+            />
+            {copy.legend[state]}
+          </span>
+        ))}
+        {shownMarks(markOf).map((mark) => (
+          <span key={mark} className={styles.legendItem}>
+            <span
+              aria-hidden
+              className={styles.legendSwatch}
+              data-state="onTime"
+            >
+              <span className={styles.mark} data-mark={mark} />
             </span>
-          ))}
-          {shownMarks(markOf).map((mark) => (
-            <span key={mark} className={styles.legendItem}>
-              <span
-                aria-hidden
-                className={styles.legendSwatch}
-                data-state="onTime"
-              >
-                <span className={styles.mark} data-mark={mark} />
-              </span>
-              {messages.dayMark[mark]}
-            </span>
-          ))}
-        </div>
-      )}
+            {messages.dayMark[mark]}
+          </span>
+        ))}
+      </div>
       <div className={styles.months}>
-        {months.map((month) => (
+        {calendarMonths(calendar.days).map((month) => (
           <MonthGrid
             key={month.month}
             month={month}
@@ -94,7 +85,7 @@ function MonthGrid({
   markOf,
 }: {
   readonly month: CalendarMonth;
-  readonly today: string;
+  readonly today: string | undefined;
   readonly markOf: ReadonlyMap<string, DayMark>;
 }) {
   return (

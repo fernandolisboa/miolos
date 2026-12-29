@@ -12,7 +12,7 @@ export function SummaryCount({
   tilt,
 }: {
   readonly words: {
-    readonly label: string;
+    readonly label: (n?: number) => string;
     readonly aria: (n: number) => string;
   };
   readonly count: number | undefined;
@@ -68,7 +68,7 @@ export function SummaryCount({
             },
           ]}
         >
-          {words.label}
+          {words.label(count)}
         </Text>
       </Raised>
     </View>

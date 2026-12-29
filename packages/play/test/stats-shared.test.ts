@@ -10,7 +10,7 @@ import { formatLongDate, messages } from "../src/i18n";
 import { artOf, earnedMedals } from "../src/medals/art";
 import { BLANK_VALUE } from "../src/play/blank-value";
 import { dayAria, marksByDate, shownMarks } from "../src/stats/day-marks";
-import { gameStats } from "../src/stats/game-stats";
+import { gameStats, hasNoResults } from "../src/stats/game-stats";
 
 const { stats: copy } = messages;
 
@@ -91,14 +91,59 @@ describe("a game's rows and bars", () => {
       expect(waiting.bars.every((bar) => bar.share === 0)).toBe(true);
     }
   });
+});
 
-  it("T-PLAY-S1499: no answer reads as zeros", () => {
-    expect(gameStats("sudoku", null).rows.map((row) => row.value)).toEqual([
-      copy.emptyValue,
-      copy.emptyValue,
-      "0",
-    ]);
-    expect(gameStats("termo", null).rows[0]?.value).toBe("0");
+describe("an account with nothing to show", () => {
+  const none = {
+    solved: 0,
+    bestMs: null,
+    averageMs: null,
+    averageSampleCount: 0,
+    histogram: [0, 0, 0, 0, 0, 0],
+  };
+  const zero = statsResponseSchema.parse({
+    ...STATS,
+    binairo: none,
+    sudoku: none,
+    nonogram: none,
+    crossword: none,
+    queens: none,
+    minesweeper: none,
+    termo: { solved: 0, distribution: [0, 0, 0, 0, 0, 0, 0] },
+    perfectDays: 0,
+  });
+
+  it("T-PLAY-S1540: has no result until one game is solved, or a Termo is lost", () => {
+    expect(hasNoResults(zero)).toBe(true);
+    expect(
+      hasNoResults({
+        ...zero,
+        minesweeper: { ...zero.minesweeper, solved: 1 },
+      }),
+    ).toBe(false);
+    expect(
+      hasNoResults({
+        ...zero,
+        termo: { solved: 0, distribution: [0, 0, 0, 0, 0, 0, 1] },
+      }),
+    ).toBe(false);
+    expect(hasNoResults({ ...zero, termo: { ...zero.termo, solved: 1 } })).toBe(
+      false,
+    );
+  });
+
+  it("T-PLAY-S1541: one of either count is singular", () => {
+    for (const [words, one, many] of [
+      [copy.fullDays, "Dia Cheio", "Dias Cheios"],
+      [copy.perfectDays, "Dia Perfeito", "Dias Perfeitos"],
+    ] as const) {
+      expect(words.label(1)).toBe(one);
+      expect([words.label(0), words.label(2), words.label()]).toEqual([
+        many,
+        many,
+        many,
+      ]);
+    }
   });
 });
 

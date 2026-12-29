@@ -15,7 +15,7 @@ export function MessageCard({
   readonly title: string;
   readonly body: string;
   readonly shadowColor: string;
-  readonly children: ReactNode;
+  readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
 
@@ -60,7 +60,9 @@ export function MessageCard({
         >
           {body}
         </Text>
-        <View style={{ marginTop: spacing[5] }}>{children}</View>
+        {children === undefined ? null : (
+          <View style={{ marginTop: spacing[5] }}>{children}</View>
+        )}
       </Raised>
     </View>
   );

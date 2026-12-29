@@ -67,6 +67,24 @@
   color: var(--ink-2);
 }
 
+.notice {
+  composes: errorCard from "../../src/free-play/free-play.module.css";
+  --accent: var(--accent-app);
+  margin-top: var(--space-8);
+}
+
+.noticeTitle {
+  composes: errorTitle from "../../src/free-play/free-play.module.css";
+}
+
+.noticeBody {
+  composes: errorBody from "../../src/free-play/free-play.module.css";
+}
+
+.retry {
+  composes: retry from "../../src/free-play/free-play.module.css";
+}
+
 .games {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

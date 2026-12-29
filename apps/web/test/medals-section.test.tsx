@@ -22,6 +22,7 @@ vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
 beforeEach(() => {
   clients.fetchStats.mockReturnValue(new Promise(() => undefined));
   clients.fetchStatsCalendar.mockReturnValue(new Promise(() => undefined));
+  clients.fetchFullDays.mockReturnValue(new Promise(() => undefined));
 });
 
 afterEach(() => {
@@ -104,7 +105,7 @@ describe("the medal section's nothings (T-WEB-S162)", () => {
 
       expect(screen.getByText(messages.stats.title)).toBeInTheDocument();
       expect(
-        screen.getByText(messages.stats.perfectDays.label),
+        screen.getByText(messages.stats.perfectDays.label()),
       ).toBeInTheDocument();
     },
   );

@@ -159,7 +159,10 @@ describe("the statistics screen", () => {
   });
 
   it("T-MOB-S1452 draws the months newest first, each day with its own label", async () => {
-    await openStats();
+    // Two, so the count's label and the legend's "Dia Cheio" differ.
+    await openStats({
+      "/stats/full-days": answers({ dates: ["2026-12-01", "2026-12-02"] }),
+    });
 
     expect(
       screen
@@ -220,7 +223,7 @@ describe("the statistics screen", () => {
       expect(
         screen.getByRole("header", { name: copy.serverFault.title }),
       ).toBeOnTheScreen();
-      expect(screen.getByText(copy.stats.fault)).toBeOnTheScreen();
+      expect(screen.getByText(words.fault)).toBeOnTheScreen();
       expect(screen.queryByText(words.calendar.title)).toBeNull();
       expect(screen.queryByTestId("stats-sudoku")).toBeNull();
     },
@@ -244,7 +247,7 @@ describe("the statistics screen", () => {
     expect(
       screen.getByRole("header", { name: copy.offline.title }),
     ).toBeOnTheScreen();
-    expect(screen.queryByText(copy.stats.fault)).toBeNull();
+    expect(screen.queryByText(words.fault)).toBeNull();
 
     Object.assign(api.routes, served);
     await wait(5_000);
@@ -266,6 +269,45 @@ describe("the statistics screen", () => {
     post.resolve(recorded());
     await wait();
     expect(api.to("/stats")).toHaveLength(asked + 1);
+  });
+});
+
+describe("a player with no result yet", () => {
+  const nothing = {
+    "/stats": answers({
+      ...STATS,
+      sudoku: EMPTY,
+      termo: { solved: 0, distribution: [0, 0, 0, 0, 0, 0, 0] },
+      perfectDays: 0,
+    }),
+    "/stats/full-days": answers({ dates: [] }),
+  };
+
+  it("T-MOB-S1540 gets one empty state in place of the counts and the cards, over the calendar", async () => {
+    await openStats(nothing);
+
+    expect(
+      screen.getByRole("header", { name: words.empty.title }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(words.empty.body)).toBeOnTheScreen();
+    expect(screen.queryByTestId("stats-sudoku")).toBeNull();
+    expect(screen.queryByLabelText(words.perfectDays.aria(0))).toBeNull();
+    expect(
+      screen.getByRole("header", { name: words.calendar.title }),
+    ).toBeOnTheScreen();
+  });
+
+  it("T-MOB-S1541 reads a count of one in the singular", async () => {
+    await openStats({ "/stats": answers({ ...STATS, perfectDays: 1 }) });
+
+    for (const [aria, label] of [
+      [words.fullDays.aria(1), "Dia Cheio"],
+      [words.perfectDays.aria(1), "Dia Perfeito"],
+    ] as const) {
+      expect(
+        within(screen.getByLabelText(aria)).getByText(label, hidden),
+      ).toBeOnTheScreen();
+    }
   });
 });
 

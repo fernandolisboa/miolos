@@ -33,7 +33,26 @@ const CALENDAR: StatsCalendarResponse = {
 };
 
 beforeEach(() => {
-  clients.fetchStats.mockResolvedValue(undefined);
+  const none = {
+    solved: 0,
+    bestMs: null,
+    averageMs: null,
+    averageSampleCount: 0,
+    histogram: [0, 0, 0, 0, 0, 0],
+  };
+  clients.fetchStats.mockResolvedValue({
+    date: "2026-09-01",
+    binairo: none,
+    sudoku: none,
+    nonogram: none,
+    crossword: none,
+    queens: none,
+    minesweeper: none,
+    termo: { solved: 0, distribution: [0, 0, 0, 0, 0, 0, 0] },
+    perfectDays: 0,
+    todayTermoGuesses: null,
+  });
+  clients.fetchFullDays.mockResolvedValue({ dates: [] });
   medalsClient.fetchMedals.mockReturnValue(new Promise(() => undefined));
 });
 
@@ -106,16 +125,6 @@ describe("the stats calendar draws whole months (T-WEB-S790)", () => {
         "box-shadow",
       ),
     ).toBe("none");
-  });
-
-  it("the neutral month on a settled null is a whole month of bare days", async () => {
-    const months = await renderMonths(undefined);
-    expect(months).toHaveLength(1);
-    const month = months[0] as HTMLElement;
-    expect(month.querySelectorAll("[data-state]")).toHaveLength(0);
-    expect(
-      month.querySelectorAll("[class*='_day_']").length,
-    ).toBeGreaterThanOrEqual(28);
   });
 });
 
