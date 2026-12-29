@@ -29,9 +29,6 @@ jobs:
   android-build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy:
-      matrix:
-        variant: [pr, noscrim]
     env:
       EXPO_PUBLIC_API_URL: http://10.0.2.2:3001
     steps:
@@ -42,11 +39,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter "@miolos/mobile..."
-      - name: Drop the status scrim
-        if: matrix.variant == 'noscrim'
-        run: |
-          sed -i '/<StatusScrim height={insets.top}/d' apps/mobile/src/ui/desk.tsx
-          ! grep -q '<StatusScrim' apps/mobile/src/ui/desk.tsx
       - name: Build the app
         working-directory: apps/mobile
         run: |
@@ -61,7 +53,7 @@ jobs:
           node scripts/check-bundle.mjs "$RUNNER_TEMP/js"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: android-app-${{ matrix.variant }}
+          name: android-app
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           retention-days: 3
           if-no-files-found: error
@@ -73,9 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: ["360"]
-        variant: [pr, noscrim]
-        try: [1, 2, 3, 4]
+        shard: [jogos, "390", "360"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
@@ -86,7 +76,60 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter "@miolos/api..."
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: android-app-${{ matrix.variant }}
+          name: android-app
+          path: ${{ runner.temp }}/app
+      - name: Boot an emulator
+        timeout-minutes: 15
+        env:
+          IMAGE: system-images;android-36;google_apis;x86_64
+          ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$tools/sdkmanager" --install emulator "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_7
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          adb="$ANDROID_HOME/platform-tools/adb"
+          until [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ]; do
+            kill -0 $! || { cat "$RUNNER_TEMP/emulator.log"; exit 1; }
+            sleep 2
+          done
+      - name: Run the flows
+        working-directory: apps/mobile
+        run: |
+          "$ANDROID_HOME/platform-tools/adb" install "$RUNNER_TEMP/app/app-release.apk"
+          scripts/maestro.sh android "${{ matrix.shard }}" "$RUNNER_TEMP/screens"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() }}
+        with:
+          name: android-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/screens
+            ${{ runner.temp }}/emulator.log
+
+  # TEMPORARY: repeats the 360 shard to prove the crash fix; removed before merge.
+  android-repeat:
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        try: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@miolos/api..."
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: android-app
           path: ${{ runner.temp }}/app
       - name: Boot an emulator
         timeout-minutes: 15
@@ -112,21 +155,19 @@ jobs:
         run: |
           "$ANDROID_HOME/platform-tools/adb" install "$RUNNER_TEMP/app/app-release.apk"
           "$ANDROID_HOME/platform-tools/adb" logcat -b all -v time > "$RUNNER_TEMP/logcat.log" 2>&1 &
-          scripts/maestro.sh android "${{ matrix.shard }}" "$RUNNER_TEMP/screens"
+          scripts/maestro.sh android 360 "$RUNNER_TEMP/screens"
       - name: Look at the emulator after a failure
         if: failure()
         run: |
           {
             echo "== processes"; pgrep -af 'qemu|emulator' || echo "no emulator process"
             echo "== adb"; "$ANDROID_HOME/platform-tools/adb" devices
-            echo "== memory"; free -m
-            echo "== dmesg"; sudo dmesg -T | tail -80
           } > "$RUNNER_TEMP/host.log" 2>&1
           cat "$RUNNER_TEMP/host.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: ${{ !cancelled() }}
         with:
-          name: android-${{ matrix.shard }}-${{ matrix.variant }}-${{ matrix.try }}
+          name: android-repeat-${{ matrix.try }}
           path: |
             ${{ runner.temp }}/screens
             ${{ runner.temp }}/emulator.log

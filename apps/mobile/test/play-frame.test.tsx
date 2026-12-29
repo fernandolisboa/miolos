@@ -615,11 +615,12 @@ describe("ending", () => {
     expect(
       screen.getByTestId("desk").props.contentContainerStyle,
     ).toMatchObject({ paddingTop: 47, paddingBottom: 34 });
-    expect(
-      StyleSheet.flatten(
-        screen.getByTestId("status-scrim").props.style as ViewStyle,
-      ),
-    ).toMatchObject({ top: 0, height: 47, pointerEvents: "none" });
+    const scrim = StyleSheet.flatten(
+      screen.getByTestId("status-scrim").props.style as ViewStyle,
+    );
+    expect(scrim).toMatchObject({ top: 0, height: 47, pointerEvents: "none" });
+    expect(scrim).toHaveProperty("backgroundColor");
+    expect(scrim).not.toHaveProperty("backgroundImage");
     expect(screen.getByText("aviso")).toBeOnTheScreen();
   });
 });

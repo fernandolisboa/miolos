@@ -9,7 +9,7 @@ import {
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { alpha, useTheme } from "../theme";
+import { useTheme } from "../theme";
 
 const TILE = `${spacing[6]}px ${spacing[6]}px`;
 
@@ -56,7 +56,7 @@ export function Desk({ children }: { readonly children: ReactNode }) {
   );
 }
 
-// The page scrolls under the status bar; this keeps the clock and battery legible.
+// Keeps the status bar legible. Flat: a gradient crashed the Android emulator (#557).
 function StatusScrim({
   height,
   color,
@@ -74,7 +74,7 @@ function StatusScrim({
         right: 0,
         height,
         pointerEvents: "none",
-        backgroundImage: `linear-gradient(${alpha(color, 0.95)} 80%, ${alpha(color, 0)})`,
+        backgroundColor: color,
       }}
     />
   );
