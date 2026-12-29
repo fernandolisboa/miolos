@@ -10,6 +10,8 @@ Dark mode is a launch requirement — the founding handoff names it directly: *"
 
 1. **`prefers-color-scheme` decides by default; `[data-theme]` on `<html>` overrides it.** `packages/ui/tokens.css` carries the light `:root` block unconditionally, a `@media (prefers-color-scheme: dark)` block scoped to `:root:not([data-theme="light"])`, and a `:root[data-theme="dark"]` block with the same values — so an explicit choice always wins over the media query, and "system" is simply the absence of the attribute.
 2. **The choice lives in `localStorage`** (`miolos-theme`, `apps/web/src/theme/theme.ts`), read and applied by a small inline `<script>` in `app/layout.tsx`'s `<head>`, before React hydrates. `suppressHydrationWarning` is set on `<html>` only, because the script may set `data-theme` before the server-rendered markup reaches the client.
+
+   *(Amended at #540 — a 404 raised by `notFound()` and a server error reach the browser as a shell it renders itself, where React inserts that script without running it. `ThemeSync` (`apps/web/src/theme/theme-sync.tsx`), mounted by the root layout and by `global-error.tsx`, applies the stored choice from a layout effect. The inline script is still what covers a server-rendered page before paint; on those two shells the system palette can show for a moment. T-WEB-S2447a pins both mounts.)*
 3. **No server state.** `readThemeChoice` / `applyThemeChoice` are the only readers and writers; every storage access is wrapped in `try`/`catch` — private browsing and storage quota errors leave the page on `prefers-color-scheme` rather than throwing.
 
 ## Rejected

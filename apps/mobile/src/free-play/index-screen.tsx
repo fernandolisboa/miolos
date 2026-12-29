@@ -1,4 +1,5 @@
 import { GAMES } from "@miolos/core";
+import { freePlayDescription } from "@miolos/play/free-play/description";
 import { freePlayRoutes, messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
 import { View } from "react-native";
@@ -21,10 +22,7 @@ export function FreePlayIndex() {
             href={freePlayRoutes[game]}
             kicker={messages.games[game].kicker}
             title={messages.games[game].name}
-            lead={
-              messages.freePlay.descriptions[game] ??
-              messages.games[game].description
-            }
+            lead={freePlayDescription(game)}
             tilt={TILTS[index]!}
             tapeTilt={TAPE_TILTS[index]!}
           />

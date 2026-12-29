@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageTopBar } from "../../src/components/page-top-bar";
+import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import { AccountSection } from "./account-section";
 import { GamesSection } from "./games-section";
 import { GoogleSection } from "./google-section";
@@ -12,7 +13,7 @@ import { TelemetrySection } from "./telemetry-section";
 import { ThemeSection } from "./theme-section";
 
 export const metadata: Metadata = {
-  title: `${messages.settings.title} — ${messages.brand.wordmark}`,
+  title: wordmarkTitle(messages.settings.title),
   robots: { index: false, follow: false },
 };
 

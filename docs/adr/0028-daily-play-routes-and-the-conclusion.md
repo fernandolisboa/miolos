@@ -58,6 +58,9 @@ imply a rule the archive breaks.)*
   unchanged: an `og:` tag is a **sharing** affordance — it renders a chat
   bubble — while the sitemap and `robots.txt` are the crawl posture.
   Different mechanisms.)*
+  *(Amended at #540 — the daily routes now export their own `<title>` and
+  description ([ADR-0054](./0054-the-share-is-plain-text-and-the-card-is-a-nameplate.md)
+  decision 10). The sitemap and canonical posture is unchanged.)*
 
 ## Decision
 

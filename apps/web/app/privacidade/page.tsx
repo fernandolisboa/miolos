@@ -4,10 +4,15 @@ import type { Metadata } from "next";
 
 import { LegalSections } from "../../src/components/legal-sections";
 import { PageTopBar } from "../../src/components/page-top-bar";
+import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import { DeleteAccount } from "./delete-account";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { alternates: { canonical: routes.privacy } };
+export const metadata: Metadata = {
+  title: wordmarkTitle(privacyPage.title),
+  description: privacyPage.intro,
+  alternates: { canonical: routes.privacy },
+};
 
 export default function PrivacyPage() {
   return (
