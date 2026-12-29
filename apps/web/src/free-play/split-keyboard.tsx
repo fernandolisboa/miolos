@@ -39,7 +39,7 @@ export function SplitKeyboard({
         label:
           command || struck ? labelFor(id) : <Segments id={id} marks={marks} />,
         ariaLabel: splitKeyAria(id, marks),
-        className: `${board.key} ${styles.splitKey}${struck ? ` ${board.keyAbsent}` : ""}`,
+        className: `${board.key}${command ? "" : ` ${styles.splitKey}`}${struck ? ` ${board.keyAbsent}` : ""}`,
         onActivate: () => {
           pressTermoKey(id, handlers);
         },
@@ -73,7 +73,7 @@ function Segments({
           />
         ))}
       </span>
-      <span className={styles.glyph}>{id}</span>
+      {id}
     </>
   );
 }

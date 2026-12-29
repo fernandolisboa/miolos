@@ -10,6 +10,7 @@ export function KeyFace({
   face,
   edge,
   offset = 2,
+  top,
   pressed,
   children,
 }: {
@@ -17,6 +18,8 @@ export function KeyFace({
   readonly face: string;
   readonly edge: string;
   readonly offset?: number;
+  // Pads the content from the top edge instead of centring it.
+  readonly top?: number | undefined;
   readonly pressed: boolean;
   readonly children: ReactNode;
 }) {
@@ -31,7 +34,9 @@ export function KeyFace({
       faceStyle={{
         height,
         alignItems: "center",
-        justifyContent: "center",
+        ...(top === undefined
+          ? { justifyContent: "center" }
+          : { justifyContent: "flex-start", paddingTop: top }),
         borderWidth: KEY_EDGE,
         borderColor: edge,
         backgroundColor: face,
