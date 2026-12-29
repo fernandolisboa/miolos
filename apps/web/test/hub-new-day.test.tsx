@@ -18,14 +18,20 @@ const DATE = "2026-07-31";
 const TOMORROW = "2026-08-01";
 const API_URL = "https://api.example.test";
 
+const PENDING: DayResponse["games"]["binairo"] = { status: "pending" };
+
 const dayOf = (date: string): DayResponse => ({
   date,
-  games: Object.fromEntries(
-    GAMES.map((game) => [game, { status: "pending" }]),
-  ) as DayResponse["games"],
+  games: {
+    ...(Object.fromEntries(
+      GAMES.map((game) => [game, PENDING]),
+    ) as DayResponse["games"]),
+    binairo,
+  },
 });
 
 let day: string;
+let binairo = PENDING;
 let streak: () => Response | Promise<Response>;
 
 beforeEach(() => {
@@ -36,6 +42,7 @@ beforeEach(() => {
   router.refresh.mockReset();
   vi.stubEnv("NEXT_PUBLIC_API_URL", API_URL);
   day = DATE;
+  binairo = PENDING;
   streak = () =>
     jsonResponse(200, { date: DATE, streak: 3, todayCounts: true });
   vi.stubGlobal(
@@ -58,15 +65,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function returnToTheTab(served: string): Promise<void> {
+async function returnToTheTab(served: string, claim = PENDING): Promise<void> {
   day = served;
+  binairo = claim;
   await act(async () => {
     window.dispatchEvent(new Event("focus"));
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
 
-describe("the hub after midnight (T-WEB-S2381)", () => {
+describe("the hub after midnight (T-WEB-S2402)", () => {
   it("refreshes the page's server data once when /day answers a later date", async () => {
     render(<HojePage />);
     await returnToTheTab(DATE);
@@ -75,19 +83,24 @@ describe("the hub after midnight (T-WEB-S2381)", () => {
     await returnToTheTab(TOMORROW);
     expect(router.refresh).toHaveBeenCalledTimes(1);
 
-    await returnToTheTab(TOMORROW);
+    await returnToTheTab(TOMORROW, {
+      status: "completed",
+      elapsedMs: 1000,
+      hintsUsed: 0,
+    });
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
   it("leaves the page alone when /day answers an older date", async () => {
     render(<HojePage />);
+    await returnToTheTab(DATE);
     await returnToTheTab(YESTERDAY);
 
     expect(router.refresh).not.toHaveBeenCalled();
   });
 });
 
-describe("the new day on the refreshed hub (T-WEB-S2382)", () => {
+describe("the new day on the refreshed hub (T-WEB-S2403)", () => {
   it("shows its date, count, cards and streak once the server page renders again", async () => {
     writePlayRecord({
       v: 1,

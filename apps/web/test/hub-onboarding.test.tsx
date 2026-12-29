@@ -144,7 +144,7 @@ describe("HubOnboarding dismissal (T-WEB-S251)", () => {
   });
 });
 
-describe("a finished daily acknowledges the introduction (T-WEB-S2383)", () => {
+describe("a finished daily acknowledges the introduction (T-WEB-S2404)", () => {
   it("removes the card for one on this device, and posts the acknowledgement once", async () => {
     await renderShownCard();
 
