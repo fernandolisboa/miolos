@@ -225,6 +225,8 @@ function Notes({
         style={[
           digit === match ? type.pencilNoteMatch : type.pencilNote,
           {
+            // The third can be shorter than the line, and Android would cut the digit.
+            height: fontSize * 1.2,
             fontSize,
             lineHeight: fontSize * 1.2,
             color: digit === match ? palette[inkOnAccent.sudoku] : palette.ink2,

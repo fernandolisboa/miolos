@@ -17,7 +17,13 @@ import { DIGITS } from "@miolos/play/sudoku/engine";
 import { boardHighlights } from "@miolos/play/sudoku/highlights";
 import type { SudokuDigit, SudokuPlayState } from "@miolos/play/sudoku/state";
 import { dark, light } from "@miolos/ui/tokens";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react-native";
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 
 import { nativePlatform } from "../src/platform/native-platform";
@@ -436,6 +442,21 @@ describe("the board", () => {
     expect(
       boxes.filter((a) => boxes.some((b) => b !== a && covers(a, b))),
     ).toEqual([]);
+  });
+
+  it("T-MOB-S1646 gives a note's digit its whole line on the smallest card", async () => {
+    await open();
+    await tap(empty[0]!);
+    await press(copy.keypad.notingAria);
+    await press(copy.keypad.noteDigitAria(4));
+    const digit = within(screen.getByTestId("note", hidden)).getByText(
+      "4",
+      hidden,
+    );
+    const { height, lineHeight } = StyleSheet.flatten(
+      digit.props.style as TextStyle,
+    ) as TextStyle;
+    expect(height).toBe(lineHeight);
   });
 
   it("T-MOB-S660 sizes digits and notes by the card, as the site does", async () => {
