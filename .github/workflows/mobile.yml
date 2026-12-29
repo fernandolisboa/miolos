@@ -158,7 +158,7 @@ jobs:
   ios:
     needs: ios-build
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 135
     strategy:
       fail-fast: false
       matrix:
