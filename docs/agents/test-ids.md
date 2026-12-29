@@ -46,6 +46,8 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-MOB`  | `S1542`   | `S1541`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
 
+#538 (Hoje: the false zero, the stale day and the onboarding card, ADR-0197) spent **`T-WEB-S2402…S2403`** (`hub-new-day.test.tsx`: the one refresh for a later `/day` date, and the new day on the refreshed hub), **`S2404`** (`hub-onboarding.test.tsx`: a finished daily acknowledges the card) and **`T-MOB-S1520`** (`hub.test.tsx`: the same in the app). Widened in place: `T-WEB-S125`, `T-WEB-S244`, `T-MOB-S1142`.
+
 #529 (the browser's button border on the Nonogram's cells) spent **`T-WEB-S2502`** (`nonogram-phone-layout.test.tsx`: `.cell` clears the border ahead of the two hairlines). It starts 100 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
 
 #539 (Estatísticas says when the numbers failed to load, and has an empty state) spent **`T-PLAY-S1540…S1541`** (`stats-shared.test.ts`: when there is no result, the singular labels), **`T-WEB-S2422…S2425`** (`stats-page.test.tsx`: the failure notice and its retry, the empty state, a count of one; `session-bootstrap.test.tsx`: a read's retry leaves the write re-mint) and **`T-MOB-S1540…S1541`** (`stats.test.tsx`). They start 20 above the frontier because other threads were allocating at the same time; the ids skipped are not free.
