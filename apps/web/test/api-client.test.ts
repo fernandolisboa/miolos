@@ -40,11 +40,11 @@ const ABSENCE_SITES: readonly (readonly [string, string])[] = [
   ],
   [
     `${PLAY_SRC}/stats/stats-client.ts`,
-    "stats fetch skipped, the screen keeps the zero state",
+    "stats fetch skipped, there are no numbers to show",
   ],
   [
     `${PLAY_SRC}/stats/stats-client.ts`,
-    "stats calendar fetch skipped, the screen keeps the zero state",
+    "stats calendar fetch skipped, there is no calendar to show",
   ],
   [
     "src/push/push-client.ts",

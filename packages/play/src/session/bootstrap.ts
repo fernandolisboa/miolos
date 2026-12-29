@@ -10,9 +10,13 @@ let pending: Promise<void> | undefined;
 let reminting: Promise<boolean> | undefined;
 let remintSpent = false;
 
+let mintFailed = false;
+
 export function ensureSession(): Promise<void> {
   pending ??= mintSession()
-    .then(() => undefined)
+    .then((minted) => {
+      mintFailed = !minted;
+    })
     .finally(() => {
       try {
         markSessionReady();
@@ -35,7 +39,9 @@ export function remintSession(): Promise<boolean> {
     .catch(() => false)
     .then((minted) => {
       reminting = undefined;
-      if (!minted) {
+      if (minted) {
+        mintFailed = false;
+      } else {
         remintSpent = false;
       }
       return minted;
@@ -44,6 +50,15 @@ export function remintSession(): Promise<boolean> {
 
   pending = attempt.then(() => undefined);
   return attempt;
+}
+
+// For a read's retry button: it leaves the write paths' one re-mint unspent.
+export function retryFailedMint(): Promise<void> {
+  if (mintFailed) {
+    mintFailed = false;
+    pending = undefined;
+  }
+  return ensureSession();
 }
 
 export function confirmSession(): void {

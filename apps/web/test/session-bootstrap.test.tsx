@@ -149,3 +149,42 @@ describe("SessionBootstrap", () => {
     errorSpy.mockRestore();
   });
 });
+
+describe("a read's retry mints again only when no mint landed (T-WEB-S2425)", () => {
+  const ok = () =>
+    new Response(
+      JSON.stringify({ userId: crypto.randomUUID(), created: true }),
+    );
+
+  async function freshBootstrap(fetchMock: typeof fetch) {
+    vi.resetModules();
+    vi.stubGlobal("fetch", fetchMock);
+    return await import("@miolos/play/session/bootstrap");
+  }
+
+  it("mints after a failed first mint and leaves the write paths their re-mint", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("offline"))
+      .mockImplementation(() => Promise.resolve(ok()));
+    const session = await freshBootstrap(fetchMock);
+
+    await session.ensureSession();
+    await session.retryFailedMint();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await expect(session.remintSession()).resolves.toBe(true);
+  });
+
+  it("does nothing while the first mint is in flight or once it landed", async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(ok()));
+    const session = await freshBootstrap(fetchMock);
+
+    const first = session.ensureSession();
+    void session.retryFailedMint();
+    await first;
+    await session.retryFailedMint();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

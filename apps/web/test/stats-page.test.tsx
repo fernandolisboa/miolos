@@ -24,9 +24,14 @@ vi.mock("@miolos/play/stats/stats-client", () => clients);
 
 const session = vi.hoisted(() => ({
   ensureSession: vi.fn(() => Promise.resolve()),
-  remintSession: vi.fn(),
+  retryFailedMint: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("@miolos/play/session/bootstrap", () => session);
+
+const sync = vi.hoisted(() => ({
+  flushPendingCompletions: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const medalsClient = vi.hoisted(() => ({
   fetchMedals: vi.fn(),
@@ -119,7 +124,8 @@ beforeEach(() => {
   medalsClient.fetchMedals.mockReturnValue(new Promise(() => undefined));
   clients.fetchFullDays.mockReset();
   clients.fetchFullDays.mockResolvedValue({ dates: [] });
-  session.remintSession.mockReset();
+  session.retryFailedMint.mockClear();
+  sync.flushPendingCompletions.mockClear();
 });
 
 afterEach(() => {
@@ -439,7 +445,7 @@ describe("a read that fails shows no number (T-WEB-S2422)", () => {
     },
   );
 
-  it("mints a session again and reads everything again on Tentar de novo", async () => {
+  it("retries the session, sends what is queued, then reads again on Tentar de novo", async () => {
     clients.fetchStats.mockResolvedValueOnce(undefined);
     clients.fetchStats.mockResolvedValue(STATS);
     clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
@@ -455,7 +461,11 @@ describe("a read that fails shows no number (T-WEB-S2422)", () => {
       await screen.findByLabelText(messages.stats.perfectDays.aria(2)),
     ).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(session.remintSession).toHaveBeenCalledOnce();
+    expect(session.retryFailedMint).toHaveBeenCalledOnce();
+    expect(sync.flushPendingCompletions).toHaveBeenCalledOnce();
+    expect(
+      sync.flushPendingCompletions.mock.invocationCallOrder[0],
+    ).toBeLessThan(clients.fetchStats.mock.invocationCallOrder.at(-1) ?? 0);
   });
 });
 

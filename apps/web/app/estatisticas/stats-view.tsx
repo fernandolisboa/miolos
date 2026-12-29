@@ -4,7 +4,8 @@ import { type StatsResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import { remintSession } from "@miolos/play/session/bootstrap";
+import { flushPendingCompletions } from "@miolos/play/play/sync";
+import { retryFailedMint } from "@miolos/play/session/bootstrap";
 import { gameStats, hasNoResults } from "@miolos/play/stats/game-stats";
 import type { StatBar, StatRow as Row } from "@miolos/play/stats/stats-bars";
 import { useFullDays } from "@miolos/play/stats/use-full-days";
@@ -20,9 +21,13 @@ import { StatsCalendar } from "./stats-calendar";
 export function StatsView() {
   const [attempt, setAttempt] = useState(0);
   const retry = () => {
-    // A first visit with the API down left no session to read with.
-    void remintSession();
-    setAttempt((past) => past + 1);
+    // A first visit with the API down left no session to read with, and a game
+    // finished offline has to be in the numbers it is about to read.
+    void retryFailedMint()
+      .then(() => flushPendingCompletions())
+      .finally(() => {
+        setAttempt((past) => past + 1);
+      });
   };
 
   return <Statistics key={attempt} onRetry={retry} />;
