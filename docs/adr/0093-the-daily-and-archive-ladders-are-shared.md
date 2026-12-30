@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-10-13 (issue #289)
 **Depends on:** [ADR-0029](./0029-shared-daily-play-layer-in-apps-web-src-play.md), [ADR-0053](./0053-the-archive-is-a-public-past-only-read-and-a-late-write.md), [ADR-0065](./0065-a-cross-device-done-day-opens-a-completed-view.md), [ADR-0076](./0076-the-shared-route-envelope-takes-a-render-callback-not-a-screen-registry.md), [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md)
 **Amends:** [ADR-0029](./0029-shared-daily-play-layer-in-apps-web-src-play.md) decision 2 (the branch ladder inside each screen root is shared; the root stays per game), [ADR-0065](./0065-a-cross-device-done-day-opens-a-completed-view.md) decision 3 (the remote-claim branch moves from the screen roots into the shell), [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md) (the shared chrome now looks up per-game copy)
+**Amended by:** [ADR-0199](./0199-the-play-chrome-stays-mounted-from-the-first-paint-to-the-board.md) (#550) — decisions 1 and 2: the shells take no `skeleton` node; `view` draws the waiting state as well as the board.
 
 ## Context
 

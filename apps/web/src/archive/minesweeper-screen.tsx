@@ -3,7 +3,7 @@
 import type { DailyMinesweeperResponse } from "@miolos/core";
 import { useMinesweeperPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
 
-import { PlaySkeleton, PlayView } from "../minesweeper/play-view";
+import { PlayView } from "../minesweeper/play-view";
 import { ArchiveScreen } from "./archive-screen";
 import { archiveChrome } from "./chrome";
 
@@ -19,7 +19,6 @@ export function ArchiveMinesweeperScreen({
     <ArchiveScreen
       game="minesweeper"
       state={play.state}
-      skeleton={<PlaySkeleton date={daily.date} archive={archive} />}
       view={<PlayView play={play} archive={archive} />}
     />
   );

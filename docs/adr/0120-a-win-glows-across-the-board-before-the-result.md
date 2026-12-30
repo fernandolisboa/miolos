@@ -2,6 +2,7 @@
 
 **Status:** Accepted — 2026-10-15 (issue #357)
 **Depends on:** [ADR-0028](./0028-daily-play-routes-and-the-conclusion.md), [ADR-0041](./0041-accents-colour-shapes-never-words.md)
+**Amended by:** [ADR-0199](./0199-the-play-chrome-stays-mounted-from-the-first-paint-to-the-board.md) (#550) — decision 1: `EndingStage` also wraps the waiting state.
 **Supersedes in part:** [ADR-0034](./0034-the-completion-celebration-renders-in-the-conclusion.md) decision 1's *"never as an animation on the play board"*, its Rejected *"Holding the play view open on a timer"* and consequence (a)'s one-frame board, for a win that just ended; [ADR-0042](./0042-the-termo-board-is-read-only-output.md) decision 9's *"Nothing on this screen is a `@keyframes` animation"*; [ADR-0043](./0043-the-conclusion-has-a-fourth-state-and-it-is-a-loss.md) decision 3 again, for a loss that just ended; [ADR-0118](./0118-a-game-that-just-ended-presses-or-runs-the-stamps-ink.md) decision 1's loss half, decision 4, its Rejected *"Animating the solved board"*, and its consequence that the screens import only `just-ended.ts`.
 **Amends:** ADR-0028 decision 2 (the swap waits for the glow); `PRODUCT.md` §3 and `DESIGN.md` § Motion.
 

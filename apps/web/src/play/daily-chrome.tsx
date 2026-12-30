@@ -5,7 +5,6 @@ import type { ReactElement, ReactNode } from "react";
 import {
   PlayScreenChrome,
   type PlayChromeBack,
-  type PlayChromeClock,
   type PlayChromeGame,
   type PlayChromeStat,
   type PlayChromeState,
@@ -22,7 +21,7 @@ export function DailyPlayChrome({
   pageModifier,
   date,
   archive,
-  clock,
+  elapsedMs,
   extraStat,
   state,
   children,
@@ -31,7 +30,7 @@ export function DailyPlayChrome({
   readonly pageModifier: string;
   readonly date: string;
   readonly archive?: ArchivePlayChrome;
-  readonly clock: PlayChromeClock;
+  readonly elapsedMs: number;
   readonly extraStat: PlayChromeStat | null;
   readonly state: PlayChromeState;
   readonly children: ReactNode;
@@ -44,7 +43,7 @@ export function DailyPlayChrome({
       back={archive?.back ?? DAILY_PLAY_BACK}
       topDate={formatLongDate(date)}
       note={archive?.note ?? null}
-      clock={clock}
+      clock={state.kind === "skeleton" ? "blank" : { elapsedMs }}
       extraStat={extraStat}
     >
       {children}

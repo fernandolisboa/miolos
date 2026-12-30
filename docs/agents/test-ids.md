@@ -46,6 +46,8 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-MOB`  | `S1700`   | `S1680`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
 
+#550 (one title from the first paint to the board, and a pending state on Hoje, ADR-0199) spent **`T-WEB-S2623…S2624`** (`title-stays.test.tsx`: the server's `<h1>` survives hydration on every daily and archive screen), **`S2625…S2630`** (`free-chrome-stays.test.tsx`: the chrome across a level change, a board matched on its puzzle, a letter after Enter, the held row before its verdict, no key before the record is read, the variant menu across an arrow choice) and **`S2631…S2632`** (`hub-opening.test.tsx`: the tapped link is marked and announced, the card's press); its review spent **`S2633`** (`free-chrome-stays.test.tsx`: a board dropped before the next one settles never comes back), out of a reserved `S2623…S2642` whose rest is **burned**. Re-aimed in place: the tests that rendered a `PlaySkeleton` read the server render, and the ladder tests (`T-WEB-S483`, `S484`, `S740`, `S741`) pass no skeleton.
+
 #551 (two tabs of one game, ADR-0200; wave 3 of #537) spent **`T-WEB-S2643…S2658`**: `two-tabs.test.tsx` (`S2643…S2653`, `S2656`, `S2657`), `termo-state.test.ts` (`S2654`), `play-core.test.ts` (`S2655`) and `ending.test.tsx` (`S2658`). `S2659…S2662` are **burned**; `S2623…S2642` were reserved for #550, so the table above is not moved. Widened: `T-WEB-S33`, whose resume now writes nothing.
 
 #544 (a full grid that is wrong says so, ADR-0198) spent **`T-PLAY-S1620…S1626`** (`apps/web/test/full-grid.test.tsx`: the second of quiet, a right grid, values passed through, what full means for a picture, what starts the second again, the three-mistake limit, a restored board and a hint), **`T-WEB-S2503`** (`screen-chrome.test.tsx`: seen once and said once), **`S2504`** (the same file and `board-sizing.test.tsx`: the slot), **`S2505`** (`wrong-cells-boards.test.tsx` and `free-play-colored-nonogram.test.tsx`: a stored daily, the Arquivo and free play) and **`T-MOB-S1660…S1660b`** (`play-frame.test.tsx`), **`S1661`** (`dailies.test.tsx`), **`S1661a`** (`daily.test.tsx`), **`S1661b`** (`archive-game.test.tsx`) and **`S1661c`** (`sudoku-free-screen.test.tsx`: the cells the device flow writes). The rest of its ranges (`T-PLAY` to `S1639`, `T-WEB` to `S2522`, `T-MOB` to `S1679`) is **burned**. Widened: `T-WEB-S367`, `T-WEB-S826` and `T-MOB-S1142`.
@@ -532,7 +534,7 @@ agreed with this table in both columns (next free `S356`, highest in use
 `S355`).
 
 - **`T-WEB-S356`** — `apps/web/test/termo-screen.test.tsx`. `/termo`'s first
-  paint is `PlaySkeleton`: `data-play-state="skeleton"`, no `<button`, and
+  paint is the skeleton: `data-play-state="skeleton"`, no `<button`, and
   `getItem` never called during `renderToStaticMarkup`. A concluded play record
   sits in the play-record store and is read back before the render, so a
   fixture the schema rejects cannot make the claim vacuous. `T-WEB-S94` looked

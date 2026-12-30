@@ -57,7 +57,6 @@ const daily = (state: PlayCore) => (
     game="sudoku"
     claim={undefined}
     state={state}
-    skeleton={<div data-testid="skeleton" />}
     view={<div data-testid="view" />}
     result={{ elapsedMs: 6_000, hintsUsed: 0 }}
   />
@@ -67,7 +66,6 @@ const archive = (state: PlayCore) => (
   <ArchiveScreen
     game="sudoku"
     state={state}
-    skeleton={<div data-testid="skeleton" />}
     view={<div data-testid="view" />}
   />
 );
@@ -113,7 +111,6 @@ describe("a daily ends in front of the player only after the board was shown (T-
         game="termo"
         claim={undefined}
         state={state}
-        skeleton={<div data-testid="skeleton" />}
         view={<div data-testid="view" />}
         conclusion={{ render: () => <Witness />, preload: vi.fn() }}
       />
@@ -131,7 +128,6 @@ describe("a daily ends in front of the player only after the board was shown (T-
         game="sudoku"
         claim={{ status: "completed", elapsedMs: 1, hintsUsed: 0 }}
         state={state}
-        skeleton={<div data-testid="skeleton" />}
         view={<div data-testid="view" />}
         result={{ elapsedMs: 6_000, hintsUsed: 0 }}
       />

@@ -10,8 +10,14 @@ import {
   type SudokuPlayRecord,
 } from "@miolos/play/play/play-record";
 import { readSettings, writeSettings } from "@miolos/play/settings/settings";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GamesSection } from "../app/ajustes/games-section";
@@ -19,11 +25,16 @@ import { ArchiveSudokuScreen } from "../src/archive/sudoku-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import wrongMark from "../src/play/wrong-mark.module.css";
 import { solutionDigits } from "@miolos/play/sudoku/engine";
-import { PlaySkeleton } from "../src/sudoku/play-view";
+import {
+  useSudokuPlay,
+  type SudokuPlay,
+} from "@miolos/play/sudoku/use-sudoku-play";
+import { PlayView } from "../src/sudoku/play-view";
 import styles from "../src/sudoku/sudoku-board.module.css";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
 import { flushGeneration } from "./free-generation";
 import { openTab } from "./open-tab";
+import { serverPaint } from "./server-paint";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
@@ -48,6 +59,18 @@ const FREE_DEPS = { pickSeed: () => 42 };
 
 const copy = messages.settings.games;
 const FIRST_EMPTY = PUZZLE.givens.indexOf(0);
+
+function unreadPlay(): SudokuPlay {
+  const seen: SudokuPlay[] = [];
+  renderHook(() => {
+    seen.push(useSudokuPlay(DAILY));
+  });
+  const [first] = seen;
+  if (first === undefined) {
+    throw new Error("the play hook never ran");
+  }
+  return first;
+}
 
 function patch(next: {
   showClock?: boolean;
@@ -118,14 +141,14 @@ describe("Mostrar cronômetro hides the clock and nothing else (T-WEB-S589)", ()
     expect(screen.queryByText(messages.play.timerLabel)).toBeNull();
     archive.unmount();
 
-    render(<PlaySkeleton date={DATE} tier={DAILY.tier} />);
+    render(<PlayView play={unreadPlay()} />);
     expect(screen.queryByText(messages.play.timerLabel)).toBeNull();
   });
 
   it("shows the clock by default, including in the server markup", () => {
-    expect(
-      renderToStaticMarkup(<PlaySkeleton date={DATE} tier={DAILY.tier} />),
-    ).toContain(messages.play.timerLabel);
+    expect(serverPaint(<SudokuScreen daily={DAILY} />).innerHTML).toContain(
+      messages.play.timerLabel,
+    );
     render(<SudokuScreen daily={DAILY} />);
     expect(screen.getAllByRole("timer").length).toBeGreaterThan(0);
   });
@@ -444,9 +467,9 @@ describe("the in-game dialog carries the same switches for this game (T-WEB-S593
   });
 
   it("does not render the chrome's button on a loading skeleton", () => {
-    render(<PlaySkeleton date={DATE} tier={DAILY.tier} />);
+    const painted = serverPaint(<SudokuScreen daily={DAILY} />);
     expect(
-      screen.queryByRole("button", { name: copy.dialog.trigger }),
+      within(painted).queryByRole("button", { name: copy.dialog.trigger }),
     ).toBeNull();
   });
 });

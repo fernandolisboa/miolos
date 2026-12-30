@@ -28,17 +28,11 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import {
-  PlaySkeleton as BinairoSkeleton,
-  PlayView as BinairoView,
-} from "../src/binairo/play-view";
+import { PlayView as BinairoView } from "../src/binairo/play-view";
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
-import {
-  PlaySkeleton as NonogramSkeleton,
-  PlayView as NonogramView,
-} from "../src/nonogram/play-view";
+import { PlayView as NonogramView } from "../src/nonogram/play-view";
 import { accentVars } from "../src/play/accent";
 import { DailyPlayChrome } from "../src/play/daily-chrome";
 import type { PlayTitleNote } from "../src/play/play-title";
@@ -52,10 +46,7 @@ import {
   type PlayChromeState,
 } from "../src/play/screen-chrome";
 import screen from "../src/play/screen.module.css";
-import {
-  PlaySkeleton as SudokuSkeleton,
-  PlayView as SudokuView,
-} from "../src/sudoku/play-view";
+import { PlayView as SudokuView } from "../src/sudoku/play-view";
 import { stylesheet } from "./css-source";
 import { valueSpecifiersOf } from "./module-graph";
 import { withoutComments } from "./ts-source";
@@ -119,7 +110,7 @@ const NO_EDITS: BoardEdits = {
 };
 
 const BINAIRO_PLAY = {
-  state: initPlayState(BINAIRO_DAILY, null),
+  state: { ...initPlayState(BINAIRO_DAILY, null), hydrated: true },
   elapsed: ELAPSED,
   filled: 12,
   hintReady: true,
@@ -136,7 +127,7 @@ const BINAIRO_PLAY = {
 };
 
 const SUDOKU_PLAY = {
-  state: initSudokuPlayState(SUDOKU_DAILY),
+  state: { ...initSudokuPlayState(SUDOKU_DAILY), hydrated: true },
   solution: null,
   elapsed: ELAPSED,
   filled: 12,
@@ -159,7 +150,7 @@ const SUDOKU_PLAY = {
 };
 
 const NONOGRAM_PLAY = {
-  state: initNonogramPlayState(NONOGRAM_DAILY),
+  state: { ...initNonogramPlayState(NONOGRAM_DAILY), hydrated: true },
   elapsed: ELAPSED,
   filled: 12,
   target: 40,
@@ -175,6 +166,10 @@ const NONOGRAM_PLAY = {
   revealHint: noop,
   edits: NO_EDITS,
 };
+
+function unread<P extends { readonly state: object }>(play: P): P {
+  return { ...play, state: { ...play.state, hydrated: false } };
+}
 
 function pageIn(root: ParentNode): Element {
   const page = root.querySelector(`.${cls("page")}`);
@@ -237,19 +232,13 @@ describe("`.page` places the same six children, in DOM order, everywhere (T-WEB-
         staticPage(<NonogramView play={NONOGRAM_PLAY} />),
       ),
       "binairo skeleton": placementOf(
-        staticPage(<BinairoSkeleton date={DATE} />),
+        staticPage(<BinairoView play={unread(BINAIRO_PLAY)} />),
       ),
       "sudoku skeleton": placementOf(
-        staticPage(<SudokuSkeleton date={DATE} tier={SUDOKU.tier} />),
+        staticPage(<SudokuView play={unread(SUDOKU_PLAY)} />),
       ),
       "nonogram skeleton": placementOf(
-        staticPage(
-          <NonogramSkeleton
-            date={DATE}
-            size={NONOGRAM_DAILY.size}
-            clues={NONOGRAM_DAILY.clues}
-          />,
-        ),
+        staticPage(<NonogramView play={unread(NONOGRAM_PLAY)} />),
       ),
       "free play playing": placementOf(
         await generatedPage(
@@ -837,7 +826,7 @@ describe("the line's slot is there before the line (T-WEB-S2504)", () => {
             pageModifier={PAGE_MODIFIER}
             date={DATE}
             archive={undefined}
-            clock="blank"
+            elapsedMs={0}
             extraStat={null}
             state={{ kind: "skeleton" }}
           >
@@ -875,7 +864,7 @@ describe("the chrome looks its copy up by game (T-WEB-S486)", () => {
         pageModifier={PAGE_MODIFIER}
         date={DATE}
         archive={archive}
-        clock="blank"
+        elapsedMs={0}
         extraStat={null}
         state={{ kind: "skeleton" }}
       >

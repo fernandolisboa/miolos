@@ -24,7 +24,7 @@ import {
   useFreeTermoBoard,
 } from "@miolos/play/free-play/use-free-termo";
 import { useTermoVariant } from "@miolos/play/free-play/use-termo-variant";
-import { PlaySkeleton, PlayView } from "../src/termo/play-view";
+import { ClassicTermo, PlayView } from "../src/termo/play-view";
 import { initTermoPlayState } from "@miolos/play/termo/state";
 import type { TermoJudgedRow } from "@miolos/play/termo/types";
 import { flushGeneration } from "./free-generation";
@@ -231,7 +231,8 @@ describe("the Termo play view takes its chrome, not an archive flag (T-WEB-S703)
     tagged.unmount();
 
     const noted = render(
-      <PlaySkeleton
+      <ClassicTermo
+        play={null}
         date={FREE_PLAY_DATE}
         chrome={{ back, note: { text: "Nota", className: "n" } }}
       />,

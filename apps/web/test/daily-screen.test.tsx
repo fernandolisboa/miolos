@@ -43,7 +43,6 @@ const RESULT = { elapsedMs: 6_000, hintsUsed: 1 };
 
 const CLAIM: DayGameState = { status: "completed", elapsedMs: 1, hintsUsed: 0 };
 
-const SKELETON = <div data-testid="skeleton" />;
 const VIEW = <div data-testid="view" />;
 
 function dailyScreen(
@@ -59,7 +58,6 @@ function dailyScreen(
     claim: overrides.claim,
     state: overrides.state ?? OPEN,
     unavailable: overrides.unavailable,
-    skeleton: SKELETON,
     view: VIEW,
   } as const;
   return conclusion === undefined ? (
@@ -92,14 +90,14 @@ describe("the daily ladder, rung by rung (T-WEB-S483)", () => {
     expect(
       screen.getByText(messages.games.sudoku.play.unavailable.title),
     ).toBeInTheDocument();
-    expect(screen.queryByTestId("skeleton")).toBeNull();
+    expect(screen.queryByTestId("view")).toBeNull();
   });
 
-  it("paints the skeleton until the record is read", () => {
+  it("shows the view, and no ending, until the record is read", () => {
     render(dailyScreen({ state: { ...OPEN, hydrated: false } }));
 
-    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
-    expect(screen.queryByTestId("view")).toBeNull();
+    expect(screen.getByTestId("view")).toBeInTheDocument();
+    expect(screen.queryByTestId("conclusion")).toBeNull();
   });
 
   it("concludes a closed, frozen board with the local result", () => {

@@ -11,7 +11,7 @@ import {
   resilientConclusion,
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
-import { PlaySkeleton, PlayView } from "./play-view";
+import { PlayView } from "./play-view";
 
 const { Conclusion: TermoConclusion, preload: preloadTermoConclusion } =
   resilientConclusion(
@@ -51,7 +51,6 @@ export function TermoScreen({ daily }: { readonly daily: DailyTermoResponse }) {
         ),
         preload: preloadTermoConclusion,
       }}
-      skeleton={<PlaySkeleton date={daily.date} />}
       view={<PlayView play={play} />}
     />
   );

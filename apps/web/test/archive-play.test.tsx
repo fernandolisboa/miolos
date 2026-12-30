@@ -22,9 +22,9 @@ import { ArchiveNonogramScreen } from "../src/archive/nonogram-screen";
 import { ArchiveSudokuScreen } from "../src/archive/sudoku-screen";
 import { ArchiveTermoScreen } from "../src/archive/termo-screen";
 import { NonogramScreen } from "../src/nonogram/nonogram-screen";
-import { PlaySkeleton } from "../src/sudoku/play-view";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
 import { TermoScreen } from "../src/termo/termo-screen";
+import { serverPaint } from "./server-paint";
 
 const PUZZLE = generateDailySudoku({ seed: 20_260_814, weekday: 1 });
 const ARCHIVED_DATE = "2026-03-02";
@@ -170,16 +170,12 @@ describe("the archive's play chrome (T-WEB-S185)", () => {
   );
 
   it("the skeleton takes the same prop, and carries the daily's chrome without it", () => {
-    const bare = render(
-      <PlaySkeleton date={ARCHIVED_DATE} tier={PUZZLE.tier} />,
-    ).container.innerHTML;
-    const withArchive = render(
-      <PlaySkeleton
-        date={ARCHIVED_DATE}
-        tier={PUZZLE.tier}
-        archive={archiveChrome(ARCHIVED_DATE)}
-      />,
-    ).container.innerHTML;
+    const bare = serverPaint(
+      <SudokuScreen daily={daily(ARCHIVED_DATE)} />,
+    ).innerHTML;
+    const withArchive = serverPaint(
+      <ArchiveSudokuScreen daily={daily(ARCHIVED_DATE)} />,
+    ).innerHTML;
 
     expect(bare).toContain(`href="${routes.home}"`);
     expect(bare).not.toContain(messages.archive.play.note);
