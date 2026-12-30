@@ -115,6 +115,7 @@ function AccountBody() {
           const done = await detachAccountEmail();
           if (!done) {
             await refresh();
+            announceAccountChange();
           }
           return done;
         }}
