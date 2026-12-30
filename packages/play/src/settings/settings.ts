@@ -1,7 +1,9 @@
+import type { Game } from "@miolos/core";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
 import { platform } from "../platform";
+import { DAY_GAMES } from "../play/day-games";
 import { safely } from "../safely";
 
 const STORAGE_KEY = "miolos-settings";
@@ -76,7 +78,9 @@ export type Settings = z.infer<typeof schema>;
 export type SettingsGame = keyof Settings["games"];
 
 export function settingsGames(): readonly SettingsGame[] {
-  return games.keyof().options;
+  return DAY_GAMES.filter((game): game is Extract<Game, SettingsGame> =>
+    Object.hasOwn(games.shape, game),
+  );
 }
 
 const DEFAULTS: Settings = schema.parse(undefined);

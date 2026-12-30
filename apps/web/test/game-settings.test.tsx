@@ -199,11 +199,11 @@ describe("Ajustes lists every setting, saves it on this device and updates open 
     render(<GamesSection />);
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       copy.tabs.general,
-      "Sudoku",
-      "Binairo",
-      "Nonogram",
-      "Rainhas",
       "Cruzadinha",
+      "Sudoku",
+      "Nonogram",
+      "Binairo",
+      "Rainhas",
       "Campo Minado",
     ]);
 

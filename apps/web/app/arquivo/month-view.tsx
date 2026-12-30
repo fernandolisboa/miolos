@@ -23,7 +23,6 @@ export function ArchiveMonthView({
           label: copy.backToIndex,
           ariaLabel: copy.backToIndexAria,
         }}
-        kicker={copy.title}
       />
 
       <ArchiveBody month={month} dates={dates} months={months} />

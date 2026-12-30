@@ -1,12 +1,13 @@
-import { GAMES } from "@miolos/core";
 import { freePlayDescription } from "@miolos/play/free-play/description";
 import { freePlayRoutes, messages, routes } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { accentVars } from "../../src/play/accent";
 import { PageTopBar } from "../../src/components/page-top-bar";
 import { OfflineNote } from "../../src/free-play/offline-note";
+import { GameThumbnail } from "../../src/hub/game-thumbnail";
 import { wordmarkTitle } from "../../src/metadata/wordmark-title";
 import styles from "./page.module.css";
 
@@ -28,7 +29,7 @@ export default function FreePlayIndexPage() {
       </div>
 
       <section className={styles.games}>
-        {GAMES.map((game) => (
+        {DAY_GAMES.map((game) => (
           <Link
             key={game}
             className={styles.card}
@@ -36,6 +37,9 @@ export default function FreePlayIndexPage() {
             style={accentVars(game)}
           >
             <span aria-hidden className={styles.tape} />
+            <span className={styles.thumb}>
+              <GameThumbnail game={game} />
+            </span>
             <span className={styles.cardBody}>
               <span className={styles.kicker}>
                 {messages.games[game].kicker}

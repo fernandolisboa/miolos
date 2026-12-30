@@ -38,8 +38,14 @@ appId: app.miolos
     id: "day-${output.ontem}"
 
 - extendedWaitUntil:
-    visible: "Jogar Binairo de .*"
+    visible: "Jogar .* de .*"
     timeout: 60000
+- scrollUntilVisible:
+    element: "Jogar Binairo de .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
 - tapOn: "Jogar Binairo de .*"
 - extendedWaitUntil:
     visible:
@@ -53,9 +59,11 @@ appId: app.miolos
     direction: DOWN
     timeout: 90000
 - tapOn: "Voltar para os puzzles de .*"
-- extendedWaitUntil:
-    visible: "Ver o resultado do Binairo de .*"
-    timeout: 30000
+- scrollUntilVisible:
+    element: "Ver o resultado do Binairo de .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-arquivo-dia-feito
 - runScript: resumo.js

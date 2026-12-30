@@ -3,6 +3,11 @@ appId: app.miolos
 ---
 - runFlow: modo-livre.yaml
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-modo-livre
+- scrollUntilVisible:
+    element: ".*Binairo.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
 - tapOn: ".*Binairo.*"
 - extendedWaitUntil:
     visible:

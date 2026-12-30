@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Nonogram.*"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - tapOn: ".*Nonogram.*"
 - extendedWaitUntil:

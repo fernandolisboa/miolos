@@ -58,14 +58,12 @@ describe("one back-link and wordmark bar for every secondary page (T-WEB-S396)",
     render(
       <PageTopBar
         back={{ href: routes.archive, label: "Voltar", ariaLabel: "Arquivo" }}
-        kicker={messages.archive.title}
       />,
     );
     expect(screen.getByRole("link", { name: "Arquivo" })).toHaveAttribute(
       "href",
       routes.archive,
     );
-    expect(screen.getByText(messages.archive.title)).toBeInTheDocument();
   });
 });
 

@@ -5,8 +5,10 @@ import {
   archiveMonthRoute,
   formatLongDate,
   formatMonth,
+  formatTitleDate,
   messages,
 } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 
 import { PageTopBar } from "../../src/components/page-top-bar";
 import { ArchiveDayCard } from "./day-card";
@@ -31,15 +33,14 @@ export function ArchiveDayView({
           label: copy.backToMonth(formatMonth(`${month}-01`)),
           ariaLabel: copy.backToMonthAria(formatMonth(`${month}-01`)),
         }}
-        kicker={copy.title}
       />
 
       <div className={styles.titleBlock}>
-        <h1 className={styles.title}>{longDate}</h1>
+        <h1 className={styles.title}>{formatTitleDate(date)}</h1>
       </div>
 
       <ul className={styles.cards}>
-        {games.map((game, index) => (
+        {DAY_GAMES.filter((game) => games.includes(game)).map((game, index) => (
           <li key={game}>
             <ArchiveDayCard
               game={game}

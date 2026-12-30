@@ -27,10 +27,16 @@ appId: app.miolos
 - tapOn:
     id: "day-${output.ontem}"
 - extendedWaitUntil:
-    visible: "Jogar Binairo de .*"
+    visible: "Jogar .* de .*"
     timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-arquivo-dia
+- scrollUntilVisible:
+    element: "Jogar Binairo de .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
 - tapOn: "Jogar Binairo de .*"
 - extendedWaitUntil:
     visible:

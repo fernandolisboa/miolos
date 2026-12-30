@@ -40,13 +40,15 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S760`    | `S389`         | never used            |
 | `T-DB`   | `S921`    | `S871`         | `T-DB-21`             |
 | `T-API`  | `S1268`   | `S1245`        | `T-API-16`            |
-| `T-PLAY` | `S1640`   | `S1626`        | never used            |
-| `T-WEB`  | `S2523`   | `S2505`        | `T-WEB-23`            |
+| `T-PLAY` | `S1660`   | `S1641`        | never used            |
+| `T-WEB`  | `S2543`   | `S2524`        | `T-WEB-23`            |
 | `T-UI`   | `S473`    | `S453`         | never used            |
-| `T-MOB`  | `S1680`   | `S1661`        | never used            |
+| `T-MOB`  | `S1700`   | `S1680`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
 
 #544 (a full grid that is wrong says so, ADR-0198) spent **`T-PLAY-S1620…S1626`** (`apps/web/test/full-grid.test.tsx`: the second of quiet, a right grid, values passed through, what full means for a picture, what starts the second again, the three-mistake limit, a restored board and a hint), **`T-WEB-S2503`** (`screen-chrome.test.tsx`: seen once and said once), **`S2504`** (the same file and `board-sizing.test.tsx`: the slot), **`S2505`** (`wrong-cells-boards.test.tsx` and `free-play-colored-nonogram.test.tsx`: a stored daily, the Arquivo and free play) and **`T-MOB-S1660…S1660b`** (`play-frame.test.tsx`), **`S1661`** (`dailies.test.tsx`), **`S1661a`** (`daily.test.tsx`), **`S1661b`** (`archive-game.test.tsx`) and **`S1661c`** (`sudoku-free-screen.test.tsx`: the cells the device flow writes). The rest of its ranges (`T-PLAY` to `S1639`, `T-WEB` to `S2522`, `T-MOB` to `S1679`) is **burned**. Widened: `T-WEB-S367`, `T-WEB-S826` and `T-MOB-S1142`.
+
+#545 (one order for the lists of games, thumbnails in Modo livre, the archive's header) spent **`T-WEB-S2523…S2524`** and **`T-MOB-S1680`** (with `S1680a`, `S1680b`; `game-order.test.tsx` on each side) and **`T-PLAY-S1640`** (`day-games.test.ts`) and **`S1641`** (`format.test.ts`), from reserved `S2523…S2542`, `S1680…S1699` and `S1640…S1659` whose rest is **burned**. Widened: `T-MOB-S278a`, `S1388`, `S1392`, `T-WEB-S184`, `S396`, `S593`.
 
 #543 with #530 (the app's pages reach the screen edges, a Sudoku note chip keeps to its third, a key only watches the finger) spent **`T-MOB-S1640…S1642`** (`crossword.test.tsx`), **`S1643`** (`sudoku.test.tsx`), **`S1644`** (`play-frame.test.tsx`), **`S1645`** (`termo-daily.test.tsx`) and **`S1646`** (`sudoku.test.tsx`), from a reserved `S1640…S1659` whose rest is **burned**; `S1520…S1639` belong to the other wave 1 threads of #537. Widened: `T-MOB-S659`.
 

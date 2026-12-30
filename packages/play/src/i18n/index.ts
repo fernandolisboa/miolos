@@ -6,6 +6,7 @@ export {
   formatMonth,
   formatMonthShort,
   formatShortDate,
+  formatTitleDate,
   formatWeekday,
 } from "./format";
 export { locale, ogLocale } from "./locale";

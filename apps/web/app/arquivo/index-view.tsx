@@ -16,7 +16,7 @@ export function ArchiveIndexView({
 
   return (
     <main className={styles.page} data-page="arquivo">
-      <PageTopBar kicker={copy.title} />
+      <PageTopBar />
 
       {calendar === undefined ? (
         <>

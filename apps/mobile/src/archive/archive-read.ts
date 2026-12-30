@@ -2,11 +2,11 @@ import {
   archiveDayResponseSchema,
   archiveResponseSchema,
   dailyPuzzleResponseSchema,
-  GAMES,
   type Game,
 } from "@miolos/core";
 import { apiBaseUrl, parseJsonResponse } from "@miolos/play/api/client";
 import { platform } from "@miolos/play/platform";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 
 import type { DailyPuzzle } from "../daily/daily-puzzle";
 import { failure, type Failure } from "../platform/network";
@@ -23,7 +23,7 @@ export const readArchiveDay = (date: string) =>
   read(
     `archive/day?date=${encodeURIComponent(date)}`,
     archiveDayResponseSchema,
-    ({ games }) => GAMES.filter((game) => games[game]),
+    ({ games }) => DAY_GAMES.filter((game) => games[game]),
   );
 
 export const readArchivedPuzzle = <G extends Game>(game: G, date: string) =>

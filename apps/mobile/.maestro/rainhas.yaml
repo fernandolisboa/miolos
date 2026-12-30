@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Rainhas.*"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - tapOn: ".*Rainhas.*"
 - extendedWaitUntil:

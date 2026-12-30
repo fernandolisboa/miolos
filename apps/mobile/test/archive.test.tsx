@@ -2,9 +2,11 @@ import { GAMES, type Game } from "@miolos/core";
 import {
   archiveGameRoute,
   formatLongDate,
+  formatTitleDate,
   messages,
   routes,
 } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { light } from "@miolos/ui/tokens";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
@@ -277,12 +279,12 @@ const cardNames = () =>
     .map(({ props }) => (props.testID as string).slice(13));
 
 describe("an archived day", () => {
-  it("T-MOB-S1388 deals one card per published game, in the contract's order, each to its puzzle", async () => {
-    const games = GAMES.filter((game) => game !== "sudoku");
+  it("T-MOB-S1388 deals one card per published game, in Hoje's order, each to its puzzle", async () => {
+    const games = DAY_GAMES.filter((game) => game !== "sudoku");
     const { api } = await openDay(dayOf(YESTERDAY, games));
 
     expect(
-      screen.getByRole("header", { name: formatLongDate(YESTERDAY) }),
+      screen.getByRole("header", { name: formatTitleDate(YESTERDAY) }),
     ).toBeOnTheScreen();
     expect(cardNames()).toEqual(games);
     for (const game of games) {
@@ -295,12 +297,12 @@ describe("an archived day", () => {
         archiveGameRoute(YESTERDAY, game),
       );
     }
-    expect(flat(screen.getByTestId("archive-card-binairo")).transform).toEqual([
+    expect(flat(screen.getByTestId("archive-card-termo")).transform).toEqual([
       { rotate: "-0.8deg" },
     ]);
-    expect(flat(screen.getByTestId("archive-card-nonogram")).transform).toEqual(
-      [{ rotate: "0.6deg" }],
-    );
+    expect(
+      flat(screen.getByTestId("archive-card-crossword")).transform,
+    ).toEqual([{ rotate: "0.6deg" }]);
     expect(screen.queryByTestId("done-chip", hidden)).toBeNull();
     await fireEvent.press(
       screen.getByRole("link", { name: "Voltar para dezembro de 2026" }),
@@ -362,7 +364,7 @@ describe("an archived day", () => {
     api.routes[DAY_PATH] = dayOf(YESTERDAY);
     await press(messages.freePlay.error.retry);
     await wait();
-    expect(cardNames()).toEqual(GAMES);
+    expect(cardNames()).toEqual(DAY_GAMES);
   });
 
   it("T-MOB-S1352 shows the other day when the address changes in place", async () => {

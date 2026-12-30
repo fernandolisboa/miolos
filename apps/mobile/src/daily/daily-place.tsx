@@ -44,10 +44,10 @@ export function HeldPlace({
         },
       },
       back: date === undefined ? TO_HOJE : backTo(date),
-      note: date === undefined ? undefined : <PlayNote game={game} />,
+      note: date === undefined ? undefined : <PlayNote />,
       archived: date,
     }),
-    [open, date, game],
+    [open, date],
   );
 
   return (

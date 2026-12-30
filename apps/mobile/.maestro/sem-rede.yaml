@@ -16,6 +16,11 @@ onFlowComplete:
     visible: "Puzzles infinitos.*"
     timeout: 30000
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*Binairo.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
 - tapOn: ".*Binairo.*"
 - extendedWaitUntil:
     visible:
