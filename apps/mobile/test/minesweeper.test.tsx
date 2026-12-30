@@ -629,6 +629,12 @@ describe("free Campo Minado", () => {
 
     await press(levelChip("expert"));
     expect(edges()).toEqual(["right"]);
+    await fireEvent(screen.getByTestId("board-band"), "layout", {
+      nativeEvent: { layout: { y: 12, height: 300 } },
+    });
+    expect(
+      flat(screen.getByTestId("board-edge-right").props.style),
+    ).toMatchObject({ top: 12, height: 300 });
     // A 436 dp card in a 358 dp well.
     for (const [x, seen] of [
       [40, ["left", "right"]],

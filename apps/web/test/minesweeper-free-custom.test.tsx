@@ -530,6 +530,41 @@ describe("a field wider than its well says which side goes on", () => {
     spy.mockRestore();
   });
 
+  it("T-WEB-S2606 spans the card, and follows it when a size changes", () => {
+    const resized: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const card = { left: 20, right: 300 };
+    const spy = rects(card);
+    mount();
+    expect(edges()).toEqual([]);
+
+    card.right = 436;
+    act(() => {
+      resized.forEach((callback) => callback());
+    });
+    expect(edges()).toEqual(["right"]);
+    expect(
+      document.querySelector<HTMLElement>("[data-edge]")?.style.height,
+    ).toBe("500px");
+    spy.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it("T-WEB-S2607 has no cue where the wide Especialista card is not cut", () => {
+    expect(stylesheet("src/minesweeper/minefield.module.css")).toMatch(
+      /@media \(width >= 1280px\) \{[\s\S]*?\.pageExpert \.edge \{\s*display: none;/,
+    );
+  });
+
   it("T-WEB-S2604 keeps the cue out of the pointer's way", () => {
     const edge = bodyOf(
       stylesheet("src/minesweeper/minefield.module.css"),

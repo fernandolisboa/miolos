@@ -142,6 +142,11 @@
     align-items: center;
   }
 
+  /* the card sticks out of its well here, and nothing is cut */
+  .pageExpert .edge {
+    display: none;
+  }
+
   .pageExpert {
     --board-min: calc(16 * var(--pitch) + var(--chrome));
   }
