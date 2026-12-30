@@ -18,6 +18,7 @@ import {
 } from "@miolos/play/play/play-record";
 import {
   act,
+  cleanup,
   createEvent,
   fireEvent,
   render,
@@ -40,7 +41,7 @@ import { ConclusionView } from "../src/play/conclusion-view";
 import sharedStyles from "../src/play/screen.module.css";
 import { Board } from "../src/termo/board";
 import { Keyboard, KeyboardSkeleton } from "../src/termo/keyboard";
-import { PlaySkeleton, PlayView } from "../src/termo/play-view";
+import { PlayView } from "../src/termo/play-view";
 import { initTermoPlayState, termoPlayReducer } from "@miolos/play/termo/state";
 import styles from "../src/termo/termo-board.module.css";
 import { TermoScreen } from "../src/termo/termo-screen";
@@ -54,6 +55,7 @@ import {
   stylesheet,
   token,
 } from "./css-source";
+import { serverPaint } from "./server-paint";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
@@ -959,22 +961,23 @@ describe("motion (T-WEB-S92)", () => {
 
 describe("the <h1> guard, which is TWO mechanisms and not one (T-WEB-S93)", () => {
   it("makes the <h1> the FIRST element child of its wrapper in the play, skeleton and conclusion views", () => {
-    for (const view of [
-      <PlayView key="play" play={playFixture().play} />,
-      <PlaySkeleton key="skeleton" date={DATE} />,
-      <ConclusionView
-        key="conclusion"
-        game="termo"
-        date={DATE}
-        copy={messages.games.termo.conclusion}
-        result={{ elapsedMs: 60_000, hintsUsed: 0 }}
-      />,
+    for (const paint of [
+      () => render(<PlayView play={playFixture().play} />).container,
+      () => serverPaint(<TermoScreen daily={DAILY} />),
+      () =>
+        render(
+          <ConclusionView
+            game="termo"
+            date={DATE}
+            copy={messages.games.termo.conclusion}
+            result={{ elapsedMs: 60_000, hintsUsed: 0 }}
+          />,
+        ).container,
     ]) {
-      const { container, unmount } = render(view);
-      const heading = container.querySelector("h1");
+      const heading = paint().querySelector("h1");
       expect(heading).not.toBeNull();
       expect(heading?.previousElementSibling).toBeNull();
-      unmount();
+      cleanup();
     }
   });
 
@@ -1049,7 +1052,7 @@ describe("the keyboard skeleton equals the live keyboard (T-WEB-S621)", () => {
 
 describe("the pre-hydration skeleton (T-WEB-S94)", () => {
   it("reserves 30 tiles, all 28 key boxes with their real labels, and the one-row stats card", () => {
-    const { container } = render(<PlaySkeleton date={DATE} />);
+    const container = serverPaint(<TermoScreen daily={DAILY} />);
 
     expect(container.querySelectorAll(`.${styles.tile ?? ""}`)).toHaveLength(
       MAX_GUESSES * WORD_LENGTH,
@@ -1065,7 +1068,7 @@ describe("the pre-hydration skeleton (T-WEB-S94)", () => {
   });
 
   it("reserves the notice row at its FULL height and the affordance line beside the keyboard", () => {
-    const { container } = render(<PlaySkeleton date={DATE} />);
+    const container = serverPaint(<TermoScreen daily={DAILY} />);
 
     const row = container.querySelector(`.${styles.noticeRow ?? ""}`);
     expect(row).not.toBeNull();
@@ -1076,14 +1079,14 @@ describe("the pre-hydration skeleton (T-WEB-S94)", () => {
   });
 
   it("keeps the top bar at THREE children below 1024px, with a blank progress slot", () => {
-    const { container } = render(<PlaySkeleton date={DATE} />);
+    const container = serverPaint(<TermoScreen daily={DAILY} />);
 
     const slot = container.querySelector(`.${sharedStyles.progressBar ?? ""}`);
     expect(slot?.textContent).toBe(" ");
   });
 
   it("puts nothing focusable in it, and marks the route with data-play-state", () => {
-    const { container } = render(<PlaySkeleton date={DATE} />);
+    const container = serverPaint(<TermoScreen daily={DAILY} />);
 
     expect(within(container).queryAllByRole("button")).toEqual([]);
     expect(container.querySelectorAll("[tabindex]")).toHaveLength(0);

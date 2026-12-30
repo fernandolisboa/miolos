@@ -11,7 +11,7 @@ import {
   resilientConclusion,
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
-import { PlaySkeleton, PlayView } from "./play-view";
+import { PlayView } from "./play-view";
 
 const { Conclusion: NonogramConclusion, preload: preloadNonogramConclusion } =
   resilientConclusion(
@@ -63,9 +63,6 @@ export function NonogramScreen({
         },
         preload: preloadNonogramConclusion,
       }}
-      skeleton={
-        <PlaySkeleton date={daily.date} size={daily.size} clues={daily.clues} />
-      }
       view={<PlayView play={play} />}
     />
   );

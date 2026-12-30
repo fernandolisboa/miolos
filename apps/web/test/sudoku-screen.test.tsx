@@ -315,7 +315,7 @@ describe("the impeccable structural guard (T-WEB-S26)", () => {
     expect(heading?.parentElement?.firstElementChild).toBe(heading);
   }
 
-  it("holds in PlayView and in PlaySkeleton, by the .titleRow wrapper", () => {
+  it("holds in the skeleton and on the board, by the .titleRow wrapper", () => {
     const skeleton = parsed(
       renderToStaticMarkup(<SudokuScreen daily={DAILY} />),
     );

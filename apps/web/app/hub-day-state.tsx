@@ -17,6 +17,7 @@ import { useStats } from "@miolos/play/stats/use-stats";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { OpeningMark } from "../src/hub/opening";
 import { useTucked } from "../src/hub/use-tucked";
 import styles from "./page.module.css";
 
@@ -107,6 +108,7 @@ function CardStamp({
               {view.result}
             </span>
           )}
+          <OpeningMark />
         </Link>
       )}
     </DoneSummary>
@@ -170,6 +172,7 @@ function DoneRowLink({
           {view.chip}
         </span>
       )}
+      <OpeningMark />
     </Link>
   );
 }
@@ -179,6 +182,7 @@ function PlayLink({ game }: { readonly game: Game }) {
     <Link className={styles.cta} href={playRoutes[game]}>
       <span className={styles.ctaLong}>{messages.hoje.playCta}</span>
       <span className={styles.ctaShort}>{messages.hoje.playCtaShort}</span>
+      <OpeningMark />
     </Link>
   );
 }

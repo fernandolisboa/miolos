@@ -5,7 +5,7 @@ import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import { DailyScreen } from "../play/daily-screen";
-import { PlaySkeleton, PlayView } from "./play-view";
+import { PlayView } from "./play-view";
 
 export function BinairoScreen({
   daily,
@@ -21,7 +21,6 @@ export function BinairoScreen({
       claim={claim}
       state={play.state}
       result={{ elapsedMs: play.elapsed, hintsUsed: play.state.hint.used }}
-      skeleton={<PlaySkeleton date={daily.date} />}
       view={<PlayView play={play} />}
     />
   );

@@ -67,19 +67,13 @@ const daily = (state: PlayCore) => (
     game="sudoku"
     claim={undefined}
     state={state}
-    skeleton={<div data-testid="skeleton" />}
     view={<Board />}
     result={{ elapsedMs: 6_000, hintsUsed: 0 }}
   />
 );
 
 const archive = (state: PlayCore) => (
-  <ArchiveScreen
-    game="sudoku"
-    state={state}
-    skeleton={<div data-testid="skeleton" />}
-    view={<Board />}
-  />
+  <ArchiveScreen game="sudoku" state={state} view={<Board />} />
 );
 
 function allowMotion(reduce = false) {
@@ -261,7 +255,6 @@ describe("the glow starts from the cell the player touched last (T-WEB-S762)", (
         game="crossword"
         claim={undefined}
         state={state}
-        skeleton={<div data-testid="skeleton" />}
         view={
           <div data-testid="board">
             <button type="button" data-cell-index={0} data-x={0} />

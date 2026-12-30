@@ -13,11 +13,10 @@ import clueStyles from "../src/crossword/clues.module.css";
 import { CrosswordScreen } from "../src/crossword/crossword-screen";
 import keyStyles from "../src/crossword/crossword-keyboard.module.css";
 import { Keyboard, KeyboardSkeleton } from "../src/crossword/keyboard";
-import { PlaySkeleton } from "../src/crossword/play-view";
 import { ArchiveCrosswordScreen } from "../src/archive/crossword-screen";
-import { archiveChrome } from "../src/archive/chrome";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { SEVEN_DAILY } from "./crossword-seven";
+import { serverPaint } from "./server-paint";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
@@ -528,19 +527,19 @@ describe("a 7x7 daily lays its skeleton and board on seven tracks, at the 7x7 fl
   }
 
   it("sizes the daily and the archive skeleton from the side it is given", () => {
-    const archive = archiveChrome(DATE);
     for (const skeleton of [
-      <PlaySkeleton key="daily" date={DATE} size={7} />,
-      <PlaySkeleton key="archive" date={DATE} size={7} archive={archive} />,
+      <CrosswordScreen key="daily" daily={SEVEN_DAILY} />,
+      <ArchiveCrosswordScreen key="archive" daily={SEVEN_DAILY} />,
     ]) {
-      expect(sizing(render(skeleton).container)).toEqual({
+      expect(sizing(serverPaint(skeleton))).toEqual({
         tracks: "7",
         seven: true,
       });
     }
-    expect(
-      sizing(render(<PlaySkeleton date={DATE} size={5} />).container),
-    ).toEqual({ tracks: "5", seven: false });
+    expect(sizing(serverPaint(<CrosswordScreen daily={DAILY} />))).toEqual({
+      tracks: "5",
+      seven: false,
+    });
   });
 
   it("sizes the daily and the archive play view from the daily's grid", () => {
@@ -565,9 +564,9 @@ describe("daily rendering (T-WEB-S439)", () => {
       container
         .querySelector<HTMLElement>(`.${boardStyles.grid ?? ""}`)
         ?.style.getPropertyValue("--crossword-size");
-    expect(
-      fiveTracks(render(<PlaySkeleton date={DATE} size={5} />).container),
-    ).toBe("5");
+    expect(fiveTracks(serverPaint(<CrosswordScreen daily={DAILY} />))).toBe(
+      "5",
+    );
     expect(
       fiveTracks(render(<CrosswordScreen daily={DAILY} />).container),
     ).toBe("5");

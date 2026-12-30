@@ -5,7 +5,7 @@ import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import { DailyScreen } from "../play/daily-screen";
-import { PlaySkeleton, PlayView } from "./play-view";
+import { PlayView } from "./play-view";
 
 export function CrosswordScreen({
   daily,
@@ -21,7 +21,6 @@ export function CrosswordScreen({
       claim={claim}
       state={play.state}
       result={{ elapsedMs: play.elapsed, hintsUsed: play.state.hint.used }}
-      skeleton={<PlaySkeleton date={daily.date} size={play.state.size} />}
       view={<PlayView play={play} />}
     />
   );

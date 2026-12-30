@@ -2,8 +2,9 @@
 
 import { messages } from "@miolos/play/i18n";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
+import { Announcer } from "../src/hub/opening";
 import {
   HUB_CARDS_ID,
   HUB_DONE_ID,
@@ -32,59 +33,65 @@ export function HubBoard({
   const hydrating = useHydrating();
   const left = DAY_GAMES.length - tucked.size;
   const grid: CSSProperties = { "--card-count": left };
+  const [announcer, setAnnouncer] = useState<HTMLElement | null>(null);
 
   return (
     <TuckedGames value={tucked}>
-      {hydrating && <script dangerouslySetInnerHTML={{ __html: holdScript }} />}
-      <section
-        id={HUB_CARDS_ID}
-        className={styles.games}
-        style={grid}
-        hidden={left === 0}
-        suppressHydrationWarning
-      >
-        {DAY_GAMES.map((game) => (
-          <article
-            key={game}
-            data-hub-card={game}
-            className={styles.card}
-            style={accentVars(game)}
-            hidden={tucked.has(game)}
-            suppressHydrationWarning
-          >
-            {cards[game]}
-          </article>
-        ))}
-      </section>
-
-      <section
-        id={HUB_DONE_ID}
-        className={styles.doneToday}
-        aria-labelledby={`${HUB_DONE_ID}-title`}
-        hidden={tucked.size === 0}
-        suppressHydrationWarning
-      >
-        <h2 id={`${HUB_DONE_ID}-title`} className={styles.kicker}>
-          {messages.hoje.doneToday}
-        </h2>
-        <ul className={styles.doneList}>
+      <Announcer value={announcer}>
+        {hydrating && (
+          <script dangerouslySetInnerHTML={{ __html: holdScript }} />
+        )}
+        <section
+          id={HUB_CARDS_ID}
+          className={styles.games}
+          style={grid}
+          hidden={left === 0}
+          suppressHydrationWarning
+        >
           {DAY_GAMES.map((game) => (
-            <li
+            <article
               key={game}
-              data-hub-done={game}
-              className={styles.doneItem}
+              data-hub-card={game}
+              className={styles.card}
               style={accentVars(game)}
-              hidden={!tucked.has(game)}
+              hidden={tucked.has(game)}
               suppressHydrationWarning
             >
-              <DoneRow game={game} date={date} />
-            </li>
+              {cards[game]}
+            </article>
           ))}
-        </ul>
-      </section>
-      {hydrating && (
-        <script dangerouslySetInnerHTML={{ __html: tuckScript(date) }} />
-      )}
+        </section>
+
+        <section
+          id={HUB_DONE_ID}
+          className={styles.doneToday}
+          aria-labelledby={`${HUB_DONE_ID}-title`}
+          hidden={tucked.size === 0}
+          suppressHydrationWarning
+        >
+          <h2 id={`${HUB_DONE_ID}-title`} className={styles.kicker}>
+            {messages.hoje.doneToday}
+          </h2>
+          <ul className={styles.doneList}>
+            {DAY_GAMES.map((game) => (
+              <li
+                key={game}
+                data-hub-done={game}
+                className={styles.doneItem}
+                style={accentVars(game)}
+                hidden={!tucked.has(game)}
+                suppressHydrationWarning
+              >
+                <DoneRow game={game} date={date} />
+              </li>
+            ))}
+          </ul>
+        </section>
+        {hydrating && (
+          <script dangerouslySetInnerHTML={{ __html: tuckScript(date) }} />
+        )}
+        <p role="status" ref={setAnnouncer} className={styles.announcer} />
+      </Announcer>
     </TuckedGames>
   );
 }

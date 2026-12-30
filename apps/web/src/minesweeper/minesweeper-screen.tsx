@@ -10,7 +10,7 @@ import {
   resilientConclusion,
 } from "../play/conclusion-lazy";
 import { DailyScreen } from "../play/daily-screen";
-import { PlaySkeleton, PlayView } from "./play-view";
+import { PlayView } from "./play-view";
 
 const {
   Conclusion: MinesweeperConclusion,
@@ -48,7 +48,6 @@ export function MinesweeperScreen({
         ),
         preload: preloadMinesweeperConclusion,
       }}
-      skeleton={<PlaySkeleton date={daily.date} />}
       view={<PlayView play={play} />}
     />
   );

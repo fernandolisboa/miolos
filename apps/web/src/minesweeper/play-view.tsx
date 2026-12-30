@@ -31,55 +31,43 @@ export function PlayView({
       pageModifier={PAGE}
       date={state.date}
       archive={archive}
-      clock={{ elapsedMs: play.elapsed }}
+      elapsedMs={play.elapsed}
       extraStat={null}
-      state={{
-        kind: "playing",
-        readouts: {
-          progressShort: copy.progressShort(play.minesLeft),
-          progressLong: copy.progressLong(play.minesLeft),
-          hint: null,
-        },
-      }}
+      state={
+        state.hydrated
+          ? {
+              kind: "playing",
+              readouts: {
+                progressShort: copy.progressShort(play.minesLeft),
+                progressLong: copy.progressLong(play.minesLeft),
+                hint: null,
+              },
+            }
+          : { kind: "skeleton" }
+      }
     >
-      <BoardCard>
-        <Minefield
-          game={state.game}
-          sizeClass={minefield.daily}
-          tapMode={tapMode}
-          onActivate={play.activate}
-          onMark={play.mark}
-          onChord={play.chord}
-        />
-      </BoardCard>
-      <TapModeToggle mode={tapMode} onChange={setTapMode} />
-    </DailyPlayChrome>
-  );
-}
-
-export function PlaySkeleton({
-  date,
-  archive,
-}: {
-  readonly date: string;
-  readonly archive?: ArchivePlayChrome;
-}) {
-  return (
-    <DailyPlayChrome
-      game="minesweeper"
-      pageModifier={PAGE}
-      date={date}
-      archive={archive}
-      clock="blank"
-      extraStat={null}
-      state={{ kind: "skeleton" }}
-    >
-      <BoardCard placeholder>
-        <MinefieldSkeleton
-          cells={DAILY_MINESWEEPER_SIZE.rows * DAILY_MINESWEEPER_SIZE.columns}
-          sizeClass={minefield.daily}
-        />
-      </BoardCard>
+      {state.hydrated ? (
+        <>
+          <BoardCard>
+            <Minefield
+              game={state.game}
+              sizeClass={minefield.daily}
+              tapMode={tapMode}
+              onActivate={play.activate}
+              onMark={play.mark}
+              onChord={play.chord}
+            />
+          </BoardCard>
+          <TapModeToggle mode={tapMode} onChange={setTapMode} />
+        </>
+      ) : (
+        <BoardCard placeholder>
+          <MinefieldSkeleton
+            cells={DAILY_MINESWEEPER_SIZE.rows * DAILY_MINESWEEPER_SIZE.columns}
+            sizeClass={minefield.daily}
+          />
+        </BoardCard>
+      )}
     </DailyPlayChrome>
   );
 }

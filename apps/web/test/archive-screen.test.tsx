@@ -41,7 +41,6 @@ function archiveScreen(state: PlayCore, unavailable?: boolean) {
       game="binairo"
       state={state}
       unavailable={unavailable}
-      skeleton={<div data-testid="skeleton" />}
       view={<div data-testid="view" />}
     />
   );
@@ -65,13 +64,14 @@ describe("the archive ladder, rung by rung (T-WEB-S484)", () => {
     expect(
       screen.getByText(messages.games.binairo.play.unavailable.title),
     ).toBeInTheDocument();
-    expect(screen.queryByTestId("skeleton")).toBeNull();
+    expect(screen.queryByTestId("view")).toBeNull();
   });
 
-  it("paints the skeleton until the record is read", () => {
+  it("shows the view, and no ending, until the record is read", () => {
     render(archiveScreen({ ...OPEN, hydrated: false }));
 
-    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(screen.getByTestId("view")).toBeInTheDocument();
+    expect(screen.queryByTestId("late")).toBeNull();
   });
 
   it("shows a won board as a late result", () => {

@@ -17,13 +17,11 @@ export function ArchiveScreen({
   game,
   state,
   unavailable = false,
-  skeleton,
   view,
 }: {
   readonly game: Game;
   readonly state: PlayCore;
   readonly unavailable?: boolean;
-  readonly skeleton: ReactNode;
   readonly view: ReactNode;
 }) {
   const alreadyConcluded = usePriorConclusion(game, state.date);
@@ -32,10 +30,6 @@ export function ArchiveScreen({
 
   if (unavailable) {
     return <DailyUnavailable copy={messages.games[game].play.unavailable} />;
-  }
-
-  if (!state.hydrated) {
-    return skeleton;
   }
 
   return (

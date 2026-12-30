@@ -15,6 +15,7 @@
 **Amended by:** [ADR-0128](./0128-the-three-mistake-limit-is-a-local-opt-in-challenge.md) (#369) — the readouts gain `mistakesLeft` (a number or null): the marks in the stats card and beside the phone title, and at zero the frozen line in the hint slot. No new stateful child.
 **Amended by:** [ADR-0142](./0142-redo-replays-undone-steps-until-a-new-move.md) (#400) — `PlayChromeReadouts` carries `onRedo`, and `UndoControl` draws the Desfazer/Refazer pair.
 **Amended by:** [ADR-0198](./0198-a-full-grid-that-is-wrong-says-so.md) (#544) — the readouts gain `fullButWrong`: a line in a fixed slot under the board, and a second sentence in the live region. No new stateful child.
+**Amended by:** [ADR-0199](./0199-the-play-chrome-stays-mounted-from-the-first-paint-to-the-board.md) (#550) — the skeletons are no longer compositions of their own: each view draws both states through one chrome element, so the title node survives hydration.
 
 ## Context
 

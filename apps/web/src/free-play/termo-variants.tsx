@@ -97,9 +97,12 @@ export function TermoVariants({
           pageClassName: `${styles.page} ${styles[variant]}`,
         }}
         date={FREE_PLAY_DATE}
-        used={state.guesses.length}
+        state={{
+          kind: "playing",
+          used: state.guesses.length,
+          announcement: state.announcement,
+        }}
         maxGuesses={maxGuesses}
-        announcement={state.announcement}
       >
         <BoardCard>
           <div className={styles.boards}>
