@@ -41,11 +41,13 @@ export function dayEntries({
   readonly termoGuesses: number | null;
 }): (game: Game) => DayEntry {
   return (game) => {
-    const entry = game === ended?.game ? ended.entry : day[game];
+    const isEnded = game === ended?.game;
+    const entry = isEnded ? ended.entry : day[game];
+    // The server's count wins (ADR-0060), except where the chip must match the stamp.
     return game === "termo" &&
       entry.status === "completed" &&
-      entry.result === undefined &&
-      termoGuesses !== null
+      termoGuesses !== null &&
+      !(isEnded && entry.result !== undefined)
       ? { ...entry, result: termoOutcome(termoGuesses).detail }
       : entry;
   };

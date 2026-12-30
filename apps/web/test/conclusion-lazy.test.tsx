@@ -267,9 +267,23 @@ describe("the lazy conclusion's failure story — skeleton, one retry, degraded 
     expect(retry).toHaveBeenCalledTimes(3);
 
     await goOnline();
-    unmount();
-    await goOnline();
     expect(retry).toHaveBeenCalledTimes(3);
+    unmount();
+
+    retry.mockRejectedValueOnce(new Error("offline (test)"));
+    const second = render(
+      <ConclusionChunkBoundary
+        retry={retry}
+        recovered={(value) => <p>recovered: {value}</p>}
+        fallback={<p>fallback</p>}
+      >
+        <Thrower />
+      </ConclusionChunkBoundary>,
+    );
+    expect(await screen.findByText("fallback")).toBeInTheDocument();
+    second.unmount();
+    await goOnline();
+    expect(retry).toHaveBeenCalledTimes(4);
   });
 
   it("treats a throw from the RECOVERED render as terminal — the retry is spent, the fallback stands", async () => {

@@ -451,6 +451,7 @@ describe("a game that ended here", () => {
     ).toEqual([2, 3, 2]);
     for (const row of rows) {
       expect(flat(row).flexDirection).toBe("row");
+      expect(flat(row).flexWrap).toBe("wrap");
     }
   });
 

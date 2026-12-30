@@ -1214,6 +1214,7 @@ describe("the day card's third verb (T-WEB-S80)", () => {
 
     const CSS = stylesheet("src/play/conclusion-view.module.css");
     expect(decl(bodyOf(CSS, ".chips"), "grid-auto-rows")).toBe("1fr");
+    expect(decl(bodyOf(CSS, ".chipRow"), "flex-wrap")).toBe("wrap");
     expect(decl(bodyOf(CSS, ".chip"), "flex")).toBe("1 1 auto");
     expect(decl(bodyOf(CSS, ".chip"), "border")).toBe(
       "1.5px solid transparent",

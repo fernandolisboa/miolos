@@ -163,7 +163,11 @@ function DayCard({
             <View
               key={row[0]}
               testID="chip-row"
-              style={{ flexDirection: "row", gap: spacing[2] }}
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: spacing[2],
+              }}
             >
               {row.map((game) => (
                 <DayChip

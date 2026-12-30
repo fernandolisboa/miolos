@@ -80,6 +80,13 @@ describe("the conclusion's day", () => {
     expect(count(ended(entry("completed")))).toBe("3/6");
     expect(count(ended({ ...entry("completed"), result: "2/6" }))).toBe("2/6");
     expect(count(ended(entry("played")))).toBeUndefined();
+
+    const local = {
+      ...day,
+      termo: { ...entry("completed"), result: "2/6" },
+    };
+    expect(count({ day: local })).toBe("3/6");
+    expect(count({ day: local, termoGuesses: null })).toBe("2/6");
   });
 
   it("T-PLAY-S1682: the ended game's entry stands in for the day's", () => {

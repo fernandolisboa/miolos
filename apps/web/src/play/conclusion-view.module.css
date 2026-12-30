@@ -387,6 +387,7 @@
 
 .chipRow {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--chip-gap);
 }
 

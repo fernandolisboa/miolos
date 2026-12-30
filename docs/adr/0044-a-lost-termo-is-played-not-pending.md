@@ -1,6 +1,7 @@
 # ADR-0044 — A lost Termo is *played*, not pending: the record carries its outcome and day state carries three verbs
 
 **Status:** Accepted — 2026-08-02
+**Amended by:** #547 (consequence (i))
 **Depends on:** [ADR-0008](./0008-completion-and-streak-semantics-across-play-modes.md), [ADR-0026](./0026-completions-are-write-once-rows-on-time-is-derived.md), [ADR-0029](./0029-shared-daily-play-layer-in-apps-web-src-play.md), [ADR-0031](./0031-per-device-day-state-is-a-local-monotone-safe-affordance.md), [ADR-0032](./0032-a-nonogram-is-finished-when-the-picture-is-painted.md), [ADR-0033](./0033-the-nonogram-reveal-ships-no-name.md), [ADR-0038](./0038-termo-guesses-are-judged-by-a-stateless-server-route.md)
 
 ## Context
@@ -348,6 +349,9 @@ done would be a lie the player can catch."*
   it is composed from the record by a client component, not from `DayEntry`
   ([ADR-0043](./0043-the-conclusion-has-a-fourth-state-and-it-is-a-loss.md)
   decision 5).
+  **Amended by #547:** `DayEntry` carries a won Termo's count as `result`,
+  for the conclusion's chips; the server's count wins over it when known
+  (ADR-0060), except on the chip of the game that just ended.
 - **(j) Records already on disk are untouched, and an unreadable one fails
   toward PENDING.** `DayEntry` is **derived, never persisted**: `entryFor`
   builds it in memory from `readPlayRecord` on every read
