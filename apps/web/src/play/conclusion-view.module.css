@@ -378,16 +378,23 @@
 }
 
 .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  --chip-gap: 10px;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--chip-gap);
   margin-top: 14px;
+}
+
+.chipRow {
+  display: flex;
+  gap: var(--chip-gap);
 }
 
 .chip {
   box-sizing: border-box;
-  flex: 1;
+  flex: 1 1 auto;
   padding: 12px 8px;
+  border: 1.5px solid transparent;
   border-radius: var(--radius);
   text-align: center;
 }
@@ -414,10 +421,6 @@
 
 .chipDone .chipName {
   color: var(--ink);
-}
-
-.chipNameShort {
-  display: none;
 }
 
 .chipValue {
@@ -721,7 +724,7 @@
   }
 
   .chips {
-    gap: 8px;
+    --chip-gap: 8px;
     margin-top: 12px;
   }
 
@@ -733,14 +736,6 @@
     font-family: var(--font-ui);
     font-size: 12px;
     font-weight: 600;
-  }
-
-  .chipNameLong {
-    display: none;
-  }
-
-  .chipNameShort {
-    display: block;
   }
 
   .chipValue {

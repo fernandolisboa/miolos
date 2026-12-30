@@ -1252,6 +1252,7 @@ not come.
     mechanism that keeps ADR-0028 D26's "finishing offline works" true now
     that the conclusion is no longer in the play routes' first-load sets
     and `sw.js` deliberately caches nothing (ADR-0064 decision 5).
+    (Since #547 the fallback asks for the chunk again on every `online`.)
     Re-measured with the failure story attached: binairo +21.8, nonogram
     +23.6, sudoku +18.0, termo +54.9 — `/nonogram`'s slack is 16.4 KB. And
     decision 15's other half was paid in the same pass: `conclusion-lazy`

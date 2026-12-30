@@ -9,8 +9,7 @@ import {
   type Route,
 } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
-import { chipValue } from "@miolos/play/play/conclusion-day";
-import { DAY_GAMES } from "@miolos/play/play/day-games";
+import { chipValue, DAY_CHIP_ROWS } from "@miolos/play/play/conclusion-day";
 import type { DayEntry } from "@miolos/play/play/day-state";
 import type { StampFace } from "@miolos/play/play/stamp-face";
 import type { ConclusionCopy } from "@miolos/play/play/types";
@@ -124,8 +123,16 @@ export function ConclusionAside({
           {messages.conclusion.dayCard.title}
         </p>
         <div className={styles.chips}>
-          {DAY_GAMES.map((dayGame) => (
-            <DayChip key={dayGame} game={dayGame} entry={entryOf(dayGame)} />
+          {DAY_CHIP_ROWS.map((row) => (
+            <div key={row[0]} className={styles.chipRow}>
+              {row.map((dayGame) => (
+                <DayChip
+                  key={dayGame}
+                  game={dayGame}
+                  entry={entryOf(dayGame)}
+                />
+              ))}
+            </div>
           ))}
         </div>
       </section>
@@ -182,7 +189,7 @@ function DayChip({
   game,
   entry,
 }: {
-  readonly game: (typeof DAY_GAMES)[number];
+  readonly game: Game;
   readonly entry: DayEntry;
 }) {
   const done = entry.status === "completed";
@@ -196,20 +203,9 @@ function DayChip({
             : styles.chipMissing
       }`}
     >
-      {game === "nonogram" ? (
-        <>
-          <span className={`${styles.chipName} ${styles.chipNameLong}`}>
-            {messages.conclusion.dayCard.games.nonogram}
-          </span>
-          <span className={`${styles.chipName} ${styles.chipNameShort}`}>
-            {messages.conclusion.dayCard.games.nonogramShort}
-          </span>
-        </>
-      ) : (
-        <span className={styles.chipName}>
-          {messages.conclusion.dayCard.games[game]}
-        </span>
-      )}
+      <span className={styles.chipName}>
+        {messages.conclusion.dayCard.games[game]}
+      </span>
       <span className={styles.chipValue}>{chipValue(entry)}</span>
     </div>
   );

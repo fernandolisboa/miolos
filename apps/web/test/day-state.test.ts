@@ -197,6 +197,22 @@ describe("the three verbs (T-WEB-S79)", () => {
 
     expect(entry.status).toBe("completed");
     expect(entry.elapsedMs).toBeUndefined();
+    expect(entry.result).toBe("2/6");
+  });
+
+  it("re-reads when only the count of a WON termo moved (T-WEB-S2563)", () => {
+    writePlayRecord(wonTermoRecord());
+    const { result } = renderHook(() => useDayState(DATE));
+    expect(result.current.termo.result).toBe("2/6");
+
+    act(() => {
+      writePlayRecord(
+        wonTermoRecord({ guesses: [{ guess: "praga", tiles: [...WIN] }] }),
+      );
+      window.dispatchEvent(new StorageEvent("storage"));
+    });
+
+    expect(result.current.termo.result).toBe("1/6");
   });
 
   it("leaves the three shipped games' durations exactly where they were", () => {

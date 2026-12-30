@@ -3,7 +3,14 @@ import type { Game } from "@miolos/core";
 import { formatElapsed, messages, playRoutes, type Route } from "../i18n";
 import { DAY_GAMES } from "./day-games";
 import type { DayEntry } from "./day-state";
+import { termoOutcome } from "./termo-outcome";
 import type { ConclusionCopy, ConclusionOutcome } from "./types";
+
+export const DAY_CHIP_ROWS: readonly (readonly Game[])[] = [
+  DAY_GAMES.slice(0, 2),
+  DAY_GAMES.slice(2, 5),
+  DAY_GAMES.slice(5),
+];
 
 export function playedOutcome(
   copy: ConclusionCopy,
@@ -19,9 +26,28 @@ export function endedEntry(
   if (outcome === undefined) {
     return { status: "completed", elapsedMs };
   }
-  return {
-    status: outcome.state === "lost" ? "played" : "completed",
-    elapsedMs: undefined,
+  return outcome.state === "lost"
+    ? { status: "played", elapsedMs: undefined }
+    : { status: "completed", elapsedMs: undefined, result: outcome.detail };
+}
+
+export function dayEntries({
+  day,
+  ended,
+  termoGuesses,
+}: {
+  readonly day: Readonly<Record<Game, DayEntry>>;
+  readonly ended?: { readonly game: Game; readonly entry: DayEntry };
+  readonly termoGuesses: number | null;
+}): (game: Game) => DayEntry {
+  return (game) => {
+    const entry = game === ended?.game ? ended.entry : day[game];
+    return game === "termo" &&
+      entry.status === "completed" &&
+      entry.result === undefined &&
+      termoGuesses !== null
+      ? { ...entry, result: termoOutcome(termoGuesses).detail }
+      : entry;
   };
 }
 
@@ -37,9 +63,12 @@ export function nextPendingDaily(
 export function chipValue(entry: DayEntry): string {
   const { dayCard } = messages.conclusion;
   if (entry.status === "completed") {
-    return entry.elapsedMs === undefined
-      ? dayCard.done
-      : formatElapsed(entry.elapsedMs);
+    return (
+      entry.result ??
+      (entry.elapsedMs === undefined
+        ? dayCard.done
+        : formatElapsed(entry.elapsedMs))
+    );
   }
   return entry.status === "played" ? dayCard.played : dayCard.missing;
 }

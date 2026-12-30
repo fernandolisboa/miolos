@@ -333,6 +333,34 @@ describe("the remote grid stamp — byte-identical where full, per-line where de
   });
 });
 
+describe("a Termo won elsewhere shows its count on the day card (T-WEB-S2570)", () => {
+  it.each([
+    ["its own ending", "termo"],
+    ["another game's", "sudoku"],
+  ] as const)("on %s", async (_, game) => {
+    if (game === "sudoku") {
+      writePlayRecord(concludedSudoku());
+    }
+    stubApi({
+      day: () => jsonResponse(200, dayBody({ termo: { status: "completed" } })),
+      stats: () => jsonResponse(200, statsBody()),
+    });
+    const ConclusionView = await loadConclusionView();
+    render(
+      <ConclusionView
+        game={game}
+        date={DATE}
+        copy={messages.games[game].conclusion}
+      />,
+    );
+
+    const card = await screen.findByText(messages.conclusion.dayCard.title);
+    await waitFor(() => {
+      expect(card.parentElement).toHaveTextContent("Termo4/6");
+    });
+  });
+});
+
 describe("the /concluido remote mount leaves the local play keys empty (T-WEB-S276)", () => {
   it("mounts, renders, and leaves localStorage's play keys empty", async () => {
     stubApi({
@@ -541,12 +569,9 @@ describe("stats and streak gate on the claim, one GET /stats, honest `em X/6` (T
       await screen.findByLabelText(
         messages.games.termo.outcome.wonAria(4, TERMO_MAX_GUESSES),
       ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        messages.games.termo.outcome.wonDetail(4, TERMO_MAX_GUESSES),
-      ),
-    ).toBeInTheDocument();
+    ).toHaveTextContent(
+      messages.games.termo.outcome.wonDetail(4, TERMO_MAX_GUESSES),
+    );
 
     expect(
       screen.getByLabelText(messages.stats.termo.rowAria(4, 2)),

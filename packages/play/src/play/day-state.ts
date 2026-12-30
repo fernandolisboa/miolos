@@ -11,6 +11,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { useDayTruth } from "../day/day-truth";
 import { isPlayedRecord, readPlayRecord } from "./play-record";
+import { termoOutcome } from "./termo-outcome";
 import { subscribeToPlayRecords } from "./use-record-snapshot";
 
 export type DayStatus = DayGameStatus;
@@ -19,6 +20,8 @@ export interface DayEntry {
   readonly status: DayStatus;
 
   readonly elapsedMs: number | undefined;
+
+  readonly result?: string;
 }
 
 const PENDING: DayEntry = { status: "pending", elapsedMs: undefined };
@@ -123,10 +126,13 @@ function entryFor(game: Game, date: string): DayEntry {
   if (isPlayedRecord(record)) {
     return { status: "played", elapsedMs: undefined };
   }
-  return {
-    status: "completed",
-    elapsedMs: record.game === "termo" ? undefined : record.elapsedMs,
-  };
+  return record.game === "termo"
+    ? {
+        status: "completed",
+        elapsedMs: undefined,
+        result: termoOutcome(record.guesses.length).detail,
+      }
+    : { status: "completed", elapsedMs: record.elapsedMs };
 }
 
 const serverDayState = (): Readonly<Record<Game, DayEntry>> => NOTHING_DONE;
@@ -152,6 +158,7 @@ function sameDayState(
   return GAMES.every(
     (game) =>
       previous[game].status === next[game].status &&
-      previous[game].elapsedMs === next[game].elapsedMs,
+      previous[game].elapsedMs === next[game].elapsedMs &&
+      previous[game].result === next[game].result,
   );
 }

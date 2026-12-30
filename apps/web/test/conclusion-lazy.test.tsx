@@ -100,6 +100,11 @@ function stubApi(day?: () => Response) {
   );
 }
 
+const fetchedPaths = () =>
+  vi
+    .mocked(fetch)
+    .mock.calls.map(([input]) => urlOf(input).replace(API_URL, ""));
+
 async function loadLazyModule() {
   return await import("../src/play/conclusion-lazy");
 }
@@ -228,6 +233,45 @@ describe("the lazy conclusion's failure story — skeleton, one retry, degraded 
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
+  it("asks again when the network returns, and shows the fallback until it lands (T-WEB-S2567)", async () => {
+    const { ConclusionChunkBoundary } = await loadLazyModule();
+    function Thrower(): never {
+      throw new Error("chunk load failed (test)");
+    }
+    const retry = vi
+      .fn(() => Promise.resolve("module"))
+      .mockRejectedValueOnce(new Error("offline (test)"))
+      .mockRejectedValueOnce(new Error("still offline (test)"));
+    const goOnline = () =>
+      act(async () => {
+        window.dispatchEvent(new Event("online"));
+        await Promise.resolve();
+      });
+
+    const { unmount } = render(
+      <ConclusionChunkBoundary
+        retry={retry}
+        recovered={(value) => <p>recovered: {value}</p>}
+        fallback={<p>fallback</p>}
+      >
+        <Thrower />
+      </ConclusionChunkBoundary>,
+    );
+    expect(await screen.findByText("fallback")).toBeInTheDocument();
+
+    await goOnline();
+    expect(screen.getByText("fallback")).toBeInTheDocument();
+
+    await goOnline();
+    expect(screen.getByText("recovered: module")).toBeInTheDocument();
+    expect(retry).toHaveBeenCalledTimes(3);
+
+    await goOnline();
+    unmount();
+    await goOnline();
+    expect(retry).toHaveBeenCalledTimes(3);
+  });
+
   it("treats a throw from the RECOVERED render as terminal — the retry is spent, the fallback stands", async () => {
     const { ConclusionChunkBoundary } = await loadLazyModule();
     function Thrower(): never {
@@ -319,6 +363,103 @@ describe("the lazy conclusion's failure story — skeleton, one retry, degraded 
     ).toBeInTheDocument();
     expect(screen.queryByText(messages.conclusion.stampLabel)).toBeNull();
     expect(screen.getByText(messages.conclusion.back)).toBeInTheDocument();
+  });
+});
+
+describe("the push card's chunk never costs the ending (T-WEB-S2565)", () => {
+  const push = { loads: 0, fails: 0 };
+  const PushCard = () => <p>push card</p>;
+
+  beforeEach(() => {
+    push.loads = 0;
+    vi.doMock("next/dynamic", async () => ({
+      default: (
+        await vi.importActual<
+          typeof import("next/dist/shared/lib/app-dynamic")
+        >("next/dist/shared/lib/app-dynamic")
+      ).default,
+    }));
+    vi.doMock("../src/play/push-prompt-card", () => ({
+      get PushPromptCard() {
+        push.loads += 1;
+        if (push.loads <= push.fails) {
+          throw new Error("chunk fetch failed (test)");
+        }
+        return PushCard;
+      },
+    }));
+    stubApi();
+  });
+
+  afterEach(() => {
+    vi.doUnmock("next/dynamic");
+    vi.doUnmock("../src/play/push-prompt-card");
+  });
+
+  async function ending(record: Partial<SudokuPlayRecord>) {
+    const store = (over: Partial<SudokuPlayRecord>) => {
+      window.localStorage.setItem(
+        playRecordKey("sudoku", DATE),
+        JSON.stringify({ ...concludedSudoku(), ...over }),
+      );
+    };
+    store(record);
+    const { ConclusionView } = await loadLazyModule();
+    const { container } = render(
+      <ConclusionView
+        game="sudoku"
+        date={DATE}
+        copy={messages.games.sudoku.conclusion}
+      />,
+    );
+    await screen.findByText(messages.conclusion.dayCard.title);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
+    return {
+      state: () =>
+        container
+          .querySelector("[data-conclusion-state]")
+          ?.getAttribute("data-conclusion-state"),
+      store: (over: Partial<SudokuPlayRecord>) =>
+        act(() => {
+          store(over);
+          window.dispatchEvent(new StorageEvent("storage"));
+        }),
+    };
+  }
+
+  it("keeps the full ending when that chunk cannot be had", async () => {
+    push.fails = Infinity;
+    const { state } = await ending({});
+
+    expect(push.loads).toBeGreaterThan(0);
+    expect(state()).toBe("result");
+    expect(screen.getByText(messages.share.label)).toBeInTheDocument();
+  });
+
+  it("asks for nothing while the result waits, then completes once it is recorded (T-WEB-S2566)", async () => {
+    push.fails = Infinity;
+    const { state, store } = await ending({ syncOutcome: "pending" });
+    expect(state()).toBe("result");
+    expect(push.loads).toBe(0);
+    expect(
+      screen.getByText(messages.conclusion.sync.pending),
+    ).toBeInTheDocument();
+    expect(fetchedPaths()).not.toContain("/stats");
+
+    push.fails = 0;
+    store({ syncOutcome: "recorded" });
+    expect(await screen.findByText("push card")).toBeInTheDocument();
+    expect(screen.queryByText(messages.conclusion.sync.pending)).toBeNull();
+    expect(fetchedPaths()).toContain("/stats");
+    expect(state()).toBe("result");
+  });
+
+  it("keeps the push card on an ending the server refused (T-WEB-S2568)", async () => {
+    push.fails = 0;
+    await ending({ syncOutcome: "rejected" });
+    expect(await screen.findByText("push card")).toBeInTheDocument();
   });
 });
 

@@ -367,7 +367,6 @@ export const messages = {
         termo: "Termo",
         sudoku: "Sudoku",
         nonogram: "Nonogram",
-        nonogramShort: "Nono.",
         binairo: "Binairo",
         crossword: "Cruzadinha",
         queens: "Rainhas",

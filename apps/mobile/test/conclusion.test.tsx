@@ -387,11 +387,14 @@ describe("a game that ended here", () => {
         expect(within(chip(game)).getByText(value)).toBeOnTheScreen();
       }
       expect(within(chip("minesweeper")).getByText("jogado")).toBeOnTheScreen();
-      expect(within(chip("nonogram")).getByText("Nono.")).toBeOnTheScreen();
+      expect(within(chip("nonogram")).getByText("Nonogram")).toBeOnTheScreen();
       expect(flat(chip("sudoku"))).toMatchObject({
         backgroundColor: accentTint(palette, "binairo", 0.1),
       });
-      expect(flat(chip("sudoku"))).not.toHaveProperty("borderWidth");
+      expect(flat(chip("sudoku"))).toMatchObject({
+        borderWidth: 1.5,
+        borderColor: "transparent",
+      });
       expect(flat(chip("minesweeper"))).toMatchObject({
         borderStyle: "solid",
         borderColor: palette.line,
@@ -399,10 +402,57 @@ describe("a game that ended here", () => {
       expect(flat(chip("queens"))).toMatchObject({
         borderStyle: "dashed",
         flexGrow: 1,
+        flexShrink: 1,
         flexBasis: "auto",
       });
     },
   );
+
+  it("T-MOB-S1720 a Termo won here shows its count, with nothing asked", async () => {
+    await local({ game: "termo", outcome: termoOutcome(1) });
+    expect(screen.getByTestId("chip-termo")).toHaveTextContent("Termo1/6");
+  });
+
+  it.each([
+    [
+      "another game's ending",
+      () =>
+        local(
+          {},
+          {
+            "/day": answers(aDay(TODAY, { termo: { status: "completed" } })),
+            "/stats": answers(statsOf(3)),
+          },
+          keeping(finished()),
+        ),
+    ],
+    [
+      "its own",
+      () =>
+        remote(
+          "termo",
+          { status: "completed" },
+          { "/stats": answers(statsOf(3)) },
+        ),
+    ],
+  ])(
+    "T-MOB-S1721 a Termo won elsewhere shows the server's count on %s",
+    async (_, show) => {
+      await show();
+      expect(screen.getByTestId("chip-termo")).toHaveTextContent("Termo3/6");
+    },
+  );
+
+  it("T-MOB-S1722 lays the chips in rows of 2, 3 and 2", async () => {
+    await local();
+    const rows = screen.getAllByTestId("chip-row");
+    expect(
+      rows.map((row) => within(row).getAllByTestId(/^chip-(?!row)/).length),
+    ).toEqual([2, 3, 2]);
+    for (const row of rows) {
+      expect(flat(row).flexDirection).toBe("row");
+    }
+  });
 
   it("T-MOB-S1270 leads to the next pending daily, in its accent", async () => {
     await local();

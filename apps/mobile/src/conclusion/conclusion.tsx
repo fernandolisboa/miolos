@@ -6,7 +6,7 @@ import {
   messages,
   routes,
 } from "@miolos/play/i18n";
-import { endedEntry } from "@miolos/play/play/conclusion-day";
+import { dayEntries, endedEntry } from "@miolos/play/play/conclusion-day";
 import { useDayState } from "@miolos/play/play/day-state";
 import {
   outcomeFace,
@@ -81,9 +81,11 @@ export function LocalConclusion({
           game={game}
           date={date}
           streak={sync === "recorded"}
-          entryOf={(other) =>
-            other === game ? endedEntry(outcome, elapsedMs) : dayState[other]
-          }
+          entryOf={dayEntries({
+            day: dayState,
+            ended: { game, entry: endedEntry(outcome, elapsedMs) },
+            termoGuesses: termoGuessesOn(stats, date),
+          })}
           share={
             <ShareButton
               game={game}
@@ -132,7 +134,8 @@ export function RemoteConclusion({
   const { remote } = conclusion;
   const body = played ? remote.playedBody : remote.completedBody;
   useAnnouncement(body);
-  const face = remoteFace(game, claim, termoGuessesOn(stats, date));
+  const termoGuesses = termoGuessesOn(stats, date);
+  const face = remoteFace(game, claim, termoGuesses);
 
   return (
     <ConclusionPage
@@ -145,11 +148,14 @@ export function RemoteConclusion({
           game={game}
           date={date}
           streak
-          entryOf={(other) =>
-            other === game
-              ? { status: claim.status, elapsedMs: claim.elapsedMs }
-              : dayState[other]
-          }
+          entryOf={dayEntries({
+            day: dayState,
+            ended: {
+              game,
+              entry: { status: claim.status, elapsedMs: claim.elapsedMs },
+            },
+            termoGuesses,
+          })}
         />
       }
     >

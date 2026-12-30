@@ -1,13 +1,16 @@
-import type { Game } from "@miolos/core";
+import { recordFor, type Game } from "@miolos/core";
 import { describe, expect, it } from "vitest";
 
 import { messages, playRoutes } from "../src/i18n";
 import {
   chipValue,
+  DAY_CHIP_ROWS,
+  dayEntries,
   endedEntry,
   nextPendingDaily,
   playedOutcome,
 } from "../src/play/conclusion-day";
+import { DAY_GAMES } from "../src/play/day-games";
 import type { DayEntry } from "../src/play/day-state";
 import type { ConclusionCopy, ConclusionOutcome } from "../src/play/types";
 
@@ -30,10 +33,13 @@ describe("the conclusion's day", () => {
     expect(playedOutcome(copy, false)).toBeUndefined();
   });
 
-  it("T-PLAY-S1401: the ended game's chip: a time, a loss, or a win with no time", () => {
+  it("T-PLAY-S1401: the ended game's chip: a time, a loss, or a win with its count", () => {
     expect(endedEntry(undefined, 512_000)).toEqual(entry("completed", 512_000));
     expect(endedEntry(outcome("lost"), 512_000)).toEqual(entry("played"));
-    expect(endedEntry(outcome("result"), 512_000)).toEqual(entry("completed"));
+    expect(endedEntry(outcome("result"), 512_000)).toEqual({
+      ...entry("completed"),
+      result: "detail",
+    });
   });
 
   it("T-PLAY-S1402: next is the first daily still pending, and none when all are done", () => {
@@ -52,5 +58,43 @@ describe("the conclusion's day", () => {
     expect(chipValue(entry("completed"))).toBe(dayCard.done);
     expect(chipValue(entry("played"))).toBe(dayCard.played);
     expect(chipValue(entry("pending"))).toBe(dayCard.missing);
+  });
+
+  it("T-PLAY-S1680: a chip shows a won Termo's count, ahead of done", () => {
+    expect(chipValue({ ...entry("completed"), result: "1/6" })).toBe("1/6");
+  });
+
+  it("T-PLAY-S1681: the server's count fills a won Termo that has none, the ended one included", () => {
+    const day = recordFor(DAY_GAMES, () => entry("completed"));
+    const count = (
+      over: Partial<Parameters<typeof dayEntries>[0]>,
+      game: Game = "termo",
+    ) => dayEntries({ day, termoGuesses: 3, ...over })(game).result;
+
+    expect(count({})).toBe("3/6");
+    expect(count({}, "sudoku")).toBeUndefined();
+    expect(count({ termoGuesses: null })).toBeUndefined();
+    const ended = (termo: DayEntry) => ({
+      ended: { game: "termo", entry: termo } as const,
+    });
+    expect(count(ended(entry("completed")))).toBe("3/6");
+    expect(count(ended({ ...entry("completed"), result: "2/6" }))).toBe("2/6");
+    expect(count(ended(entry("played")))).toBeUndefined();
+  });
+
+  it("T-PLAY-S1682: the ended game's entry stands in for the day's", () => {
+    const day = recordFor(DAY_GAMES, () => entry("pending"));
+    const entryOf = dayEntries({
+      day,
+      ended: { game: "sudoku", entry: entry("completed", 512_000) },
+      termoGuesses: null,
+    });
+    expect(entryOf("sudoku")).toEqual(entry("completed", 512_000));
+    expect(entryOf("binairo")).toBe(day.binairo);
+  });
+
+  it("T-PLAY-S1683: the chips are the day's games in rows of 2, 3 and 2", () => {
+    expect(DAY_CHIP_ROWS.map((row) => row.length)).toEqual([2, 3, 2]);
+    expect(DAY_CHIP_ROWS.flat()).toEqual(DAY_GAMES);
   });
 });

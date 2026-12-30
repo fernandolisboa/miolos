@@ -250,6 +250,8 @@ the loss.
      the **status** (`entry.status === "completed"`), and the duration's
      presence only chooses *which* done string prints. A single guard doing
      both jobs would print `falta` beside a game the player had just won.
+   - **Amended by #547:** a won Termo's chip shows its count (`1/6`); `feito`
+     is left for a win whose count is not known yet.
 
 10. **The conclusion carries a `role="status"` with
     `ConclusionOutcome.aria`, and that is what makes ADR-0042 decision 10's

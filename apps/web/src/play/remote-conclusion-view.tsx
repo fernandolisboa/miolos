@@ -3,7 +3,7 @@
 import type { DayGameState, Game } from "@miolos/core";
 import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { messages } from "@miolos/play/i18n";
-import { nextPendingDaily } from "@miolos/play/play/conclusion-day";
+import { dayEntries, nextPendingDaily } from "@miolos/play/play/conclusion-day";
 import { useDayState } from "@miolos/play/play/day-state";
 import { remoteFace } from "@miolos/play/play/stamp-face";
 import type { ConclusionCopy } from "@miolos/play/play/types";
@@ -16,7 +16,7 @@ import {
   ConclusionTopBar,
   Stamp,
 } from "./conclusion-chrome";
-import { ConclusionStatsBody } from "./conclusion-stats";
+import { ConclusionStats } from "./conclusion-stats";
 import styles from "./conclusion-view.module.css";
 
 export function RemoteConclusionView({
@@ -36,7 +36,8 @@ export function RemoteConclusionView({
   const played = claim.status === "played";
   const remote = messages.conclusion.remote;
 
-  const next = nextPendingDaily((dayGame) => dayState[dayGame]);
+  const termoGuesses = termoGuessesOn(stats, date);
+  const entryOf = dayEntries({ day: dayState, termoGuesses });
 
   return (
     <main
@@ -50,7 +51,7 @@ export function RemoteConclusionView({
       <article className={styles.resultCard}>
         <ConclusionCardHead copy={copy} />
         <div className={styles.stampRow}>
-          <Stamp face={remoteFace(game, claim, termoGuessesOn(stats, date))} />
+          <Stamp face={remoteFace(game, claim, termoGuesses)} />
         </div>
 
         <p className={styles.remoteNote}>
@@ -61,7 +62,7 @@ export function RemoteConclusionView({
         </p>
 
         {stats !== null && (
-          <ConclusionStatsBody
+          <ConclusionStats
             game={game}
             date={date}
             stats={stats}
@@ -73,8 +74,8 @@ export function RemoteConclusionView({
 
       <ConclusionAside
         streak
-        entryOf={(dayGame) => dayState[dayGame]}
-        next={next}
+        entryOf={entryOf}
+        next={nextPendingDaily(entryOf)}
       />
     </main>
   );
