@@ -22,9 +22,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { StyleSheet, type ViewStyle } from "react-native";
+import { AccessibilityInfo, StyleSheet, type ViewStyle } from "react-native";
 import { createWorkletRuntime, runOnRuntimeAsync } from "react-native-worklets";
 
+import { PartidaSudoku } from "../src/dev/partida-sudoku";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
 import { nativePlatform } from "../src/platform/native-platform";
 import { feel } from "../src/play/haptics";
@@ -249,6 +250,31 @@ describe("free Sudoku", () => {
     await write(fourth, right(fourth));
     expect(label(fourth)).toContain("vazia");
     expect(screen.queryByLabelText(/^Usar dica/)).toBeNull();
+  });
+
+  it("T-MOB-S1661c says a full grid is wrong, on the cells the device flow writes", async () => {
+    writeSettings(settingsFrom(null));
+    const said = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    await render(<PartidaSudoku />);
+    await screen.findByText(/^Médio · \d+ de 81$/);
+    await pickVariant("classic", "irregular");
+    await pickLevel("leve");
+    await screen.findByText(progress(78, "leve"));
+    await layout();
+    const text = messages.play.fullButWrong;
+    await write(0, 8);
+    await write(40, 8);
+    await tap(80);
+    // The flow taps "escrever 3" whole, and "escrever 4.*".
+    expect(screen.getByLabelText(/^escrever 4 /)).toBeOnTheScreen();
+    await key(4);
+    expect(screen.queryByText(text)).toBeNull();
+    await screen.findByText(text, {}, { timeout: 3_000 });
+    expect(said.mock.calls.filter(([line]) => line === text)).toHaveLength(1);
+
+    await press("escrever 3");
+    expect(screen.queryByText(text)).toBeNull();
+    expect(feel).toHaveBeenLastCalledWith("won");
   });
 
   it("T-MOB-S695 a hint fills a cell, says why in a card and lights its reason", async () => {

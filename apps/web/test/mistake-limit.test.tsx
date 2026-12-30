@@ -192,7 +192,7 @@ describe("useBoardEdits offers Recomeçar for a count alone and no undo while fr
   it("with the limit on", () => {
     setLimit(true);
     const empty = renderHook(() =>
-      useBoardEdits(board({ mistakes: counted([1]) }), vi.fn()),
+      useBoardEdits(board({ mistakes: counted([1]) }), vi.fn(), false),
     );
     expect(empty.result.current.onReset).not.toBeNull();
     expect(empty.result.current.mistakesLeft).toBe(2);
@@ -205,6 +205,7 @@ describe("useBoardEdits offers Recomeçar for a count alone and no undo while fr
           mistakes: counted([0, 1, 2]),
         }),
         vi.fn(),
+        false,
       ),
     );
     expect(frozen.result.current.onUndo).toBeNull();
@@ -221,6 +222,7 @@ describe("useBoardEdits offers Recomeçar for a count alone and no undo while fr
           mistakes: counted([0, 1, 2]),
         }),
         vi.fn(),
+        false,
       ),
     );
     expect(result.current.onReset).toBeNull();

@@ -2,8 +2,6 @@ import { useEffect, useMemo } from "react";
 
 import { hintReadout, type HintControl } from "../play/hint-readout";
 import { usePlayReducer } from "../play/mistakes";
-import { countFilled } from "../play/progress";
-import { playableGivens } from "../sudoku/engine";
 import { sudokuHintExplanation } from "../sudoku/hint";
 import {
   initSudokuPlayState,
@@ -44,7 +42,7 @@ export function useFreeSudokuBoard(puzzle: FreeSudokuPuzzle): {
     state,
     input,
     hint: hintReadout(state.hint, sudokuHintExplanation(reason, units), input),
-    filled: countFilled(playableGivens(state.givens), state.entries),
+    filled: input.filled,
     total: state.givens.length,
   };
 }

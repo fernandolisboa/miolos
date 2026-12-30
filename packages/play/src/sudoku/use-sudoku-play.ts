@@ -3,15 +3,9 @@ import { useMemo } from "react";
 
 import { mistakeRecord, usePlayReducer } from "../play/mistakes";
 import { recordHeader, type SudokuPlayRecord } from "../play/play-record";
-import { countFilled } from "../play/progress";
 import { elapsedMs } from "../play/timer";
 import { usePlayLifecycle } from "../play/use-play-lifecycle";
-import {
-  mergedGrid,
-  playableGivens,
-  solutionDigits,
-  solvedDigits,
-} from "./engine";
+import { mergedGrid, solutionDigits, solvedDigits } from "./engine";
 import {
   initSudokuPlayState,
   sudokuMistakes,
@@ -26,7 +20,6 @@ export interface SudokuPlay extends SudokuInput {
   readonly state: SudokuPlayState;
   readonly solution: readonly SudokuDigit[] | null;
   readonly elapsed: number;
-  readonly filled: number;
 }
 
 export function useSudokuPlay(
@@ -50,9 +43,6 @@ export function useSudokuPlay(
   const hintsUsed = state.hint.used;
   const elapsed = elapsedMs(timer, state.now);
 
-  const playable = useMemo(() => playableGivens(givens), [givens]);
-  const filled = countFilled(playable, entries);
-
   usePlayLifecycle({
     game: "sudoku",
     state,
@@ -64,7 +54,7 @@ export function useSudokuPlay(
     persistDeps: [givens, entries, notes, hintsUsed, state.mistakes.cells],
   });
 
-  return { ...input, state, solution, elapsed, filled };
+  return { ...input, state, solution, elapsed };
 }
 
 function buildRecord(

@@ -256,6 +256,20 @@ describe.each(DAY_GAMES)("the archived %s", (game) => {
   });
 });
 
+describe("an archived game that is full and wrong", () => {
+  it("T-MOB-S1661b says so, once, until the next edit", async () => {
+    const text = messages.play.fullButWrong;
+    const { said } = await openArchived("binairo");
+    await fill(holes[0]!);
+    await write(holes[1]!, String(1 - binairo.solution[holes[1]!]!));
+    await wait(1_000);
+    expect(screen.getByText(text)).toBeOnTheScreen();
+    expect(said().filter((line) => line === text)).toHaveLength(1);
+    await write(holes[1]!, "erase");
+    expect(screen.queryByText(text)).toBeNull();
+  });
+});
+
 describe("an archived game that is lost", () => {
   it("T-MOB-S1342 shows the word of an archived Termo", async () => {
     await openArchived("termo");

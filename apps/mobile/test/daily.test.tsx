@@ -64,6 +64,20 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+it("T-MOB-S1661a a full wrong Binairo says so, once, until the next edit", async () => {
+  const text = messages.play.fullButWrong;
+  const { said } = await openBinairo();
+  await measure();
+  await write(first, "1");
+  await write(second, "0");
+  expect(screen.queryByText(text)).toBeNull();
+  await wait(4_000);
+  expect(screen.getByText(text)).toBeOnTheScreen();
+  expect(said().filter((line) => line === text)).toHaveLength(1);
+  await write(second, "erase");
+  expect(screen.queryByText(text)).toBeNull();
+});
+
 describe("getting today's puzzle", () => {
   it("T-MOB-S1177 says it is looking, on an empty board with a way back", async () => {
     const { said } = await openBinairo({ "/daily/binairo": never });

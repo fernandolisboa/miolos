@@ -359,6 +359,36 @@
   aspect-ratio: 58 / 52;
 }
 
+/* The slot keeps one height, so the line appears without moving the board; the
+   text hangs into the gap above the controls, or into the page's padding in two
+   columns (see ADR-0198). */
+.fullSlot {
+  container: full-slot / inline-size;
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  height: 0;
+}
+
+.fullLine {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* From 640px the Cruzadinha lists its clues beside the board, which is then off
+   the section's centre. */
+@container full-slot (width >= 640px) {
+  .fullLine {
+    left: var(--full-line-left, 50%);
+  }
+}
+
 .hintLive {
   composes: hidden from "../components/visually-hidden.module.css";
 }
@@ -446,6 +476,14 @@
 
   .board {
     padding-top: var(--space-4);
+  }
+
+  .fullSlot {
+    height: 8px;
+  }
+
+  .fullLine {
+    top: 0;
   }
 
   /* The confirm covers both tracks, so the reset box spans them; the hint is
@@ -538,5 +576,11 @@
       "board board"
       "reset reset"
       "hint  hint";
+  }
+
+  /* A full-width board puts its shadow in the slot; the hint is a row below, so
+     the text can sit lower. */
+  .fullLine {
+    top: 3px;
   }
 }

@@ -37,7 +37,8 @@ export function useQueensBoard(daily: DailyQueensResponse): QueensBoardState {
     initQueensPlayState,
     QUEENS_MISTAKES,
   );
-  const controls = useBinaryGridControls(state, dispatch);
+  const placed = countQueens(state.entries);
+  const controls = useBinaryGridControls(state, dispatch, placed >= state.size);
   const strokes = useStrokeControls(dispatch);
 
   const tapCell = useCallback(
@@ -52,7 +53,7 @@ export function useQueensBoard(daily: DailyQueensResponse): QueensBoardState {
     ...strokes,
     state,
     dispatch,
-    placed: countQueens(state.entries),
+    placed,
     tapCell,
   };
 }
