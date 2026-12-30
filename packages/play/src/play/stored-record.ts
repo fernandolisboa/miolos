@@ -88,6 +88,17 @@ export function followStoredRecord({
     return merged;
   };
 
+  const follow = () => {
+    if (current().status !== "playing") {
+      return;
+    }
+    const stored = read();
+    if (stored !== undefined && isForeign(stored)) {
+      adopt(stored);
+    }
+    resume(stored);
+  };
+
   return {
     // True while `state` predates a board already taken from the store.
     isBehind: (state: PlayCore) => state === behind,
@@ -98,16 +109,7 @@ export function followStoredRecord({
       return stored;
     },
 
-    follow(): void {
-      if (current().status !== "playing") {
-        return;
-      }
-      const stored = read();
-      if (stored !== undefined && isForeign(stored)) {
-        adopt(stored);
-      }
-      resume(stored);
-    },
+    follow,
 
     save(state: PlayCore, record: PlayRecord): void {
       if (state === behind) {
