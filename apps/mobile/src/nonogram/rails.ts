@@ -22,14 +22,19 @@ export interface Rails {
 
 const DIGIT = 6.6;
 const LINE = 11;
-const CHIP = { width: 3, height: 2 };
+const CHIP = { width: 4, height: 2 };
 const GAP = 2;
+// Bare numbers side by side need more room than chips, or "2 2" reads as "22".
+const BARE_ROW_GAP = 4;
 const PADDING = 4;
 
 const EMPTY: Rail = [{ length: 0, name: 0, tone: null }];
 
 export const drawnRuns = (rail: Rail): Rail =>
   rail.length === 0 ? EMPTY : rail;
+
+export const railGap = (kind: "row" | "column", rail: Rail): number =>
+  kind === "row" && (rail[0]?.tone ?? null) === null ? BARE_ROW_GAP : GAP;
 
 export function runBox({ length, tone }: RailRun) {
   return {
@@ -39,17 +44,18 @@ export function runBox({ length, tone }: RailRun) {
 }
 
 export function railSpace({ rows, cols }: Rails) {
-  const longest = (rails: readonly Rail[], side: "width" | "height") =>
+  const longest = (rails: readonly Rail[], kind: "row" | "column") =>
     Math.max(
       ...rails.map((rail) => {
         const runs = drawnRuns(rail);
+        const side = kind === "row" ? "width" : "height";
         return (
           runs.reduce((sum, run) => sum + runBox(run)[side], 0) +
-          GAP * (runs.length - 1)
+          railGap(kind, rail) * (runs.length - 1)
         );
       }),
     ) + PADDING;
-  return { width: longest(rows, "width"), height: longest(cols, "height") };
+  return { width: longest(rows, "row"), height: longest(cols, "column") };
 }
 
 export const RAIL_STYLE = {
@@ -57,13 +63,11 @@ export const RAIL_STYLE = {
     flexDirection: "row",
     justifyContent: "flex-end",
     alignItems: "center",
-    gap: GAP,
     paddingRight: PADDING,
   },
   column: {
     justifyContent: "flex-end",
     alignItems: "center",
-    gap: GAP,
     paddingBottom: PADDING,
   },
 } as const;

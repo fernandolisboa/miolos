@@ -7,6 +7,7 @@ import { type } from "../ui/type";
 import {
   drawnRuns,
   RAIL_STYLE,
+  railGap,
   runBox,
   type Rail,
   type RailRun,
@@ -45,7 +46,10 @@ export const ClueRail = memo(
         testID={`clues-${kind}-${index}`}
         accessible
         accessibilityLabel={railLabel(kind, index, rail, placed)}
-        style={[{ position: "absolute", ...spot }, RAIL_STYLE[kind]]}
+        style={[
+          { position: "absolute", ...spot, gap: railGap(kind, rail) },
+          RAIL_STYLE[kind],
+        ]}
       >
         {drawnRuns(rail).map((run, at) => (
           <Clue key={at} run={run} struck={placed[at] === true} />

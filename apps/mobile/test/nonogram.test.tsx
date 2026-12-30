@@ -766,7 +766,7 @@ describe("where the board draws", () => {
       return top;
     };
     // The card is centred: 40 dp more of it start 20 dp higher.
-    const top = (602.5 - 358) / 2 + 11 + 200 - 8 - 76;
+    const top = (602.5 - 358) / 2 + 7 + 200 - 8 - 76;
     expect(await spot(0)).toBeCloseTo(top);
     expect(await spot(40)).toBeCloseTo(top - 20);
   });

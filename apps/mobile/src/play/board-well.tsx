@@ -23,13 +23,13 @@ export interface Fit {
   readonly aspect: number;
   readonly overhang?: number;
   readonly max?: number;
+  readonly padding?: number;
 }
 
 const FIT: Fit = { floor: 280, aspect: 1 };
 const MAX_SIDE = 560;
 const PADDING = 10;
-const INSET = PADDING + 1;
-export const CARD_EDGE = 2 * INSET;
+export const CARD_EDGE = 2 * (PADDING + 1);
 
 export function boardSide(
   well: Size,
@@ -67,7 +67,9 @@ export function BoardWell({
 
   const waiting = note !== undefined;
   const side = well === null ? 0 : boardSide(well, belowHeight, fit);
-  const gridSide = side - CARD_EDGE;
+  const padding = fit.padding ?? PADDING;
+  const inset = padding + 1;
+  const gridSide = side - 2 * inset;
 
   return (
     <View
@@ -95,7 +97,7 @@ export function BoardWell({
               aria-hidden={waiting}
               style={{ width: side, transform: [{ rotate: TILT[game] }] }}
             >
-              <BoardPaper game={game} padding={PADDING}>
+              <BoardPaper game={game} padding={padding}>
                 {children(gridSide)}
               </BoardPaper>
             </View>
@@ -122,6 +124,7 @@ export function BoardWell({
                 side + taller,
                 belowHeight,
                 cellBox(hint.cell, gridSide),
+                inset,
               )}
             />
           )}
@@ -137,17 +140,18 @@ function hintBoxes(
   height: number,
   belowHeight: number,
   box: Box,
+  inset: number,
 ) {
   const left = (well.width - side) / 2;
   const top = (well.height - height - belowHeight) / 2;
   const card = { left, top, right: left + side, bottom: top + height };
   return {
-    area: hintArea(card, top + INSET, well.width),
+    area: hintArea(card, top + inset, well.width),
     cell: {
-      left: left + INSET + box.left,
-      top: top + INSET + box.top,
-      right: left + INSET + box.right,
-      bottom: top + INSET + box.bottom,
+      left: left + inset + box.left,
+      top: top + inset + box.top,
+      right: left + inset + box.right,
+      bottom: top + inset + box.bottom,
     },
   };
 }

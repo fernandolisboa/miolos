@@ -18,7 +18,7 @@ const SHARED_MOBILE = bodyOf(
 );
 
 const DIGIT = 6.609375;
-const MEASURED_OVERHANG = { 5: 33.4, 10: 55.2, 15: 41.8 } as const;
+const MEASURED_OVERHANG = { 5: 32.4, 10: 52.2, 15: 40.8 } as const;
 const SEEDS = Array.from({ length: 300 }, (_unused, seed) => seed);
 
 function pair(value: string | undefined): readonly [number, number] {
@@ -38,9 +38,7 @@ const ROW_GAP = pixels(decl(bodyOf(NONOGRAM_SHEET, ".clueCol"), "row-gap"));
 const COL_RAIL_PAD = pixels(
   decl(bodyOf(NONOGRAM_SHEET, ".clueCol"), "padding-block-end"),
 );
-const COLUMN_GAP = pixels(
-  decl(bodyOf(NONOGRAM_SHEET, ".clueRow"), "column-gap"),
-);
+const COLUMN_GAP = pixels(decl(bodyOf(COLORED, ".pageColored"), "--clue-gap"));
 const ROW_RAIL_PAD = pixels(
   decl(bodyOf(NONOGRAM_SHEET, ".clueRow"), "padding-inline-end"),
 );
@@ -119,5 +117,35 @@ describe("the coloured board fits: overhang, chips and palette at the 280px floo
     expect(
       controls * 36 + (controls - 1) * token("--space-1") + TOGGLE_CHROME,
     ).toBeLessThanOrEqual(boardFloor());
+  });
+});
+
+const PHONE = bodyOf(NONOGRAM_SHEET, "@media (max-width: 480px)");
+
+describe("bare row clues stand apart, and a phone's 15×15 loses no cell to them (T-WEB-S2583)", () => {
+  const bareGap = pixels(
+    decl(bodyOf(NONOGRAM_SHEET, ".clueRow"), "column-gap")?.match(
+      /^var\(--clue-gap, (\d+px)\)$/,
+    )?.[1],
+  );
+  const returned =
+    2 *
+    (pixels(
+      decl(bodyOf(SHARED_MOBILE, ".gridCard"), "padding")?.match(
+        /^var\(--grid-card-pad, (\d+px)\)$/,
+      )?.[1],
+    ) -
+      pixels(decl(bodyOf(PHONE, ".pageNonogram"), "--grid-card-pad")));
+
+  it("parts two bare numbers by twice the 2px chips keep", () => {
+    expect(bareGap).toBe(4);
+    expect(COLUMN_GAP).toBe(2);
+  });
+
+  it("returns in card padding what the longest rails gained", () => {
+    // Clássico's 15×15 rows hold at most 4 runs; Cores' hold at most 7 (ADR-0132).
+    const classic = (4 - 1) * (bareGap - 2);
+    const chips = 7 * 2 * (CHIP_PAD_INLINE - 1.5);
+    expect(Math.max(classic, chips)).toBeLessThanOrEqual(returned);
   });
 });
