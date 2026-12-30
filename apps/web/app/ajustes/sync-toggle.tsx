@@ -5,6 +5,7 @@ import { messages } from "@miolos/play/i18n";
 import { turnSyncOff, turnSyncOn } from "@miolos/play/settings/account-sync";
 import { useSyncState } from "@miolos/play/settings/sync-state";
 
+import { useAccountVersion } from "../../src/account/account-changes";
 import { fetchAccountState } from "../../src/account/account-client";
 import { fetchGoogleState } from "../../src/account/google-client";
 import { SettingSwitch } from "../../src/settings/game-settings";
@@ -19,6 +20,10 @@ async function readHasAccount(): Promise<boolean> {
 }
 
 export function SyncToggle() {
+  return <SyncRow key={useAccountVersion()} />;
+}
+
+function SyncRow() {
   const { on } = useSyncState();
   const hasAccount = useMountFetch(readHasAccount);
 

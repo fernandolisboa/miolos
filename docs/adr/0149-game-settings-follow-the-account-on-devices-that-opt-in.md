@@ -11,7 +11,7 @@ Settings were device-local (ADR-0102). Fernando wants them across devices, but o
 
 ## Decision
 
-1. **Per-device opt-in.** Ajustes' *Jogos* card has *Sincronizar com a conta*, off by default. The flag lives in `miolos-settings-sync` (`{ on, pending }`, `apps/web/src/settings/sync-state.ts`) and never syncs itself.
+1. **Per-device opt-in.** Ajustes' *Jogos* card has *Sincronizar com a conta*, off by default, shown only with an attached account or while it is on (#546). The flag lives in `miolos-settings-sync` (`{ on, pending }`, `apps/web/src/settings/sync-state.ts`) and never syncs itself.
 2. **The server is blind to setting names.** `gameSettingsPayloadSchema` bounds the shape (three levels, key pattern, leaf types, 40 keys, 4096 characters); the web parses what it reads with its own schema (`settingsFrom`), so ADR-0102 keeps one place to add a setting. `GET /account/game-settings/state`, `POST /account/game-settings` replace the whole copy.
 3. **Who wins.** Turning sync on adopts the account copy; an empty account is seeded only by a device whose `miolos-settings` key exists. A change is `pending` from the moment it is seen until a 2xx; a pending device pushes on its next start. A change made while the session is minted or the account is read beats the read. A failed first read starts nothing; the next start reads again. A 4xx clears `pending`, so the account copy overwrites that change on the next start.
 4. **One module talks to the server** (`account-sync.ts`): started lazily by `SessionBootstrap` on mount when the flag is on (it waits for the session itself), and by the switch. It listens in-tab only (`subscribeInTab`), so one tab pushes one change. Every push re-reads the flag first, so *off* stops it in every tab.

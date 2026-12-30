@@ -57,16 +57,32 @@ describe("the shared Switch (T-WEB-S1080)", () => {
     fireEvent.click(button);
     expect(onToggle).not.toHaveBeenCalled();
   });
+});
 
-  it("lends its look to /admin's Salvar from the module that defines it", () => {
-    expect(
-      decl(
-        bodyOf(stylesheet("app/admin/admin.module.css"), ".save"),
-        "composes",
-      ),
-    ).toBe('switch from "../../src/components/switch.module.css"');
-    expect(
-      bodyOf(stylesheet("src/components/switch.module.css"), ".switch"),
-    ).toContain("min-height");
+describe("the switch's states are drawn without colour (T-WEB-S2545)", () => {
+  const sheet = stylesheet("src/components/switch.module.css");
+  const rule = (selector: string, property: string) =>
+    decl(bodyOf(sheet, selector), property);
+
+  it("moves the knob when on, and unfills and dashes a disabled track", () => {
+    expect(rule('.switch[aria-checked="true"] .knob', "transform")).toBe(
+      "translateX(20px)",
+    );
+    expect(rule(".switch:disabled .track", "border-style")).toBe("dashed");
+    expect(rule(".switch:disabled .track", "box-shadow")).toBe("none");
+    expect(rule(".switch:disabled .track", "background")).toBe(
+      "var(--paper-card)",
+    );
+  });
+});
+
+describe("/admin's buttons are not switches (T-WEB-S2546)", () => {
+  it("draws its own bordered button, with a disabled look", () => {
+    const sheet = stylesheet("app/admin/admin.module.css");
+    expect(bodyOf(sheet, ".save")).not.toContain("composes");
+    expect(decl(bodyOf(sheet, ".save"), "border")).toBe(
+      "1.5px solid var(--ink)",
+    );
+    expect(decl(bodyOf(sheet, ".save:disabled"), "opacity")).toBe("0.6");
   });
 });

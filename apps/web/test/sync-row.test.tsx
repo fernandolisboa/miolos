@@ -2,15 +2,19 @@ import { messages } from "@miolos/play/i18n";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AccountSection } from "../app/ajustes/account-section";
 import { SyncToggle } from "../app/ajustes/sync-toggle";
 
 const account = vi.hoisted(() => ({
+  detach: vi.fn(),
   state: vi.fn(),
   google: vi.fn(),
 }));
 
 vi.mock("../src/account/account-client", () => ({
   fetchAccountState: account.state,
+  detachAccountEmail: account.detach,
+  setReminderConsent: vi.fn(),
 }));
 vi.mock("../src/account/google-client", () => ({
   fetchGoogleState: account.google,
@@ -73,6 +77,28 @@ describe("a sync left on can always be turned off (T-WEB-S2544)", () => {
     expect(toggle).toHaveAttribute("aria-checked", "true");
 
     fireEvent.click(toggle!);
+    expect(row()).toBeNull();
+  });
+});
+
+describe("removing the e-mail on the page takes the row with it (T-WEB-S2547)", () => {
+  it("reads the account again", async () => {
+    account.state.mockResolvedValue({
+      email: "a@b.co",
+      reminderConsent: false,
+    });
+    account.detach.mockImplementation(() => {
+      account.state.mockResolvedValue({ email: null, reminderConsent: false });
+      return Promise.resolve(true);
+    });
+    render(<AccountSection />);
+    await renderRow();
+    expect(row()).not.toBeNull();
+
+    const { detach } = messages.settings.account;
+    fireEvent.click(screen.getByRole("button", { name: detach.start }));
+    fireEvent.click(screen.getByRole("button", { name: detach.confirm }));
+    await act(async () => {});
     expect(row()).toBeNull();
   });
 });

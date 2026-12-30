@@ -5,6 +5,7 @@ import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
+import { announceAccountChange } from "../../src/account/account-changes";
 import {
   detachAccountEmail,
   fetchAccountState,
@@ -119,6 +120,7 @@ function AccountBody() {
         }}
         onDone={() => {
           setDetached(true);
+          announceAccountChange();
           setCurrent({ email: null, reminderConsent: false });
         }}
       />
