@@ -16,6 +16,7 @@ import type {
 } from "@miolos/play/minesweeper/state";
 import { useState, type ReactNode } from "react";
 
+import { EdgeCue } from "../minesweeper/edge-cue";
 import { FinishedMinefield } from "../minesweeper/finished-minefield";
 import { Minefield } from "../minesweeper/minefield";
 import minefield from "../minesweeper/minefield.module.css";
@@ -134,17 +135,19 @@ export function MinesweeperFreeScreen({
           <MinesweeperSizeForm size={game.size} onPlay={mines.playCustom} />
         )}
         <SizeVars level={level} size={game.size}>
-          <BoardCard>
-            <Minefield
-              key={`${String(rows)}×${String(columns)}×${String(game.size.mines)}:${String(seed)}`}
-              game={game}
-              sizeClass={classes.field}
-              tapMode={tapMode}
-              onActivate={mines.activate}
-              onMark={mines.mark}
-              onChord={mines.chord}
-            />
-          </BoardCard>
+          <EdgeCue>
+            <BoardCard>
+              <Minefield
+                key={`${String(rows)}×${String(columns)}×${String(game.size.mines)}:${String(seed)}`}
+                game={game}
+                sizeClass={classes.field}
+                tapMode={tapMode}
+                onActivate={mines.activate}
+                onMark={mines.mark}
+                onChord={mines.chord}
+              />
+            </BoardCard>
+          </EdgeCue>
         </SizeVars>
         <TapModeToggle mode={tapMode} onChange={setTapMode} />
       </FreePlayChrome>
