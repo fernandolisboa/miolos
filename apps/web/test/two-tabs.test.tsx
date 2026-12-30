@@ -303,6 +303,19 @@ describe("a game finished in another tab (T-WEB-S2648)", () => {
 });
 
 describe("finished against unfinished (T-WEB-S2649)", () => {
+  it("keeps the win animation for a finish here after taking a board", () => {
+    const view = mount();
+    otherTabWrites(placing(FIRST));
+    announce();
+    for (const cell of OPEN.slice(1)) {
+      place(view, cell);
+    }
+
+    expect(view.result.current.state.status).toBe("solved");
+    expect(view.result.current.state.endedElsewhere).toBeUndefined();
+    expect(sync.flushPendingCompletions).toHaveBeenCalledTimes(1);
+  });
+
   it("lets a finish here beat an unfinished board from elsewhere", () => {
     const view = mount();
     const last = leaveOneOpen(view);
@@ -345,7 +358,7 @@ describe("a game both tabs finish (T-WEB-S2656)", () => {
 });
 
 describe("the clock across tabs (T-WEB-S2650)", () => {
-  it("never writes a lower time, on a move or on a finish", () => {
+  it("never writes a lower time when a finish beats the other tab", () => {
     const view = mount();
     const last = leaveOneOpen(view);
     otherTabWrites(() => ({ elapsedMs: 90_000 }));
@@ -525,9 +538,10 @@ function secondScreenWrites(screen: () => unknown): number {
 }
 
 describe("every other board survives the round trip too (T-WEB-S2657)", () => {
-  it("a Rainhas with its automatic X", () => {
+  it("a Rainhas with its automatic X and a counted mistake", () => {
     writeSettings({
       ...readSettings(),
+      mistakeLimit: true,
       games: {
         ...readSettings().games,
         queens: { ...readSettings().games.queens, autoCross: true },
@@ -546,6 +560,18 @@ describe("every other board survives the round trip too (T-WEB-S2657)", () => {
       first.result.current.tapCell(0, "right");
     });
     expect(first.result.current.state.autoCrossed.size).toBeGreaterThan(0);
+    const wrong = [...puzzle.solution.keys()].find(
+      (cell) =>
+        puzzle.solution[cell] === 0 &&
+        first.result.current.state.entries[cell] === null,
+    );
+    act(() => {
+      first.result.current.selectCell(wrong ?? 0);
+    });
+    act(() => {
+      first.result.current.enterValue(1);
+    });
+    expect(first.result.current.state.mistakes.cells).toContain(wrong);
 
     expect(secondScreenWrites(() => useQueensPlay(daily))).toBe(0);
   });
