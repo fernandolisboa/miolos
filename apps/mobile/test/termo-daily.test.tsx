@@ -204,6 +204,21 @@ describe("a word that cannot be judged", () => {
     expect(row(0)).toBe(judged(0, "raios"));
   });
 
+  it("T-MOB-S1645 says once that the day has passed, also when the ending opens", async () => {
+    const { said, refreshDay } = await open();
+    await guess("raios");
+    await refreshDay(aDay("2026-12-26"));
+    await guess(...MISSES.slice(1));
+    await wait(10_000);
+    expect(
+      screen.getByRole("link", { name: messages.conclusion.backAria }),
+    ).toBeOnTheScreen();
+    expect(notice().getByText(copy.daily.pastDay(TODAY))).toBeOnTheScreen();
+    expect(
+      said().filter((text) => text === copy.daily.pastDay(TODAY)),
+    ).toHaveLength(1);
+  });
+
   it("T-MOB-S1235 waits below the saved words when the app reopens with no network", async () => {
     const { api, close, reopen, asked } = await open();
     await guess("raios", "sutil");

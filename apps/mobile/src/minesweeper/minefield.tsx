@@ -24,6 +24,7 @@ import { View, type ViewProps } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
 import { useAnnouncement } from "../play/use-announcement";
+import { useCellPress } from "../play/use-cell-press";
 import { useWinWave } from "../play/win-wave";
 import { useTheme } from "../theme";
 import {
@@ -35,7 +36,6 @@ import {
   type Tracks,
 } from "./layout";
 import { MineCell, MineFace } from "./mine-cell";
-import { useCellPress } from "./use-cell-press";
 
 const NONE: readonly number[] = [];
 

@@ -1,12 +1,14 @@
-import { use, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
-import { GestureDetector, useTapGesture } from "react-native-gesture-handler";
+import { GestureDetector } from "react-native-gesture-handler";
 
 import { cellAccess } from "../play/cell-access";
-import { ScrollGrabs } from "./desk";
+import { useCellPress } from "../play/use-cell-press";
 
-// A tap per finger, which a `Pressable` is not. Android's scroll view takes the
-// touch without failing the tap, so a tap the page grabbed is dropped here.
+const SLOP = 20;
+const wholeKey = () => 0;
+
+// A press per finger, which a `Pressable` is not.
 export function TapKey({
   testID,
   label,
@@ -20,31 +22,12 @@ export function TapKey({
   readonly style: StyleProp<ViewStyle>;
   readonly children: (pressed: boolean) => ReactNode;
 }) {
-  const [pressed, setPressed] = useState(false);
-  const grabs = use(ScrollGrabs);
-  const grabsBefore = useRef(0);
-  const config = useMemo(
-    () => ({
-      testID,
-      disableReanimated: true,
-      maxDistance: 20,
-      maxDuration: 60_000,
-      onBegin: () => {
-        grabsBefore.current = grabs.current;
-        setPressed(true);
-      },
-      onActivate: () => {
-        if (grabs.current === grabsBefore.current) {
-          onTap();
-        }
-      },
-      onFinalize: () => {
-        setPressed(false);
-      },
-    }),
-    [testID, onTap, grabs],
-  );
-  const gesture = useTapGesture(config);
+  const { gesture, held } = useCellPress({
+    testID,
+    cellAt: wholeKey,
+    onTap,
+    slop: SLOP,
+  });
   const access = useMemo(
     () =>
       cellAccess({
@@ -59,7 +42,7 @@ export function TapKey({
   return (
     <GestureDetector gesture={gesture}>
       <View {...access} testID={testID} collapsable={false} style={style}>
-        {children(pressed)}
+        {children(held !== null)}
       </View>
     </GestureDetector>
   );
