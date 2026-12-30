@@ -489,13 +489,7 @@ describe("the Cruzadinha's line follows its board when the clues sit beside it (
     );
     expect(decl(columns, "gap")).toBe("var(--space-4) var(--space-6)");
     expect(
-      decl(
-        bodyOf(
-          bodyOf(GAME_SHEETS.crossword, "@media (min-width: 1024px)"),
-          ".pageCrossword",
-        ),
-        "--full-line-left",
-      ),
+      decl(bodyOf(GAME_SHEETS.crossword, ".pageCrossword"), "--full-line-left"),
     ).toBe("calc((100% - var(--space-6)) * 0.3)");
     expect(
       decl(
