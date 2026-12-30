@@ -399,7 +399,8 @@ describe("the custom size's rows and columns reach the board well and the finish
     playSize("24", "9", "20");
 
     const wrapper =
-      document.querySelector("[data-board-card]")?.parentElement?.parentElement;
+      document.querySelector("[data-board-card]")?.parentElement?.parentElement
+        ?.parentElement;
     expect(wrapper).toHaveClass(String(minefield.customSize));
     expect(wrapper?.style.getPropertyValue("--rows")).toBe("24");
     expect(wrapper?.style.getPropertyValue("--columns")).toBe("9");
@@ -488,5 +489,60 @@ describe("the size form is a labelled, keyboard-ready form with 44px targets (T-
         "min-height",
       ),
     ).toBe("var(--touch-target-min)");
+  });
+});
+
+describe("a field wider than its well says which side goes on", () => {
+  const rects = (card: { left: number; right: number }) =>
+    vi
+      .spyOn(Element.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: Element) {
+        const box = this.hasAttribute("data-board-card")
+          ? card
+          : { left: 20, right: 340 };
+        return { ...box, top: 0, height: 500 } as DOMRect;
+      });
+  const edges = () =>
+    [...document.querySelectorAll("[data-edge]")].map((edge) =>
+      edge.getAttribute("data-edge"),
+    );
+
+  it("T-WEB-S2603 shades only the side with more field, following the scroll", () => {
+    const card = { left: 20, right: 436 };
+    const spy = rects(card);
+    mount();
+    const well = document.querySelector("[data-board-card]")?.parentElement;
+    expect(edges()).toEqual(["right"]);
+
+    for (const [left, seen] of [
+      [-28, ["left", "right"]],
+      [-76, ["left"]],
+      [20, ["right"]],
+    ] as const) {
+      Object.assign(card, { left, right: left + 416 });
+      fireEvent.scroll(well as Element);
+      expect(edges()).toEqual(seen);
+    }
+
+    Object.assign(card, { left: 30, right: 330 });
+    fireEvent.scroll(well as Element);
+    expect(edges()).toEqual([]);
+    spy.mockRestore();
+  });
+
+  it("T-WEB-S2604 keeps the cue out of the pointer's way", () => {
+    const edge = bodyOf(
+      stylesheet("src/minesweeper/minefield.module.css"),
+      ".edge",
+    );
+
+    expect(decl(edge, "pointer-events")).toBe("none");
+    expect(decl(edge, "position")).toBe("absolute");
+  });
+
+  it("T-WEB-S2605 lays four chips two by two on a narrow screen", () => {
+    expect(stylesheet("src/free-play/free-play.module.css")).toMatch(
+      /@media \(width < 560px\) \{\s*\.choicePicker:has\(> :nth-child\(4\):last-child\) \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
+    );
   });
 });

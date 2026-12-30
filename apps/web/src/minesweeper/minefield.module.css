@@ -70,6 +70,42 @@
   --board-max: var(--floor);
 }
 
+/* stands where the board well stood, so the cues do not scroll with it */
+.edges {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-self: stretch;
+  --edge-shade: color-mix(in srgb, black 28%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .edges {
+    --edge-shade: color-mix(in srgb, black 60%, transparent);
+  }
+}
+
+:global(:root[data-theme="dark"]) .edges {
+  --edge-shade: color-mix(in srgb, black 60%, transparent);
+}
+
+.edge {
+  position: absolute;
+  width: var(--space-5);
+  pointer-events: none;
+}
+
+.edge[data-edge="left"] {
+  left: 0;
+  background: linear-gradient(to right, var(--edge-shade), transparent);
+}
+
+.edge[data-edge="right"] {
+  right: 0;
+  background: linear-gradient(to left, var(--edge-shade), transparent);
+}
+
 .field {
   --cell: calc(100cqi / var(--columns));
 
