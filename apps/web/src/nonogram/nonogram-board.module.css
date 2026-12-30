@@ -150,13 +150,12 @@
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-/* 2px gaps are a recorded trade: 38 of 2601 size-15 row lines hold adjacent runs that read as
-   one number ([1, 1] as "11"); `rowCluesAria` separates them. Back to 3px if the board gains room. */
+/* 4px keeps "2 2" apart from "22"; the phone's thinner card padding pays for it. */
 .clueRow {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  column-gap: 2px;
+  column-gap: var(--clue-gap, 4px);
   padding-inline-end: 4px;
   min-width: 0;
 }
@@ -291,6 +290,7 @@
 @media (max-width: 480px) {
   .pageNonogram {
     --board-min: min(100vw - 2 * var(--space-4), var(--board-max));
+    --grid-card-pad: 6px;
   }
 }
 

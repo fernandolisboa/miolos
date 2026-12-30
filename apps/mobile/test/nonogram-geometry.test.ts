@@ -7,6 +7,7 @@ import {
   emptyRails,
   classicRails,
   railSpace,
+  railGap,
 } from "../src/nonogram/rails";
 import { boardSide, CARD_EDGE } from "../src/play/board-well";
 
@@ -59,10 +60,10 @@ describe("the Nonogram's grid", () => {
       };
     };
     const plain = railSpace(rails(null));
-    expect(plain.width).toBeCloseTo(3 * 6.6 + 2 + 4);
+    expect(plain.width).toBeCloseTo(3 * 6.6 + 4 + 4);
     expect(plain.height).toBe(3 * 11 + 2 * 2 + 4);
     const chips = railSpace(rails("r"));
-    expect(chips.width).toBeCloseTo(3 * 6.6 + 2 * 3 + 2 + 4);
+    expect(chips.width).toBeCloseTo(3 * 6.6 + 2 * 4 + 2 + 4);
     expect(chips.height).toBe(3 * 13 + 2 * 2 + 4);
     expect(railSpace(emptyRails(5)).width).toBeCloseTo(6.6 + 4);
   });
@@ -87,7 +88,7 @@ describe("the Nonogram's grid", () => {
     const rails = classicRails(generateNonogram(483, 4).clues);
     const { fit } = pictureFit(rails, 10, "classico", 360);
     expect(boardSide({ width: 328, height: 300 }, 75, fit)).toBe(328);
-    expect(pictureFit(rails, 10, "cores", 360).fit.overhang).toBe(56);
+    expect(pictureFit(rails, 10, "cores", 360).fit.overhang).toBe(54);
 
     const tall = {
       ...emptyRails(15),
@@ -99,5 +100,17 @@ describe("the Nonogram's grid", () => {
     const { fit: grown, taller } = pictureFit(tall, 15, "classico", 360);
     expect(taller).toBeCloseTo(space.height - space.width);
     expect(grown.overhang).toBe(taller);
+  });
+
+  it("T-MOB-S1727 parts two bare row clues more than chips, and pays for it from a phone's card padding", () => {
+    const bare = classicRails(generateNonogram(483, 7).clues).rows[0]!;
+    const chips = coloredRails(generateColoredNonogram(483, 15).clues).rows[0]!;
+    expect(railGap("row", bare)).toBe(4);
+    expect(railGap("column", bare)).toBe(2);
+    expect(railGap("row", chips)).toBe(2);
+
+    const rails = emptyRails(15);
+    expect(pictureFit(rails, 15, "classico", 390).fit.padding).toBe(6);
+    expect(pictureFit(rails, 15, "classico", 768).fit.padding).toBeUndefined();
   });
 });

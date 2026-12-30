@@ -76,9 +76,10 @@ const OVERHANG: Readonly<
   Record<NonogramVariant, Readonly<Record<NonogramSize, number>>>
 > = {
   classico: { 5: 32, 8: 44, 10: 32, 15: 32 },
-  cores: { 5: 34, 8: 44, 10: 56, 15: 42 },
+  cores: { 5: 34, 8: 44, 10: 54, 15: 42 },
 };
 const PHONE = 480;
+const PHONE_PADDING = 6;
 
 // A phone's board takes the whole width, and the page scrolls when it must.
 export function pictureFit(
@@ -89,9 +90,12 @@ export function pictureFit(
 ) {
   const { width, height } = railSpace(rails);
   const taller = height - width;
+  const phone = windowWidth <= PHONE;
   return {
     fit: {
-      floor: windowWidth <= PHONE ? windowWidth - 2 * spacing[4] : 280,
+      floor: phone ? windowWidth - 2 * spacing[4] : 280,
+      // The card gives the wider clue rails its room, so the cells keep theirs.
+      ...(phone ? { padding: PHONE_PADDING } : null),
       aspect: 1,
       overhang: Math.max(OVERHANG[variant][size], taller),
     },
