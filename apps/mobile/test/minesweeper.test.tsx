@@ -619,6 +619,54 @@ describe("free Campo Minado", () => {
     );
   });
 
+  it("T-MOB-S1760 shades only the side with more field, following the scroll", async () => {
+    await open();
+    const edges = () =>
+      (["left", "right"] as const).filter(
+        (side) => screen.queryByTestId(`board-edge-${side}`) !== null,
+      );
+    expect(edges()).toEqual([]);
+
+    await press(levelChip("expert"));
+    expect(edges()).toEqual(["right"]);
+    await fireEvent(screen.getByTestId("board-band"), "layout", {
+      nativeEvent: { layout: { y: 12, height: 300 } },
+    });
+    expect(
+      flat(screen.getByTestId("board-edge-right").props.style),
+    ).toMatchObject({ top: 12, height: 300 });
+    // A 436 dp card in a 358 dp well.
+    for (const [x, seen] of [
+      [40, ["left", "right"]],
+      [78, ["left"]],
+      [0, ["right"]],
+    ] as const) {
+      await fireEvent.scroll(screen.getByTestId("board-scroll"), {
+        nativeEvent: { contentOffset: { x, y: 0 } },
+      });
+      expect(edges()).toEqual(seen);
+    }
+    expect(
+      flat(screen.getByTestId("board-edge-right").props.style),
+    ).toMatchObject({ position: "absolute", right: 0, pointerEvents: "none" });
+  });
+
+  it.each([
+    [320, [2, 2]],
+    [559, [2, 2]],
+    [560, [4]],
+  ])(
+    "T-MOB-S1761 the four sizes never leave one alone (%s dp wide)",
+    async (width, expected) => {
+      Dimensions.set({ window: { ...window, width } });
+      await open();
+      const rows = screen
+        .getAllByTestId("chip-row")
+        .map((row) => within(row).getAllByRole("radio").length);
+      expect(rows).toEqual(expected);
+    },
+  );
+
   it("T-MOB-S1016 Personalizado deals the size typed, inside Windows' limits, and keeps it", async () => {
     const dismiss = jest.spyOn(Keyboard, "dismiss");
     await open();
