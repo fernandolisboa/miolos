@@ -8,6 +8,7 @@
 **Amended by:** [ADR-0136](./0136-campo-minado-free-play-screen.md) (#373) — Campo Minado has no undo and takes no Ctrl/⌘+Z.
 **Superseded in part by:** [ADR-0142](./0142-redo-replays-undone-steps-until-a-new-move.md) (#400) — decision 7's "No redo"; "no Termo" stands. Also amends decisions 4 and 6: every Recomeçar clears the history, and the control is a Desfazer/Refazer pair.
 **Amended by:** [ADR-0143](./0143-the-nonogram-crosses-a-line-its-fills-complete.md) (#402) — decision 3: the Nonogram snapshot, Clássico and Cores, gains `autoCrossed`.
+**Amended by:** [ADR-0200](./0200-a-tab-takes-another-tabs-board-before-it-writes-its-own.md) (#551) — decision 4: `restore` also runs mid-game, on a board another tab wrote, and clears the history there too.
 
 ## Context
 

@@ -62,3 +62,32 @@ describe("the PlayCore lifecycle lives once, in play-core (T-WEB-S1004)", () => 
     expect(hintAllowed({ ...playing, status: "lost" }, 3)).toBe(false);
   });
 });
+
+describe("resume with a floor, another tab's clock (T-WEB-S2655)", () => {
+  const resumed = (runningSince: number | null, floorMs: number) =>
+    timed(
+      { ...RUNNING, timer: { accumulatedMs: 1_000, runningSince } },
+      { type: "resume", now: 7_000, floorMs },
+    ).timer;
+
+  it("raises a paused clock and starts it", () => {
+    expect(resumed(null, 9_000)).toEqual({
+      accumulatedMs: 9_000,
+      runningSince: 7_000,
+    });
+  });
+
+  it("raises a running clock that is behind", () => {
+    expect(resumed(5_000, 9_000)).toEqual({
+      accumulatedMs: 9_000,
+      runningSince: 7_000,
+    });
+  });
+
+  it("leaves a running clock that is ahead as it was", () => {
+    expect(resumed(5_000, 2_000)).toEqual({
+      accumulatedMs: 1_000,
+      runningSince: 5_000,
+    });
+  });
+});

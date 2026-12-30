@@ -40,7 +40,11 @@ export type LifecycleAction =
     }
   | { readonly type: "tick"; readonly now: number }
   | { readonly type: "pause"; readonly now: number }
-  | { readonly type: "resume"; readonly now: number };
+  | {
+      readonly type: "resume";
+      readonly now: number;
+      readonly floorMs?: number | undefined;
+    };
 
 export interface ConclusionCopy {
   readonly title: string;

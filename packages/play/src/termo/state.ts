@@ -145,10 +145,7 @@ function reduceTermoPlay(
             refused: copy.failed,
           }[action.reason],
         ),
-        draft: [...state.pending],
-        cursor: WORD_LENGTH - 1,
-        pending: null,
-        held: false,
+        ...backInDraft(state.pending),
       };
     }
 
@@ -178,6 +175,36 @@ function reduceTermoPlay(
       };
     }
   }
+}
+
+function backInDraft(word: string) {
+  return {
+    draft: [...word],
+    cursor: WORD_LENGTH - 1,
+    pending: null,
+    held: false,
+  };
+}
+
+// A restore can land on a word still in flight, when another tab wrote the
+// board: the late verdict is for rows that are gone.
+function interrupted(
+  state: TermoPlayState,
+  rows: readonly TermoJudgedRow[],
+  closed: boolean,
+): TermoPlayState {
+  const { pending } = state;
+  if (pending === null) {
+    return state;
+  }
+  const spent = closed || rows.some((row) => row.guess === pending);
+  return {
+    ...state,
+    ...backInDraft(pending),
+    ...(spent ? { draft: EMPTY_DRAFT, cursor: 0 } : {}),
+    notice: null,
+    noticeNonce: state.noticeNonce + 1,
+  };
 }
 
 function accepting(state: TermoPlayState): boolean {
@@ -292,7 +319,11 @@ function restore(
     return hydratedAt(state, now);
   }
   return {
-    ...restoredFrom(state, record, now),
+    ...restoredFrom(
+      interrupted(state, record.guesses, derived !== "playing"),
+      record,
+      now,
+    ),
     guesses: record.guesses,
     answer: record.answer,
     status: playStatus(derived),

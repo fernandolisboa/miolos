@@ -318,6 +318,24 @@ export const playRecordSchema = z.discriminatedUnion("game", [
 
 export type PlayRecord = z.infer<typeof playRecordSchema>;
 
+export function boardOf(record: PlayRecord): string {
+  return JSON.stringify(
+    { ...record, elapsedMs: 0, pendingSync: false, syncOutcome: "pending" },
+    sortedKeys,
+  );
+}
+
+// A record a game has just built and the same record parsed back from the
+// store order their keys differently.
+function sortedKeys(_key: string, value: unknown): unknown {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value).sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
+
 export function isPlayedRecord(record: PlayRecord): boolean {
   if (!record.concluded) {
     return false;
