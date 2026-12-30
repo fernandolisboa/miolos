@@ -1,7 +1,8 @@
-import { radii, spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text } from "react-native";
+import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
+import { Pressable, Text, View } from "react-native";
 
-import { useTheme } from "../theme";
+import { alpha, useTheme } from "../theme";
+import { Raised } from "./raised";
 import { type } from "./type";
 
 export function Switch({
@@ -18,6 +19,8 @@ export function Switch({
   readonly onToggle: (next: boolean) => void;
 }) {
   const { palette } = useTheme();
+  // A disabled track is never filled, so its dashes show whichever way it is set.
+  const filled = checked && !disabled;
 
   return (
     <Pressable
@@ -25,32 +28,47 @@ export function Switch({
       accessibilityState={{ checked }}
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
-      needsOffscreenAlphaCompositing={disabled}
       onPress={() => {
         onToggle(!checked);
       }}
       style={{
-        minWidth: 112,
-        minHeight: touchTargetMin,
+        flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
-        paddingVertical: spacing[3],
-        paddingHorizontal: spacing[5],
-        borderWidth: 1.5,
-        borderColor: palette.ink,
-        borderRadius: radii.base,
-        backgroundColor: checked ? palette.ink : palette.paperCard,
-        opacity: disabled ? 0.6 : 1,
+        gap: spacing[3],
+        minWidth: 140,
+        minHeight: touchTargetMin,
       }}
     >
-      <Text
-        style={[
-          type.button,
-          { color: checked ? palette.paperCard : palette.ink },
-        ]}
+      <View
+        needsOffscreenAlphaCompositing={disabled}
+        style={{ opacity: disabled ? 0.6 : 1 }}
       >
-        {label}
-      </Text>
+        <Raised
+          offset={disabled ? 0 : shadows.sm}
+          shadowColor={alpha(palette.ink, 0.18)}
+          faceStyle={{
+            width: 48,
+            height: 28,
+            padding: 3,
+            alignItems: checked ? "flex-end" : "flex-start",
+            borderWidth: 1.5,
+            borderStyle: disabled ? "dashed" : "solid",
+            borderColor: palette.ink,
+            backgroundColor: filled ? palette.ink : palette.paperCard,
+          }}
+        >
+          <View
+            testID="switch-knob"
+            style={{
+              width: 19,
+              height: 19,
+              borderRadius: radii.tape,
+              backgroundColor: filled ? palette.paperCard : palette.ink,
+            }}
+          />
+        </Raised>
+      </View>
+      <Text style={[type.button, { color: palette.ink }]}>{label}</Text>
     </Pressable>
   );
 }

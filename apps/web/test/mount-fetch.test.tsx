@@ -132,6 +132,7 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
       "app/admin/admin-config-section.tsx",
       "app/ajustes/account-section.tsx",
       "app/ajustes/google-section.tsx",
+      "app/ajustes/sync-toggle.tsx",
       "src/attach/use-attach-state.ts",
       "src/push/use-push-state.ts",
     ]);

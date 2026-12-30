@@ -316,10 +316,14 @@ describe("the Sincronizar com a conta switch in Ajustes (T-WEB-S1031)", () => {
   it("starts off, turns sync on and off, and the Jogos card shows it above the game switches", async () => {
     stubAccount(null);
     vi.resetModules();
+    vi.doMock("../src/account/account-client", () => ({
+      fetchAccountState: () =>
+        Promise.resolve({ email: "a@b.co", reminderConsent: false }),
+    }));
     const { GamesSection } = await import("../app/ajustes/games-section");
     render(<GamesSection />);
     const copy = messages.settings.games;
-    const toggle = screen.getByRole("switch", { name: copy.sync.label });
+    const toggle = await screen.findByRole("switch", { name: copy.sync.label });
     expect(toggle).toHaveAttribute("aria-checked", "false");
     const switches = screen.getAllByRole("switch");
     expect(switches[0]).toBe(toggle);

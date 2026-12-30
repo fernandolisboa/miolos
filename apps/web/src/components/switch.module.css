@@ -9,29 +9,71 @@
 }
 
 .switch {
+  display: inline-flex;
   flex-shrink: 0;
-  min-width: 112px;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 140px;
   min-height: var(--touch-target-min);
-  padding: var(--space-3) var(--space-5);
-  background: var(--paper-card);
+  padding: 0;
+  background: none;
   color: var(--ink);
   font: var(--text-button);
-  border: 1.5px solid var(--ink);
+  text-align: start;
+  border: none;
   border-radius: var(--radius);
   cursor: pointer;
-  transition:
-    background var(--duration-fast) var(--ease-settle),
-    color var(--duration-fast) var(--ease-settle);
 }
 
-.switch[aria-checked="true"] {
+.track {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm) color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: background var(--duration-fast) var(--ease-settle);
+}
+
+/* The border keeps the knob visible where forced colours drop backgrounds. */
+.knob {
+  display: block;
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
   background: var(--ink);
-  color: var(--paper-card);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-tape);
+  transition: transform var(--duration-fast) var(--ease-settle);
+}
+
+.switch[aria-checked="true"] .track {
+  background: var(--ink);
+}
+
+.switch[aria-checked="true"] .knob {
+  background: var(--paper-card);
+  border-color: var(--paper-card);
+  transform: translateX(20px);
 }
 
 .switch:disabled {
-  opacity: 0.6;
   cursor: default;
+}
+
+.switch:disabled .track {
+  background: var(--paper-card);
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.switch:disabled .knob {
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 .switch:focus-visible {
@@ -54,7 +96,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .switch {
+  .track,
+  .knob {
     transition: none;
   }
 }

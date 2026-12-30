@@ -100,18 +100,22 @@ describe("Ajustes", () => {
     expect(felt.mock.calls).toEqual([["tick"]]);
   });
 
-  it("T-MOB-S1503 reads the account's copy when sync is turned on, and stops asking when off", async () => {
-    const { api } = await openAjustes();
+  it("T-MOB-S1503 leaves the sync row out, keeping one left on so it can be turned off", async () => {
     const { label } = words.games.sync;
-    expect(toggle(label)).not.toBeChecked();
+    const { api, close, reopen } = await openAjustes();
+    expect(screen.queryByRole("switch", { name: label })).toBeNull();
     expect(api.to(STATE)).toEqual([]);
 
-    await press("switch", label);
+    Storage.setItemSync(
+      "miolos-settings-sync",
+      JSON.stringify({ on: true, pending: false }),
+    );
+    await close();
+    await reopen();
     expect(toggle(label)).toBeChecked();
-    expect(api.to(STATE)).toHaveLength(1);
 
     await press("switch", label);
-    expect(toggle(label)).not.toBeChecked();
+    expect(screen.queryByRole("switch", { name: label })).toBeNull();
     expect(Storage.getItemSync("miolos-settings-sync")).toBeNull();
   });
 

@@ -9,6 +9,7 @@ import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
+import { announceAccountChange } from "../../src/account/account-changes";
 import {
   fetchGoogleState,
   googleStartUrl,
@@ -93,6 +94,7 @@ export function GoogleSection() {
             run={unlinkGoogle}
             onDone={() => {
               setDidUnlink(true);
+              announceAccountChange();
               void fetchGoogleState().then((next) => {
                 setReread(next ?? null);
               });
