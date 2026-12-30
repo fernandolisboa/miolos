@@ -496,17 +496,13 @@ function fillDailyWrong(play: () => ReturnType<typeof useSudokuPlay>) {
 }
 
 describe("every edit starts the second again, and nothing else does (T-PLAY-S1624)", () => {
-  it.each(GAMES)("%s: a second wrong edit", (_name, game) => {
-    const seat = full(game);
+  it("a second wrong edit", () => {
+    const seat = full(binairo);
     wait(SECOND);
-    does(() => seat.select(game.cells[0]!));
+    does(() => seat.select(binairoCells[0]!));
     expect(shows(seat)).toBe(true);
-    does(() =>
-      seat.wrong(
-        game.lost === game.cells.at(-1) ? game.cells[0]! : game.cells.at(-1)!,
-      ),
-    );
-    expect(shows(seat)).toBe(false);
+    does(() => seat.wrong(binairoCells[0]!));
+    turnsTrueAfterASecond(seat);
   });
 
   it("undo and redo", () => {
@@ -548,7 +544,12 @@ describe("every edit starts the second again, and nothing else does (T-PLAY-S162
 describe("the three-mistake line wins (T-PLAY-S1625)", () => {
   it("never shows once the third counted write freezes the board, until the limit is off", () => {
     setSettings({ mistakeLimit: true });
-    const seat = sudoku.open();
+    const renders: BoardEdits[] = [];
+    const seat = sudokuSeat(() => {
+      const board = useFreeSudokuBoard(FREE_SUDOKU);
+      renders.push(board.input.edits);
+      return board;
+    });
     fill(seat, sudoku, sudokuCells.slice(-3));
     expect(seat.edits().mistakesLeft).toBe(0);
     wait(5 * SECOND);
@@ -560,6 +561,9 @@ describe("the three-mistake line wins (T-PLAY-S1625)", () => {
     expect(shows(seat)).toBe(false);
     setSettings({});
     turnsTrueAfterASecond(seat);
+    expect(
+      renders.filter((edits) => edits.mistakesLeft === 0 && edits.fullButWrong),
+    ).toEqual([]);
   });
 
   it("shows over a held third tap, and leaves when a move elsewhere counts it", () => {

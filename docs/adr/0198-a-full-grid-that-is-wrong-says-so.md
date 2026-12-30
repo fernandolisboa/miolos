@@ -2,7 +2,7 @@
 
 **Status:** Accepted — 2026-12-30 (issue #544)
 **Depends on:** [ADR-0032](./0032-a-nonogram-is-finished-when-the-picture-is-painted.md), [ADR-0037](./0037-the-nonogram-board-is-a-three-state-brush-board.md), [ADR-0103](./0103-boards-size-from-the-space-they-have-not-from-fixed-cells.md), [ADR-0128](./0128-the-three-mistake-limit-is-a-local-opt-in-challenge.md)
-**Amends:** [ADR-0113](./0113-the-hint-reason-shows-in-a-card-on-the-hinted-cell.md) decision 6 (one column reserves 8px again, for this line only; the hint still reserves nothing); [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md) (one more data readout, `fullButWrong`, and no new stateful child)
+**Amends:** [ADR-0037](./0037-the-nonogram-board-is-a-three-state-brush-board.md) decision 5 (a full, wrong picture says so once, for the whole board); [ADR-0113](./0113-the-hint-reason-shows-in-a-card-on-the-hinted-cell.md) decision 6 (one column reserves 8px again, for this line only; the hint still reserves nothing); [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md) (one more data readout, `fullButWrong`, and no new stateful child)
 
 ## Context
 
@@ -15,11 +15,12 @@ A full grid with a mistake gave no sign: the meter read "81 de 81" and nothing h
 3. **It waits one second on the same entries** (`useFullButWrong`, `play/full-grid.ts`). Tap cycles, the double tap of *Número fixo* and a drag pass through wrong values on the way to a right one. Any edit takes the line away at once, undo and redo included, and it returns a second later if the grid is still full and wrong. The clock and the caret are not edits.
 4. **Never while the three-mistake limit has frozen the board.** That line wins.
 5. **`useBoardEdits` takes `full` as a required argument,** so a new grid game cannot forget it.
-6. **It sits under the board, above the controls,** in a slot that is always there, so the board never moves: 8px in one column, where the text also uses the gap above the controls, and 0 in two, where it uses the page's padding. Speech: the site's one polite region, with the visible line hidden from it; an announcement in the app, where the line also stays readable.
+6. **It sits under the board, above the controls,** in a slot that is always there, so the board never moves: 8px in one column, where the text also uses the gap above the controls, and 0 in two, where it uses the page's padding. In the app the slot grows with the system's text size: 8px at 1x, 28px at 2x. Speech: the site's one polite region, with the visible line hidden from it; an announcement in the app, where the line also stays readable.
 
 ## Consequences
 
-- Where height is the limit a phone board loses at most 8px.
+- Where height is the limit a phone board loses at most 8px at the default text size, and more in the app with larger text.
+- In the app the announcement may cut a long Cruzadinha clue short while it is being read; accepted.
 - A player who rests over a second on a wrong value sees the line. It is true at that moment.
 - `/` carries the sentence with every other message, about 0.1 KB.
 

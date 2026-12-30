@@ -22,6 +22,7 @@ export interface SudokuInput {
   readonly hintReady: boolean;
   readonly revealHint: () => void;
   readonly edits: BoardEdits;
+  readonly filled: number;
 }
 
 export function useSudokuInput(
@@ -79,6 +80,8 @@ export function useSudokuInput(
     }
   }, [dispatch, solution, allowance, cleanNotes]);
 
+  const filled = countFilled(playableGivens(state.givens), state.entries);
+
   return {
     selectCell,
     moveSelection,
@@ -92,9 +95,9 @@ export function useSudokuInput(
     edits: useBoardEdits(
       state,
       dispatch,
-      countFilled(playableGivens(state.givens), state.entries) ===
-        state.givens.length,
+      filled === state.givens.length,
       hasDecidedCell(state.entries) || hasNote(state.notes),
     ),
+    filled,
   };
 }

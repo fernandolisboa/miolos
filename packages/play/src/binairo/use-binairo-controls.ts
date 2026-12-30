@@ -1,6 +1,7 @@
 import { useCallback, type Dispatch } from "react";
 
 import type { Press } from "../play/brush";
+import { countFilled } from "../play/progress";
 import {
   useBinaryGridControls,
   type BinaryGridControls,
@@ -11,16 +12,12 @@ import {
   type StrokeControls,
 } from "../play/use-stroke-controls";
 import type { UndoAction } from "../play/undo";
-import {
-  isSolvedGrid,
-  mergedGrid,
-  type PlayAction,
-  type PlayState,
-} from "./state";
+import type { PlayAction, PlayState } from "./state";
 
 export interface BinairoControls extends StrokeControls, BinaryGridControls {
   readonly tapCell: (index: number, press: Press) => void;
   readonly toggleMode: (value: 0 | 1) => void;
+  readonly filled: number;
 }
 
 export function useBinairoControls(
@@ -28,10 +25,11 @@ export function useBinairoControls(
   dispatch: Dispatch<PlayAction | UndoAction>,
 ): BinairoControls {
   const strokes = useStrokeControls(dispatch);
+  const filled = countFilled(state.givens, state.entries);
   const grid = useBinaryGridControls(
     state,
     dispatch,
-    isSolvedGrid(mergedGrid(state)),
+    filled === state.givens.length,
   );
   const first = useSettings().games.binairo.firstValue;
 
@@ -49,5 +47,5 @@ export function useBinairoControls(
     [dispatch],
   );
 
-  return { ...strokes, ...grid, tapCell, toggleMode };
+  return { ...strokes, ...grid, tapCell, toggleMode, filled };
 }

@@ -202,12 +202,7 @@ describe.each(GAMES.filter((game) => game !== "minesweeper"))(
         expect.stringContaining(wrong),
       );
     });
-  },
-);
 
-describe.each(GAMES.filter((game) => game !== "minesweeper"))(
-  "the daily %s, full and wrong",
-  (game) => {
     it("T-MOB-S1661 says so a second later, once, until the next edit", async () => {
       const { puzzle, first, miss, last } = BOARDS[game];
       const text = messages.play.fullButWrong;
