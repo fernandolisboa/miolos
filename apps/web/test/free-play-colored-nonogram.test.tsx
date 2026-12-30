@@ -3,7 +3,13 @@ import { generateNonogram } from "@miolos/games/nonogram";
 import { coloredCopy, toneName } from "@miolos/play/colored-nonogram/copy";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import styles from "../src/colored-nonogram/colored-board.module.css";
@@ -253,5 +259,35 @@ describe("Variante picks Clássico or Cores, Cores loads on demand at the curren
     await coloredBoard();
     expect(coresToggle()).toHaveAttribute("aria-pressed", "true");
     expect(document.activeElement).not.toBe(coresToggle());
+  });
+});
+
+describe("a full wrong picture says so in Cores (T-WEB-S2505)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("a second after one tone covers the board, until the next edit", async () => {
+    chunk.failures = 0;
+    vi.stubGlobal("fetch", vi.fn());
+    render(<NonogramFreeScreen deps={seeds()} />);
+    await flushGeneration();
+    fireEvent.click(radio(level.aria(level.leve)));
+    await flushGeneration();
+    fireEvent.click(coresToggle());
+    await coloredBoard();
+    const lines = () => screen.queryAllByText(messages.play.fullButWrong);
+
+    vi.useFakeTimers();
+    for (const cell of cells()) {
+      fireEvent.click(cell);
+    }
+    expect(lines()).toHaveLength(0);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(lines()).toHaveLength(2);
+    fireEvent.click(cellAt(0));
+    expect(lines()).toHaveLength(0);
   });
 });

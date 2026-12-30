@@ -13,6 +13,7 @@ import { use } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
+  Dimensions,
   StyleSheet,
   Text,
   View,
@@ -59,6 +60,7 @@ const readouts = (patch: Partial<PlayReadouts> = {}): PlayReadouts => ({
   onRedo: null,
   onReset: null,
   mistakesLeft: null,
+  fullButWrong: false,
   hint: { used: 0, explain: null, cell: null, ready: true, onReveal: () => {} },
   ...patch,
 });
@@ -179,6 +181,66 @@ describe("play frame", () => {
     expect(screen.getByText(copy.mistakes.frozenShort)).toBeOnTheScreen();
     expect(screen.queryByText(copy.hint.short)).toBeNull();
     expect(announce.mock.calls).toEqual([[copy.mistakes.frozen]]);
+  });
+});
+
+describe("a full grid that is wrong", () => {
+  const text = copy.fullButWrong;
+  const window = Dimensions.get("window");
+  // What the slot takes from the column: its box less the overlap below it.
+  const taken = () => {
+    const { height, marginBottom } = styleOf("full-slot");
+    return Number(height) + Number(marginBottom);
+  };
+
+  afterEach(() => {
+    Dimensions.set({ window });
+  });
+
+  it.each([
+    [1, 8],
+    [2, 28],
+  ])(
+    "T-MOB-S1660 draws the line at font scale %d in a slot that keeps its height",
+    async (fontScale, height) => {
+      Dimensions.set({ window: { ...window, fontScale } });
+      const view = await render(<Frame state={playing()} />);
+      expect(screen.queryByText(text)).toBeNull();
+      expect(taken()).toBe(height);
+
+      await view.rerender(<Frame state={playing({ fullButWrong: true })} />);
+      expect(taken()).toBe(height);
+      const line = screen.getByText(text);
+      expect(line).toHaveProp("numberOfLines", 1);
+      expect(line).toHaveProp("adjustsFontSizeToFit", true);
+      expect(flat(line.props.style)).toMatchObject({
+        color: light.ink,
+        lineHeight: 20,
+      });
+    },
+  );
+
+  it("T-MOB-S1660a says it once while the clock runs, and again when it comes back", async () => {
+    const full = playing({ fullButWrong: true });
+    const view = await render(<Frame state={full} clock={0} />);
+    await view.rerender(<Frame state={full} clock={1000} />);
+    await view.rerender(<Frame state={full} clock={2000} />);
+    expect(announce.mock.calls).toEqual([[text]]);
+    // Queries skip what a screen reader cannot reach.
+    expect(screen.getByText(text)).toBeOnTheScreen();
+
+    await view.rerender(<Frame state={playing()} />);
+    expect(screen.queryByText(text)).toBeNull();
+    await view.rerender(<Frame state={full} />);
+    expect(announce.mock.calls).toEqual([[text], [text]]);
+  });
+
+  it("T-MOB-S1660b keeps the slot while the board waits, and has none in Campo Minado", async () => {
+    const slot = () => screen.queryByTestId("full-slot");
+    const view = await render(<Frame state={{ kind: "generating" }} />);
+    expect(slot()).not.toBeNull();
+    await view.rerender(<Frame game="minesweeper" state={playing()} />);
+    expect(slot()).toBeNull();
   });
 });
 

@@ -11,6 +11,7 @@ import {
   useStrokeControls,
   type StrokeControls,
 } from "../play/use-stroke-controls";
+import { pictureFull } from "./paint";
 import type { NonogramBrush, NonogramPlayAction } from "./state";
 
 export interface NonogramControls extends BinaryGridControls, StrokeControls {
@@ -22,7 +23,7 @@ export function useNonogramControls(
   state: BinaryGridState<unknown, number> & Editable,
   dispatch: Dispatch<NonogramPlayAction | UndoAction>,
 ): NonogramControls {
-  const controls = useBinaryGridControls(state, dispatch);
+  const controls = useBinaryGridControls(state, dispatch, pictureFull(state));
   const strokes = useStrokeControls(dispatch);
 
   const setBrush = useCallback(

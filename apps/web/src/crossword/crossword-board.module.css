@@ -3,6 +3,8 @@
   --stats-card-rot: -0.4deg;
   --tape-rot: 2deg;
   --board-max: 420px;
+  /* The centre of the board's column: 3fr of 5, less the column gap. */
+  --full-line-left: calc((100% - var(--space-6)) * 0.3);
   --board-min: 200px;
   /* Under 1, so the rotated card stays inside a height-bound well. */
   --board-aspect: 0.98;

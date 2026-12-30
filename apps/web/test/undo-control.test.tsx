@@ -74,12 +74,13 @@ afterEach(() => {
 
 describe("useBoardEdits offers Recomeçar and undo only when they can act (T-WEB-S826)", () => {
   it("offers neither on an untouched board", () => {
-    const { result } = renderHook(() => useBoardEdits(board(), vi.fn()));
+    const { result } = renderHook(() => useBoardEdits(board(), vi.fn(), false));
     expect(result.current).toEqual({
       onReset: null,
       onUndo: null,
       onRedo: null,
       mistakesLeft: null,
+      fullButWrong: false,
     });
   });
 
@@ -93,7 +94,9 @@ describe("useBoardEdits offers Recomeçar and undo only when they can act (T-WEB
         open: true,
       },
     });
-    const { result } = renderHook(() => useBoardEdits(touched, dispatch));
+    const { result } = renderHook(() =>
+      useBoardEdits(touched, dispatch, false),
+    );
     result.current.onUndo?.();
     result.current.onReset?.();
     expect(dispatch.mock.calls).toEqual([
@@ -108,7 +111,7 @@ describe("useBoardEdits offers Recomeçar and undo only when they can act (T-WEB
       entries: [1, 1],
       history: { ...NO_HISTORY, steps: [{ entries: [1, null] }], open: true },
     });
-    const { result } = renderHook(() => useBoardEdits(solved, vi.fn()));
+    const { result } = renderHook(() => useBoardEdits(solved, vi.fn(), false));
     expect(result.current.onUndo).toBeNull();
   });
 });
@@ -333,7 +336,7 @@ describe("useBoardEdits offers redo only while an undone step waits (T-WEB-S962)
   it("dispatches redo once a step was undone", () => {
     const dispatch = vi.fn();
     const { result } = renderHook(() =>
-      useBoardEdits(board({ history: undone }), dispatch),
+      useBoardEdits(board({ history: undone }), dispatch, false),
     );
     expect(result.current.onUndo).toBeNull();
     result.current.onRedo?.();
@@ -342,7 +345,11 @@ describe("useBoardEdits offers redo only while an undone step waits (T-WEB-S962)
 
   it("offers no redo on a solved board", () => {
     const { result } = renderHook(() =>
-      useBoardEdits(board({ status: "solved", history: undone }), vi.fn()),
+      useBoardEdits(
+        board({ status: "solved", history: undone }),
+        vi.fn(),
+        false,
+      ),
     );
     expect(result.current.onRedo).toBeNull();
   });

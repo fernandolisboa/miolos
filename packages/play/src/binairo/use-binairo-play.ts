@@ -3,7 +3,6 @@ import { solveBinairo } from "@miolos/games/binairo";
 
 import { mistakeRecord, usePlayReducer } from "../play/mistakes";
 import { recordHeader, type BinairoPlayRecord } from "../play/play-record";
-import { countFilled } from "../play/progress";
 import { elapsedMs } from "../play/timer";
 import { usePlayLifecycle } from "../play/use-play-lifecycle";
 import {
@@ -22,7 +21,6 @@ import {
 export interface BinairoPlay extends BinairoControls {
   readonly state: PlayState;
   readonly elapsed: number;
-  readonly filled: number;
 }
 
 export function useBinairoPlay(
@@ -40,7 +38,6 @@ export function useBinairoPlay(
   const { givens, entries, timer } = state;
   const hintsUsed = state.hint.used;
   const elapsed = elapsedMs(timer, state.now);
-  const filled = countFilled(givens, entries);
 
   usePlayLifecycle({
     game: "binairo",
@@ -53,7 +50,7 @@ export function useBinairoPlay(
     persistDeps: [givens, entries, hintsUsed, state.mistakes.cells],
   });
 
-  return { ...controls, state, elapsed, filled };
+  return { ...controls, state, elapsed };
 }
 
 function buildRecord(
