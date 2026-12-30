@@ -2,7 +2,6 @@ import type { Game } from "@miolos/core";
 
 import { platform } from "../platform";
 import {
-  boardOf,
   readPlayRecord,
   writePlayRecord,
   type PlayRecord,
@@ -19,6 +18,23 @@ export interface FollowedRecord {
 }
 
 export type StoredRecord = ReturnType<typeof followStoredRecord>;
+
+function boardOf(record: PlayRecord): string {
+  return JSON.stringify(
+    { ...record, elapsedMs: 0, pendingSync: false, syncOutcome: "pending" },
+    sortedKeys,
+  );
+}
+
+// A built record and the parsed one order their keys differently.
+function sortedKeys(_key: string, value: unknown): unknown {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value).sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
 
 // One screen's view of a record other tabs also write, see ADR-0200.
 export function followStoredRecord({
