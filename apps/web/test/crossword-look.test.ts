@@ -53,6 +53,47 @@ describe("the Cruzadinha's board and clue bar (T-WEB-S2483)", () => {
     expect(decl(bodyOf(BOARD, ".size7 .cell"), "padding-top")).toBe("0");
   });
 
+  it("keeps the 7×7 letter clear of its number", () => {
+    // bodyOf and decl read the first match and CSS applies the last, so the
+    // whole list is pinned: an override anywhere in the sheet must show.
+    const rules = [...BOARD.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map(([, prelude = "", body = ""]) => ({
+        prelude: prelude.trim(),
+        properties: body
+          .split(";")
+          .map((line) => line.split(":")[0]?.trim())
+          .filter(Boolean)
+          .join(" "),
+      }))
+      .filter(({ prelude }) => /\.(size7|number)\b/.test(prelude));
+    expect(rules).toEqual([
+      {
+        prelude: ".size7 .cell",
+        properties:
+          "align-items padding-top padding-bottom line-height font-size",
+      },
+      { prelude: ".size7 .number", properties: "font-size" },
+      {
+        prelude: ".number",
+        properties: "position top left font-family font-size font-weight color",
+      },
+      { prelude: ".cellSelected .number", properties: "color" },
+    ]);
+
+    const cell = bodyOf(BOARD, ".size7 .cell");
+    expect(decl(cell, "align-items")).toBe("flex-end");
+    expect(decl(cell, "padding-bottom")).toBe("0");
+    expect(decl(cell, "line-height")).toBe("1");
+    expect(decl(cell, "font-size")).toBe(
+      "clamp(14px, calc(var(--board-side) * 0.064), 23px)",
+    );
+    const number = bodyOf(BOARD, ".number");
+    expect(decl(number, "position")).toBe("absolute");
+    expect(decl(number, "top")).toBe("1px");
+    expect(decl(number, "left")).toBe("3px");
+    expect(decl(bodyOf(BOARD, ".size7 .number"), "font-size")).toBe("9px");
+  });
+
   it("centres the active clue in its box", () => {
     const bar = bodyOf(CLUES, ".activeBar");
     expect(decl(bar, "justify-content")).toBe("center");
