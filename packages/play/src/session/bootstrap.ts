@@ -10,9 +10,13 @@ let pending: Promise<void> | undefined;
 let reminting: Promise<boolean> | undefined;
 let remintSpent = false;
 
+let mintFailed = false;
+
 export function ensureSession(): Promise<void> {
   pending ??= mintSession()
-    .then(() => undefined)
+    .then((minted) => {
+      mintFailed = !minted;
+    })
     .finally(() => {
       try {
         markSessionReady();
@@ -31,10 +35,23 @@ export function remintSession(): Promise<boolean> {
     return Promise.resolve(false);
   }
   remintSpent = true;
+  return startMint();
+}
+
+export function retryFailedMint(): Promise<void> {
+  if (mintFailed && reminting === undefined) {
+    void startMint();
+  }
+  return ensureSession();
+}
+
+// The one slot for any mint after the first: two in flight make two accounts.
+function startMint(): Promise<boolean> {
   const attempt = mintSession()
     .catch(() => false)
     .then((minted) => {
       reminting = undefined;
+      mintFailed = !minted;
       if (!minted) {
         remintSpent = false;
       }

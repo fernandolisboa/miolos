@@ -29,10 +29,6 @@ export function calendarMonths(
   return months.reverse();
 }
 
-export function neutralMonth(date: string): CalendarMonth {
-  return buildMonth(date.slice(0, 7), new Map());
-}
-
 function buildMonth(
   monthKey: string,
   byDay: ReadonlyMap<number, CalendarDay>,

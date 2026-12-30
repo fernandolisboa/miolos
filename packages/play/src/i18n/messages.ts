@@ -413,11 +413,11 @@ export const messages = {
   stats: {
     title: "Estatísticas",
     fullDays: {
-      label: "Dias Cheios",
+      label: (n?: number) => (n === 1 ? "Dia Cheio" : "Dias Cheios"),
       aria: (n: number) => `${n} ${n === 1 ? "dia cheio" : "dias cheios"}`,
     },
     perfectDays: {
-      label: "Dias Perfeitos",
+      label: (n?: number) => (n === 1 ? "Dia Perfeito" : "Dias Perfeitos"),
       aria: (n: number) =>
         `${n} ${n === 1 ? "dia perfeito" : "dias perfeitos"}`,
     },
@@ -435,6 +435,12 @@ export const messages = {
       } satisfies Record<Game, string>,
     },
     emptyValue: "—",
+    fault:
+      "Não deu para buscar as suas estatísticas. Tente de novo daqui a pouco.",
+    empty: {
+      title: "Ainda está tudo em branco.",
+      body: "Termine um puzzle do dia e os seus números começam a aparecer aqui.",
+    },
     histogram: {
       label: {
         under: (minutes: number) => `<${minutes}`,

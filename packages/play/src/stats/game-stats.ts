@@ -1,9 +1,4 @@
-import type {
-  Game,
-  StatsResponse,
-  TermoStats,
-  TimedGameStats,
-} from "@miolos/core";
+import { TIMED_GAMES, type Game, type StatsResponse } from "@miolos/core";
 
 import { messages } from "../i18n";
 import { BLANK_VALUE } from "../play/blank-value";
@@ -15,25 +10,20 @@ import {
   type StatRow,
 } from "./stats-bars";
 
-const TIMED_ZERO: TimedGameStats = {
-  solved: 0,
-  bestMs: null,
-  averageMs: null,
-  averageSampleCount: 0,
-  histogram: [0, 0, 0, 0, 0, 0],
-};
-
-const TERMO_ZERO: TermoStats = {
-  solved: 0,
-  distribution: [0, 0, 0, 0, 0, 0, 0],
-};
+export function hasNoResults(stats: StatsResponse): boolean {
+  return (
+    TIMED_GAMES.every((game) => stats[game].solved === 0) &&
+    stats.termo.solved === 0 &&
+    stats.termo.distribution.every((count) => count === 0)
+  );
+}
 
 export function gameStats(
   game: Game,
-  stats: StatsResponse | null | undefined,
+  stats: StatsResponse | undefined,
 ): { readonly rows: readonly StatRow[]; readonly bars: readonly StatBar[] } {
   if (game === "termo") {
-    const block = stats === null ? TERMO_ZERO : stats?.termo;
+    const block = stats?.termo;
     return {
       rows: [
         {
@@ -44,6 +34,6 @@ export function gameStats(
       bars: guessBars(block),
     };
   }
-  const block = stats === null ? TIMED_ZERO : stats?.[game];
+  const block = stats?.[game];
   return { rows: timedRows(game, block), bars: timeBars(game, block) };
 }

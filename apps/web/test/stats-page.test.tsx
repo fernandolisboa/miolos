@@ -9,7 +9,7 @@ import {
   formatMonth,
   messages,
 } from "@miolos/play/i18n";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import StatsPage from "../app/estatisticas/page";
@@ -21,6 +21,17 @@ const clients = vi.hoisted(() => ({
   fetchFullDays: vi.fn(),
 }));
 vi.mock("@miolos/play/stats/stats-client", () => clients);
+
+const session = vi.hoisted(() => ({
+  ensureSession: vi.fn(() => Promise.resolve()),
+  retryFailedMint: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("@miolos/play/session/bootstrap", () => session);
+
+const sync = vi.hoisted(() => ({
+  flushPendingCompletions: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("@miolos/play/play/sync", () => sync);
 
 const medalsClient = vi.hoisted(() => ({
   fetchMedals: vi.fn(),
@@ -86,9 +97,35 @@ const CALENDAR: StatsCalendarResponse = {
   ],
 };
 
+const EMPTY_GAME = {
+  solved: 0,
+  bestMs: null,
+  averageMs: null,
+  averageSampleCount: 0,
+  histogram: [0, 0, 0, 0, 0, 0] as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ],
+};
+
+const NOTHING = statsResponseSchema.parse({
+  ...STATS,
+  sudoku: EMPTY_GAME,
+  nonogram: EMPTY_GAME,
+  termo: { solved: 0, distribution: [0, 0, 0, 0, 0, 0, 0] },
+  perfectDays: 0,
+});
+
 beforeEach(() => {
   medalsClient.fetchMedals.mockReturnValue(new Promise(() => undefined));
   clients.fetchFullDays.mockReset();
+  clients.fetchFullDays.mockResolvedValue({ dates: [] });
+  session.retryFailedMint.mockClear();
+  sync.flushPendingCompletions.mockClear();
 });
 
 afterEach(() => {
@@ -108,7 +145,7 @@ describe("the stats screen's honest zero (T-WEB-S153)", () => {
     expect(screen.getByText(messages.stats.title)).toBeInTheDocument();
 
     expect(
-      screen.getByText(messages.stats.perfectDays.label).closest("section"),
+      screen.getByText(messages.stats.perfectDays.label()).closest("section"),
     ).toHaveAttribute("aria-hidden", "true");
 
     expect(screen.getAllByText(messages.stats.rows.best)).toHaveLength(
@@ -288,27 +325,6 @@ describe("the calendar renders the three states honestly (T-WEB-S155)", () => {
       screen.getByText(messages.stats.calendar.legend.missed),
     ).toBeInTheDocument();
   });
-
-  it("renders the neutral current month with no legend claims on settled-null", async () => {
-    clients.fetchStats.mockResolvedValue(undefined);
-    clients.fetchStatsCalendar.mockResolvedValue(undefined);
-
-    const { container } = render(<StatsPage />);
-    await waitFor(() => {
-      expect(
-        container.querySelector('[data-stats-state="skeleton"]'),
-      ).toBeNull();
-    });
-
-    expect(container.querySelectorAll("h3")).toHaveLength(1);
-    expect(container.querySelectorAll("[data-state]")).toHaveLength(0);
-    expect(
-      screen.queryByText(messages.stats.calendar.legend.onTime),
-    ).not.toBeInTheDocument();
-
-    const summary = screen.getByLabelText(messages.stats.perfectDays.aria(0));
-    expect(summary).toHaveTextContent("0");
-  });
 });
 
 describe("the Dias Cheios numeral (T-WEB-S850)", () => {
@@ -325,7 +341,7 @@ describe("the Dias Cheios numeral (T-WEB-S850)", () => {
     render(<StatsPage />);
     await screen.findByLabelText(messages.stats.perfectDays.aria(2));
     expect(
-      screen.getByText(messages.stats.fullDays.label).closest("section"),
+      screen.getByText(messages.stats.fullDays.label()).closest("section"),
     ).toHaveAttribute("aria-hidden", "true");
     expect(
       screen.queryByText(messages.stats.calendar.legend.onTime),
@@ -347,20 +363,6 @@ describe("the Dias Cheios numeral (T-WEB-S850)", () => {
       messages.stats.fullDays.aria(3),
       messages.stats.perfectDays.aria(2),
     ]);
-  });
-
-  it("is absent when the read fails, while Dias Perfeitos keeps its zero", async () => {
-    clients.fetchStats.mockResolvedValue(undefined);
-    clients.fetchStatsCalendar.mockResolvedValue(undefined);
-    clients.fetchFullDays.mockResolvedValue(undefined);
-
-    render(<StatsPage />);
-    await screen.findByLabelText(messages.stats.perfectDays.aria(0));
-    await waitFor(() => {
-      expect(
-        screen.queryByText(messages.stats.fullDays.label),
-      ).not.toBeInTheDocument();
-    });
   });
 });
 
@@ -420,5 +422,87 @@ describe("the calendar rings a Dia Cheio apart from the Dia Perfeito diamond (T-
     expect(
       screen.queryByText(messages.dayMark.perfect),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("a read that fails shows no number (T-WEB-S2422)", () => {
+  it.each(["fetchStats", "fetchStatsCalendar", "fetchFullDays"] as const)(
+    "says so in place of everything when %s gives no answer",
+    async (client) => {
+      clients.fetchStats.mockResolvedValue(STATS);
+      clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
+      clients[client].mockResolvedValue(undefined);
+
+      const { container } = render(<StatsPage />);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        messages.stats.fault,
+      );
+      expect(container.querySelector("[data-stats-state]")).toBeNull();
+      expect(
+        screen.queryByText(messages.stats.rows.best),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("retries the session, sends what is queued, then reads again on Tentar de novo", async () => {
+    clients.fetchStats.mockResolvedValueOnce(undefined);
+    clients.fetchStats.mockResolvedValue(STATS);
+    clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
+
+    render(<StatsPage />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: messages.freePlay.error.retry,
+      }),
+    );
+
+    expect(
+      await screen.findByLabelText(messages.stats.perfectDays.aria(2)),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(session.retryFailedMint).toHaveBeenCalledOnce();
+    expect(sync.flushPendingCompletions).toHaveBeenCalledOnce();
+    expect(
+      sync.flushPendingCompletions.mock.invocationCallOrder[0],
+    ).toBeLessThan(clients.fetchStats.mock.invocationCallOrder.at(-1) ?? 0);
+  });
+});
+
+describe("a player with no result yet (T-WEB-S2423)", () => {
+  it("gets one empty state in place of the counts and the cards, over the calendar", async () => {
+    clients.fetchStats.mockResolvedValue(NOTHING);
+    clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
+
+    const { container } = render(<StatsPage />);
+
+    expect(
+      await screen.findByRole("heading", { name: messages.stats.empty.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(messages.stats.empty.body)).toBeInTheDocument();
+    expect(container.querySelector("article")).toBeNull();
+    expect(
+      screen.queryByText(messages.stats.perfectDays.label()),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: messages.stats.calendar.title }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("a count of one reads as one (T-WEB-S2424)", () => {
+  it("labels both numerals in the singular", async () => {
+    clients.fetchStats.mockResolvedValue({ ...STATS, perfectDays: 1 });
+    clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
+    clients.fetchFullDays.mockResolvedValue({ dates: ["2026-07-31"] });
+
+    render(<StatsPage />);
+
+    expect(
+      await screen.findByLabelText(messages.stats.fullDays.aria(1)),
+    ).toHaveTextContent("1Dia Cheio");
+    expect(
+      screen.getByLabelText(messages.stats.perfectDays.aria(1)),
+    ).toHaveTextContent("1Dia Perfeito");
   });
 });

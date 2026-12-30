@@ -39,10 +39,6 @@ export const copy = {
   share: {
     failed: "Não deu para abrir o compartilhamento. Tente de novo.",
   },
-  stats: {
-    fault:
-      "Não deu para buscar as suas estatísticas. Tente de novo daqui a pouco.",
-  },
   settings: {
     haptics: {
       heading: "Vibração",

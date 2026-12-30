@@ -13,7 +13,7 @@ export async function fetchStats(): Promise<StatsResponse | undefined> {
   return await apiGet(
     "/stats",
     statsResponseSchema,
-    "stats fetch skipped, the screen keeps the zero state",
+    "stats fetch skipped, there are no numbers to show",
   );
 }
 
@@ -23,7 +23,7 @@ export async function fetchStatsCalendar(): Promise<
   return await apiGet(
     "/stats/calendar",
     statsCalendarResponseSchema,
-    "stats calendar fetch skipped, the screen keeps the zero state",
+    "stats calendar fetch skipped, there is no calendar to show",
   );
 }
 
@@ -31,6 +31,6 @@ export async function fetchFullDays(): Promise<FullDaysResponse | undefined> {
   return await apiGet(
     "/stats/full-days",
     fullDaysResponseSchema,
-    "full days fetch skipped, the screen shows no Dias Cheios",
+    "full days fetch skipped, there are no Dias Cheios to show",
   );
 }
