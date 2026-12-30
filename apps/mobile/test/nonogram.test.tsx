@@ -547,6 +547,33 @@ describe("free Nonogram", () => {
     }
   });
 
+  it("T-MOB-S1728 draws bare row clues apart, on a phone's thinner card that gives the cells its room", async () => {
+    const window = Dimensions.get("window");
+    Dimensions.set({ window: { ...window, width: 390, height: 844 } });
+    const gap = (kind: "row" | "column") => flat(clue(kind, 0).props.style).gap;
+    try {
+      await open();
+      await openSmall();
+      expect(gap("row")).toBe(4);
+      expect(gap("column")).toBe(2);
+      const card = within(screen.getByTestId("board-card", hidden));
+      expect(
+        flat(card.getAllByTestId("raised-face", hidden)[0]!.props.style)
+          .padding,
+      ).toBe(6);
+      // The 358 card less its two 6 + 1 edges.
+      expect(flat(drawn("nonogram-grid").props.style).width).toBeCloseTo(
+        344,
+        0,
+      );
+      await press(CORES);
+      await waitForBoard(5, 25);
+      expect(gap("row")).toBe(2);
+    } finally {
+      Dimensions.set({ window });
+    }
+  });
+
   it("T-MOB-S899 shows an empty board while generating, and the error card after a failure", async () => {
     let fail = () => undefined as void;
     const waits = jest.fn(
