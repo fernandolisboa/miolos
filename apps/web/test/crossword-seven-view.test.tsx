@@ -88,7 +88,7 @@ describe("a 7x7 Cruzadinha renders and navigates by its own side (T-WEB-S675)", 
     render(<Harness />);
 
     const item = screen.getByRole("button", {
-      name: `${copy.clueLabel(3, "across")} — pista atuante`,
+      name: `${copy.clueLabel(3, "across")} · pista atuante`,
     });
     fireEvent.click(item);
 
@@ -109,7 +109,7 @@ describe("a 7x7 Cruzadinha renders and navigates by its own side (T-WEB-S675)", 
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} — pista saudade`,
+        name: `${copy.clueLabel(2, "down")} · pista saudade`,
       }),
     );
     for (const key of ["s", "a", "u", "d", "a", "d"]) {

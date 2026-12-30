@@ -1,4 +1,8 @@
-import { clueBarText, clueListText } from "@miolos/play/crossword/cell-view";
+import {
+  clueBarText,
+  clueListText,
+  clueName,
+} from "@miolos/play/crossword/cell-view";
 import {
   activeEntry,
   indexOf,
@@ -72,6 +76,7 @@ export function ClueLists({
                         ? `${styles.item} ${styles.itemActive}`
                         : styles.item
                     }
+                    aria-label={clueName(clue)}
                     onClick={() => {
                       onSelect(
                         indexOf(clue.row, clue.col, size),

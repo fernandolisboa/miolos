@@ -28,5 +28,7 @@ describe("the deploy's migration script", () => {
       expect(stderr).not.toContain("s3cret");
       expect(status).toBe(1);
     },
+    // ADR-0055: CI gate 4359 ms × 4 → 20_000.
+    20_000,
   );
 });

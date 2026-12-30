@@ -8,14 +8,20 @@ import { useFreeCrosswordBoard } from "@miolos/play/free-play/use-free-crossword
 import { messages } from "@miolos/play/i18n";
 import { installPlatform } from "@miolos/play/platform";
 import { settingsFrom, writeSettings } from "@miolos/play/settings/settings";
-import { light } from "@miolos/ui/tokens";
+import { dark, light } from "@miolos/ui/tokens";
 import {
   fireEvent,
   render,
   screen,
   within,
 } from "@testing-library/react-native";
-import { AccessibilityInfo, StyleSheet, type TextStyle } from "react-native";
+import {
+  AccessibilityInfo,
+  StyleSheet,
+  type TextStyle,
+  useColorScheme,
+  type ViewStyle,
+} from "react-native";
 import {
   GestureHandlerRootView,
   type ManualGesture,
@@ -72,6 +78,14 @@ function Play({ size }: { readonly size: 5 | 7 }) {
     </Desk>
   );
 }
+
+const keyTransform = (id: string) =>
+  (
+    StyleSheet.flatten(
+      within(screen.getByTestId(`keyface-${id}`)).getByTestId("raised-face")
+        .props.style as ViewStyle,
+    ) as ViewStyle
+  ).transform;
 
 const layout = (width = 358, height = 602) =>
   fireEvent(screen.getByTestId("board-well"), "layout", {
@@ -191,10 +205,7 @@ describe("the native Cruzadinha", () => {
     await open();
     await touchKey("u", DOWN, CANCEL);
     expect(state.entries.every((entry) => entry === null)).toBe(true);
-    expect(styleOf("keyface-u").transform).toEqual([
-      { translateX: 0 },
-      { translateY: 0 },
-    ]);
+    expect(keyTransform("u")).toEqual([{ translateX: 0 }, { translateY: 0 }]);
   });
 
   it("T-MOB-S816 a tap during which the page was grabbed writes nothing", async () => {
@@ -228,15 +239,9 @@ describe("the native Cruzadinha", () => {
     const gesture = getByGestureTestId("key-u") as ManualGesture;
     await sendTouch(gesture, DOWN, { x: 10, y: 10 });
     await sendTouch(gesture, MOVE, { x: 10, y: 29 });
-    expect(styleOf("keyface-u").transform).toEqual([
-      { translateX: 1 },
-      { translateY: 1 },
-    ]);
+    expect(keyTransform("u")).toEqual([{ translateX: 1 }, { translateY: 1 }]);
     await sendTouch(gesture, MOVE, { x: 10, y: 31 });
-    expect(styleOf("keyface-u").transform).toEqual([
-      { translateX: 0 },
-      { translateY: 0 },
-    ]);
+    expect(keyTransform("u")).toEqual([{ translateX: 0 }, { translateY: 0 }]);
     await sendTouch(gesture, UP, { x: 10, y: 10 });
     expect(state.entries.every((entry) => entry === null)).toBe(true);
   });
@@ -244,10 +249,7 @@ describe("the native Cruzadinha", () => {
   it("T-MOB-S807 sinks a key while it is held, and takes a reader's double tap", async () => {
     await open();
     await touchKey("u", DOWN);
-    expect(styleOf("keyface-u").transform).toEqual([
-      { translateX: 1 },
-      { translateY: 1 },
-    ]);
+    expect(keyTransform("u")).toEqual([{ translateX: 1 }, { translateY: 1 }]);
     await fireEvent(
       screen.getByLabelText(copy.keyboard.letterAria("n")),
       "accessibilityTap",
@@ -263,7 +265,7 @@ describe("the native Cruzadinha", () => {
     expect(toggle().props.accessibilityState).toMatchObject({
       expanded: true,
     });
-    expect(screen.getByText("1 vertical — Junta, liga")).toBeOnTheScreen();
+    expect(screen.getByText("1 · Junta, liga")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("clue-down-2"));
     expect(screen.queryByTestId("clue-list")).toBeNull();
     expect([state.selected, state.direction]).toEqual([1, "down"]);
@@ -327,5 +329,65 @@ describe("the native Cruzadinha", () => {
       ].sort((a, b) => a - b),
     ).toEqual([0, 1]);
     expect(cellAccess).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [196, 9, 7],
+    [358, 10, 0],
+  ] as const)(
+    "T-MOB-S1600 a %i card draws a %i number and lowers the letter by %i",
+    async (width, numberSize, drop) => {
+      await open();
+      await layout(width);
+      expect(styleOf("face-0")).toMatchObject({ paddingTop: drop });
+      expect(fontSize(0, "1")).toBe(numberSize);
+    },
+  );
+
+  // Dark only: on light the block is the ink.
+  it("T-MOB-S1601 a dark block has its own colour", async () => {
+    jest.mocked(useColorScheme).mockReturnValue("dark");
+    await open();
+    expect(styleOf("cell-3")).toMatchObject({
+      backgroundColor: dark.cellBlock,
+    });
+    jest.mocked(useColorScheme).mockReturnValue("light");
+  });
+
+  it.each([
+    [5, 0],
+    [7, -2.29],
+  ] as const)(
+    "T-MOB-S1604 a %ix board's letter rests %i below its line",
+    async (size, margin) => {
+      await open(size);
+      await layout(358);
+      await tap(0);
+      await type("q");
+      const letter = within(screen.getByTestId("face-0")).getByText("q");
+      expect(
+        (StyleSheet.flatten(letter.props.style as TextStyle) as TextStyle)
+          .marginBottom,
+      ).toBeCloseTo(margin, 1);
+    },
+  );
+
+  it("T-MOB-S1602 a listed clue drops the direction a reader still hears", async () => {
+    await open();
+    await fireEvent.press(screen.getByTestId("clues-toggle"));
+    expect(screen.getByTestId("clue-down-1").props.accessibilityLabel).toBe(
+      "1 vertical · Junta, liga",
+    );
+    expect(screen.getByText("1 · Junta, liga")).toBeOnTheScreen();
+    expect(styleOf("clue-bar")).toMatchObject({ justifyContent: "center" });
+  });
+
+  it("T-MOB-S1603 a key casts Termo's shadow and uses its letter", async () => {
+    await open();
+    const key = within(screen.getByTestId("keyface-q"));
+    expect(key.getByTestId("raised-shadow")).toBeOnTheScreen();
+    expect(
+      StyleSheet.flatten(key.getByText("q").props.style as TextStyle),
+    ).toMatchObject({ fontFamily: "Fraunces-600-20", fontSize: 15 });
   });
 });

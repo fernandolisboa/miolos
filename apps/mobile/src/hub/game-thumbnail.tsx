@@ -55,7 +55,7 @@ function looksOf(
       edgeWidth: 1.2,
       glyph: palette.ink2,
     },
-    block: { fill: ink, edge: ink },
+    block: { fill: palette.cellBlock, edge: palette.cellBlock },
     across: { fill: mix(accent, paperDesk, 0.2) },
     given: { fill: paperTint },
     selected: accented,

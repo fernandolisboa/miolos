@@ -36,6 +36,7 @@
   --mine-8: #5B5448;
   --cell-cover: #FBF7EF;
   --cell-open: #E4DBC8;
+  --cell-block: #211D19;
   --tone-k: #2B2622;
   --tone-e: #8C857C;
   --tone-l: #D2CCC2;
@@ -145,6 +146,7 @@
     --mine-8: #A29A8A;
     --cell-cover: #3A332A;
     --cell-open: #0F0D0A;
+    --cell-block: #4A443B;
     --tone-k: #5C544B;
     --tone-e: #9A938A;
     --tone-l: #CFC8BC;
@@ -217,6 +219,7 @@
   --mine-8: #A29A8A;
   --cell-cover: #3A332A;
   --cell-open: #0F0D0A;
+  --cell-block: #4A443B;
   --tone-k: #5C544B;
   --tone-e: #9A938A;
   --tone-l: #CFC8BC;

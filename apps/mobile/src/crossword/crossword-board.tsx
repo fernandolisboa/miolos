@@ -14,7 +14,7 @@ import { SkeletonCells } from "../play/cell-parts";
 import { clamp, gridPoints } from "../play/square-grid";
 import { useWinWave } from "../play/win-wave";
 import { CrosswordCell } from "./crossword-cell";
-import { crosswordGrid, crosswordLayout } from "./layout";
+import { crosswordGrid, crosswordLayout, crosswordMarks } from "./layout";
 
 export function CrosswordGrid({
   board: { state, selectCell, toggleDirection },
@@ -37,6 +37,7 @@ export function CrosswordGrid({
   const delays = useWinWave({ glowing, cells, painted: null, selected });
   const card = side + CARD_EDGE;
   const fontSize = clamp(14, card * letter.ratio, letter.max);
+  const marks = crosswordMarks(size, card);
 
   const tap = useCallback(
     (index: number, isSelected: boolean) => {
@@ -63,6 +64,8 @@ export function CrosswordGrid({
             size={cell}
             fontSize={fontSize}
             numberAbove={numberAbove}
+            numberSize={marks.number}
+            drop={marks.drop}
             number={numbers.get(index) ?? null}
             value={entries[index] ?? null}
             blocked={isBlock(solution, index)}

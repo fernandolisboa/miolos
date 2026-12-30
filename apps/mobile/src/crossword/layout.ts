@@ -1,4 +1,4 @@
-import { squareGrid } from "../play/square-grid";
+import { clamp, squareGrid } from "../play/square-grid";
 
 export const GAP = 3;
 
@@ -15,6 +15,16 @@ const SEVEN: typeof FIVE = {
 };
 
 export const crosswordLayout = (size: number) => (size === 7 ? SEVEN : FIVE);
+
+// A small cell has no room beside its number, so the letter sits lower.
+export function crosswordMarks(size: number, card: number) {
+  return size === 7
+    ? { number: 9, drop: 0 }
+    : {
+        number: clamp(9, card * 0.04, 10),
+        drop: clamp(0, (300 - card) * 0.07, 7),
+      };
+}
 
 export const crosswordGrid = (size: number, side: number) =>
   squareGrid(size, GAP, side);

@@ -49,7 +49,7 @@ const expected = (scheme: "light" | "dark") => {
     present: [p.paperDesk, p.ink, 1.2, p.ink],
     absent: [p.paperTint, p.lineSoft, 1.2, p.ink2],
     paper: [p.paperDesk, p.line, 1, p.ink],
-    block: [p.ink, p.ink, 1],
+    block: [p.cellBlock, p.cellBlock, 1],
     across: [mix(p.accentCrossword, p.paperDesk, 0.2), p.line, 1, p.ink],
     given: [p.paperTint, p.line, 1, p.ink],
     selected: [p.accentSudoku, p.accentSudoku, 1, p.paperDesk],

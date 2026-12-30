@@ -50,6 +50,8 @@ One thing worth starting now, because it has waiting time: the store accounts fo
 
 **Rainhas in the app** (#484) copies Binairo, with nothing under its board. **A binary game with a stroke takes `useStrokeCells`** (`src/play/use-stroke-cells.ts`): select, then write, and a named write never toggles. Cells that touch on the tilted card need a dark background behind them, or a light seam shows. To see the flows' boards on the site, fill `crypto.getRandomValues` with 484.
 
+**Cruzadinha look** (#542): at a 32px cell the letter needs `--board-side`-driven `padding-top` (`crosswordMarks` in the app) to clear its number; measure both sizes with *M* and *W* after any change. Blocks are `--cell-block`; keys share `ui/key-face.tsx` with Termo in the app, and `T-WEB-S2482` pins them to Termo's face on the site.
+
 **Cruzadinha in the app** (#486, ADR-0186): `src/free-play/crossword-free-screen.tsx` over `useFreeCrosswordBoard`, which the site uses too; the board, clues and keyboard are `src/crossword/`, reusable by the daily. **A typed game copies this:** one key per gesture (`src/ui/tap-key.tsx`), never a `Pressable`, and the caret is announced by hand. A key is `useCellPress` (`src/play/use-cell-press.ts`), a `Manual` gesture, not a tap (#530): a tap that activates keeps Android's lift from the page's scroll. On Android the scroll does not cancel the press, so the hook drops it by `ScrollGrabs`. Every free board in the app goes through `src/free-play/free-board.tsx`.
 
 **Nonogram in the app** (#483): Clássico and Cores are one board, `src/nonogram/picture-board.tsx`, over `useFreeNonogramBoard` and `useFreeColoredNonogramBoard`, which the site uses too. To see the flows' boards on the site, fill `crypto.getRandomValues` with 483.
