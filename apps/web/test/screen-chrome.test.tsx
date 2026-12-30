@@ -19,6 +19,7 @@ import {
 import { initNonogramPlayState } from "@miolos/play/nonogram/state";
 import { FreeHintsContext } from "@miolos/play/play/free-hints";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
+import type { BoardEdits } from "@miolos/play/play/undo";
 import { initSudokuPlayState } from "@miolos/play/sudoku/state";
 import { fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -109,6 +110,14 @@ const NONOGRAM_DAILY: DailyNonogramResponse = dailyNonogramResponseSchema.parse(
 
 const noop = () => undefined;
 
+const NO_EDITS: BoardEdits = {
+  onReset: null,
+  onUndo: null,
+  onRedo: null,
+  mistakesLeft: null,
+  fullButWrong: false,
+};
+
 const BINAIRO_PLAY = {
   state: initPlayState(BINAIRO_DAILY, null),
   elapsed: ELAPSED,
@@ -123,7 +132,7 @@ const BINAIRO_PLAY = {
   paintOver: noop,
   toggleMode: noop,
   revealHint: noop,
-  edits: { onReset: null, onUndo: null, onRedo: null, mistakesLeft: null },
+  edits: NO_EDITS,
 };
 
 const SUDOKU_PLAY = {
@@ -146,7 +155,7 @@ const SUDOKU_PLAY = {
     tapCell: noop,
   },
   revealHint: noop,
-  edits: { onReset: null, onUndo: null, onRedo: null, mistakesLeft: null },
+  edits: NO_EDITS,
 };
 
 const NONOGRAM_PLAY = {
@@ -164,7 +173,7 @@ const NONOGRAM_PLAY = {
   clearCell: noop,
   paintOver: noop,
   revealHint: noop,
-  edits: { onReset: null, onUndo: null, onRedo: null, mistakesLeft: null },
+  edits: NO_EDITS,
 };
 
 function pageIn(root: ParentNode): Element {
@@ -587,6 +596,8 @@ describe("each chrome variant renders the markup its shape shipped (T-WEB-S367)"
         "barKicker",
         "board",
         "frozen",
+        "fullLine",
+        "fullSlot",
         "hint",
         "hintLive",
         "hintLong",
@@ -746,6 +757,95 @@ describe("the hint's reason is read out from one polite live region (T-WEB-S555)
     const regions = liveRegions(staticPage(chrome(DAILY_SKELETON)));
 
     expect(regions.map((region) => region.textContent)).toEqual([""]);
+  });
+});
+
+describe("a full wrong grid gets one quiet line, seen and spoken (T-WEB-S2503)", () => {
+  const TEXT = messages.play.fullButWrong;
+  const shown = (fullButWrong: boolean, explain: string | null = null) =>
+    chrome({
+      ...DAILY_LIVE,
+      state: {
+        kind: "playing",
+        readouts: {
+          ...readouts(true, explain, noop, explain === null ? 0 : 1),
+          fullButWrong,
+        },
+      },
+    });
+  const line = (root: ParentNode) =>
+    root.querySelectorAll(`.${cls("fullLine")}`);
+  const spoken = (root: ParentNode) =>
+    [...root.querySelectorAll(`.${cls("hintLive")} p`)].map(
+      (node) => node.textContent,
+    );
+
+  it("shows it once out of the accessibility tree, and says it once in the live region", () => {
+    const { container, rerender } = render(shown(false));
+    expect(line(container)).toHaveLength(0);
+    expect(spoken(container)).toEqual([]);
+    const region = container.querySelector(`.${cls("hintLive")}`);
+
+    rerender(shown(true));
+    expect([...line(container)].map((node) => node.textContent)).toEqual([
+      TEXT,
+    ]);
+    expect(line(container)[0]?.closest("[aria-hidden='true']")).not.toBeNull();
+    expect(spoken(container)).toEqual([TEXT]);
+    expect(container.querySelector(`.${cls("hintLive")}`)).toBe(region);
+    expect(
+      container.querySelectorAll(`.${cls("board")} [aria-live]`),
+    ).toHaveLength(1);
+    const first = region?.querySelector("p");
+
+    rerender(shown(true));
+    expect(region?.querySelector("p")).toBe(first);
+
+    rerender(shown(false));
+    expect(line(container)).toHaveLength(0);
+    expect(spoken(container)).toEqual([]);
+  });
+
+  it("leaves the hint's sentence alone when it comes and goes", () => {
+    const { container, rerender } = render(shown(false, "porque sim"));
+    const reason = container.querySelector(`.${cls("hintLive")} p`);
+
+    rerender(shown(true, "porque sim"));
+    expect(spoken(container)).toEqual(["porque sim", TEXT]);
+    expect(container.querySelector(`.${cls("hintLive")} p`)).toBe(reason);
+
+    rerender(shown(false, "porque sim"));
+    expect(container.querySelector(`.${cls("hintLive")} p`)).toBe(reason);
+  });
+});
+
+describe("the line's slot is there before the line (T-WEB-S2504)", () => {
+  const slots = (page: Element) =>
+    page.querySelectorAll(`.${cls("board")} > .${cls("fullSlot")}`).length;
+
+  it("in every state of a grid game, and never in Campo Minado", () => {
+    expect(
+      [DAILY_LIVE, DAILY_SKELETON, FREE_GENERATING].map((variant) =>
+        slots(staticPage(chrome(variant))),
+      ),
+    ).toEqual([1, 1, 1]);
+    expect(
+      slots(
+        staticPage(
+          <DailyPlayChrome
+            game="minesweeper"
+            pageModifier={PAGE_MODIFIER}
+            date={DATE}
+            archive={undefined}
+            clock="blank"
+            extraStat={null}
+            state={{ kind: "skeleton" }}
+          >
+            <div className={screen.gridCard} />
+          </DailyPlayChrome>,
+        ),
+      ),
+    ).toBe(0);
   });
 });
 

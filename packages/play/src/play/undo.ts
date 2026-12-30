@@ -1,6 +1,7 @@
 import { useCallback, type Dispatch } from "react";
 
 import { useSettings } from "../settings/settings";
+import { useFullButWrong } from "./full-grid";
 import { unlit } from "./hint-state";
 import { isFrozen, MISTAKE_LIMIT, type MistakeState } from "./mistakes";
 import { hasDecidedCell, type ResetAction } from "./reset-board";
@@ -39,11 +40,13 @@ export interface BoardEdits {
   readonly onUndo: (() => void) | null;
   readonly onRedo: (() => void) | null;
   readonly mistakesLeft: number | null;
+  readonly fullButWrong: boolean;
 }
 
 export function useBoardEdits(
   state: Editable,
   dispatch: Dispatch<ResetAction | UndoAction>,
+  full: boolean,
   resettable = hasDecidedCell(state.entries),
 ): BoardEdits {
   const limit = useSettings().mistakeLimit;
@@ -62,12 +65,14 @@ export function useBoardEdits(
 
   const movable =
     state.status === "playing" && !isFrozen(state.mistakes, limit);
+  const fullButWrong = useFullButWrong(full && movable, state.entries);
 
   return {
     onReset: resettable || (limit && spent > 0) ? reset : null,
     onUndo: movable && state.history.steps.length > 0 ? undo : null,
     onRedo: movable && state.history.redo.length > 0 ? redo : null,
     mistakesLeft: limit ? Math.max(MISTAKE_LIMIT - spent, 0) : null,
+    fullButWrong,
   };
 }
 

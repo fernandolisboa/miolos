@@ -11,10 +11,18 @@ import {
   writeSettings,
   type SettingsGame,
 } from "@miolos/play/settings/settings";
-import { act, fireEvent, render, renderHook } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ArchiveSudokuScreen } from "../src/archive/sudoku-screen";
 import { BinairoScreen } from "../src/binairo/binairo-screen";
 import { CrosswordScreen } from "../src/crossword/crossword-screen";
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
@@ -52,6 +60,7 @@ interface Spec {
   readonly daily: () => ReactElement;
   readonly free: () => ReactElement;
   readonly playable: readonly number[];
+  readonly overfilled?: number;
   readonly enter: (index: number, correct: boolean) => void;
   readonly ring: string | undefined;
   readonly pair: readonly [wrong: number, right: number] | null;
@@ -193,6 +202,7 @@ function nonogramSpec(): Spec {
     daily: () => <NonogramScreen daily={{ ...daily, date: DATE }} />,
     free: () => <NonogramFreeScreen deps={DEPS} />,
     playable: solution.map((_mark, index) => index),
+    overfilled: solution.indexOf(0),
     enter: (index, correct) => {
       const filled = (solution[index] === 1) === correct;
       key(index, filled ? "1" : "2");
@@ -218,6 +228,7 @@ function queensSpec(): Spec {
     daily: () => <QueensScreen daily={{ ...daily, date: DATE }} />,
     free: () => <QueensFreeScreen deps={DEPS} />,
     playable: (solution ?? []).map((_mark, index) => index),
+    overfilled: solution?.indexOf(0) ?? 0,
     enter: (index, correct) => {
       const queen = (solution?.[index] === 1) === correct;
       key(index, queen ? "1" : "2");
@@ -423,3 +434,71 @@ for (const [name, make] of SPECS) {
     });
   });
 }
+
+describe("a full wrong grid says so on every screen (T-WEB-S2505)", () => {
+  const TEXT = messages.play.fullButWrong;
+  const lines = () => screen.queryAllByText(TEXT);
+
+  // Every cell right but one that takes a mark too many, so a picture and the
+  // queens reach their totals.
+  function fillWrong(spec: Spec): number {
+    const lost = spec.overfilled ?? spec.playable[0] ?? 0;
+    spec.enter(lost, false);
+    for (const index of spec.playable) {
+      if (index !== lost) {
+        spec.enter(index, true);
+      }
+    }
+    return lost;
+  }
+
+  function turnsUpAndLeaves(spec: Spec, lost: number) {
+    expect(lines()).toHaveLength(0);
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
+    expect(lines()).toHaveLength(0);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(lines()).toHaveLength(2);
+    spec.enter(lost, true);
+    expect(lines()).toHaveLength(0);
+  }
+
+  function reopened(spec: Spec, open: () => ReactElement) {
+    vi.useFakeTimers({ now: new Date("2026-08-01T12:00:00Z") });
+    const first = render(open());
+    act(() => {
+      vi.advanceTimersByTime(0);
+    });
+    const lost = fillWrong(spec);
+    first.unmount();
+    render(open());
+    turnsUpAndLeaves(spec, lost);
+  }
+
+  it.each(SPECS)(
+    "%s, a stored daily and free play",
+    async (_name, make) => {
+      const spec = make();
+      reopened(spec, spec.daily);
+      cleanup();
+      vi.useRealTimers();
+
+      render(spec.free());
+      await flushGeneration();
+      vi.useFakeTimers();
+      const lost = fillWrong(spec);
+      turnsUpAndLeaves(spec, lost);
+    },
+    20_000,
+  );
+
+  it("a stored game from the Arquivo", () => {
+    const { daily } = ready(sudoku);
+    reopened(sudokuSpec(), () => (
+      <ArchiveSudokuScreen daily={{ ...daily, date: "2026-03-02" }} />
+    ));
+  });
+});

@@ -11,7 +11,12 @@ import {
   type StrokeControls,
 } from "../play/use-stroke-controls";
 import type { UndoAction } from "../play/undo";
-import type { PlayAction, PlayState } from "./state";
+import {
+  isSolvedGrid,
+  mergedGrid,
+  type PlayAction,
+  type PlayState,
+} from "./state";
 
 export interface BinairoControls extends StrokeControls, BinaryGridControls {
   readonly tapCell: (index: number, press: Press) => void;
@@ -23,7 +28,11 @@ export function useBinairoControls(
   dispatch: Dispatch<PlayAction | UndoAction>,
 ): BinairoControls {
   const strokes = useStrokeControls(dispatch);
-  const grid = useBinaryGridControls(state, dispatch);
+  const grid = useBinaryGridControls(
+    state,
+    dispatch,
+    isSolvedGrid(mergedGrid(state)),
+  );
   const first = useSettings().games.binairo.firstValue;
 
   const tapCell = useCallback(

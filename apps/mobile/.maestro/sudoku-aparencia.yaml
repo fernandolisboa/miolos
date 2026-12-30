@@ -99,6 +99,14 @@ appId: app.miolos
 - tapOn: "escrever 8"
 - tapOn:
     id: "cell-80"
+# Every 4 is placed by now, so the key's name says more than its digit.
+- tapOn: "escrever 4.*"
+- scrollUntilVisible:
+    element: "Tudo preenchido, mas tem algo fora do lugar."
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-sudoku-cheio
 - tapOn: "escrever 3"
 - extendedWaitUntil:
     visible: "Resolvido!"

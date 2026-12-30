@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, type Dispatch } from "react";
 
 import { useFreeHintsPerPuzzle } from "../play/free-hints";
 import { hintAllowed } from "../play/hint-allowance";
+import { countFilled } from "../play/progress";
 import { hasDecidedCell } from "../play/reset-board";
 import { useBoardEdits, type BoardEdits, type UndoAction } from "../play/undo";
 import { useSettings } from "../settings/settings";
+import { playableGivens } from "./engine";
 import { hasNote } from "./notes";
 import type { SudokuDigit, SudokuPlayAction, SudokuPlayState } from "./state";
 import { useDigitLock, type DigitLock } from "./use-digit-lock";
@@ -90,6 +92,8 @@ export function useSudokuInput(
     edits: useBoardEdits(
       state,
       dispatch,
+      countFilled(playableGivens(state.givens), state.entries) ===
+        state.givens.length,
       hasDecidedCell(state.entries) || hasNote(state.notes),
     ),
   };
