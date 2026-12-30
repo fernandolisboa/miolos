@@ -50,6 +50,7 @@ export interface PlayChromeReadouts {
   readonly onUndo?: BoardEdits["onUndo"];
   readonly onRedo?: BoardEdits["onRedo"];
   readonly mistakesLeft?: BoardEdits["mistakesLeft"];
+  readonly fullButWrong?: BoardEdits["fullButWrong"];
   readonly resetCopy?: ResetCopy;
   readonly hint: HintControl | null;
 }
@@ -137,6 +138,7 @@ export function PlayScreenChrome({
   const { kicker, play } = messages.games[game];
   const mistakesLeft = readouts?.mistakesLeft ?? null;
   const frozen = mistakesLeft === 0;
+  const fullButWrong = readouts?.fullButWrong === true;
 
   return (
     <main
@@ -219,11 +221,21 @@ export function PlayScreenChrome({
         {children}
         <div aria-live="polite" className={screen.hintLive}>
           {reason === null ? null : <p key={hint?.used}>{reason}</p>}
+          {fullButWrong && <p>{messages.play.fullButWrong}</p>}
         </div>
         {reason === null ||
         hint?.cell == null ||
         card.state !== "ready" ? null : (
           <card.value key={hint.used} text={reason} cell={hint.cell} />
+        )}
+        {game !== "minesweeper" && (
+          <div aria-hidden className={screen.fullSlot}>
+            {fullButWrong && (
+              <span className={screen.fullLine}>
+                {messages.play.fullButWrong}
+              </span>
+            )}
+          </div>
         )}
       </section>
 

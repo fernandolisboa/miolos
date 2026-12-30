@@ -13,7 +13,7 @@ import {
   type Press,
   type StrokeEffect,
 } from "../play/brush";
-import { isPictureComplete } from "./engine";
+import { countFilledCells, isPictureComplete } from "./engine";
 
 export type PaintAction =
   | {
@@ -78,6 +78,15 @@ export function pictureSettled<S extends BinaryGridState<unknown, number>>(
     state,
     entries,
     state.solution !== null && isPictureComplete(state.solution, entries),
+  );
+}
+
+export function pictureFull({
+  solution,
+  entries,
+}: BinaryGridState<unknown, number>): boolean {
+  return (
+    solution !== null && countFilledCells(entries) >= countFilledCells(solution)
   );
 }
 

@@ -202,6 +202,29 @@ describe.each(GAMES.filter((game) => game !== "minesweeper"))(
         expect.stringContaining(wrong),
       );
     });
+
+    it("T-MOB-S1661 says so a second later, once, until the next edit", async () => {
+      const { puzzle, first, miss, last } = BOARDS[game];
+      const text = messages.play.fullButWrong;
+      const { said: spoken } = await openDaily(puzzle);
+      await measure();
+      if (game === "queens") {
+        await first();
+      }
+      await miss![1]();
+      await last();
+      await wait(999);
+      expect(screen.queryByText(text)).toBeNull();
+      await wait(1);
+      expect(screen.getByText(text)).toBeOnTheScreen();
+      await wait(3_000);
+      expect(spoken().filter((line) => line === text)).toHaveLength(1);
+
+      await fireEvent.press(
+        screen.getByRole("button", { name: messages.play.undo }),
+      );
+      expect(screen.queryByText(text)).toBeNull();
+    });
   },
 );
 
