@@ -57,9 +57,7 @@ describe("one order for every list of games (T-WEB-S2523)", () => {
 
     expect(cards).toHaveLength(DAY_GAMES.length);
     for (const card of cards) {
-      expect(
-        card.querySelector("svg")?.closest("[aria-hidden]"),
-      ).not.toBeNull();
+      expect(card.querySelector("[aria-hidden] svg")).not.toBeNull();
     }
   });
 });

@@ -12,10 +12,8 @@ const HOME_BACK = {
 
 export function PageTopBar({
   back = HOME_BACK,
-  kicker,
 }: {
   back?: { href: string; label: string; ariaLabel: string };
-  kicker?: string;
 }) {
   return (
     <header className={styles.topBar}>
@@ -27,9 +25,6 @@ export function PageTopBar({
         {back.label}
       </Link>
       <Wordmark className={styles.wordmark} />
-      {kicker === undefined ? null : (
-        <span className={styles.kicker}>{kicker}</span>
-      )}
     </header>
   );
 }

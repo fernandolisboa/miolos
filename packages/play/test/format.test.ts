@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLongDate, formatWeekday, joinList } from "../src/i18n/format";
+import {
+  formatLongDate,
+  formatTitleDate,
+  formatWeekday,
+  joinList,
+} from "../src/i18n/format";
 
 describe("joinList", () => {
   it("T-PLAY-S6: reads as Intl.ListFormat does in pt-BR, without needing it", () => {
@@ -31,5 +36,12 @@ describe("formatWeekday", () => {
       );
     }
     expect(formatWeekday("2026-12-25")).toBe("sexta-feira");
+  });
+});
+
+describe("formatTitleDate (T-PLAY-S1641)", () => {
+  it("glues the year to the word before it, so it never wraps alone", () => {
+    expect(formatTitleDate("2026-12-29")).toBe("29 de dezembro de\u00a02026");
+    expect(formatTitleDate("2026-03-01")).toBe("1 de março de\u00a02026");
   });
 });
