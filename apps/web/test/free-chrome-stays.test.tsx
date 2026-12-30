@@ -1,8 +1,10 @@
 import { generateBinairo } from "@miolos/games/binairo";
+import { MINESWEEPER_LEVELS } from "@miolos/games/minesweeper";
 import { normalizeWord, TERMO_VALIDATION_WORDS } from "@miolos/games/termo";
 import { drawFreeTermoWords } from "@miolos/games/termo-free";
 import { LEVEL_WEEKDAYS } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
+import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
 import { initTermoPlayState } from "@miolos/play/termo/state";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
@@ -11,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BinairoFreeScreen } from "../src/free-play/binairo-free-screen";
 import { CrosswordFreeScreen } from "../src/free-play/crossword-free-screen";
 import { boardHost } from "../src/free-play/hosted-board";
+import { MinesweeperFreeScreen } from "../src/free-play/minesweeper-free-screen";
 import { NonogramFreeScreen } from "../src/free-play/nonogram-free-screen";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { SudokuFreeScreen } from "../src/free-play/sudoku-free-screen";
@@ -117,6 +120,32 @@ describe("a level change keeps the free-play chrome (T-WEB-S2625)", () => {
       expect(document.activeElement).toBe(chip);
     },
   );
+
+  it("Termo keeps its title node from the first paint to the board", async () => {
+    render(<TermoFreeScreen deps={DEPS} />);
+    const painted = title();
+    expect(playState()).toBe("skeleton");
+
+    await flushGeneration();
+
+    expect(playState()).toBe("playing");
+    expect(title()).toBe(painted);
+  });
+
+  it("Campo Minado keeps its title node and the focused chip", () => {
+    const { levels } = minesweeperFreeMessages;
+    const { rows, columns, mines } = MINESWEEPER_LEVELS.intermediate;
+    render(<MinesweeperFreeScreen deps={DEPS} />);
+    const painted = title();
+    const chip = radio(levels.aria(levels.intermediate, rows, columns, mines));
+    chip.focus();
+
+    fireEvent.click(chip);
+
+    expect(chip).toHaveAttribute("aria-checked", "true");
+    expect(title()).toBe(painted);
+    expect(document.activeElement).toBe(chip);
+  });
 });
 
 describe("a board never shows under another puzzle (T-WEB-S2626)", () => {
@@ -170,6 +199,43 @@ describe("a board never shows under another puzzle (T-WEB-S2626)", () => {
     await flushGeneration();
 
     expect(readout(clues("dificil"))).not.toBeNull();
+  });
+});
+
+describe("a board dropped before the next one settles never comes back (T-WEB-S2633)", () => {
+  it("draws nothing of it on the way back to its level", async () => {
+    vi.stubGlobal("scrollBy", vi.fn());
+    const copy = messages.games.binairo.play;
+    const { container } = render(<BinairoFreeScreen deps={DEPS} />);
+    await flushGeneration();
+    fireEvent.click(
+      screen.getByRole("button", { name: messages.play.hint.available(3) }),
+    );
+    const clues = generateBinairo({
+      seed: SEED,
+      weekday: LEVEL_WEEKDAYS.medio,
+    }).givens.filter((cell) => cell !== null).length;
+    const hinted = copy.progressLong(clues + 1, 64);
+    expect(screen.queryByText(hinted)).not.toBeNull();
+
+    fireEvent.click(radio(level.aria(level.dificil)));
+    const observer = new MutationObserver(() => undefined);
+    observer.observe(container, {
+      childList: true,
+      characterData: true,
+      characterDataOldValue: true,
+      subtree: true,
+    });
+    fireEvent.click(radio(level.aria(level.medio)));
+    const written = observer
+      .takeRecords()
+      .flatMap((record) => [
+        record.oldValue,
+        ...[...record.addedNodes].map((node) => node.textContent),
+      ]);
+    observer.disconnect();
+
+    expect(written.join("\n")).not.toContain(hinted);
   });
 });
 

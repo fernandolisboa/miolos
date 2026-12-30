@@ -124,14 +124,31 @@ describe("the tapped game on Hoje says it is opening (T-WEB-S2631)", () => {
 
 describe("the opening card presses into its shadow without moving the page (T-WEB-S2632)", () => {
   const css = stylesheet("app/page.module.css");
+  const phone = bodyOf(css, "@media (max-width: 768px)");
 
-  it("shifts the card by translate and tints the done row", () => {
-    const card = bodyOf(css, ".card:has([data-opening])");
-    expect(decl(card, "translate")).toBe("4px 4px");
-    expect(decl(card, "outline")).toContain("var(--accent)");
-    expect(decl(card, "background")).toContain("var(--accent)");
-    expect(decl(card, "transform")).toBeUndefined();
-    const row = bodyOf(css, ".doneRow:has([data-opening])");
-    expect(decl(row, "background")).toContain("var(--accent)");
+  it.each([
+    [".card:has([data-opening])", "4px 4px 0"],
+    [".doneRow:has([data-opening])", "2px 2px 0"],
+  ])("%s slides 1px, loses 1px of shadow and is outlined", (rule, shadow) => {
+    const body = bodyOf(css, rule);
+    expect(decl(body, "translate")).toBe("1px 1px");
+    expect(decl(body, "box-shadow")?.startsWith(`${shadow} `)).toBe(true);
+    expect(decl(body, "outline")).toBe("2px solid var(--accent)");
+    for (const untouched of ["background", "opacity", "transform"]) {
+      expect(decl(body, untouched)).toBeUndefined();
+    }
+  });
+
+  it("shrinks the phone card's smaller shadow, and gives the flat row none", () => {
+    expect(
+      decl(bodyOf(phone, ".card:has([data-opening])"), "box-shadow"),
+    ).toMatch(/^var\(--shadow-sm\)\s/);
+    expect(
+      decl(bodyOf(phone, ".doneRow:has([data-opening])"), "box-shadow"),
+    ).toBe("none");
+  });
+
+  it("animates nothing", () => {
+    expect(css).not.toContain("opening-pulse");
   });
 });

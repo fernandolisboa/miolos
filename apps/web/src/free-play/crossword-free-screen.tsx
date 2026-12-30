@@ -15,9 +15,7 @@ import {
   crosswordReadouts,
 } from "../crossword/board-view";
 import { pageClassName } from "../crossword/size-classes";
-import { EndingStage } from "../play/ending-stage";
-import { FreePlayChrome } from "./chrome";
-import { FreePlayErrorCard } from "./error-card";
+import { FreeBoardFrame } from "./board-frame";
 import { GeneratingNote } from "./generating-note";
 import { boardHost } from "./hosted-board";
 import { FreePlaySolvedCard } from "./solved-card";
@@ -30,44 +28,32 @@ export function CrosswordFreeScreen({
   readonly deps?: FreeCrosswordDeps;
 }) {
   const [size, setSize] = useState<CrosswordSize>(5);
-  const { phase, regenerate } = useFreeCrossword(size, deps);
-  const { current, host } = useHostedCrossword(phase);
+  const generation = useFreeCrossword(size, deps);
+  const { current, host } = useHostedCrossword(generation.phase);
   const board = current?.board;
   const choices = [sizeChoice(size, setSize)];
 
   return (
     <>
       {host}
-      <EndingStage
+      <FreeBoardFrame
+        game="crossword"
+        pageModifier={pageClassName(size)}
+        choices={choices}
+        generation={generation}
+        readouts={board === undefined ? null : crosswordReadouts(board)}
         over={board?.state.status === "solved"}
-        won
         ending={() => (
           <FreePlaySolvedCard
             game="crossword"
             choices={choices}
-            onAgain={regenerate}
+            onAgain={generation.regenerate}
           />
         )}
+        skeleton={<GeneratingBoard size={size} />}
       >
-        <FreePlayChrome
-          game="crossword"
-          pageModifier={pageClassName(size)}
-          choices={choices}
-          state={
-            board === undefined
-              ? { kind: phase.kind === "failed" ? "error" : "generating" }
-              : { kind: "playing", readouts: crosswordReadouts(board) }
-          }
-        >
-          {board !== undefined ? (
-            <CrosswordBoardView board={board} />
-          ) : phase.kind === "failed" ? (
-            <FreePlayErrorCard onRetry={regenerate} />
-          ) : (
-            <GeneratingBoard size={size} />
-          )}
-        </FreePlayChrome>
-      </EndingStage>
+        {board && <CrosswordBoardView board={board} />}
+      </FreeBoardFrame>
     </>
   );
 }

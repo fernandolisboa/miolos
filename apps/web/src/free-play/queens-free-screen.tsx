@@ -18,9 +18,7 @@ import { useState } from "react";
 
 import { BoardPanel, BoardPanelSkeleton } from "../queens/board-panel";
 import styles from "../queens/queens-board.module.css";
-import { EndingStage } from "../play/ending-stage";
-import { FreePlayChrome } from "./chrome";
-import { FreePlayErrorCard } from "./error-card";
+import { FreeBoardFrame } from "./board-frame";
 import { GeneratingNote } from "./generating-note";
 import { boardHost } from "./hosted-board";
 import { FreePlaySolvedCard } from "./solved-card";
@@ -33,44 +31,32 @@ const useHostedQueens = boardHost(useFreeQueensBoard);
 
 export function QueensFreeScreen({ deps }: { readonly deps?: FreeQueensDeps }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);
-  const { phase, regenerate } = useFreeQueens(level, deps);
-  const { current, host } = useHostedQueens(phase);
+  const generation = useFreeQueens(level, deps);
+  const { current, host } = useHostedQueens(generation.phase);
   const board = current?.board;
   const choices = [levelChoice(level, setLevel)];
 
   return (
     <>
       {host}
-      <EndingStage
+      <FreeBoardFrame
+        game="queens"
+        choices={choices}
+        pageModifier={styles.pageQueens ?? ""}
+        generation={generation}
+        readouts={board === undefined ? null : queensReadouts(board)}
         over={board?.state.status === "solved"}
-        won
         ending={() => (
           <FreePlaySolvedCard
             game="queens"
             choices={choices}
-            onAgain={regenerate}
+            onAgain={generation.regenerate}
           />
         )}
+        skeleton={<GeneratingBoard size={freeQueensSize(level)} />}
       >
-        <FreePlayChrome
-          game="queens"
-          choices={choices}
-          pageModifier={styles.pageQueens ?? ""}
-          state={
-            board === undefined
-              ? { kind: phase.kind === "failed" ? "error" : "generating" }
-              : { kind: "playing", readouts: queensReadouts(board) }
-          }
-        >
-          {board !== undefined ? (
-            <BoardPanel board={board} />
-          ) : phase.kind === "failed" ? (
-            <FreePlayErrorCard onRetry={regenerate} />
-          ) : (
-            <GeneratingBoard size={freeQueensSize(level)} />
-          )}
-        </FreePlayChrome>
-      </EndingStage>
+        {board && <BoardPanel board={board} />}
+      </FreeBoardFrame>
     </>
   );
 }

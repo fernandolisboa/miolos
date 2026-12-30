@@ -14,7 +14,6 @@ import { generateDailySudoku } from "@miolos/games/sudoku";
 import { act } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { hydrateRoot } from "react-dom/client";
-import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArchiveBinairoScreen } from "../src/archive/binairo-screen";
@@ -32,6 +31,7 @@ import { QueensScreen } from "../src/queens/queens-screen";
 import { SudokuScreen } from "../src/sudoku/sudoku-screen";
 import { TermoScreen } from "../src/termo/termo-screen";
 import { SEVEN_DAILY } from "./crossword-seven";
+import { serverPaint } from "./server-paint";
 
 const DATE = "2026-08-01";
 const SEED = 20_260_801;
@@ -101,7 +101,7 @@ const ARCHIVED: readonly (readonly [string, () => ReactElement])[] = [
 ];
 
 let root: ReturnType<typeof hydrateRoot> | undefined;
-let container: HTMLDivElement;
+let container: HTMLElement;
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -123,8 +123,7 @@ afterEach(() => {
 });
 
 async function paintThenHydrate(screen: () => ReactElement) {
-  container = document.createElement("div");
-  container.innerHTML = renderToString(screen());
+  container = serverPaint(screen());
   document.body.append(container);
   const painted = {
     title: container.querySelector("h1"),

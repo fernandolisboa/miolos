@@ -12,7 +12,7 @@ import { useFreeColoredNonogram } from "@miolos/play/free-play/use-free-colored-
 import { ColoredBoard } from "../colored-nonogram/board";
 import styles from "../colored-nonogram/colored-board.module.css";
 import { ColoredControls } from "../colored-nonogram/controls";
-import { nonogramPageModifier } from "../nonogram/page-class";
+import { BoardCard } from "../play/board-card";
 import { boardHost } from "./hosted-board";
 import { PictureFreeScreen } from "./picture-free-frame";
 
@@ -50,41 +50,40 @@ export function ColoredNonogramFreeScreen({
           board === undefined
             ? null
             : {
-                pageModifier: [
-                  nonogramPageModifier(size),
-                  styles.pageColored,
-                  OVERHANG[size],
-                ]
-                  .filter((name) => name !== undefined)
+                pageModifier: [styles.pageColored, OVERHANG[size]]
+                  .filter(Boolean)
                   .join(" "),
                 readouts: board.readouts,
-                below: (
-                  <ColoredControls
-                    palette={board.state.clues.palette}
-                    brush={board.state.brush}
-                    tone={board.state.tone}
-                    onSetBrush={board.controls.setBrush}
-                    onSetTone={board.controls.setTone}
-                  />
-                ),
-                grid: (
-                  <ColoredBoard
-                    size={size}
-                    clues={board.state.clues}
-                    solution={board.state.solution}
-                    entries={board.state.entries}
-                    mistakes={board.state.mistakes}
-                    selected={board.state.selected}
-                    hintIndex={board.state.hint.lastIndex}
-                    spotlight={board.state.hint.spotlight}
-                    onSelect={board.controls.selectCell}
-                    onMove={board.controls.moveSelection}
-                    onMarkCell={board.controls.markCell}
-                    onStrokeStart={board.controls.strokeStart}
-                    onEnterValue={board.controls.enterValue}
-                    onClear={board.controls.clearCell}
-                    onPaintOver={board.controls.paintOver}
-                  />
+                board: (
+                  <BoardCard
+                    below={
+                      <ColoredControls
+                        palette={board.state.clues.palette}
+                        brush={board.state.brush}
+                        tone={board.state.tone}
+                        onSetBrush={board.controls.setBrush}
+                        onSetTone={board.controls.setTone}
+                      />
+                    }
+                  >
+                    <ColoredBoard
+                      size={size}
+                      clues={board.state.clues}
+                      solution={board.state.solution}
+                      entries={board.state.entries}
+                      mistakes={board.state.mistakes}
+                      selected={board.state.selected}
+                      hintIndex={board.state.hint.lastIndex}
+                      spotlight={board.state.hint.spotlight}
+                      onSelect={board.controls.selectCell}
+                      onMove={board.controls.moveSelection}
+                      onMarkCell={board.controls.markCell}
+                      onStrokeStart={board.controls.strokeStart}
+                      onEnterValue={board.controls.enterValue}
+                      onClear={board.controls.clearCell}
+                      onPaintOver={board.controls.paintOver}
+                    />
+                  </BoardCard>
                 ),
               }
         }

@@ -34,17 +34,19 @@ export function boardHost<P, B>(useBoard: (puzzle: P) => B) {
     readonly host: ReactNode;
   } {
     const [published, setPublished] = useState<Hosted | null>(null);
-    const puzzle = phase.kind === "ready" ? phase.puzzle : null;
+    if (phase.kind !== "ready") {
+      if (published !== null) setPublished(null);
+      return { current: null, host: null };
+    }
     return {
-      current: published?.puzzle === puzzle ? published : null,
-      host:
-        phase.kind === "ready" ? (
-          <Host
-            key={boardKey(phase)}
-            puzzle={phase.puzzle}
-            publish={setPublished}
-          />
-        ) : null,
+      current: published?.puzzle === phase.puzzle ? published : null,
+      host: (
+        <Host
+          key={boardKey(phase)}
+          puzzle={phase.puzzle}
+          publish={setPublished}
+        />
+      ),
     };
   };
 }

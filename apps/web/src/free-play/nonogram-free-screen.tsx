@@ -15,9 +15,7 @@ import { useFreeNonogramBoard } from "@miolos/play/free-play/use-free-nonogram-b
 import { useState } from "react";
 
 import { lazyChunk } from "../components/lazy-chunk";
-import { Board } from "../nonogram/board";
-import { Controls } from "../nonogram/controls";
-import { nonogramPageModifier } from "../nonogram/page-class";
+import { BoardPanel } from "../nonogram/board-panel";
 import { ColoredGridIcon } from "./colored-grid-icon";
 import { boardHost } from "./hosted-board";
 import { PictureFreeScreen } from "./picture-free-frame";
@@ -108,32 +106,9 @@ function ClassicFreeNonogram({
           board === undefined
             ? null
             : {
-                pageModifier: nonogramPageModifier(board.state.size),
                 readouts: board.readouts,
-                below: (
-                  <Controls
-                    brush={board.state.brush}
-                    onSetBrush={board.controls.setBrush}
-                  />
-                ),
-                grid: (
-                  <Board
-                    size={board.state.size}
-                    clues={board.state.clues}
-                    solution={board.state.solution}
-                    entries={board.state.entries}
-                    mistakes={board.state.mistakes}
-                    selected={board.state.selected}
-                    hintIndex={board.state.hint.lastIndex}
-                    spotlight={board.state.hint.spotlight}
-                    onSelect={board.controls.selectCell}
-                    onMove={board.controls.moveSelection}
-                    onMarkCell={board.controls.markCell}
-                    onStrokeStart={board.controls.strokeStart}
-                    onEnterValue={board.controls.enterValue}
-                    onClear={board.controls.clearCell}
-                    onPaintOver={board.controls.paintOver}
-                  />
+                board: (
+                  <BoardPanel state={board.state} controls={board.controls} />
                 ),
               }
         }

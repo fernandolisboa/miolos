@@ -8,8 +8,9 @@ import type { ArchivePlayChrome } from "@miolos/play/play/types";
 import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import type { PlayChromeStat } from "../play/screen-chrome";
-import { Board, BoardSkeleton } from "./board";
-import { Controls, ControlsSkeleton } from "./controls";
+import { BoardSkeleton } from "./board";
+import { BoardPanel } from "./board-panel";
+import { ControlsSkeleton } from "./controls";
 import styles from "./nonogram-board.module.css";
 import { nonogramPageModifier } from "./page-class";
 
@@ -55,27 +56,7 @@ export function PlayView({
       }
     >
       {state.hydrated ? (
-        <BoardCard
-          below={<Controls brush={state.brush} onSetBrush={play.setBrush} />}
-        >
-          <Board
-            size={state.size}
-            clues={state.clues}
-            solution={state.solution}
-            entries={state.entries}
-            mistakes={state.mistakes}
-            selected={state.selected}
-            hintIndex={state.hint.lastIndex}
-            spotlight={state.hint.spotlight}
-            onSelect={play.selectCell}
-            onMove={play.moveSelection}
-            onMarkCell={play.markCell}
-            onStrokeStart={play.strokeStart}
-            onEnterValue={play.enterValue}
-            onClear={play.clearCell}
-            onPaintOver={play.paintOver}
-          />
-        </BoardCard>
+        <BoardPanel state={state} controls={play} />
       ) : (
         <BoardCard placeholder below={<ControlsSkeleton />}>
           <BoardSkeleton size={state.size} clues={state.clues} />

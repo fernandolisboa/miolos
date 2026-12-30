@@ -94,23 +94,30 @@ function TermoHeading({
   );
 }
 
+export type TermoPageState =
+  | { readonly kind: "skeleton" }
+  | {
+      readonly kind: "playing";
+      readonly used: number;
+      readonly announcement: string;
+    };
+
 export function TermoPage({
   chrome,
   date,
-  used,
+  state,
   maxGuesses = MAX_GUESSES,
-  announcement,
   children,
 }: {
   readonly chrome: TermoChrome;
   readonly date: string;
-  readonly used: number | null;
+  readonly state: TermoPageState;
   readonly maxGuesses?: number;
-  readonly announcement: string;
   readonly children: ReactNode;
 }) {
   const copy = messages.games.termo.play;
-  const skeleton = used === null;
+  const playing = state.kind === "playing" ? state : null;
+  const skeleton = playing === null;
 
   return (
     <main
@@ -118,12 +125,14 @@ export function TermoPage({
         .filter(Boolean)
         .join(" ")}
       style={ACCENT}
-      data-play-state={skeleton ? "skeleton" : "playing"}
+      data-play-state={state.kind}
     >
       <TermoHeading
         chrome={chrome}
         date={date}
-        progress={skeleton ? null : copy.progressShort(used, maxGuesses)}
+        progress={
+          playing === null ? null : copy.progressShort(playing.used, maxGuesses)
+        }
       />
 
       <div
@@ -139,13 +148,15 @@ export function TermoPage({
             {messages.play.progressLabel}
           </span>
           <span className={screen.progressCard}>
-            {skeleton ? BLANK_READOUT : copy.progressLong(used, maxGuesses)}
+            {playing === null
+              ? BLANK_READOUT
+              : copy.progressLong(playing.used, maxGuesses)}
           </span>
         </div>
       </div>
 
       <section className={screen.board}>
-        {skeleton ? (
+        {playing === null ? (
           <>
             <BoardCard placeholder>
               <BoardSkeleton />
@@ -170,7 +181,7 @@ export function TermoPage({
             </span>
 
             <p role="status" className={styles.announcer}>
-              {announcement}
+              {playing.announcement}
             </p>
           </>
         )}
@@ -276,8 +287,15 @@ export function ClassicTermo({
     <TermoPage
       chrome={chrome}
       date={date}
-      used={play === null ? null : play.used}
-      announcement={play === null ? "" : play.state.announcement}
+      state={
+        play === null
+          ? { kind: "skeleton" }
+          : {
+              kind: "playing",
+              used: play.used,
+              announcement: play.state.announcement,
+            }
+      }
     >
       {play === null ? null : <ClassicBoard play={play} />}
     </TermoPage>

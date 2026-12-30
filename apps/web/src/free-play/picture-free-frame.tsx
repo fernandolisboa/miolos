@@ -17,9 +17,8 @@ import { BoardSkeleton } from "../nonogram/board";
 import { ControlsSkeleton } from "../nonogram/controls";
 import { nonogramPageModifier } from "../nonogram/page-class";
 import { BoardCard } from "../play/board-card";
-import { EndingStage } from "../play/ending-stage";
 import type { PlayChromeReadouts } from "../play/screen-chrome";
-import { FreePlayChrome } from "./chrome";
+import { FreeBoardFrame } from "./board-frame";
 import { FreePlayErrorCard } from "./error-card";
 import styles from "./free-play.module.css";
 import { GeneratingNote } from "./generating-note";
@@ -30,16 +29,15 @@ const useSolvedCard = lazyChunk(() =>
 );
 
 interface PictureTable {
-  readonly pageModifier: string;
+  readonly pageModifier?: string;
   readonly readouts: PictureReadouts;
-  readonly below: ReactNode;
-  readonly grid: ReactNode;
+  readonly board: ReactNode;
 }
 
 export function PictureFreeScreen({
   level,
   choices,
-  generation: { phase, regenerate },
+  generation,
   table,
 }: {
   readonly level: FreePlayLevel;
@@ -52,41 +50,28 @@ export function PictureFreeScreen({
   const size = NONOGRAM_LEVEL_SIZES[level];
   const picture = table?.readouts.picture ?? null;
   return (
-    <EndingStage
+    <FreeBoardFrame
+      game="nonogram"
+      choices={choices}
+      pageModifier={[nonogramPageModifier(size), table?.pageModifier]
+        .filter(Boolean)
+        .join(" ")}
+      generation={generation}
+      readouts={table === null ? null : chromeReadouts(size, table.readouts)}
       over={picture !== null}
-      won
       ending={() =>
         picture === null ? null : (
           <PictureEnding
             choices={choices}
             picture={picture}
-            onAgain={regenerate}
+            onAgain={generation.regenerate}
           />
         )
       }
+      skeleton={<GeneratingBoard size={size} />}
     >
-      <FreePlayChrome
-        game="nonogram"
-        choices={choices}
-        pageModifier={table?.pageModifier ?? nonogramPageModifier(size)}
-        state={
-          table === null
-            ? { kind: phase.kind === "failed" ? "error" : "generating" }
-            : {
-                kind: "playing",
-                readouts: chromeReadouts(size, table.readouts),
-              }
-        }
-      >
-        {table !== null ? (
-          <BoardCard below={table.below}>{table.grid}</BoardCard>
-        ) : phase.kind === "failed" ? (
-          <FreePlayErrorCard onRetry={regenerate} />
-        ) : (
-          <GeneratingBoard size={size} />
-        )}
-      </FreePlayChrome>
-    </EndingStage>
+      {table?.board}
+    </FreeBoardFrame>
   );
 }
 

@@ -1,9 +1,13 @@
 import type { PlayState } from "@miolos/play/binairo/state";
 import type { BinairoControls } from "@miolos/play/binairo/use-binairo-controls";
+import type { ReactNode } from "react";
 
 import { BoardCard } from "../play/board-card";
-import { Controls } from "./controls";
+import styles from "./binairo-screen.module.css";
+import { Controls, ControlsSkeleton } from "./controls";
 import { Grid } from "./grid";
+
+const TOTAL_CELLS = 64;
 
 export function BoardPanel({
   state,
@@ -36,6 +40,25 @@ export function BoardPanel({
         onEnterValue={controls.enterValue}
         onClear={controls.clearCell}
       />
+    </BoardCard>
+  );
+}
+
+export function BoardPanelSkeleton({
+  overlay,
+}: {
+  readonly overlay?: ReactNode;
+}) {
+  return (
+    <BoardCard placeholder below={<ControlsSkeleton />} overlay={overlay}>
+      <div className={styles.grid}>
+        {Array.from({ length: TOTAL_CELLS }, (_unused, index) => (
+          <div
+            key={index}
+            className={`${styles.cell} ${styles.cellSkeleton}`}
+          />
+        ))}
+      </div>
     </BoardCard>
   );
 }

@@ -4,11 +4,9 @@ import { messages } from "@miolos/play/i18n";
 import { hintReadout } from "@miolos/play/play/hint-readout";
 import type { ArchivePlayChrome } from "@miolos/play/play/types";
 
-import { BoardCard } from "../play/board-card";
 import { DailyPlayChrome } from "../play/daily-chrome";
 import styles from "./binairo-screen.module.css";
-import { BoardPanel } from "./board-panel";
-import { ControlsSkeleton } from "./controls";
+import { BoardPanel, BoardPanelSkeleton } from "./board-panel";
 
 const TOTAL_CELLS = 64;
 
@@ -52,16 +50,7 @@ export function PlayView({
       {state.hydrated ? (
         <BoardPanel state={state} controls={play} />
       ) : (
-        <BoardCard placeholder below={<ControlsSkeleton />}>
-          <div className={styles.grid}>
-            {Array.from({ length: TOTAL_CELLS }, (_unused, index) => (
-              <div
-                key={index}
-                className={`${styles.cell} ${styles.cellSkeleton}`}
-              />
-            ))}
-          </div>
-        </BoardCard>
+        <BoardPanelSkeleton />
       )}
     </DailyPlayChrome>
   );

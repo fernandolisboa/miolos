@@ -14,17 +14,11 @@ import { messages } from "@miolos/play/i18n";
 import { useState } from "react";
 
 import boardStyles from "../binairo/binairo-screen.module.css";
-import { BoardPanel } from "../binairo/board-panel";
-import { ControlsSkeleton } from "../binairo/controls";
-import { EndingStage } from "../play/ending-stage";
-import { BoardCard } from "../play/board-card";
-import { FreePlayChrome } from "./chrome";
-import { FreePlayErrorCard } from "./error-card";
+import { BoardPanel, BoardPanelSkeleton } from "../binairo/board-panel";
+import { FreeBoardFrame } from "./board-frame";
 import { GeneratingNote } from "./generating-note";
 import { boardHost } from "./hosted-board";
 import { FreePlaySolvedCard } from "./solved-card";
-
-const TOTAL_CELLS = 64;
 
 const copy = messages.games.binairo.play;
 
@@ -36,74 +30,41 @@ export function BinairoFreeScreen({
   readonly deps?: FreeBinairoDeps;
 }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);
-  const { phase, regenerate } = useFreeBinairo(level, deps);
-  const { current, host } = useHostedBinairo(phase);
+  const generation = useFreeBinairo(level, deps);
+  const { current, host } = useHostedBinairo(generation.phase);
   const board = current?.board;
   const choices = [levelChoice(level, setLevel)];
 
   return (
     <>
       {host}
-      <EndingStage
+      <FreeBoardFrame
+        game="binairo"
+        pageModifier={boardStyles.pageBinairo ?? ""}
+        choices={choices}
+        generation={generation}
+        readouts={
+          board === undefined
+            ? null
+            : {
+                progressShort: copy.progressShort(board.filled, board.total),
+                progressLong: copy.progressLong(board.filled, board.total),
+                hint: board.hint,
+                ...board.controls.edits,
+              }
+        }
         over={board?.state.status === "solved"}
-        won
         ending={() => (
           <FreePlaySolvedCard
             game="binairo"
             choices={choices}
-            onAgain={regenerate}
+            onAgain={generation.regenerate}
           />
         )}
+        skeleton={<BoardPanelSkeleton overlay={<GeneratingNote />} />}
       >
-        <FreePlayChrome
-          game="binairo"
-          pageModifier={boardStyles.pageBinairo ?? ""}
-          choices={choices}
-          state={
-            board === undefined
-              ? { kind: phase.kind === "failed" ? "error" : "generating" }
-              : {
-                  kind: "playing",
-                  readouts: {
-                    progressShort: copy.progressShort(
-                      board.filled,
-                      board.total,
-                    ),
-                    progressLong: copy.progressLong(board.filled, board.total),
-                    hint: board.hint,
-                    ...board.controls.edits,
-                  },
-                }
-          }
-        >
-          {board !== undefined ? (
-            <BoardPanel state={board.state} controls={board.controls} />
-          ) : phase.kind === "failed" ? (
-            <FreePlayErrorCard onRetry={regenerate} />
-          ) : (
-            <GeneratingBoard />
-          )}
-        </FreePlayChrome>
-      </EndingStage>
+        {board && <BoardPanel state={board.state} controls={board.controls} />}
+      </FreeBoardFrame>
     </>
-  );
-}
-
-function GeneratingBoard() {
-  return (
-    <BoardCard
-      placeholder
-      below={<ControlsSkeleton />}
-      overlay={<GeneratingNote />}
-    >
-      <div className={boardStyles.grid}>
-        {Array.from({ length: TOTAL_CELLS }, (_unused, index) => (
-          <div
-            key={index}
-            className={`${boardStyles.cell} ${boardStyles.cellSkeleton}`}
-          />
-        ))}
-      </div>
-    </BoardCard>
   );
 }

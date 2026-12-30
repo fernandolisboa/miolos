@@ -85,7 +85,10 @@ it as a timing rule and was wrong.
    *(**Amended at #289** — the screen root stays per game but no longer
    holds the branch ladder: it calls its hooks and hands its skeleton and
    board to `play/daily-screen.tsx` or `archive/archive-screen.tsx`. See
-   [ADR-0093](./0093-the-daily-and-archive-ladders-are-shared.md).)*
+   [ADR-0093](./0093-the-daily-and-archive-ladders-are-shared.md). Since
+   #550 the root hands the shells one view, which draws the waiting state
+   too:
+   [ADR-0199](./0199-the-play-chrome-stays-mounted-from-the-first-paint-to-the-board.md).)*
 
    *(**Amended at #103** — the "Shared" enumeration is **three items short**
    and is completed here rather than left to drift. #34 added
