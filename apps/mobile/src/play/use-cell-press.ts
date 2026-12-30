@@ -21,13 +21,17 @@ interface Press {
 }
 
 export function useCellPress({
+  testID,
   cellAt,
   onTap,
   onHold,
+  slop = SLOP,
 }: {
+  readonly testID?: string;
   readonly cellAt: (x: number, y: number) => number | null;
   readonly onTap: (index: number) => void;
-  readonly onHold: (index: number) => void;
+  readonly onHold?: (index: number) => void;
+  readonly slop?: number;
 }): { readonly gesture: ManualGesture; readonly held: number | null } {
   const grabs = use(ScrollGrabs);
   const active = useRef<Press | null>(null);
@@ -58,6 +62,7 @@ export function useCellPress({
       changedTouches.find(({ id }) => id === active.current?.finger);
 
     return {
+      ...(testID === undefined ? {} : { testID }),
       disableReanimated: true,
       onTouchesDown: ({ changedTouches: [touch] }: GestureTouchEvent) => {
         if (active.current !== null || touch === undefined) {
@@ -76,12 +81,14 @@ export function useCellPress({
           return;
         }
         setHeld(index);
-        press.timer = setTimeout(() => {
-          spend(press);
-          if (!scrolled(press)) {
-            onHold(index);
-          }
-        }, HOLD_MS);
+        if (onHold !== undefined) {
+          press.timer = setTimeout(() => {
+            spend(press);
+            if (!scrolled(press)) {
+              onHold(index);
+            }
+          }, HOLD_MS);
+        }
       },
       onTouchesMove: (event: GestureTouchEvent) => {
         const press = active.current;
@@ -90,7 +97,7 @@ export function useCellPress({
           return;
         }
         const { x, y } = press.at;
-        if (Math.hypot(touch.absoluteX - x, touch.absoluteY - y) > SLOP) {
+        if (Math.hypot(touch.absoluteX - x, touch.absoluteY - y) > slop) {
           spend(press);
         }
       },
@@ -106,7 +113,7 @@ export function useCellPress({
       },
       onTouchesCancel: release,
     };
-  }, [cellAt, onTap, onHold, grabs]);
+  }, [testID, cellAt, onTap, onHold, slop, grabs]);
 
   return { gesture: useManualGesture(config), held };
 }

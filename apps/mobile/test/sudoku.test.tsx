@@ -17,8 +17,14 @@ import { DIGITS } from "@miolos/play/sudoku/engine";
 import { boardHighlights } from "@miolos/play/sudoku/highlights";
 import type { SudokuDigit, SudokuPlayState } from "@miolos/play/sudoku/state";
 import { dark, light } from "@miolos/ui/tokens";
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { StyleSheet, type TextStyle } from "react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react-native";
+import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 
 import { nativePlatform } from "../src/platform/native-platform";
 import { cellLook } from "../src/sudoku/cell-look";
@@ -390,7 +396,12 @@ describe("the board", () => {
     await press(copy.keypad.noteDigitAria(other));
 
     const notes = () =>
-      digitStyles().filter(({ position }) => position === "absolute");
+      screen
+        .getAllByTestId("note", hidden)
+        .map(
+          ({ props }) =>
+            StyleSheet.flatten(props.style as ViewStyle) as ViewStyle,
+        );
     expect(notes()).toHaveLength(2);
     expect(notes().every((style) => style.backgroundColor === undefined)).toBe(
       true,
@@ -399,6 +410,53 @@ describe("the board", () => {
     expect(
       notes().filter((style) => style.backgroundColor === light.accentSudoku),
     ).toHaveLength(1);
+  });
+
+  it("T-MOB-S1643 keeps a matched note's chip off the notes beside it", async () => {
+    await open();
+    await tap(empty[0]!);
+    await press(copy.keypad.notingAria);
+    for (const digit of [1, 2, 3, 4, 5, 6, 7, 8, 9] as const) {
+      await press(copy.keypad.noteDigitAria(digit));
+    }
+    await tap(given);
+    const boxes = screen
+      .getAllByTestId("note", hidden)
+      .map(
+        ({ props }) =>
+          StyleSheet.flatten(props.style as ViewStyle) as Record<
+            "left" | "top" | "width" | "height",
+            number
+          > &
+            ViewStyle,
+      );
+    expect(boxes).toHaveLength(9);
+    expect(
+      boxes.filter((box) => box.backgroundColor === light.accentSudoku),
+    ).toHaveLength(1);
+    const covers = (a: (typeof boxes)[number], b: (typeof boxes)[number]) =>
+      a.left + a.width > b.left + 1e-6 &&
+      b.left + b.width > a.left + 1e-6 &&
+      a.top + a.height > b.top + 1e-6 &&
+      b.top + b.height > a.top + 1e-6;
+    expect(
+      boxes.filter((a) => boxes.some((b) => b !== a && covers(a, b))),
+    ).toEqual([]);
+  });
+
+  it("T-MOB-S1646 gives a note's digit its whole line", async () => {
+    await open();
+    await tap(empty[0]!);
+    await press(copy.keypad.notingAria);
+    await press(copy.keypad.noteDigitAria(4));
+    const digit = within(screen.getByTestId("note", hidden)).getByText(
+      "4",
+      hidden,
+    );
+    const { height, lineHeight } = StyleSheet.flatten(
+      digit.props.style as TextStyle,
+    ) as TextStyle;
+    expect(height).toBe(lineHeight);
   });
 
   it("T-MOB-S660 sizes digits and notes by the card, as the site does", async () => {

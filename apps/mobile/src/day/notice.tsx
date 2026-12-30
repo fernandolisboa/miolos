@@ -8,13 +8,15 @@ import { type } from "../ui/type";
 
 export function Notice({
   text,
+  quiet = false,
   children,
 }: {
   readonly text: string;
+  readonly quiet?: boolean;
   readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
-  useAnnouncement(text);
+  useAnnouncement(quiet ? null : text);
 
   return (
     <View

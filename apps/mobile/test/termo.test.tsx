@@ -4,7 +4,7 @@ import { settingsFrom, writeSettings } from "@miolos/play/settings/settings";
 import { dark, light } from "@miolos/ui/tokens";
 import { render, screen, within } from "@testing-library/react-native";
 import { processColor, useColorScheme } from "react-native";
-import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { CrosswordKeyboard } from "../src/crossword/crossword-keyboard";
@@ -13,6 +13,7 @@ import { cardGrid } from "../src/termo/layout";
 import { TermoBoards } from "../src/termo/termo-board";
 import { TermoSkeleton } from "../src/termo/termo-view";
 import { touchKey } from "./key-touch";
+import { DOWN } from "./touch";
 import { hidden } from "./sudoku-helpers";
 import {
   byId,
@@ -504,7 +505,7 @@ describe("a Termo key", () => {
 
   it("T-MOB-S1074 sinks 1 dp into its shadow while it is held", async () => {
     await open();
-    await touchKey("u", State.BEGAN);
+    await touchKey("u", DOWN);
     const { face: box, shadow } = keyFace("u");
     expect(box.transform).toEqual([{ translateX: 1 }, { translateY: 1 }]);
     expect(flat(shadow!.props.style).top).toBe(2);
