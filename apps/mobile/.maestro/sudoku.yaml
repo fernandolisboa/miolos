@@ -5,6 +5,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: ".*Sudoku.*"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - tapOn: ".*Sudoku.*"
 - extendedWaitUntil:

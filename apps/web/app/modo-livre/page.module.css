@@ -127,6 +127,12 @@
   transform: translateX(-50%) rotate(-3deg);
 }
 
+.thumb {
+  flex: none;
+  inline-size: 92px;
+  margin-bottom: var(--space-4);
+}
+
 .cardBody {
   display: flex;
   flex-direction: column;
@@ -180,6 +186,9 @@
   }
 
   .card {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
     min-height: var(--touch-target-min);
     padding: var(--space-4) 18px;
     box-shadow: var(--shadow-md)
@@ -235,6 +244,11 @@
   }
   .card:nth-child(7) .tape {
     transform: rotate(-3deg);
+  }
+
+  .thumb {
+    inline-size: 72px;
+    margin-bottom: 0;
   }
 
   .kicker {

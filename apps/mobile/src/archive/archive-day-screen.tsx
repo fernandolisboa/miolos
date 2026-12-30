@@ -1,8 +1,8 @@
 import { calendarDateString } from "@miolos/core";
 import { monthOf } from "@miolos/play/archive/calendar";
 import {
-  formatLongDate,
   formatMonth,
+  formatTitleDate,
   messages,
   routes,
 } from "@miolos/play/i18n";
@@ -36,7 +36,8 @@ function ArchivedDay({ data }: { readonly data: string }) {
   return (
     <ArchivePage
       back={date === undefined ? TO_CALENDAR : toMonth(date)}
-      title={date === undefined ? undefined : formatLongDate(date)}
+      kicker={messages.archive.title}
+      title={date === undefined ? undefined : formatTitleDate(date)}
     >
       <View style={{ marginTop: spacing[8], gap: spacing[6] }}>
         {answer === undefined ? (

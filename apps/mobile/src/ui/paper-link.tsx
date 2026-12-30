@@ -16,7 +16,11 @@ type PaperLinkProps = {
   readonly tilt: number;
   readonly tapeTilt: number;
 } & (
-  | { readonly variant: "game"; readonly accent: Accent }
+  | {
+      readonly variant: "game";
+      readonly accent: Accent;
+      readonly mark: ReactNode;
+    }
   | {
       readonly variant: "door";
       readonly mark: ReactNode;
@@ -26,7 +30,13 @@ type PaperLinkProps = {
 
 const LOOKS = {
   game: {
-    face: { paddingVertical: spacing[4], paddingHorizontal: 18 },
+    face: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing[4],
+      paddingVertical: spacing[4],
+      paddingHorizontal: 18,
+    },
     tape: { top: -9, left: 26, width: 54, height: 18 },
   },
   door: {
@@ -47,6 +57,37 @@ export function PaperLink(props: PaperLinkProps) {
   const door = props.variant === "door";
   const markWidth = door ? props.markWidth : 0;
   const look = LOOKS[variant];
+
+  const words = (
+    <>
+      <View>
+        <Text
+          style={[
+            type.kicker,
+            {
+              letterSpacing: type.kicker.fontSize * 0.14,
+              color: palette.ink2,
+              paddingRight: door ? markWidth + 2 : 0,
+            },
+          ]}
+        >
+          {kicker}
+        </Text>
+        <Text style={[type.dialogTitle, { marginTop: 2, color: palette.ink }]}>
+          {title}
+        </Text>
+      </View>
+      <Text
+        style={[
+          type.note,
+          { marginTop: door ? 0 : spacing[1], color: palette.ink2 },
+          door && { lineHeight: 18 },
+        ]}
+      >
+        {lead}
+      </Text>
+    </>
+  );
 
   return (
     <Pressable
@@ -88,34 +129,14 @@ export function PaperLink(props: PaperLinkProps) {
             {props.mark}
           </View>
         ) : null}
-        <View>
-          <Text
-            style={[
-              type.kicker,
-              {
-                letterSpacing: type.kicker.fontSize * 0.14,
-                color: palette.ink2,
-                paddingRight: door ? markWidth + 2 : 0,
-              },
-            ]}
-          >
-            {kicker}
-          </Text>
-          <Text
-            style={[type.dialogTitle, { marginTop: 2, color: palette.ink }]}
-          >
-            {title}
-          </Text>
-        </View>
-        <Text
-          style={[
-            type.note,
-            { marginTop: door ? 0 : spacing[1], color: palette.ink2 },
-            door && { lineHeight: 18 },
-          ]}
-        >
-          {lead}
-        </Text>
+        {door ? (
+          words
+        ) : (
+          <>
+            {props.mark}
+            <View style={{ flex: 1 }}>{words}</View>
+          </>
+        )}
       </Raised>
       <View
         aria-hidden

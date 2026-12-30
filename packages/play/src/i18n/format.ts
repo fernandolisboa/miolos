@@ -44,6 +44,11 @@ export function formatLongDate(isoDate: string): string {
   return longDateFormat.format(utcNoon(isoDate));
 }
 
+// The year keeps the word before it, so a wrapped title never ends on "2026" alone.
+export function formatTitleDate(isoDate: string): string {
+  return formatLongDate(isoDate).replace(/ (?=\d{4}$)/, "\u00a0");
+}
+
 export function formatWeekday(isoDate: string): string {
   return weekdayFormat.format(utcNoon(isoDate));
 }

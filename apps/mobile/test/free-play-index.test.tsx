@@ -1,5 +1,5 @@
-import { GAMES } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { userEvent } from "@testing-library/react-native";
 import { renderRouter, screen } from "expo-router/testing-library";
 import { Text } from "react-native";
@@ -51,7 +51,9 @@ describe("free play index", () => {
 
   it("T-MOB-S278a lists every game, in the site's order", async () => {
     await renderRouter(routes, { initialUrl: "/modo-livre" });
-    const names = GAMES.map((game) => messages.games[game].name);
+    const names: readonly string[] = DAY_GAMES.map(
+      (game) => messages.games[game].name,
+    );
     expect(
       screen
         .getAllByText(new RegExp(`^(${names.join("|")})$`))

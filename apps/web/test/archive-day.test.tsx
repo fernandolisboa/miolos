@@ -2,6 +2,7 @@ import { generateBinairo } from "@miolos/games/binairo";
 import { generateNonogram } from "@miolos/games/nonogram";
 import {
   formatLongDate,
+  formatTitleDate,
   formatMonth,
   messages,
   playRoutes,
@@ -98,7 +99,7 @@ describe("the archive day page (T-WEB-S184)", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: formatLongDate("2026-08-03"),
+        name: formatTitleDate("2026-08-03"),
       }),
     ).toBeInTheDocument();
 
