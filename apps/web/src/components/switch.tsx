@@ -30,7 +30,10 @@ export function Switch({
         onToggle(!checked);
       }}
     >
-      {children}
+      <span className={styles.track} aria-hidden="true">
+        <span className={styles.knob} />
+      </span>
+      <span>{children}</span>
     </button>
   );
 }

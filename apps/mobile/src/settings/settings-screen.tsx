@@ -1,6 +1,6 @@
 import { useTelemetrySending } from "@miolos/play/account/use-telemetry-sending";
 import { messages, routes } from "@miolos/play/i18n";
-import { turnSyncOff, turnSyncOn } from "@miolos/play/settings/account-sync";
+import { turnSyncOff } from "@miolos/play/settings/account-sync";
 import { gameRows, generalRows } from "@miolos/play/settings/game-settings";
 import {
   settingsGames,
@@ -176,23 +176,20 @@ function GamesCard() {
   return (
     <Card heading={words.games.heading}>
       <Line>{words.games.lead}</Line>
-      <SettingRows
-        rows={[
-          {
-            key: "sync",
-            kind: "switch",
-            text: words.games.sync,
-            checked: on,
-            set: (next) => {
-              if (next) {
-                void turnSyncOn();
-              } else {
-                turnSyncOff();
-              }
+      {/* Until the app can attach an account (#490), only a switch left on shows. */}
+      {on ? (
+        <SettingRows
+          rows={[
+            {
+              key: "sync",
+              kind: "switch",
+              text: words.games.sync,
+              checked: on,
+              set: turnSyncOff,
             },
-          },
-        ]}
-      />
+          ]}
+        />
+      ) : null}
       <View
         accessibilityRole="tablist"
         accessibilityLabel={words.games.tabs.label}

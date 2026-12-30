@@ -140,8 +140,9 @@ describe("dark theme", () => {
         onToggle={() => undefined}
       />,
     );
-    expect(styleOf(screen.getByRole("switch"))?.backgroundColor).toBe(dark.ink);
-    expect(styleOf(screen.getByText("Ligado"))?.color).toBe(dark.paperCard);
+    expect(style("raised-face")?.backgroundColor).toBe(dark.ink);
+    expect(style("switch-knob")?.backgroundColor).toBe(dark.paperCard);
+    expect(styleOf(screen.getByText("Ligado"))?.color).toBe(dark.ink);
     jest.mocked(useColorScheme).mockReturnValue("light");
   });
 });
@@ -208,6 +209,41 @@ describe("Switch", () => {
     expect(control).toBeChecked();
     await fireEvent.press(control);
     expect(onToggle).not.toHaveBeenCalled();
+  });
+});
+
+describe("Switch without colour", () => {
+  const draw = (checked: boolean, disabled = false) =>
+    render(
+      <Switch
+        checked={checked}
+        label="Ligado"
+        accessibilityLabel="Erros"
+        disabled={disabled}
+        onToggle={() => undefined}
+      />,
+    );
+
+  it.each([
+    [false, "flex-start"],
+    [true, "flex-end"],
+  ])(
+    "T-MOB-S1700 puts the knob by the state (checked %s)",
+    async (checked, side) => {
+      await draw(checked);
+      expect(style("raised-face")?.alignItems).toBe(side);
+      expect(style("raised-face")?.borderStyle).toBe("solid");
+      expect(screen.getByTestId("raised-shadow")).toBeOnTheScreen();
+    },
+  );
+
+  it("T-MOB-S1701 dashes the track and drops its shadow when disabled", async () => {
+    await draw(true, true);
+    expect(style("raised-face")?.borderStyle).toBe("dashed");
+    expect(screen.queryByTestId("raised-shadow")).toBeNull();
+    expect(style("raised-face")?.alignItems).toBe("flex-end");
+    expect(style("raised-face")?.backgroundColor).toBe(light.paperCard);
+    expect(style("switch-knob")?.backgroundColor).toBe(light.ink);
   });
 });
 

@@ -313,7 +313,7 @@ describe("Ajustes lists every setting, saves it on this device and updates open 
         expect(toggle.getAttribute("aria-checked")).toBe(before);
       }
     }
-    expect(seen.size).toBe(1 + 3 + 4 + 1 + 3 + 4 + 2 + 1);
+    expect(seen.size).toBe(3 + 4 + 1 + 3 + 4 + 2 + 1);
   });
 
   it("persists a switch to this device and updates a mounted board at once", () => {

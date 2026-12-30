@@ -12,9 +12,7 @@ export function GamesSection() {
         {copy.heading}
       </h2>
       <p className={styles.body}>{copy.lead}</p>
-      <div className={styles.sync}>
-        <SyncToggle />
-      </div>
+      <SyncToggle />
       <GameTabs />
     </section>
   );
