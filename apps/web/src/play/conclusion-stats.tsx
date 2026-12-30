@@ -3,37 +3,10 @@
 import type { Game, StatsResponse } from "@miolos/core";
 import { closingLine, todayBar } from "@miolos/play/stats/result-stats";
 import { guessBars, timeBars, timedRows } from "@miolos/play/stats/stats-bars";
-import { useStats } from "@miolos/play/stats/use-stats";
 
 import styles from "./conclusion-view.module.css";
 
 export function ConclusionStats({
-  game,
-  date,
-  elapsedMs,
-  lost,
-}: {
-  readonly game: Game;
-  readonly date: string;
-  readonly elapsedMs: number | undefined;
-  readonly lost: boolean;
-}) {
-  const stats = useStats();
-  if (stats === null) {
-    return null;
-  }
-  return (
-    <ConclusionStatsBody
-      game={game}
-      date={date}
-      stats={stats}
-      elapsedMs={elapsedMs}
-      lost={lost}
-    />
-  );
-}
-
-export function ConclusionStatsBody({
   game,
   date,
   stats,

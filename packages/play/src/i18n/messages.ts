@@ -366,16 +366,7 @@ export const messages = {
       played: "jogado",
 
       done: "feito",
-      games: {
-        termo: "Termo",
-        sudoku: "Sudoku",
-        nonogram: "Nonogram",
-        nonogramShort: "Nono.",
-        binairo: "Binairo",
-        crossword: "Cruzadinha",
-        queens: "Rainhas",
-        minesweeper: "Campo Minado",
-      },
+      games: gameNames,
     },
     streak: {
       value: (count: number) => `${count === 1 ? "dia" : "dias"} de sequência`,

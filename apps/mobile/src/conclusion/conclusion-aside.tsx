@@ -1,8 +1,11 @@
 import type { Game } from "@miolos/core";
 import { messages, routes } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
-import { chipValue, nextPendingDaily } from "@miolos/play/play/conclusion-day";
-import { DAY_GAMES } from "@miolos/play/play/day-games";
+import {
+  chipValue,
+  DAY_CHIP_ROWS,
+  nextPendingDaily,
+} from "@miolos/play/play/conclusion-day";
 import type { DayEntry } from "@miolos/play/play/day-state";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
@@ -155,21 +158,26 @@ function DayCard({
         >
           {conclusion.dayCard.title}
         </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            gap: spacing[2],
-            marginTop: spacing[3],
-          }}
-        >
-          {DAY_GAMES.map((game) => (
-            <DayChip
-              key={game}
-              game={game}
-              accent={ended}
-              entry={entryOf(game)}
-            />
+        <View style={{ gap: spacing[2], marginTop: spacing[3] }}>
+          {DAY_CHIP_ROWS.map((row) => (
+            <View
+              key={row[0]}
+              testID="chip-row"
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                gap: spacing[2],
+              }}
+            >
+              {row.map((game) => (
+                <DayChip
+                  key={game}
+                  game={game}
+                  accent={ended}
+                  entry={entryOf(game)}
+                />
+              ))}
+            </View>
           ))}
         </View>
       </Raised>
@@ -196,16 +204,20 @@ function DayChip({
       style={[
         {
           flexGrow: 1,
+          flexShrink: 1,
           flexBasis: "auto",
           alignItems: "center",
           paddingVertical: 9,
           paddingHorizontal: 6,
           borderRadius: radii.base,
+          borderWidth: 1.5,
         },
         done
-          ? { backgroundColor: accentTint(palette, accent, 0.1) }
+          ? {
+              backgroundColor: accentTint(palette, accent, 0.1),
+              borderColor: "transparent",
+            }
           : {
-              borderWidth: 1.5,
               borderStyle: entry.status === "played" ? "solid" : "dashed",
               borderColor: palette.line,
             },
@@ -221,7 +233,7 @@ function DayChip({
           },
         ]}
       >
-        {conclusion.dayCard.games[game === "nonogram" ? "nonogramShort" : game]}
+        {conclusion.dayCard.games[game]}
       </Text>
       <Text
         style={[

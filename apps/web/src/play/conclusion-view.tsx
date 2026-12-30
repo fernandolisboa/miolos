@@ -1,8 +1,10 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { messages, playRoutes } from "@miolos/play/i18n";
 import {
+  dayEntries,
   endedEntry,
   nextPendingDaily,
   playedOutcome,
@@ -11,7 +13,6 @@ import {
   refreshServerDay,
   useDayState,
   useServerDayClaim,
-  type DayEntry,
 } from "@miolos/play/play/day-state";
 import { outcomeFace, timedFace } from "@miolos/play/play/stamp-face";
 import { startCompletionSync } from "@miolos/play/play/sync";
@@ -23,10 +24,11 @@ import type {
   ConclusionResult,
 } from "@miolos/play/play/types";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
-import nextDynamic from "next/dynamic";
+import { useStats } from "@miolos/play/stats/use-stats";
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 
+import { lazyChunk } from "../components/lazy-chunk";
 import { accentVars } from "./accent";
 import {
   ConclusionAside,
@@ -41,10 +43,14 @@ import { PictureArt } from "./picture-art";
 import { RemoteConclusionView } from "./remote-conclusion-view";
 import { ShareButton } from "./share-button";
 
-const PushPromptCard = nextDynamic(
-  () => import("./push-prompt-card").then((mod) => mod.PushPromptCard),
-  { ssr: false },
+const usePushPromptCard = lazyChunk(() =>
+  import("./push-prompt-card").then((module) => module.PushPromptCard),
 );
+
+function PushPrompt() {
+  const card = usePushPromptCard();
+  return card.state === "ready" ? <card.value /> : null;
+}
 
 export function ConclusionView({
   game,
@@ -82,6 +88,7 @@ export function ConclusionView({
 
   const stamp: ConclusionResult | undefined = stored ?? result;
   const syncOutcome = stored?.syncOutcome;
+  const stats = useStats(syncOutcome === "recorded");
 
   useEffect(() => {
     if (syncOutcome === "recorded") {
@@ -143,10 +150,11 @@ export function ConclusionView({
     );
   }
 
-  const dayEntry = (dayGame: Game): DayEntry =>
-    dayGame === game
-      ? endedEntry(outcome, stamp?.elapsedMs)
-      : dayState[dayGame];
+  const dayEntry = dayEntries({
+    day: dayState,
+    ended: { game, entry: endedEntry(outcome, stamp?.elapsedMs) },
+    termoGuesses: termoGuessesOn(stats, date),
+  });
   const next = nextPendingDaily(dayEntry);
 
   return (
@@ -186,10 +194,11 @@ export function ConclusionView({
           <div className={styles.figureRow}>{figure}</div>
         )}
 
-        {syncOutcome === "recorded" && (
+        {syncOutcome === "recorded" && stats !== null && (
           <ConclusionStats
             game={game}
             date={date}
+            stats={stats}
             elapsedMs={stamp?.elapsedMs}
             lost={lost}
           />
@@ -214,7 +223,7 @@ export function ConclusionView({
             stamp={lost ? undefined : stamp}
           />
         }
-        prompt={<PushPromptCard />}
+        prompt={syncOutcome === "pending" ? undefined : <PushPrompt />}
       />
     </main>
   );

@@ -143,9 +143,9 @@ describe("the fourth branch (T-WEB-S96)", () => {
 
     expect(stateOf(container)).toBe("result");
     expect(screen.getByText(copy.outcome.wonLabel)).toBeDefined();
-    expect(
-      screen.getByText(copy.outcome.wonDetail(4, MAX_GUESSES)),
-    ).toBeDefined();
+    expect(stampSlotText(container)).toBe(
+      copy.outcome.wonDetail(4, MAX_GUESSES),
+    );
   });
 
   it("overrides the shipped triple on a win, and shows neither a time nor a hints line", () => {
@@ -339,13 +339,13 @@ describe("where the word comes from (T-WEB-S99)", () => {
   it("reads the record on /termo/concluido, where there is no live state", () => {
     store(record("won", 4));
 
-    render(<TermoConclusion date={DATE} />);
+    const { container } = render(<TermoConclusion date={DATE} />);
 
     expect(screen.getByText(ANSWER)).toBeDefined();
     expect(screen.getByText(copy.dayWord.won(4, MAX_GUESSES))).toBeDefined();
-    expect(
-      screen.getByText(copy.outcome.wonDetail(4, MAX_GUESSES)),
-    ).toBeDefined();
+    expect(stampSlotText(container)).toBe(
+      copy.outcome.wonDetail(4, MAX_GUESSES),
+    );
   });
 
   it("takes it from live state in place, before any record has been written", () => {

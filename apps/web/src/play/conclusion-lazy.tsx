@@ -50,6 +50,23 @@ export class ConclusionChunkBoundary<T> extends Component<
   override state: ChunkBoundaryState<T> = { phase: "lazy" };
   private retried = false;
 
+  private readonly load = () => {
+    this.props.retry().then(
+      (value) => {
+        this.setState({ phase: "recovered", value });
+      },
+      () => {
+        this.setState({ phase: "failed" });
+      },
+    );
+  };
+
+  private readonly loadAgain = () => {
+    if (this.state.phase === "failed") {
+      this.load();
+    }
+  };
+
   static getDerivedStateFromError(): { phase: "retrying" } {
     return { phase: "retrying" };
   }
@@ -60,14 +77,15 @@ export class ConclusionChunkBoundary<T> extends Component<
       return;
     }
     this.retried = true;
-    this.props.retry().then(
-      (value) => {
-        this.setState({ phase: "recovered", value });
-      },
-      () => {
-        this.setState({ phase: "failed" });
-      },
-    );
+    this.load();
+  }
+
+  override componentDidMount(): void {
+    window.addEventListener("online", this.loadAgain);
+  }
+
+  override componentWillUnmount(): void {
+    window.removeEventListener("online", this.loadAgain);
   }
 
   override render(): ReactNode {

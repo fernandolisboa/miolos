@@ -7,11 +7,15 @@ import { ensureSession } from "../session/bootstrap";
 export function useMountFetch<T>(
   fetcher: () => Promise<T | undefined>,
   enabled?: () => boolean,
+  ready = true,
 ): T | null | undefined {
   const [value, setValue] = useState<T | null | undefined>(undefined);
   const [mountArgs] = useState(() => ({ fetcher, enabled }));
 
   useEffect(() => {
+    if (!ready) {
+      return;
+    }
     const { fetcher: read, enabled: gate } = mountArgs;
     if (gate !== undefined && !gate()) {
       return;
@@ -34,7 +38,7 @@ export function useMountFetch<T>(
     return () => {
       cancelled = true;
     };
-  }, [mountArgs]);
+  }, [mountArgs, ready]);
 
   return value;
 }

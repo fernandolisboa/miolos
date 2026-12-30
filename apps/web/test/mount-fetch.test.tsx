@@ -88,6 +88,24 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it("reads nothing while not ready, once after, and never again (T-WEB-S2564)", async () => {
+    const fetcher = vi.fn(() => Promise.resolve(VALUE));
+    const { result, rerender } = renderHook(
+      ({ ready }) => useMountFetch(fetcher, undefined, ready),
+      { initialProps: { ready: false } },
+    );
+    await act(() => Promise.resolve());
+    expect(bootstrapMock.ensureSession).not.toHaveBeenCalled();
+    expect(result.current).toBeUndefined();
+
+    rerender({ ready: true });
+    await waitFor(() => {
+      expect(result.current).toEqual(VALUE);
+    });
+    rerender({ ready: true });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it("every call site passes bare identifiers, so `[fetcher, enabled]` is stable by construction", () => {
     const call = /useMountFetch\s*(?:<[^>]*>)?\s*\(([^)]*)\)/g;
     const sites = webSources()

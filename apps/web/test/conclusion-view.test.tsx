@@ -387,9 +387,6 @@ describe("the day card and the CTA (T-WEB-18)", () => {
     expect(
       screen.getByText(messages.conclusion.dayCard.games.nonogram),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(messages.conclusion.dayCard.games.nonogramShort),
-    ).toBeInTheDocument();
   });
 
   it("points the CTA at Hoje and the statistics link at /estatisticas", () => {
@@ -1182,7 +1179,7 @@ describe("the day card's third verb (T-WEB-S80)", () => {
     expect(chip.className).not.toContain("chipDone");
   });
 
-  it("renders a WON termo as `feito` — the case the un-split guard failed", () => {
+  it("renders a WON termo as its count", () => {
     writePlayRecord(wonTermo());
     writePlayRecord(concluded());
 
@@ -1195,10 +1192,33 @@ describe("the day card's third verb (T-WEB-S80)", () => {
     );
 
     const chip = chipFor("termo");
-    expect(chip).toHaveTextContent(messages.conclusion.dayCard.done);
+    expect(chip).toHaveTextContent("2/6");
     expect(chip).not.toHaveTextContent(messages.conclusion.dayCard.missing);
     expect(chip.textContent).not.toContain(TERMO_ELAPSED);
     expect(chip.className).toContain("chipDone");
+  });
+
+  it("lays the chips in rows of one height, each as wide as its words (T-WEB-S2569)", () => {
+    writePlayRecord(concluded());
+    render(
+      <ConclusionView
+        game="binairo"
+        date={DATE}
+        copy={messages.games.binairo.conclusion}
+      />,
+    );
+    const rows = [
+      ...(chipFor("termo").parentElement?.parentElement?.children ?? []),
+    ];
+    expect(rows.map((row) => row.childElementCount)).toEqual([2, 3, 2]);
+
+    const CSS = stylesheet("src/play/conclusion-view.module.css");
+    expect(decl(bodyOf(CSS, ".chips"), "grid-auto-rows")).toBe("1fr");
+    expect(decl(bodyOf(CSS, ".chipRow"), "flex-wrap")).toBe("wrap");
+    expect(decl(bodyOf(CSS, ".chip"), "flex")).toBe("1 1 auto");
+    expect(decl(bodyOf(CSS, ".chip"), "border")).toBe(
+      "1.5px solid transparent",
+    );
   });
 
   it("leaves a grid game's chip reading its own duration, unchanged", () => {
@@ -1302,7 +1322,7 @@ describe("the celebrated game's own chip, on a loss (T-WEB-S80)", () => {
     const chip = within(dayCard())
       .getByText(messages.conclusion.dayCard.games.termo)
       .closest("div");
-    expect(chip).toHaveTextContent(messages.conclusion.dayCard.done);
+    expect(chip).toHaveTextContent("2/6");
     expect(chip?.className).toContain("chipDone");
   });
 

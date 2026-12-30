@@ -9,7 +9,7 @@ import {
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ConclusionStatsBody } from "../src/play/conclusion-stats";
+import { ConclusionStats } from "../src/play/conclusion-stats";
 import { ConclusionView } from "../src/play/conclusion-view";
 import { TermoConclusion } from "../src/termo/termo-conclusion";
 
@@ -381,7 +381,7 @@ describe("each timed game's conclusion histogram is in its own minutes (T-WEB-S1
     ] as const;
     for (const { game, labels, today, todayName } of cases) {
       const { container, unmount } = render(
-        <ConclusionStatsBody
+        <ConclusionStats
           game={game}
           date={DATE}
           stats={{
