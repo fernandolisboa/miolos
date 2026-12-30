@@ -28,7 +28,7 @@ import { type } from "../ui/type";
 import { cellLook } from "./cell-look";
 import { GAP, pencilStrokes } from "./geometry";
 
-const NOTES_INSET = 3;
+const NOTES_INSET = 1.5;
 const CARET_INSET = 1;
 
 const { digitAria, noteDigitAria } = messages.games.sudoku.play.keypad;
@@ -200,37 +200,41 @@ function Notes({
   readonly fontSize: number;
 }) {
   const { palette } = useTheme();
-  const width = fontSize * 0.6 + 4;
-  const height = fontSize * 1.2;
-  const middle = (track: number) => NOTES_INSET + (area / 3) * (track + 0.5);
+  // The chip fills its own third and no more, or it would hide its neighbour.
+  const track = area / 3;
+  const at = (step: number) => NOTES_INSET + track * step;
 
   return digits.map((digit) => (
-    <Text
+    <View
       key={digit}
-      allowFontScaling={false}
-      style={[
-        digit === match ? type.pencilNoteMatch : type.pencilNote,
-        {
-          position: "absolute",
-          left: middle((digit - 1) % 3) - width / 2,
-          top: middle(Math.floor((digit - 1) / 3)) - height / 2,
-          width,
-          height,
-          fontSize,
-          lineHeight: height,
-          textAlign: "center",
-          color: palette.ink2,
-        },
-        digit === match
-          ? {
-              color: palette[inkOnAccent.sudoku],
-              backgroundColor: palette.accentSudoku,
-              borderRadius: 3,
-            }
-          : null,
-      ]}
+      testID="note"
+      style={{
+        position: "absolute",
+        left: at((digit - 1) % 3),
+        top: at(Math.floor((digit - 1) / 3)),
+        width: track,
+        height: track,
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: Math.min(3, track / 4),
+        backgroundColor: digit === match ? palette.accentSudoku : undefined,
+      }}
     >
-      {digit}
-    </Text>
+      <Text
+        allowFontScaling={false}
+        style={[
+          digit === match ? type.pencilNoteMatch : type.pencilNote,
+          {
+            // The third can be shorter than the line, and Android would cut the digit.
+            height: fontSize * 1.2,
+            fontSize,
+            lineHeight: fontSize * 1.2,
+            color: digit === match ? palette[inkOnAccent.sudoku] : palette.ink2,
+          },
+        ]}
+      >
+        {digit}
+      </Text>
+    </View>
   ));
 }

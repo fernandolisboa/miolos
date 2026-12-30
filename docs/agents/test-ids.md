@@ -43,8 +43,10 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-PLAY` | `S1620`   | `S1601`        | never used            |
 | `T-WEB`  | `S2503`   | `S2502`        | `T-WEB-23`            |
 | `T-UI`   | `S473`    | `S453`         | never used            |
-| `T-MOB`  | `S1620`   | `S1604`        | never used            |
+| `T-MOB`  | `S1660`   | `S1646`        | never used            |
 | `T-LINT` | `S916`    | `S887`         | `T-LINT-10`           |
+
+#543 with #530 (the app's pages reach the screen edges, a Sudoku note chip keeps to its third, a key only watches the finger) spent **`T-MOB-S1640…S1642`** (`crossword.test.tsx`), **`S1643`** (`sudoku.test.tsx`), **`S1644`** (`play-frame.test.tsx`), **`S1645`** (`termo-daily.test.tsx`) and **`S1646`** (`sudoku.test.tsx`), from a reserved `S1640…S1659` whose rest is **burned**; `S1520…S1639` belong to the other wave 1 threads of #537. Widened: `T-MOB-S659`.
 
 #540 (the 404 and error pages, a title for every page; wave 1 of #537) spent **`T-WEB-S2442…S2448`** out of the `S2442…S2461` the coordinator reserved: `S2442`/`S2443` (and `S2443a`) in `page-titles.test.ts`, `S2444…S2448` (and `S2447a`) in `error-pages.test.tsx`. `T-WEB-S198` was re-aimed in place. The sibling wave 1 threads hold ranges around this one, so the table above is not moved.
 

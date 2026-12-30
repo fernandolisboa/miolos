@@ -10,7 +10,7 @@ Campo Minado has a tap, a long press and no stroke. Its cells never go under 24 
 
 ## Decision
 
-1. **One Gesture Handler `Manual` gesture over the grid** (`src/minesweeper/use-cell-press.ts`). It never activates, so scroll views keep every touch. It follows the first finger by its touch id, sinks the cell under it, and acts on that cell on the lift. A timer of 350 ms marks the cell and spends the press; a finger that moves more than 10 dp spends it too.
+1. **One Gesture Handler `Manual` gesture over the grid** (`src/play/use-cell-press.ts`, shared with the keys since #530). It never activates, so scroll views keep every touch. It follows the first finger by its touch id, sinks the cell under it, and acts on that cell on the lift. A timer of 350 ms marks the cell and spends the press; a finger that moves more than 10 dp spends it too.
 2. **A scroll does nothing to the game.** A press during which `ScrollGrabs` moved (ADR-0186) opens and marks nothing. The board's sideways scroll counts there too, and so does the end of a glide. A scroll that starts after 350 ms keeps its mark, as on the site.
 3. **Its own well** (`minefield-well.tsx`, `layout.ts`), because the board may outgrow the column. The floor is the site's: 25 dp a cell plus the card. The app is portrait, so Especialista is always turned, 16 across and 30 down.
 4. **A cell is a flat view** with four opaque borders for the bevel. The open face keeps two transparent ones: after a border of one opaque colour, React Native 0.88 on Android draws the next bevel hollow. It takes primitive props, so a clock tick renders none and a move only what it changes.

@@ -22,7 +22,11 @@ import {
   useColorScheme,
   type ViewStyle,
 } from "react-native";
-import { GestureHandlerRootView, State } from "react-native-gesture-handler";
+import {
+  GestureHandlerRootView,
+  type ManualGesture,
+} from "react-native-gesture-handler";
+import { getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import { CrosswordView } from "../src/crossword/crossword-view";
 import { crosswordLayout } from "../src/crossword/layout";
@@ -31,6 +35,7 @@ import { boardSide } from "../src/play/board-well";
 import { cellAccess } from "../src/play/cell-access";
 import { Desk } from "../src/ui/desk";
 import { touchKey, typeKeys } from "./key-touch";
+import { CANCEL, DOWN, MOVE, sendTouch, UP } from "./touch";
 import { label, styleOf, tap } from "./sudoku-helpers";
 
 jest.mock("@miolos/play/crossword/cell-view", () => {
@@ -198,24 +203,52 @@ describe("the native Cruzadinha", () => {
 
   it("T-MOB-S806 a touch that fails writes nothing", async () => {
     await open();
-    await touchKey("u", State.BEGAN, State.FAILED);
+    await touchKey("u", DOWN, CANCEL);
     expect(state.entries.every((entry) => entry === null)).toBe(true);
     expect(keyTransform("u")).toEqual([{ translateX: 0 }, { translateY: 0 }]);
   });
 
   it("T-MOB-S816 a tap during which the page was grabbed writes nothing", async () => {
     await open();
-    await touchKey("u", State.BEGAN);
+    await touchKey("u", DOWN);
     await fireEvent(screen.getByTestId("desk"), "scrollBeginDrag");
-    await touchKey("u", State.ACTIVE, State.END);
+    await touchKey("u", UP);
     expect(state.entries.every((entry) => entry === null)).toBe(true);
     await type("n");
     expect(state.entries[0]).toBe("n");
   });
 
+  it("T-MOB-S1640 only watches the finger, so a drag from a key scrolls like any other", async () => {
+    await open();
+    expect(getByGestureTestId("key-u")).toMatchObject({
+      type: "ManualGestureHandler",
+    });
+  });
+
+  it("T-MOB-S1641 two keys held at once both write", async () => {
+    await open();
+    await touchKey("u", DOWN);
+    await touchKey("n", DOWN);
+    await touchKey("u", UP);
+    await touchKey("n", UP);
+    expect(state.entries.filter((entry) => entry !== null)).toHaveLength(2);
+  });
+
+  it("T-MOB-S1642 a finger that moves more than 20 dp writes nothing", async () => {
+    await open();
+    const gesture = getByGestureTestId("key-u") as ManualGesture;
+    await sendTouch(gesture, DOWN, { x: 10, y: 10 });
+    await sendTouch(gesture, MOVE, { x: 10, y: 29 });
+    expect(keyTransform("u")).toEqual([{ translateX: 1 }, { translateY: 1 }]);
+    await sendTouch(gesture, MOVE, { x: 10, y: 31 });
+    expect(keyTransform("u")).toEqual([{ translateX: 0 }, { translateY: 0 }]);
+    await sendTouch(gesture, UP, { x: 10, y: 10 });
+    expect(state.entries.every((entry) => entry === null)).toBe(true);
+  });
+
   it("T-MOB-S807 sinks a key while it is held, and takes a reader's double tap", async () => {
     await open();
-    await touchKey("u", State.BEGAN);
+    await touchKey("u", DOWN);
     expect(keyTransform("u")).toEqual([{ translateX: 1 }, { translateY: 1 }]);
     await fireEvent(
       screen.getByLabelText(copy.keyboard.letterAria("n")),
