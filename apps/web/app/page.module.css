@@ -359,6 +359,10 @@
   outline-offset: 2px;
 }
 
+.doneRow:has([data-opening]):focus-visible {
+  outline-color: var(--accent);
+}
+
 .doneSwatch {
   flex: none;
   width: 10px;

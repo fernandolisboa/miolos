@@ -134,7 +134,12 @@ describe("the opening card presses into its shadow without moving the page (T-WE
     expect(decl(body, "translate")).toBe("1px 1px");
     expect(decl(body, "box-shadow")?.startsWith(`${shadow} `)).toBe(true);
     expect(decl(body, "outline")).toBe("2px solid var(--accent)");
-    for (const untouched of ["background", "opacity", "transform"]) {
+    for (const untouched of [
+      "animation",
+      "background",
+      "opacity",
+      "transform",
+    ]) {
       expect(decl(body, untouched)).toBeUndefined();
     }
   });
@@ -148,7 +153,12 @@ describe("the opening card presses into its shadow without moving the page (T-WE
     ).toBe("none");
   });
 
-  it("animates nothing", () => {
-    expect(css).not.toContain("opening-pulse");
+  it("keeps the accent outline on a row opened from the keyboard", () => {
+    expect(
+      decl(
+        bodyOf(css, ".doneRow:has([data-opening]):focus-visible"),
+        "outline-color",
+      ),
+    ).toBe("var(--accent)");
   });
 });
