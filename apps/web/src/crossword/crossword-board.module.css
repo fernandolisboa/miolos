@@ -195,6 +195,13 @@
   }
 }
 
+/* The centre of the board's column: 3fr of 5, less the column gap. */
+@media (min-width: 1024px) {
+  .pageCrossword {
+    --full-line-left: calc((100% - var(--space-6)) * 0.3);
+  }
+}
+
 @container crossword (width < 640px) {
   .listsFolded {
     display: none;

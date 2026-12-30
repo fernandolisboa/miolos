@@ -476,6 +476,39 @@ describe("the full-but-wrong line hangs out of flow from a fixed slot (T-WEB-S25
   });
 });
 
+describe("the Cruzadinha's line follows its board when the clues sit beside it (T-WEB-S2504)", () => {
+  const beside = "(width >= 640px)";
+
+  it("switches at the width the clue list does, to the centre of the board's column", () => {
+    const columns = bodyOf(
+      bodyOf(GAME_SHEETS.crossword, `@container crossword ${beside}`),
+      ".columns",
+    );
+    expect(decl(columns, "grid-template-columns")).toBe(
+      "minmax(0, 3fr) minmax(0, 2fr)",
+    );
+    expect(decl(columns, "gap")).toBe("var(--space-4) var(--space-6)");
+    expect(
+      decl(
+        bodyOf(
+          bodyOf(GAME_SHEETS.crossword, "@media (min-width: 1024px)"),
+          ".pageCrossword",
+        ),
+        "--full-line-left",
+      ),
+    ).toBe("calc((100% - var(--space-6)) * 0.3)");
+    expect(
+      decl(
+        bodyOf(
+          bodyOf(SHARED_CSS, `@container full-slot ${beside}`),
+          ".fullLine",
+        ),
+        "left",
+      ),
+    ).toBe("var(--full-line-left, 50%)");
+  });
+});
+
 describe("free play's generating note sits on the well, outside the hidden card (T-WEB-S603)", () => {
   const screens = {
     sudoku: <SudokuFreeScreen />,

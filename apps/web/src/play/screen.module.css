@@ -363,6 +363,7 @@
    text hangs into the gap above the controls, or into the page's padding in two
    columns (see ADR-0198). */
 .fullSlot {
+  container: full-slot / inline-size;
   position: relative;
   flex: none;
   align-self: stretch;
@@ -378,6 +379,14 @@
   line-height: 20px;
   white-space: nowrap;
   color: var(--ink);
+}
+
+/* From 640px the Cruzadinha lists its clues beside the board, which is then off
+   the section's centre. */
+@container full-slot (width >= 640px) {
+  .fullLine {
+    left: var(--full-line-left, 50%);
+  }
 }
 
 .hintLive {
