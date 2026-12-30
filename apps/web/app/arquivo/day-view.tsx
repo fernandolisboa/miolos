@@ -36,7 +36,6 @@ export function ArchiveDayView({
       />
 
       <div className={styles.titleBlock}>
-        <p className={styles.titleKicker}>{copy.title}</p>
         <h1 className={styles.title}>{formatTitleDate(date)}</h1>
       </div>
 

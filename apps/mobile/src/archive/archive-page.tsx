@@ -11,13 +11,11 @@ import { Wordmark } from "../ui/wordmark";
 
 export function ArchivePage({
   back,
-  kicker,
   title,
   lead,
   children,
 }: {
   readonly back: BackTarget;
-  readonly kicker?: string;
   readonly title: string | undefined;
   readonly lead?: string | undefined;
   readonly children: ReactNode;
@@ -46,16 +44,6 @@ export function ArchivePage({
         </View>
         {title === undefined ? null : (
           <View style={{ marginTop: spacing[5] }}>
-            {kicker === undefined ? null : (
-              <Text
-                style={[
-                  type.kicker,
-                  { marginBottom: spacing[2], color: palette.ink2 },
-                ]}
-              >
-                {kicker}
-              </Text>
-            )}
             <Text
               accessibilityRole="header"
               style={[type.screenTitle, { color: palette.ink }]}

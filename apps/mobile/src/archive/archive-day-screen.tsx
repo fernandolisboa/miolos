@@ -36,7 +36,6 @@ function ArchivedDay({ data }: { readonly data: string }) {
   return (
     <ArchivePage
       back={date === undefined ? TO_CALENDAR : toMonth(date)}
-      kicker={messages.archive.title}
       title={date === undefined ? undefined : formatTitleDate(date)}
     >
       <View style={{ marginTop: spacing[8], gap: spacing[6] }}>
