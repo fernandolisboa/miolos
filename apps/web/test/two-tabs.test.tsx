@@ -1,22 +1,33 @@
 import {
+  dailyNonogramResponseSchema,
+  dailyQueensResponseSchema,
   dailySudokuResponseSchema,
   type DailyBinairoResponse,
   type DailyMinesweeperResponse,
   type DailySudokuResponse,
 } from "@miolos/core";
 import { generateBinairo, solveBinairo } from "@miolos/games/binairo";
+import { generateNonogram } from "@miolos/games/nonogram";
+import { generateQueens } from "@miolos/games/queens";
 import { generateDailySudoku } from "@miolos/games/sudoku";
 import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
+import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
 import { useMinesweeperPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
+import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
 import {
   playRecordKey,
   playRecordSchema,
   type BinairoPlayRecord,
   type PlayRecord,
 } from "@miolos/play/play/play-record";
+import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
+import { readSettings, writeSettings } from "@miolos/play/settings/settings";
 import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
+import { useTermoPlay } from "@miolos/play/termo/use-termo-play";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SEVEN_DAILY } from "./crossword-seven";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
@@ -94,6 +105,17 @@ function solved(): Partial<BinairoPlayRecord> {
     pendingSync: true,
     elapsedMs: 4_000,
   };
+}
+
+function leaveOneOpen(view: ReturnType<typeof mount>): number {
+  for (const cell of OPEN.slice(0, -1)) {
+    place(view, cell);
+  }
+  const last = OPEN.at(-1) ?? 0;
+  act(() => {
+    view.result.current.selectCell(last);
+  });
+  return last;
 }
 
 function setVisibility(next: DocumentVisibilityState): void {
@@ -198,16 +220,38 @@ describe("a stale tab being closed (T-WEB-S2645)", () => {
 
   it("writes nothing when the storage event is not rendered yet", () => {
     const view = mount();
+    act(() => {
+      view.result.current.tapCell(FIRST, "tap");
+    });
     pass(2_000);
-    otherTabWrites(placing(FIRST));
+    otherTabWrites((record) => ({
+      ...placing(SECOND)(record),
+      mistakes: [SECOND],
+    }));
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
 
     act(() => {
       window.dispatchEvent(new StorageEvent("storage"));
       window.dispatchEvent(new Event("pagehide"));
+      // Before the adopted board renders, as when the tab is really closing.
+      expect(setItem).not.toHaveBeenCalled();
     });
 
-    expect(stored().entries[FIRST]).toBe(solutionAt(FIRST));
-    expect(shown(view, FIRST)).toBe(solutionAt(FIRST));
+    expect(shown(view, SECOND)).toBe(solutionAt(SECOND));
+    expect(stored().mistakes).toEqual([SECOND]);
+  });
+
+  it("keeps the clock stopped for a tab left in the back cache", () => {
+    const view = mount();
+    otherTabWrites(placing(FIRST));
+
+    act(() => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    pass(100_000);
+
+    expect(view.result.current.state.timer.runningSince).toBeNull();
+    expect(view.result.current.elapsed).toBeLessThan(1_000);
   });
 });
 
@@ -250,6 +294,7 @@ describe("a game finished in another tab (T-WEB-S2648)", () => {
     announce();
     pass(2_000);
 
+    expect(view.result.current.state.endedElsewhere).toBe(true);
     expect(view.result.current.state.status).toBe("solved");
     expect(view.result.current.elapsed).toBe(4_000);
     expect(sync.flushPendingCompletions).not.toHaveBeenCalled();
@@ -260,13 +305,7 @@ describe("a game finished in another tab (T-WEB-S2648)", () => {
 describe("finished against unfinished (T-WEB-S2649)", () => {
   it("lets a finish here beat an unfinished board from elsewhere", () => {
     const view = mount();
-    for (const cell of OPEN.slice(0, -1)) {
-      place(view, cell);
-    }
-    const last = OPEN.at(-1) ?? 0;
-    act(() => {
-      view.result.current.selectCell(last);
-    });
+    const last = leaveOneOpen(view);
     otherTabWrites((record) => ({ entries: record.entries.map(() => null) }));
 
     act(() => {
@@ -291,13 +330,7 @@ describe("finished against unfinished (T-WEB-S2649)", () => {
 describe("a game both tabs finish (T-WEB-S2656)", () => {
   it("keeps the first result and queues nothing for the second", () => {
     const view = mount();
-    for (const cell of OPEN.slice(0, -1)) {
-      place(view, cell);
-    }
-    const last = OPEN.at(-1) ?? 0;
-    act(() => {
-      view.result.current.selectCell(last);
-    });
+    const last = leaveOneOpen(view);
     otherTabWrites(solved);
 
     act(() => {
@@ -312,6 +345,19 @@ describe("a game both tabs finish (T-WEB-S2656)", () => {
 });
 
 describe("the clock across tabs (T-WEB-S2650)", () => {
+  it("never writes a lower time, on a move or on a finish", () => {
+    const view = mount();
+    const last = leaveOneOpen(view);
+    otherTabWrites(() => ({ elapsedMs: 90_000 }));
+
+    act(() => {
+      view.result.current.enterValue(solutionAt(last));
+    });
+
+    expect(stored().concluded).toBe(true);
+    expect(stored().elapsedMs).toBe(90_000);
+  });
+
   it("catches up on return and never goes backwards in storage", () => {
     const view = mount();
     setVisibility("hidden");
@@ -383,16 +429,41 @@ describe("taking or catching up writes nothing back (T-WEB-S2651)", () => {
     const view = mount();
     view.rerender(true);
     pass(0);
+    otherTabWrites(placing(FIRST));
+    // A clock that runs even for an instant gains time and writes it.
+    let now = Date.now();
+    vi.spyOn(Date, "now").mockImplementation(() => (now += 3));
     const setItem = vi.spyOn(Storage.prototype, "setItem");
 
-    otherTabWrites(placing(FIRST));
-    setItem.mockClear();
     announce();
     pass(3_000);
 
     expect(view.result.current.state.timer.runningSince).toBeNull();
-    expect(setItem.mock.calls.length).toBe(0);
+    expect(setItem).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])(
+    "lets two screens of one game settle (claimed: %s)",
+    (claimed) => {
+      const first = mount();
+      const second = mount();
+      first.rerender(claimed);
+      second.rerender(claimed);
+      pass(0);
+      place(first, FIRST);
+      let now = Date.now();
+      vi.spyOn(Date, "now").mockImplementation(() => (now += 3));
+      announce();
+      const setItem = vi.spyOn(Storage.prototype, "setItem");
+
+      for (let round = 0; round < 5; round += 1) {
+        announce();
+      }
+
+      expect(shown(second, FIRST)).toBe(solutionAt(FIRST));
+      expect(setItem).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("boards that survive the round trip (T-WEB-S2652)", () => {
@@ -442,6 +513,98 @@ describe("boards that survive the round trip (T-WEB-S2652)", () => {
     announce();
 
     expect(setItem).not.toHaveBeenCalled();
+  });
+});
+
+function secondScreenWrites(screen: () => unknown): number {
+  const setItem = vi.spyOn(Storage.prototype, "setItem");
+  renderHook(screen);
+  pass(0);
+  announce();
+  return setItem.mock.calls.length;
+}
+
+describe("every other board survives the round trip too (T-WEB-S2657)", () => {
+  it("a Rainhas with its automatic X", () => {
+    writeSettings({
+      ...readSettings(),
+      games: {
+        ...readSettings().games,
+        queens: { ...readSettings().games.queens, autoCross: true },
+      },
+    });
+    const puzzle = generateQueens({ seed: 20_261_014, weekday: 1 });
+    const daily = dailyQueensResponseSchema.parse({
+      game: "queens",
+      date: DATE,
+      size: puzzle.size,
+      regions: puzzle.regions,
+    });
+    const first = renderHook(() => useQueensPlay(daily));
+    pass(0);
+    act(() => {
+      first.result.current.tapCell(0, "right");
+    });
+    expect(first.result.current.state.autoCrossed.size).toBeGreaterThan(0);
+
+    expect(secondScreenWrites(() => useQueensPlay(daily))).toBe(0);
+  });
+
+  it("a Nonogram with a mark", () => {
+    const puzzle = generateNonogram(20_260_730, 3);
+    const daily = dailyNonogramResponseSchema.parse({
+      game: "nonogram",
+      date: DATE,
+      size: puzzle.size,
+      clues: puzzle.clues,
+    });
+    const first = renderHook(() => useNonogramPlay(daily));
+    pass(0);
+    act(() => {
+      first.result.current.selectCell(0);
+    });
+    act(() => {
+      first.result.current.enterValue(0);
+    });
+
+    expect(secondScreenWrites(() => useNonogramPlay(daily))).toBe(0);
+  });
+
+  it("a Cruzadinha with a letter", () => {
+    const first = renderHook(() => useCrosswordPlay(SEVEN_DAILY));
+    pass(0);
+    act(() => {
+      first.result.current.selectCell(0);
+    });
+    act(() => {
+      first.result.current.typeLetter("c");
+    });
+
+    expect(secondScreenWrites(() => useCrosswordPlay(SEVEN_DAILY))).toBe(0);
+  });
+
+  it("a Termo with a judged row", () => {
+    write({
+      v: 1,
+      game: "termo",
+      date: DATE,
+      guesses: [
+        {
+          guess: "cafes",
+          tiles: ["absent", "present", "absent", "absent", "present"],
+        },
+      ],
+      elapsedMs: 1_000,
+      hintsUsed: 0,
+      concluded: false,
+      pendingSync: false,
+      syncOutcome: "pending",
+    });
+    const daily = { game: "termo", date: DATE } as const;
+    renderHook(() => useTermoPlay(daily));
+    pass(0);
+
+    expect(secondScreenWrites(() => useTermoPlay(daily))).toBe(0);
   });
 });
 

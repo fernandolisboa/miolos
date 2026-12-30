@@ -151,6 +151,24 @@ describe("a daily ends in front of the player only after the board was shown (T-
   });
 });
 
+describe("a finish taken from another tab stays calm (T-WEB-S2658)", () => {
+  const elsewhere: PlayCore = { ...SOLVED, endedElsewhere: true };
+
+  it("is not just ended on the daily", () => {
+    const { rerender } = render(daily(OPEN));
+    rerender(daily(elsewhere));
+
+    expect(ended()).toBe("false");
+  });
+
+  it("plays no flourish on an archive day", () => {
+    const { rerender } = render(archive(OPEN));
+    rerender(archive(elsewhere));
+
+    expect(flourish()).toBeNull();
+  });
+});
+
 describe("an archive day follows the same rule (T-WEB-S741)", () => {
   it("plays the flourish after the board, and not on a revisit", () => {
     const played = render(archive(OPEN));

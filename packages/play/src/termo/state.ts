@@ -186,8 +186,6 @@ function backInDraft(word: string) {
   };
 }
 
-// A restore can land on a word still in flight, when another tab wrote the
-// board: the late verdict is for rows that are gone.
 function interrupted(
   state: TermoPlayState,
   rows: readonly TermoJudgedRow[],
@@ -200,8 +198,9 @@ function interrupted(
   const spent = closed || rows.some((row) => row.guess === pending);
   return {
     ...state,
-    ...backInDraft(pending),
-    ...(spent ? { draft: EMPTY_DRAFT, cursor: 0 } : {}),
+    ...(spent
+      ? { draft: EMPTY_DRAFT, cursor: 0, pending: null, held: false }
+      : backInDraft(pending)),
     notice: null,
     noticeNonce: state.noticeNonce + 1,
   };

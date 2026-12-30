@@ -9,7 +9,7 @@ import {
 import { elapsedMs } from "./timer";
 import type { LifecycleAction, PlayCore } from "./types";
 
-export interface FollowedRecord {
+interface Following {
   readonly game: Game;
   readonly date: string;
   readonly dispatch: (action: LifecycleAction) => void;
@@ -17,7 +17,7 @@ export interface FollowedRecord {
   readonly claimed: () => boolean;
 }
 
-export type StoredRecord = ReturnType<typeof followStoredRecord>;
+export type RecordFollower = ReturnType<typeof followStoredRecord>;
 
 function boardOf(record: PlayRecord): string {
   return JSON.stringify(
@@ -43,15 +43,14 @@ export function followStoredRecord({
   dispatch,
   current,
   claimed,
-}: FollowedRecord) {
+}: Following) {
   let seen: string | undefined;
-  let finished = false;
   let behind: PlayCore | undefined;
 
   const read = () => readPlayRecord(game, date);
   const isForeign = (stored: PlayRecord) => boardOf(stored) !== seen;
 
-  const look = (stored: PlayRecord | undefined) => {
+  const remember = (stored: PlayRecord | undefined) => {
     seen = stored && boardOf(stored);
   };
 
@@ -65,10 +64,9 @@ export function followStoredRecord({
     }
   };
 
-  const adopt = (stored: PlayRecord, showing: boolean) => {
+  const adopt = (stored: PlayRecord) => {
     behind = current();
-    look(stored);
-    finished = stored.concluded;
+    remember(stored);
     const now = Date.now();
     const record = stored.concluded
       ? stored
@@ -77,9 +75,6 @@ export function followStoredRecord({
           elapsedMs: Math.max(stored.elapsedMs, elapsedMs(behind.timer, now)),
         };
     dispatch({ type: "restore", record, now });
-    if (showing) {
-      resume(stored);
-    }
   };
 
   const write = (record: PlayRecord, stored: PlayRecord | undefined) => {
@@ -89,53 +84,48 @@ export function followStoredRecord({
     };
     writePlayRecord(merged);
     // Read back: a refused write must not make the old board look foreign.
-    look(read());
+    remember(read());
     return merged;
   };
 
-  const follow = () => {
-    if (current().status !== "playing") {
-      return;
-    }
-    const stored = read();
-    if (stored !== undefined && isForeign(stored)) {
-      adopt(stored, true);
-    } else {
-      resume(stored);
-    }
-  };
-
   return {
-    get finished() {
-      return finished;
-    },
-
     // True while `state` predates a board already taken from the store.
     isBehind: (state: PlayCore) => state === behind,
 
     open(): PlayRecord | undefined {
       const stored = read();
-      look(stored);
-      finished = stored?.concluded === true;
+      remember(stored);
       return stored;
     },
 
-    follow,
-
-    save(state: PlayCore, record: PlayRecord, showing: boolean): void {
-      if (state === behind) {
+    follow(): void {
+      if (current().status !== "playing") {
         return;
       }
       const stored = read();
+      if (stored !== undefined && isForeign(stored)) {
+        adopt(stored);
+      }
+      resume(stored);
+    },
+
+    save(state: PlayCore, record: PlayRecord): void {
+      if (state === behind) {
+        return;
+      }
+      const running = state.timer.runningSince !== null;
+      const stored = read();
       if (stored !== undefined) {
         if (isForeign(stored)) {
-          adopt(stored, showing);
+          adopt(stored);
+          if (running) {
+            resume(stored);
+          }
           return;
         }
         const nothingNew =
           boardOf(record) === seen &&
-          (state.timer.runningSince !== null ||
-            record.elapsedMs <= stored.elapsedMs);
+          (running || record.elapsedMs <= stored.elapsedMs);
         if (stored.concluded || nothingNew) {
           return;
         }
@@ -146,7 +136,9 @@ export function followStoredRecord({
     conclude(record: PlayRecord): PlayRecord | undefined {
       const stored = read();
       if (stored?.concluded === true) {
-        adopt(stored, false);
+        if (isForeign(stored)) {
+          adopt(stored);
+        }
         return undefined;
       }
       return write(record, stored);

@@ -9,6 +9,8 @@ export interface PlayCore {
   readonly now: number;
 
   readonly hydrated: boolean;
+
+  readonly endedElsewhere?: boolean;
 }
 
 export interface ArchivePlayChrome {

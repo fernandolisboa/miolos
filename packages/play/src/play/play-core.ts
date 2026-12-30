@@ -19,12 +19,15 @@ export function hydratedAt<S extends PlayCore>(state: S, now: number): S {
 
 export function restoredFrom<S extends PlayCore>(
   state: S,
-  record: { readonly elapsedMs: number },
+  record: { readonly elapsedMs: number; readonly concluded: boolean },
   now: number,
 ): S {
   return {
     ...hydratedAt(state, now),
     timer: { accumulatedMs: record.elapsedMs, runningSince: null },
+    // A finish restored onto a board already on screen was played elsewhere,
+    // so it gets no win animation here (ADR-0118, ADR-0200).
+    ...(state.hydrated && record.concluded ? { endedElsewhere: true } : {}),
   };
 }
 

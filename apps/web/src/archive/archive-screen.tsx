@@ -28,7 +28,8 @@ export function ArchiveScreen({
 }) {
   const alreadyConcluded = usePriorConclusion(game, state.date);
   const closed = isClosedAndFrozen(state);
-  const ended = useSawPlay(!unavailable && state.hydrated && !closed);
+  const sawPlay = useSawPlay(!unavailable && state.hydrated && !closed);
+  const ended = sawPlay && state.endedElsewhere !== true;
 
   if (unavailable) {
     return <DailyUnavailable copy={messages.games[game].play.unavailable} />;

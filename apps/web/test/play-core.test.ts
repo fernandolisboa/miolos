@@ -32,7 +32,9 @@ describe("the PlayCore lifecycle lives once, in play-core (T-WEB-S1004)", () => 
   });
 
   it("restoredFrom stops the clock at the record's elapsed time", () => {
-    expect(restoredFrom(RUNNING, { elapsedMs: 42_000 }, 9000)).toEqual({
+    expect(
+      restoredFrom(RUNNING, { elapsedMs: 42_000, concluded: true }, 9000),
+    ).toEqual({
       ...RUNNING,
       timer: { accumulatedMs: 42_000, runningSince: null },
       now: 9000,
