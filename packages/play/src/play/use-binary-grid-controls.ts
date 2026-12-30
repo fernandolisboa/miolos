@@ -24,6 +24,7 @@ export interface BinaryGridControls extends CaretControls {
 export function useBinaryGridControls(
   state: BinaryGridState<unknown, number> & Editable,
   dispatch: Dispatch<BinaryGridAction | ResetAction | UndoAction>,
+  full: boolean,
 ): BinaryGridControls {
   const allowance = useFreeHintsPerPuzzle();
   const caret = useCaretControls(dispatch);
@@ -39,7 +40,7 @@ export function useBinaryGridControls(
     }
   }, [dispatch, allowance]);
 
-  const edits = useBoardEdits(state, dispatch);
+  const edits = useBoardEdits(state, dispatch, full);
 
   return {
     ...caret,

@@ -450,6 +450,59 @@ describe("the hint's reason takes no room under the board (T-WEB-S602)", () => {
   });
 });
 
+describe("the full-but-wrong line hangs out of flow from a fixed slot (T-WEB-S2504)", () => {
+  const phone = bodyOf(SHARED_CSS, "@media (max-width: 1023px)");
+  const line = bodyOf(SHARED_CSS, ".fullLine");
+
+  it("keeps the slot at one height, and the line out of its flow", () => {
+    const slot = bodyOf(SHARED_CSS, ".fullSlot");
+    expect(decl(slot, "flex")).toBe("none");
+    expect(decl(slot, "height")).toBe("0");
+    expect(decl(bodyOf(phone, ".fullSlot"), "height")).toBe("8px");
+    expect(decl(line, "position")).toBe("absolute");
+    expect(decl(line, "white-space")).toBe("nowrap");
+  });
+
+  it("fits the line above the controls in one column, and in the page's padding in two", () => {
+    const height = pixels(decl(line, "line-height"));
+    const gap = token("--space-3");
+    expect(decl(bodyOf(phone, ".reset"), "margin-top")).toBe("var(--space-3)");
+    expect(decl(bodyOf(phone, ".hint"), "margin-top")).toBe("var(--space-3)");
+    expect(decl(bodyOf(phone, ".fullLine"), "top")).toBe("0");
+    expect(8 + gap).toBeGreaterThanOrEqual(height);
+    expect(pixels(decl(line, "top")) + height).toBeLessThanOrEqual(
+      token("--space-8"),
+    );
+  });
+});
+
+describe("the Cruzadinha's line follows its board when the clues sit beside it (T-WEB-S2504)", () => {
+  const beside = "(width >= 640px)";
+
+  it("switches at the width the clue list does, to the centre of the board's column", () => {
+    const columns = bodyOf(
+      bodyOf(GAME_SHEETS.crossword, `@container crossword ${beside}`),
+      ".columns",
+    );
+    expect(decl(columns, "grid-template-columns")).toBe(
+      "minmax(0, 3fr) minmax(0, 2fr)",
+    );
+    expect(decl(columns, "gap")).toBe("var(--space-4) var(--space-6)");
+    expect(
+      decl(bodyOf(GAME_SHEETS.crossword, ".pageCrossword"), "--full-line-left"),
+    ).toBe("calc((100% - var(--space-6)) * 0.3)");
+    expect(
+      decl(
+        bodyOf(
+          bodyOf(SHARED_CSS, `@container full-slot ${beside}`),
+          ".fullLine",
+        ),
+        "left",
+      ),
+    ).toBe("var(--full-line-left, 50%)");
+  });
+});
+
 describe("free play's generating note sits on the well, outside the hidden card (T-WEB-S603)", () => {
   const screens = {
     sudoku: <SudokuFreeScreen />,

@@ -14,7 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Text, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -39,7 +39,9 @@ export type PlayGame = Exclude<Game, "termo">;
 export interface PlayReadouts
   extends
     Pick<BoardEdits, "mistakesLeft">,
-    Partial<Pick<BoardEdits, "onUndo" | "onRedo" | "onReset">> {
+    Partial<
+      Pick<BoardEdits, "onUndo" | "onRedo" | "onReset" | "fullButWrong">
+    > {
   readonly progress: string;
   readonly hint: HintControl | null;
   readonly resetCopy?: ResetCopy;
@@ -83,6 +85,8 @@ export function PlayFrame({
   const { mistakesLeft, onUndo, onRedo, onReset, resetCopy } =
     readouts ?? NO_EDITS;
   const frozen = mistakesLeft === 0;
+  const fullText =
+    readouts?.fullButWrong === true ? messages.play.fullButWrong : null;
   const hintless = !hasHints(game);
   const { used, explain, cell, ready, onReveal } = readouts?.hint ?? NO_HINT;
   const clocked = clock !== undefined;
@@ -133,6 +137,7 @@ export function PlayFrame({
 
   useAnnouncement(explain, used);
   useAnnouncement(frozen ? messages.play.mistakes.frozen : null);
+  useAnnouncement(fullText);
   useAnnouncement(
     state.kind === "generating" ? messages.freePlay.generating : null,
   );
@@ -191,6 +196,7 @@ export function PlayFrame({
           <HintContext value={hintNote}>{children}</HintContext>
         </View>
       </Animated.View>
+      {game === "minesweeper" ? null : <FullSlot text={fullText} />}
       {controls}
     </PlayPage>
   );
@@ -265,6 +271,33 @@ function HintButton({
         disabled={!ready}
         onPress={onReveal}
       />
+    </View>
+  );
+}
+
+// The box is always there and overlaps the gap above the controls, so the line
+// appears without moving the board (see ADR-0198).
+function FullSlot({ text }: { readonly text: string | null }) {
+  const { palette } = useTheme();
+  const { fontScale } = useWindowDimensions();
+
+  return (
+    <View
+      testID="full-slot"
+      style={{
+        height: type.note.lineHeight * fontScale,
+        marginBottom: -spacing[3],
+      }}
+    >
+      {text === null ? null : (
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={[type.note, { color: palette.ink, textAlign: "center" }]}
+        >
+          {text}
+        </Text>
+      )}
     </View>
   );
 }

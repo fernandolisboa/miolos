@@ -340,6 +340,9 @@ export const messages = {
       cancel: "Cancelar",
     },
     wrongCell: (label: string) => `${label}, não bate com a solução`,
+
+    fullButWrong: "Tudo preenchido, mas tem algo fora do lugar.",
+
     tipAria: "Como usar os controles",
     rulesAria: "Regras do jogo",
   },

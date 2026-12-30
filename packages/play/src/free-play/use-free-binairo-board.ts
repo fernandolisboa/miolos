@@ -13,7 +13,6 @@ import {
 } from "../binairo/use-binairo-controls";
 import { hintReadout, type HintControl } from "../play/hint-readout";
 import { usePlayReducer } from "../play/mistakes";
-import { countFilled } from "../play/progress";
 import type { FreeBinairoPuzzle } from "./use-free-binairo";
 
 export function useFreeBinairoBoard(puzzle: FreeBinairoPuzzle): {
@@ -43,7 +42,7 @@ export function useFreeBinairoBoard(puzzle: FreeBinairoPuzzle): {
       binairoHintExplanation(state.hint.reason),
       controls,
     ),
-    filled: countFilled(state.givens, state.entries),
+    filled: controls.filled,
     total: state.givens.length,
   };
 }

@@ -102,7 +102,7 @@ export function useCrosswordBoard(
     }
   }, [dispatch, allowance]);
 
-  const edits = useBoardEdits(state, dispatch);
+  const edits = useBoardEdits(state, dispatch, filled === total);
 
   return {
     state,
