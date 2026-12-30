@@ -7,16 +7,14 @@ import {
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
 import type { Choice } from "@miolos/play/free-play/choice";
-import {
-  useFreeColoredNonogram,
-  type FreeColoredNonogramPuzzle,
-} from "@miolos/play/free-play/use-free-colored-nonogram";
+import { useFreeColoredNonogram } from "@miolos/play/free-play/use-free-colored-nonogram";
 
 import { ColoredBoard } from "../colored-nonogram/board";
 import styles from "../colored-nonogram/colored-board.module.css";
 import { ColoredControls } from "../colored-nonogram/controls";
 import { nonogramPageModifier } from "../nonogram/page-class";
-import { PictureFreeFrame, PictureFreeScreen } from "./picture-free-frame";
+import { boardHost } from "./hosted-board";
+import { PictureFreeScreen } from "./picture-free-frame";
 
 const OVERHANG = {
   5: styles.overhang5,
@@ -24,6 +22,8 @@ const OVERHANG = {
   10: styles.overhang10,
   15: styles.overhang15,
 } satisfies Record<NonogramSize, string | undefined>;
+
+const useHostedColored = boardHost(useFreeColoredNonogramBoard);
 
 export function ColoredNonogramFreeScreen({
   level,
@@ -35,77 +35,60 @@ export function ColoredNonogramFreeScreen({
   readonly pickSeed: (() => number) | undefined;
 }) {
   const generation = useFreeColoredNonogram(level, { pickSeed });
+  const { current, host } = useHostedColored(generation.phase);
+  const board = current?.board;
   const size = NONOGRAM_LEVEL_SIZES[level];
-  return (
-    <PictureFreeScreen
-      level={level}
-      choices={choices}
-      generation={generation}
-      board={(puzzle, onNext) => (
-        <ColoredFreeBoard
-          size={size}
-          choices={choices}
-          puzzle={puzzle}
-          onNext={onNext}
-        />
-      )}
-    />
-  );
-}
-
-function ColoredFreeBoard({
-  size,
-  choices,
-  puzzle,
-  onNext,
-}: {
-  readonly size: NonogramSize;
-  readonly choices: readonly Choice[];
-  readonly puzzle: FreeColoredNonogramPuzzle;
-  readonly onNext: () => void;
-}) {
-  const { state, controls, readouts } = useFreeColoredNonogramBoard(puzzle);
 
   return (
-    <PictureFreeFrame
-      choices={choices}
-      size={size}
-      pageModifier={[
-        nonogramPageModifier(size),
-        styles.pageColored,
-        OVERHANG[size],
-      ]
-        .filter((name) => name !== undefined)
-        .join(" ")}
-      readouts={readouts}
-      below={
-        <ColoredControls
-          palette={state.clues.palette}
-          brush={state.brush}
-          tone={state.tone}
-          onSetBrush={controls.setBrush}
-          onSetTone={controls.setTone}
-        />
-      }
-      onNext={onNext}
-    >
-      <ColoredBoard
-        size={size}
-        clues={state.clues}
-        solution={state.solution}
-        entries={state.entries}
-        mistakes={state.mistakes}
-        selected={state.selected}
-        hintIndex={state.hint.lastIndex}
-        spotlight={state.hint.spotlight}
-        onSelect={controls.selectCell}
-        onMove={controls.moveSelection}
-        onMarkCell={controls.markCell}
-        onStrokeStart={controls.strokeStart}
-        onEnterValue={controls.enterValue}
-        onClear={controls.clearCell}
-        onPaintOver={controls.paintOver}
+    <>
+      {host}
+      <PictureFreeScreen
+        level={level}
+        choices={choices}
+        generation={generation}
+        table={
+          board === undefined
+            ? null
+            : {
+                pageModifier: [
+                  nonogramPageModifier(size),
+                  styles.pageColored,
+                  OVERHANG[size],
+                ]
+                  .filter((name) => name !== undefined)
+                  .join(" "),
+                readouts: board.readouts,
+                below: (
+                  <ColoredControls
+                    palette={board.state.clues.palette}
+                    brush={board.state.brush}
+                    tone={board.state.tone}
+                    onSetBrush={board.controls.setBrush}
+                    onSetTone={board.controls.setTone}
+                  />
+                ),
+                grid: (
+                  <ColoredBoard
+                    size={size}
+                    clues={board.state.clues}
+                    solution={board.state.solution}
+                    entries={board.state.entries}
+                    mistakes={board.state.mistakes}
+                    selected={board.state.selected}
+                    hintIndex={board.state.hint.lastIndex}
+                    spotlight={board.state.hint.spotlight}
+                    onSelect={board.controls.selectCell}
+                    onMove={board.controls.moveSelection}
+                    onMarkCell={board.controls.markCell}
+                    onStrokeStart={board.controls.strokeStart}
+                    onEnterValue={board.controls.enterValue}
+                    onClear={board.controls.clearCell}
+                    onPaintOver={board.controls.paintOver}
+                  />
+                ),
+              }
+        }
       />
-    </PictureFreeFrame>
+    </>
   );
 }

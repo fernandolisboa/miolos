@@ -32,83 +32,67 @@ export function PlayView({
       pageModifier={styles.pageSudoku ?? ""}
       date={state.date}
       archive={archive}
-      clock={{ elapsedMs: play.elapsed }}
+      elapsedMs={play.elapsed}
       extraStat={levelStat(state.tier)}
-      state={{
-        kind: "playing",
-        readouts: {
-          progressShort: copy.progressShort(
-            copy.level(state.tier),
-            play.filled,
-            TOTAL_CELLS,
-          ),
-          progressLong: copy.progressLong(play.filled, TOTAL_CELLS),
-          hint: hintReadout(
-            state.hint,
-            sudokuHintExplanation(state.hint.reason),
-            play,
-          ),
-          ...play.edits,
-        },
-      }}
+      state={
+        state.hydrated
+          ? {
+              kind: "playing",
+              readouts: {
+                progressShort: copy.progressShort(
+                  copy.level(state.tier),
+                  play.filled,
+                  TOTAL_CELLS,
+                ),
+                progressLong: copy.progressLong(play.filled, TOTAL_CELLS),
+                hint: hintReadout(
+                  state.hint,
+                  sudokuHintExplanation(state.hint.reason),
+                  play,
+                ),
+                ...play.edits,
+              },
+            }
+          : { kind: "skeleton" }
+      }
     >
-      <BoardCard
-        below={
-          <Keypad
-            lock={play.lock}
-            grid={mergedGrid(state.givens, state.entries)}
-            noting={state.noting}
+      {state.hydrated ? (
+        <BoardCard
+          below={
+            <Keypad
+              lock={play.lock}
+              grid={mergedGrid(state.givens, state.entries)}
+              noting={state.noting}
+              onToggleNoting={play.toggleNoting}
+            />
+          }
+        >
+          <Board
+            layout={state.layout}
+            givens={state.givens}
+            solution={play.solution}
+            entries={state.entries}
+            mistakes={state.mistakes}
+            notes={state.notes}
+            selected={state.selected}
+            locked={play.lock.locked}
+            violating={state.violating}
+            hintIndex={state.hint.lastIndex}
+            spotlight={state.hint.spotlight}
+            onSelect={play.selectCell}
+            onMove={play.moveSelection}
+            onDigit={play.enterDigit}
+            onNote={play.toggleNote}
             onToggleNoting={play.toggleNoting}
+            onClear={play.clearCell}
+            onTapCell={play.lock.tapCell}
           />
-        }
-      >
-        <Board
-          layout={state.layout}
-          givens={state.givens}
-          solution={play.solution}
-          entries={state.entries}
-          mistakes={state.mistakes}
-          notes={state.notes}
-          selected={state.selected}
-          locked={play.lock.locked}
-          violating={state.violating}
-          hintIndex={state.hint.lastIndex}
-          spotlight={state.hint.spotlight}
-          onSelect={play.selectCell}
-          onMove={play.moveSelection}
-          onDigit={play.enterDigit}
-          onNote={play.toggleNote}
-          onToggleNoting={play.toggleNoting}
-          onClear={play.clearCell}
-          onTapCell={play.lock.tapCell}
-        />
-      </BoardCard>
-    </DailyPlayChrome>
-  );
-}
-
-export function PlaySkeleton({
-  date,
-  tier,
-  archive,
-}: {
-  readonly date: string;
-  readonly tier: SudokuTier;
-  readonly archive?: ArchivePlayChrome;
-}) {
-  return (
-    <DailyPlayChrome
-      game="sudoku"
-      pageModifier={styles.pageSudoku ?? ""}
-      date={date}
-      archive={archive}
-      clock="blank"
-      extraStat={levelStat(tier)}
-      state={{ kind: "skeleton" }}
-    >
-      <BoardCard placeholder below={<KeypadSkeleton />}>
-        <BoardSkeleton />
-      </BoardCard>
+        </BoardCard>
+      ) : (
+        <BoardCard placeholder below={<KeypadSkeleton />}>
+          <BoardSkeleton />
+        </BoardCard>
+      )}
     </DailyPlayChrome>
   );
 }

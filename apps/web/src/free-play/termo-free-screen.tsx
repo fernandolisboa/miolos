@@ -7,6 +7,7 @@ import {
   useFreeTermo,
   useFreeTermoBoard,
   type FreeTermoDeps,
+  type FreeTermoPuzzle,
 } from "@miolos/play/free-play/use-free-termo";
 import { messages } from "@miolos/play/i18n";
 import { useId, useState } from "react";
@@ -14,11 +15,12 @@ import { useId, useState } from "react";
 import { lazyChunk } from "../components/lazy-chunk";
 import { accentVars } from "../play/accent";
 import { FinishedBoard } from "../termo/board";
-import { PlaySkeleton, PlayView, type TermoChrome } from "../termo/play-view";
+import { ClassicTermo, type TermoChrome } from "../termo/play-view";
 import { EndingStage } from "../play/ending-stage";
 import { FREE_PLAY_BACK } from "./back";
 import { FreePlayErrorCard } from "./error-card";
 import styles from "./free-play.module.css";
+import { boardHost } from "./hosted-board";
 import { FreePlaySolvedCard } from "./solved-card";
 import { VariantTrigger } from "./variant-trigger";
 
@@ -29,6 +31,12 @@ const CHROME: TermoChrome = {
   topTag: messages.freePlay.modeTag,
 };
 
+function useClassicBoard(puzzle: FreeTermoPuzzle) {
+  return useFreeTermoBoard(puzzle.words[0] ?? "");
+}
+
+const useHostedTermo = boardHost(useClassicBoard);
+
 export function TermoFreeScreen({ deps }: { readonly deps?: FreeTermoDeps }) {
   const [variant, setVariant] = useState<TermoVariant>("classico");
   const { phase, regenerate } = useFreeTermo(variant, deps);
@@ -36,6 +44,7 @@ export function TermoFreeScreen({ deps }: { readonly deps?: FreeTermoDeps }) {
   const chunk = useVariants(asks);
   const variants = chunk.state === "ready" ? chunk.value : null;
   const menuId = useId();
+  const { current, host } = useHostedTermo(phase);
 
   const name = messages.freePlay.variant[variant];
   const chrome: TermoChrome = {
@@ -60,70 +69,55 @@ export function TermoFreeScreen({ deps }: { readonly deps?: FreeTermoDeps }) {
     ),
   };
 
-  switch (phase.kind) {
-    case "ready": {
-      const key = boardKey(phase);
-      return variants !== null && variant !== "classico" ? (
-        <variants.TermoVariants
-          key={key}
-          variant={variant}
-          words={phase.puzzle.words}
-          chrome={chrome}
-          onVariant={setVariant}
-          onNext={regenerate}
-        />
-      ) : (
-        <TermoFreeBoard
-          key={key}
-          canonical={phase.puzzle.words[0] ?? ""}
-          chrome={chrome}
-          onNext={regenerate}
-        />
-      );
-    }
-    case "failed":
-      return (
-        <main
-          className={styles.solvedPage}
-          style={accentVars("termo")}
-          data-play-state="error"
-        >
-          <FreePlayErrorCard onRetry={regenerate} />
-        </main>
-      );
-    case "generating":
-      return <PlaySkeleton date={FREE_PLAY_DATE} chrome={chrome} />;
+  if (phase.kind === "failed") {
+    return (
+      <main
+        className={styles.solvedPage}
+        style={accentVars("termo")}
+        data-play-state="error"
+      >
+        <FreePlayErrorCard onRetry={regenerate} />
+      </main>
+    );
   }
-}
 
-function TermoFreeBoard({
-  canonical,
-  chrome,
-  onNext,
-}: {
-  readonly canonical: string;
-  readonly chrome: TermoChrome;
-  readonly onNext: () => void;
-}) {
-  const play = useFreeTermoBoard(canonical);
-  const { status } = play.state;
+  if (phase.kind === "ready" && variants !== null && variant !== "classico") {
+    return (
+      <variants.TermoVariants
+        key={boardKey(phase)}
+        variant={variant}
+        words={phase.puzzle.words}
+        chrome={chrome}
+        onVariant={setVariant}
+        onNext={regenerate}
+      />
+    );
+  }
+
+  const play = current?.board ?? null;
+  const canonical = current?.puzzle.words[0] ?? "";
 
   return (
-    <EndingStage
-      over={status !== "playing"}
-      won={status === "solved"}
-      ending={() => (
-        <FreePlaySolvedCard
-          game="termo"
-          words={[canonical]}
-          lost={status === "lost"}
-          onAgain={onNext}
-        >
-          <FinishedBoard guesses={play.state.guesses} />
-        </FreePlaySolvedCard>
-      )}
-    >
-      <PlayView play={play} chrome={chrome} />
-    </EndingStage>
+    <>
+      {host}
+      <EndingStage
+        over={play !== null && play.state.status !== "playing"}
+        won={play?.state.status === "solved"}
+        ending={() =>
+          play === null ? null : (
+            <FreePlaySolvedCard
+              game="termo"
+              words={[canonical]}
+              lost={play.state.status === "lost"}
+              onAgain={regenerate}
+            >
+              <FinishedBoard guesses={play.state.guesses} />
+            </FreePlaySolvedCard>
+          )
+        }
+      >
+        <ClassicTermo play={play} date={FREE_PLAY_DATE} chrome={chrome} />
+      </EndingStage>
+    </>
   );
 }

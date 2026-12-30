@@ -10,7 +10,6 @@ import { nonogramChoices } from "@miolos/play/free-play/nonogram-choices";
 import {
   useFreeNonogram,
   type FreeNonogramDeps,
-  type FreeNonogramPuzzle,
 } from "@miolos/play/free-play/use-free-nonogram";
 import { useFreeNonogramBoard } from "@miolos/play/free-play/use-free-nonogram-board";
 import { useState } from "react";
@@ -20,17 +19,16 @@ import { Board } from "../nonogram/board";
 import { Controls } from "../nonogram/controls";
 import { nonogramPageModifier } from "../nonogram/page-class";
 import { ColoredGridIcon } from "./colored-grid-icon";
-import {
-  NonogramFreeShell,
-  PictureFreeFrame,
-  PictureFreeScreen,
-} from "./picture-free-frame";
+import { boardHost } from "./hosted-board";
+import { PictureFreeScreen } from "./picture-free-frame";
 
 const useColoredChunk = lazyChunk(() =>
   import("./colored-nonogram-free-screen").then(
     (module) => module.ColoredNonogramFreeScreen,
   ),
 );
+
+const useHostedNonogram = boardHost(useFreeNonogramBoard);
 
 export function NonogramFreeScreen({
   deps,
@@ -74,12 +72,14 @@ function ColoredFreeNonogram({
     return <chunk.value level={level} choices={choices} pickSeed={pickSeed} />;
   }
   return (
-    <NonogramFreeShell
+    <PictureFreeScreen
       level={level}
       choices={choices}
-      {...(chunk.state === "failed"
-        ? { onRetry: () => setAsks((count) => count + 1) }
-        : {})}
+      generation={{
+        phase: { kind: chunk.state === "failed" ? "failed" : "generating" },
+        regenerate: () => setAsks((count) => count + 1),
+      }}
+      table={null}
     />
   );
 }
@@ -94,55 +94,50 @@ function ClassicFreeNonogram({
   readonly deps: FreeNonogramDeps | undefined;
 }) {
   const generation = useFreeNonogram(level, deps);
-  return (
-    <PictureFreeScreen
-      level={level}
-      choices={choices}
-      generation={generation}
-      board={(puzzle, onNext) => (
-        <ClassicFreeBoard choices={choices} puzzle={puzzle} onNext={onNext} />
-      )}
-    />
-  );
-}
-
-function ClassicFreeBoard({
-  choices,
-  puzzle,
-  onNext,
-}: {
-  readonly choices: readonly Choice[];
-  readonly puzzle: FreeNonogramPuzzle;
-  readonly onNext: () => void;
-}) {
-  const { state, controls, readouts } = useFreeNonogramBoard(puzzle);
+  const { current, host } = useHostedNonogram(generation.phase);
+  const board = current?.board;
 
   return (
-    <PictureFreeFrame
-      choices={choices}
-      size={state.size}
-      pageModifier={nonogramPageModifier(state.size)}
-      readouts={readouts}
-      below={<Controls brush={state.brush} onSetBrush={controls.setBrush} />}
-      onNext={onNext}
-    >
-      <Board
-        size={state.size}
-        clues={state.clues}
-        solution={state.solution}
-        entries={state.entries}
-        mistakes={state.mistakes}
-        selected={state.selected}
-        hintIndex={state.hint.lastIndex}
-        spotlight={state.hint.spotlight}
-        onSelect={controls.selectCell}
-        onMove={controls.moveSelection}
-        onMarkCell={controls.markCell}
-        onStrokeStart={controls.strokeStart}
-        onEnterValue={controls.enterValue}
-        onClear={controls.clearCell}
-        onPaintOver={controls.paintOver}
+    <>
+      {host}
+      <PictureFreeScreen
+        level={level}
+        choices={choices}
+        generation={generation}
+        table={
+          board === undefined
+            ? null
+            : {
+                pageModifier: nonogramPageModifier(board.state.size),
+                readouts: board.readouts,
+                below: (
+                  <Controls
+                    brush={board.state.brush}
+                    onSetBrush={board.controls.setBrush}
+                  />
+                ),
+                grid: (
+                  <Board
+                    size={board.state.size}
+                    clues={board.state.clues}
+                    solution={board.state.solution}
+                    entries={board.state.entries}
+                    mistakes={board.state.mistakes}
+                    selected={board.state.selected}
+                    hintIndex={board.state.hint.lastIndex}
+                    spotlight={board.state.hint.spotlight}
+                    onSelect={board.controls.selectCell}
+                    onMove={board.controls.moveSelection}
+                    onMarkCell={board.controls.markCell}
+                    onStrokeStart={board.controls.strokeStart}
+                    onEnterValue={board.controls.enterValue}
+                    onClear={board.controls.clearCell}
+                    onPaintOver={board.controls.paintOver}
+                  />
+                ),
+              }
+        }
       />
-    </PictureFreeFrame>
+    </>
   );
 }

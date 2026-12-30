@@ -21,7 +21,6 @@ type DailyScreenProps = {
   readonly claim: DayGameState | undefined;
   readonly state: PlayCore;
   readonly unavailable?: boolean;
-  readonly skeleton: ReactNode;
   readonly view: ReactNode;
 } & (
   | { readonly result: ConclusionResult; readonly conclusion?: never }
@@ -35,7 +34,7 @@ type DailyScreenProps = {
 );
 
 export function DailyScreen(props: DailyScreenProps) {
-  const { game, state, skeleton, view } = props;
+  const { game, state, view } = props;
   const preload = props.conclusion?.preload ?? preloadConclusionView;
 
   const preloadOnMount = useRef(preload);
@@ -49,10 +48,6 @@ export function DailyScreen(props: DailyScreenProps) {
 
   if (phase.kind === "missing") {
     return <DailyUnavailable copy={copy.play.unavailable} />;
-  }
-
-  if (phase.kind === "waiting") {
-    return skeleton;
   }
 
   if (phase.kind === "elsewhere") {

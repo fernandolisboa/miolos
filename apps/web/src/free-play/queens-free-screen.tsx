@@ -12,7 +12,6 @@ import {
   type FreeQueensDeps,
   type FreeQueensPuzzle,
 } from "@miolos/play/free-play/use-free-queens";
-import { boardKey } from "@miolos/play/free-play/use-free-generation";
 import { queensReadouts } from "@miolos/play/queens/readouts";
 import { useQueensBoard } from "@miolos/play/queens/use-queens-board";
 import { useState } from "react";
@@ -23,71 +22,56 @@ import { EndingStage } from "../play/ending-stage";
 import { FreePlayChrome } from "./chrome";
 import { FreePlayErrorCard } from "./error-card";
 import { GeneratingNote } from "./generating-note";
+import { boardHost } from "./hosted-board";
 import { FreePlaySolvedCard } from "./solved-card";
+
+function useFreeQueensBoard(puzzle: FreeQueensPuzzle) {
+  return useQueensBoard(puzzle.daily);
+}
+
+const useHostedQueens = boardHost(useFreeQueensBoard);
 
 export function QueensFreeScreen({ deps }: { readonly deps?: FreeQueensDeps }) {
   const [level, setLevel] = useState<FreePlayLevel>(DEFAULT_FREE_PLAY_LEVEL);
   const { phase, regenerate } = useFreeQueens(level, deps);
-
-  if (phase.kind === "ready") {
-    return (
-      <QueensFreeBoard
-        key={boardKey(phase)}
-        level={level}
-        onLevelChange={setLevel}
-        puzzle={phase.puzzle}
-        onNext={regenerate}
-      />
-    );
-  }
+  const { current, host } = useHostedQueens(phase);
+  const board = current?.board;
+  const choices = [levelChoice(level, setLevel)];
 
   return (
-    <FreePlayChrome
-      game="queens"
-      choices={[levelChoice(level, setLevel)]}
-      state={{ kind: phase.kind === "failed" ? "error" : "generating" }}
-      pageModifier={styles.pageQueens ?? ""}
-    >
-      {phase.kind === "failed" ? (
-        <FreePlayErrorCard onRetry={regenerate} />
-      ) : (
-        <GeneratingBoard size={freeQueensSize(level)} />
-      )}
-    </FreePlayChrome>
-  );
-}
-
-function QueensFreeBoard({
-  level,
-  onLevelChange,
-  puzzle,
-  onNext,
-}: {
-  readonly level: FreePlayLevel;
-  readonly onLevelChange: (level: FreePlayLevel) => void;
-  readonly puzzle: FreeQueensPuzzle;
-  readonly onNext: () => void;
-}) {
-  const board = useQueensBoard(puzzle.daily);
-
-  const choices = [levelChoice(level, onLevelChange)];
-  return (
-    <EndingStage
-      over={board.state.status === "solved"}
-      won
-      ending={() => (
-        <FreePlaySolvedCard game="queens" choices={choices} onAgain={onNext} />
-      )}
-    >
-      <FreePlayChrome
-        game="queens"
-        choices={choices}
-        pageModifier={styles.pageQueens ?? ""}
-        state={{ kind: "playing", readouts: queensReadouts(board) }}
+    <>
+      {host}
+      <EndingStage
+        over={board?.state.status === "solved"}
+        won
+        ending={() => (
+          <FreePlaySolvedCard
+            game="queens"
+            choices={choices}
+            onAgain={regenerate}
+          />
+        )}
       >
-        <BoardPanel board={board} />
-      </FreePlayChrome>
-    </EndingStage>
+        <FreePlayChrome
+          game="queens"
+          choices={choices}
+          pageModifier={styles.pageQueens ?? ""}
+          state={
+            board === undefined
+              ? { kind: phase.kind === "failed" ? "error" : "generating" }
+              : { kind: "playing", readouts: queensReadouts(board) }
+          }
+        >
+          {board !== undefined ? (
+            <BoardPanel board={board} />
+          ) : phase.kind === "failed" ? (
+            <FreePlayErrorCard onRetry={regenerate} />
+          ) : (
+            <GeneratingBoard size={freeQueensSize(level)} />
+          )}
+        </FreePlayChrome>
+      </EndingStage>
+    </>
   );
 }
 

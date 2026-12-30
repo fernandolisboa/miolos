@@ -104,12 +104,13 @@ export function TermoPage({
 }: {
   readonly chrome: TermoChrome;
   readonly date: string;
-  readonly used: number;
+  readonly used: number | null;
   readonly maxGuesses?: number;
   readonly announcement: string;
   readonly children: ReactNode;
 }) {
   const copy = messages.games.termo.play;
+  const skeleton = used === null;
 
   return (
     <main
@@ -117,36 +118,62 @@ export function TermoPage({
         .filter(Boolean)
         .join(" ")}
       style={ACCENT}
-      data-play-state="playing"
+      data-play-state={skeleton ? "skeleton" : "playing"}
     >
       <TermoHeading
         chrome={chrome}
         date={date}
-        progress={copy.progressShort(used, maxGuesses)}
+        progress={skeleton ? null : copy.progressShort(used, maxGuesses)}
       />
 
-      <div className={screen.statsCard}>
-        <div aria-hidden className={screen.tape} />
+      <div
+        aria-hidden={skeleton ? true : undefined}
+        className={screen.statsCard}
+      >
+        <div
+          aria-hidden={skeleton ? undefined : true}
+          className={screen.tape}
+        />
         <div className={screen.statRow}>
           <span className={screen.statLabel}>
             {messages.play.progressLabel}
           </span>
           <span className={screen.progressCard}>
-            {copy.progressLong(used, maxGuesses)}
+            {skeleton ? BLANK_READOUT : copy.progressLong(used, maxGuesses)}
           </span>
         </div>
       </div>
 
       <section className={screen.board}>
-        {children}
+        {skeleton ? (
+          <>
+            <BoardCard placeholder>
+              <BoardSkeleton />
+            </BoardCard>
 
-        <span className={styles.affordance}>
-          <InfoTip text={copy.keyboard.affordance} align="center" />
-        </span>
+            <div aria-hidden className={styles.noticeRow}>
+              <p className={styles.notice}>{BLANK_READOUT}</p>
+            </div>
 
-        <p role="status" className={styles.announcer}>
-          {announcement}
-        </p>
+            <KeyboardSkeleton />
+
+            <span className={styles.affordance}>
+              <InfoTipSkeleton />
+            </span>
+          </>
+        ) : (
+          <>
+            {children}
+
+            <span className={styles.affordance}>
+              <InfoTip text={copy.keyboard.affordance} align="center" />
+            </span>
+
+            <p role="status" className={styles.announcer}>
+              {announcement}
+            </p>
+          </>
+        )}
       </section>
     </main>
   );
@@ -227,6 +254,37 @@ export function PlayView({
   readonly play: TermoPlay;
   readonly chrome?: TermoChrome;
 }) {
+  return (
+    <ClassicTermo
+      play={play.state.hydrated ? play : null}
+      date={play.state.date}
+      chrome={chrome}
+    />
+  );
+}
+
+export function ClassicTermo({
+  play,
+  date,
+  chrome,
+}: {
+  readonly play: TermoPlay | null;
+  readonly date: string;
+  readonly chrome: TermoChrome;
+}) {
+  return (
+    <TermoPage
+      chrome={chrome}
+      date={date}
+      used={play === null ? null : play.used}
+      announcement={play === null ? "" : play.state.announcement}
+    >
+      {play === null ? null : <ClassicBoard play={play} />}
+    </TermoPage>
+  );
+}
+
+function ClassicBoard({ play }: { readonly play: TermoPlay }) {
   const { state } = play;
   const activeKeyRef = useRef<HTMLButtonElement | null>(null);
   const onKey = useTermoKeys({
@@ -236,12 +294,7 @@ export function PlayView({
   });
 
   return (
-    <TermoPage
-      chrome={chrome}
-      date={state.date}
-      used={play.used}
-      announcement={state.announcement}
-    >
+    <>
       <BoardCard>
         <Board
           guesses={state.guesses}
@@ -280,7 +333,7 @@ export function PlayView({
         onErase={play.erase}
         activeKeyRef={activeKeyRef}
       />
-    </TermoPage>
+    </>
   );
 }
 
@@ -313,48 +366,4 @@ function pressKey(key: string, keys: TermoKeys): boolean {
   }
   keys.type(letter);
   return true;
-}
-
-export function PlaySkeleton({
-  date,
-  chrome = DAILY_CHROME,
-}: {
-  readonly date: string;
-  readonly chrome?: TermoChrome;
-}) {
-  return (
-    <main
-      className={`${screen.page} ${styles.pageTermo}`}
-      style={ACCENT}
-      data-play-state="skeleton"
-    >
-      <TermoHeading chrome={chrome} date={date} progress={null} />
-
-      <div aria-hidden className={screen.statsCard}>
-        <div className={screen.tape} />
-        <div className={screen.statRow}>
-          <span className={screen.statLabel}>
-            {messages.play.progressLabel}
-          </span>
-          <span className={screen.progressCard}>{BLANK_READOUT}</span>
-        </div>
-      </div>
-
-      <section className={screen.board}>
-        <BoardCard placeholder>
-          <BoardSkeleton />
-        </BoardCard>
-
-        <div aria-hidden className={styles.noticeRow}>
-          <p className={styles.notice}>{BLANK_READOUT}</p>
-        </div>
-
-        <KeyboardSkeleton />
-
-        <span className={styles.affordance}>
-          <InfoTipSkeleton />
-        </span>
-      </section>
-    </main>
-  );
 }
