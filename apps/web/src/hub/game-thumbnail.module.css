@@ -93,8 +93,8 @@
 }
 
 .block {
-  --thumb-fill: var(--ink);
-  --thumb-edge: var(--ink);
+  --thumb-fill: var(--cell-block);
+  --thumb-edge: var(--cell-block);
 }
 
 .across {

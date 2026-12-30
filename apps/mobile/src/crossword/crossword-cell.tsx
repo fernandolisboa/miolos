@@ -63,6 +63,8 @@ export const CrosswordCell = memo(function CrosswordCell({
   size,
   fontSize,
   numberAbove,
+  numberSize,
+  drop,
   number,
   value,
   blocked,
@@ -80,6 +82,8 @@ export const CrosswordCell = memo(function CrosswordCell({
   readonly size: number;
   readonly fontSize: number;
   readonly numberAbove: boolean;
+  readonly numberSize: number;
+  readonly drop: number;
   readonly number: number | null;
   readonly value: string | null;
   readonly blocked: boolean;
@@ -109,7 +113,7 @@ export const CrosswordCell = memo(function CrosswordCell({
         accessibilityLabel={label}
         style={[
           box,
-          { borderRadius: radii.cell, backgroundColor: palette.ink },
+          { borderRadius: radii.cell, backgroundColor: palette.cellBlock },
         ]}
       />
     );
@@ -137,9 +141,7 @@ export const CrosswordCell = memo(function CrosswordCell({
           style={[
             { flex: 1 },
             ...cellFace({ look, pressed, reduced, shine }),
-            numberAbove
-              ? { justifyContent: "flex-end", paddingBottom: 1 }
-              : null,
+            numberAbove ? { justifyContent: "flex-end" } : { paddingTop: drop },
           ]}
         >
           {look.tint === null ? null : <CellTint color={look.tint} />}
@@ -150,10 +152,10 @@ export const CrosswordCell = memo(function CrosswordCell({
                 type.button,
                 {
                   position: "absolute",
-                  top: numberAbove ? 1 : 2,
-                  left: numberAbove ? 3 : 4,
-                  fontSize: numberAbove ? 9 : 10,
-                  lineHeight: numberAbove ? 11 : 12,
+                  top: 1,
+                  left: 3,
+                  fontSize: numberSize,
+                  lineHeight: numberSize + 2,
                   color: look.number,
                 },
                 shine?.ink,
@@ -170,6 +172,8 @@ export const CrosswordCell = memo(function CrosswordCell({
                 {
                   fontSize,
                   lineHeight: fontSize * 1.2,
+                  // Where the number sits above, the letter rests on the floor.
+                  marginBottom: numberAbove ? -fontSize * 0.1 : 0,
                   textTransform: "uppercase",
                   color: look.ink,
                 },

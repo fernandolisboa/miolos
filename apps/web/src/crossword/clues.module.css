@@ -5,6 +5,9 @@
   flex: 1 1 0;
   min-width: 0;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   margin: 0;
   padding: var(--space-2) var(--space-3);
   background: var(--paper-tint);

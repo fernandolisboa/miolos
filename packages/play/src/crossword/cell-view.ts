@@ -39,10 +39,12 @@ export function clueBarText(
     return copy.cluePrompt;
   }
   const clue = activeEntry(clues, selected, direction, size);
-  return clue === undefined
-    ? null
-    : `${copy.clueLabel(clue.number, clue.direction)} · ${clue.clue}`;
+  return clue === undefined ? null : clueName(clue);
 }
 
+export const clueName = (clue: CrosswordClue): string =>
+  `${copy.clueLabel(clue.number, clue.direction)} · ${clue.clue}`;
+
+// The list's heading already says the direction; `clueName` is for a reader.
 export const clueListText = (clue: CrosswordClue): string =>
-  `${copy.clueLabel(clue.number, clue.direction)} — ${clue.clue}`;
+  `${String(clue.number)} · ${clue.clue}`;
