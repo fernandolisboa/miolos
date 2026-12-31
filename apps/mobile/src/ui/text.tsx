@@ -10,7 +10,7 @@ import {
 import { Text as NativeText } from "react-native";
 import Animated from "react-native-reanimated";
 
-const MAX_SCALE = 2;
+export const MAX_SCALE = 2;
 // The site's 19.5em fold.
 const STACK_UNDER = 312;
 const TIGHT_UNDER = 1.3;
@@ -40,8 +40,10 @@ export function Text({
 // see ADR-0202
 function loosened(style: TextProps["style"]): TextProps["style"] {
   const flat: TextStyle = StyleSheet.flatten(style) ?? {};
-  const { lineHeight, fontSize = 14 } = flat;
-  return lineHeight !== undefined && lineHeight / fontSize < TIGHT_UNDER
+  const { lineHeight, fontSize } = flat;
+  return lineHeight !== undefined &&
+    fontSize !== undefined &&
+    lineHeight / fontSize < TIGHT_UNDER
     ? { ...flat, lineHeight: undefined }
     : style;
 }

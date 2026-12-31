@@ -8,7 +8,7 @@ import { Keyboard, TextInput, View } from "react-native";
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { type } from "../ui/type";
-import { Text, useTextFit } from "../ui/text";
+import { MAX_SCALE, Text, useTextFit } from "../ui/text";
 
 export function MinesweeperSizeForm({
   size,
@@ -44,7 +44,7 @@ export function MinesweeperSizeForm({
             {label}
           </Text>
           <TextInput
-            maxFontSizeMultiplier={2}
+            maxFontSizeMultiplier={MAX_SCALE}
             accessibilityLabel={`${label}, ${range}`}
             keyboardType="number-pad"
             selectTextOnFocus
@@ -58,7 +58,7 @@ export function MinesweeperSizeForm({
               setFocused(null);
             }}
             style={{
-              width: 64,
+              width: 64 * scale,
               minHeight: touchTargetMin,
               paddingVertical: 0,
               paddingHorizontal: spacing[2],

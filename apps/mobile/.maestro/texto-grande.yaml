@@ -32,16 +32,8 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-hoje-portas
 
-- launchApp
-- extendedWaitUntil:
-    visible: "0 de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Jogar Binairo"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Jogar Binairo"
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "0" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Jogar Binairo" } }
 - extendedWaitUntil:
     visible:
       id: "cell-1"
@@ -52,14 +44,17 @@ onFlowComplete:
 - assertVisible: "Preencha a grade.*"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-regras
+# The sheet may fill the window, so the tap is in the gutter beside it.
 - tapOn:
-    point: "50%,85%"
+    point: "2%,50%"
 - assertNotVisible: "Preencha a grade.*"
-- scrollUntilVisible:
-    element: "Ajustes"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
+# The board takes a drag that starts on it: these start in the page's margin.
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: "2%,80%"
+          end: "2%,20%"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-binairo-controles
 - tapOn: "Ajustes"
@@ -67,7 +62,13 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-ajustes-jogo
 - runFlow: ajustes-fim.yaml
-- runFlow: topo.yaml
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: "2%,30%"
+          end: "2%,90%"
+- waitForAnimationToEnd
 - tapOn:
     id: "cell-1"
 - extendedWaitUntil:
@@ -95,10 +96,7 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-fim-resto
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
 - scrollUntilVisible:
     element: "Binairo concluído em [0-9]+:[0-9]+"
     direction: DOWN
@@ -107,16 +105,8 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-hoje-feito
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Menu"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Menu"
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Menu" } }
 - extendedWaitUntil:
     visible: "Estatísticas"
     timeout: 10000
@@ -136,16 +126,8 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-medalha
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Menu"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Menu"
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Menu" } }
 - tapOn: "Ajustes"
 - waitForAnimationToEnd
 - scrollUntilVisible:
@@ -155,12 +137,7 @@ onFlowComplete:
     timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-ajustes
-- scrollUntilVisible:
-    element: "Excluir minha conta"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Excluir minha conta"
+- runFlow: { file: tocar.yaml, env: { ALVO: "Excluir minha conta" } }
 - scrollUntilVisible:
     element: "Excluir de vez"
     direction: DOWN
@@ -169,10 +146,7 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-excluir
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
 - scrollUntilVisible:
     element: "O Miolos é feito pela.*"
     direction: DOWN
@@ -184,33 +158,17 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-privacidade
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Modo livre"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Modo livre"
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Modo livre" } }
 - extendedWaitUntil:
     visible: "Puzzles infinitos.*"
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-modo-livre
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
 - runScript: arquivo-datas.js
-- scrollUntilVisible:
-    element: "Arquivo"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Arquivo"
+- runFlow: { file: tocar.yaml, env: { ALVO: "Arquivo" } }
 - extendedWaitUntil:
     visible:
       id: "calendar-title"
@@ -233,16 +191,8 @@ onFlowComplete:
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-texto-arquivo-dia
 
-- launchApp
-- extendedWaitUntil:
-    visible: "1 de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Jogar Sudoku"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Jogar Sudoku"
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Jogar Sudoku" } }
 - extendedWaitUntil:
     visible:
       id: "cell-0"
@@ -275,16 +225,8 @@ onFlowComplete:
 - takeScreenshot: ${PLATFORM}-texto-cruzadinha-pistas
 
 # Termo's word waits for the network, so its notice and retry show.
-- launchApp
-- extendedWaitUntil:
-    visible: ".* de 7 concluídos"
-    timeout: 60000
-- scrollUntilVisible:
-    element: "Jogar Termo"
-    direction: DOWN
-    centerElement: true
-    timeout: 90000
-- tapOn: "Jogar Termo"
+- runFlow: { file: reabrir.yaml, env: { FEITOS: ".*" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Jogar Termo" } }
 - extendedWaitUntil:
     visible:
       id: "tile-0-0-0"

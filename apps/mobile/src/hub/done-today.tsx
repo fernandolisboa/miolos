@@ -83,6 +83,7 @@ function DoneRow({
       style={{
         flexDirection: "row",
         flexWrap: "wrap",
+        alignContent: "center",
         minHeight: 52,
         alignItems: "center",
         gap: 10,
@@ -102,7 +103,7 @@ function DoneRow({
       <Text
         style={[
           type.doneGame,
-          { flexGrow: 1, flexShrink: 1, color: palette.ink },
+          { flexGrow: 1, maxWidth: "100%", color: palette.ink },
         ]}
       >
         {name}

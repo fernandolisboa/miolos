@@ -115,7 +115,10 @@ export function HubMenu() {
                 testID="hub-menu-scroll"
                 bounces={false}
                 style={{
-                  maxHeight: height - at.top - insets.bottom - spacing[8],
+                  maxHeight: Math.max(
+                    touchTargetMin,
+                    height - at.top - insets.bottom - spacing[8],
+                  ),
                 }}
               >
                 {LINKS.map(([label, href]) => (

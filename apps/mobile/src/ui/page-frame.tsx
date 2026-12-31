@@ -42,8 +42,11 @@ export function PageFrame({
           <Wordmark label={copy.wordmark} />
         </View>
         <View style={{ marginTop: spacing[5] }}>
+          {/* A word wider than the page at 2x would break inside itself. */}
           <Text
             accessibilityRole="header"
+            adjustsFontSizeToFit
+            numberOfLines={title.includes(" ") ? 2 : 1}
             style={[type.screenTitle, { color: palette.ink }]}
           >
             {title}

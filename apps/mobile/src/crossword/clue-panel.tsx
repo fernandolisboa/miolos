@@ -71,7 +71,7 @@ function ClueRow({
 }) {
   const { palette } = useTheme();
   const { scale, stacked } = useTextFit();
-  const lines = stacked ? 4 : 2;
+  const lines = scale > 1 ? 4 : 2;
   const box = {
     borderWidth: BORDER,
     borderColor: palette.line,

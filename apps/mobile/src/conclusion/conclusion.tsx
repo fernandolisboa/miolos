@@ -36,7 +36,7 @@ import { ConclusionStats } from "./conclusion-stats";
 import { RoundStamp } from "./round-stamp";
 import { ShareButton } from "./share-button";
 import { Tape } from "./tape";
-import { Text, useTextFit } from "../ui/text";
+import { Text } from "../ui/text";
 
 const { conclusion, games } = messages;
 
@@ -251,13 +251,12 @@ function TopBar({
   readonly kicker: string;
 }) {
   const { palette } = useTheme();
-  const { stacked } = useTextFit();
 
   return (
     <View
       style={{
         flexDirection: "row",
-        flexWrap: stacked ? "wrap" : "nowrap",
+        flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
         gap: spacing[3],

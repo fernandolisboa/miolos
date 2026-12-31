@@ -14,6 +14,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 
+// What the sheet's padding and its card's add above and below what scrolls.
+const AROUND_SCROLL = 2 * (spacing[3] + spacing[4]);
+
 export function SheetFrame({
   name,
   visible,
@@ -75,11 +78,7 @@ export function SheetFrame({
             bounces={false}
             style={{
               flexGrow: 0,
-              maxHeight:
-                height -
-                insets.top -
-                insets.bottom -
-                2 * (spacing[3] + spacing[4]),
+              maxHeight: height - insets.top - insets.bottom - AROUND_SCROLL,
             }}
           >
             {children}

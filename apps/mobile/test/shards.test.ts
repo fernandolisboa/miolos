@@ -144,3 +144,21 @@ it.each([
     expect(said).toContain(`${big}\n${normal}\n`);
   },
 );
+
+it("T-MOB-S1767a resets the screen even when the text size cannot be", () => {
+  const script = readFileSync(join(__dirname, "../scripts/maestro.sh"), "utf8");
+  const [textSize] = /^text_size\(\) \{$[\s\S]*?^\}$/m.exec(script)!;
+  const [cleanup] = /^cleanup\(\) \{$[\s\S]*?^\}$/m.exec(script)!;
+  const adb = 'adb() { echo "adb $*"; [[ "$*" != *font_scale* ]]; }';
+  const said = execFileSync(
+    "bash",
+    [
+      "-c",
+      `set -e\nplatform=android api=\n${adb}\n${textSize}\n${cleanup}\ntrap cleanup EXIT`,
+    ],
+    { encoding: "utf8" },
+  );
+
+  expect(said).toContain("adb shell wm size reset");
+  expect(said).toContain("adb shell wm density reset");
+});

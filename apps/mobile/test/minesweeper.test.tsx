@@ -679,7 +679,7 @@ describe("free Campo Minado", () => {
     expect(rows).toHaveProp("keyboardType", "number-pad");
     expect(rows).toHaveProp("selectTextOnFocus", true);
     expect(flat(rows.props.style)).toEqual({
-      width: 64,
+      width: 128,
       minHeight: 44,
       paddingVertical: 0,
       paddingHorizontal: 8,

@@ -7,7 +7,7 @@ import { BackLink, TO_FREE_PLAY, type BackTarget } from "../ui/back-link";
 import { Desk } from "../ui/desk";
 import { type } from "../ui/type";
 import { TimerReadout } from "./timer-readout";
-import { Text, useTextFit } from "../ui/text";
+import { Text } from "../ui/text";
 
 interface TopRowProps {
   readonly back?: BackTarget;
@@ -64,14 +64,13 @@ const TopRow = memo(function TopRow({
   progressLabel,
 }: TopRowProps) {
   const { palette } = useTheme();
-  const { stacked } = useTextFit();
 
   return (
     <View
       testID="top-row"
       style={{
         flexDirection: "row",
-        flexWrap: stacked ? "wrap" : "nowrap",
+        flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
         gap: spacing[3],

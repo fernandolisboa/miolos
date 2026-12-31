@@ -144,7 +144,7 @@ looks() {
 mkdir -p "$out"
 cleanup() {
   kill "$api" 2> /dev/null || true
-  text_size normal
+  text_size normal || true
   if [ "$platform" = android ]; then
     adb shell wm size reset
     adb shell wm density reset

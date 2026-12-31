@@ -47,12 +47,14 @@ it.each([
         <Text style={[type.note, { fontSize: 15, lineHeight: 19.5 }]}>
           exactly 1.3
         </Text>
+        <Text style={{ lineHeight: 16 }}>sizeless</Text>
       </>,
     );
     expect(drawn("tight")).toMatchObject({ fontSize: 20 });
     expect(drawn("tight").lineHeight).toBe(height);
     expect(drawn("loose").lineHeight).toBe(type.body.lineHeight);
     expect(drawn("exactly 1.3").lineHeight).toBe(19.5);
+    expect(drawn("sizeless").lineHeight).toBe(16);
   },
 );
 
