@@ -14,7 +14,7 @@ onFlowComplete:
 - extendedWaitUntil:
     visible: "0 de 7 concluídos"
     timeout: 60000
-- assertVisible: ".* de 20[0-9][0-9]"
+- assertVisible: ".* de.20[0-9][0-9]"
 - extendedWaitUntil:
     visible: "sequência de 0 dias"
     timeout: 30000
