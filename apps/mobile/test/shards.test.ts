@@ -86,6 +86,21 @@ it("T-MOB-S1439 gives every scroll in a flow the time a slow device needs", () =
   expect(short).toEqual([]);
 });
 
+const withSubFlows = (flow: string): string[] => [
+  flow,
+  ...subFlows(flow).flatMap(withSubFlows),
+];
+
+// A just booted simulator once answered after 17 seconds, longer than a plain assert waits.
+it("T-MOB-S1439b gives every check in a shard's first flow a time of its own", () => {
+  const first = [shards.jogos[0]!, shards.aparencia[0]!].flatMap(withSubFlows);
+  expect(first).toContain("tema");
+  const text = first.map(read).join("\n");
+  expect(text).not.toMatch(/- assert(Not)?Visible:/);
+  const times = [...text.matchAll(/timeout: (\d+)/g)].map(([, ms]) => +ms!);
+  expect(Math.min(...times)).toBeGreaterThanOrEqual(30000);
+});
+
 const DRIVER =
   "error: -[maestro_driver_iosUITests.maestro_driver_iosUITests testHttpServer] : ";
 

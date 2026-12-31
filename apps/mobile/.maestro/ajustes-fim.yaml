@@ -8,4 +8,6 @@ appId: app.miolos
     timeout: 90000
 - scroll
 - tapOn: "Fechar"
-- assertNotVisible: "Fechar"
+- extendedWaitUntil:
+    notVisible: "Fechar"
+    timeout: 60000

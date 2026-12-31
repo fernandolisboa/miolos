@@ -46,7 +46,7 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-MOB`  | `S1773`   | `S1772`        | never used            |
 | `T-LINT` | `S916`    | `S888`         | `T-LINT-10`           |
 
-#577 (a daily open past midnight says the day turned) spent **`T-WEB-S2702…S2705`** (`day-turned.test.tsx`), out of a reserved `S2702…S2721` whose rest is **burned**. Re-aimed in place: `T-WEB-S185`, `S244`, `S579`, `S596`, `S924`. Its iOS run also added **`T-MOB-S1439a`** (`shards.test.ts`: which log lines mean that Maestro's driver died). `S2683…S2701`, reserved for #576, are **burned** too.
+#577 (a daily open past midnight says the day turned) spent **`T-WEB-S2702…S2705`** (`day-turned.test.tsx`), out of a reserved `S2702…S2721` whose rest is **burned**. Re-aimed in place: `T-WEB-S185`, `S244`, `S579`, `S596`, `S924`. Its iOS runs also added **`T-MOB-S1439a`** and **`S1439b`** (`shards.test.ts`: which log lines mean that Maestro's driver died; the checks in a shard's first flow have their own time). `S2683…S2701`, reserved for #576, are **burned** too.
 
 #576 (Estatísticas waits for all its answers and draws once) spent **`T-WEB-S2682`** (`stats-page.test.tsx`: the waiting line is unseen for 200 ms and keeps the page long). Re-aimed in place: `T-WEB-S153` and `T-MOB-S1450` (the page waits whichever of the four answers is last), `T-WEB-S850`, `S162`, and `S2423` (the waiting card becomes the empty notice). `T-PLAY-S1498` is **burned**: a game's card no longer has a waiting state, and the blank rows and bars are `stats-bars.test.ts`'s.
 
