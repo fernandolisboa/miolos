@@ -7,7 +7,6 @@ import { dark, light, type Palette } from "@miolos/ui/tokens";
 import { memo } from "react";
 import {
   StyleSheet,
-  Text,
   View,
   type TextStyle,
   type ViewProps,
@@ -21,6 +20,7 @@ import { glow } from "../play/glow";
 import { mix, useTheme } from "../theme";
 import { type } from "../ui/type";
 import { FlagGlyph, MineGlyph } from "./glyphs";
+import { BoardText, AnimatedBoardText } from "../ui/text";
 
 function faces({ cellCover, cellOpen, accentApp }: Palette) {
   const lit = mix("white", cellCover, 0.4);
@@ -167,13 +167,11 @@ function Digit({
   ];
 
   return shine === null ? (
-    <Text allowFontScaling={false} style={style}>
-      {children}
-    </Text>
+    <BoardText style={style}>{children}</BoardText>
   ) : (
-    <Animated.Text allowFontScaling={false} style={[...style, shine.ink]}>
+    <AnimatedBoardText style={[...style, shine.ink]}>
       {children}
-    </Animated.Text>
+    </AnimatedBoardText>
   );
 }
 

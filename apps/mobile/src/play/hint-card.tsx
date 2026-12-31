@@ -6,7 +6,7 @@ import {
 import type { Accent } from "@miolos/ui/accents";
 import { durations, easeSettle, shadows, spacing } from "@miolos/ui/tokens";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -15,6 +15,7 @@ import Animated, {
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const arrive = {
   animationName: { from: { opacity: 0, transform: [{ scale: 0.96 }] } },

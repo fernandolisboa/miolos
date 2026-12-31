@@ -1,6 +1,6 @@
 import { messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { FailureCard } from "../day/failure-card";
@@ -12,6 +12,7 @@ import { ArchivePage } from "./archive-page";
 import { readArchiveDates } from "./archive-read";
 import { CalendarCard, PendingCalendar } from "./calendar-card";
 import { useArchiveRead } from "./use-archive-read";
+import { Text } from "../ui/text";
 
 export function ArchiveScreen() {
   const { palette } = useTheme();

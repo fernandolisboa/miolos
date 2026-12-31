@@ -22,7 +22,7 @@ import type {
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useServerStats } from "../day/server-stats";
 import { useAnnouncement } from "../play/use-announcement";
@@ -36,6 +36,7 @@ import { ConclusionStats } from "./conclusion-stats";
 import { RoundStamp } from "./round-stamp";
 import { ShareButton } from "./share-button";
 import { Tape } from "./tape";
+import { Text, useTextFit } from "../ui/text";
 
 const { conclusion, games } = messages;
 
@@ -250,11 +251,13 @@ function TopBar({
   readonly kicker: string;
 }) {
   const { palette } = useTheme();
+  const { stacked } = useTextFit();
 
   return (
     <View
       style={{
         flexDirection: "row",
+        flexWrap: stacked ? "wrap" : "nowrap",
         alignItems: "center",
         justifyContent: "space-between",
         gap: spacing[3],

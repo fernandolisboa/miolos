@@ -2,13 +2,14 @@ import type { Game, StatsResponse } from "@miolos/core";
 import { closingLine, todayBar } from "@miolos/play/stats/result-stats";
 import { guessBars, timeBars, timedRows } from "@miolos/play/stats/stats-bars";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { Distribution } from "../stats/distribution";
 import { Histogram } from "../stats/histogram";
 import { StatRows } from "../stats/stat-rows";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function ConclusionStats({
   game,

@@ -1,7 +1,14 @@
 import type { Accent } from "@miolos/ui/accents";
 import { shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { accentTint, useTheme } from "../theme";
@@ -22,6 +29,7 @@ export function SheetFrame({
 }) {
   const { palette } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
 
   return (
     <Modal
@@ -62,7 +70,20 @@ export function SheetFrame({
             borderColor: palette.line,
           }}
         >
-          {children}
+          <ScrollView
+            testID={`${name}-scroll`}
+            bounces={false}
+            style={{
+              flexGrow: 0,
+              maxHeight:
+                height -
+                insets.top -
+                insets.bottom -
+                2 * (spacing[3] + spacing[4]),
+            }}
+          >
+            {children}
+          </ScrollView>
         </Raised>
       </View>
     </Modal>

@@ -8,7 +8,6 @@ import {
 import type { Ref } from "react";
 import {
   Pressable,
-  Text,
   useWindowDimensions,
   View,
   type HostInstance,
@@ -18,6 +17,7 @@ import {
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
+import { Text, useTextFit } from "./text";
 
 type ButtonProps = {
   readonly ref?: Ref<HostInstance>;
@@ -157,6 +157,7 @@ export function Button(props: ButtonProps) {
   const { ref, label, accessibilityLabel, disabled = false, onPress } = props;
   const badge = props.variant === "accent" ? props.badge : undefined;
   const narrow = useWindowDimensions().width < 375;
+  const badgeSide = BADGE * useTextFit().scale;
   const look = lookOf(props, palette, badge !== undefined && narrow);
 
   return (
@@ -195,21 +196,25 @@ export function Button(props: ButtonProps) {
               look.face,
             ]}
           >
-            <View style={look.label}>
-              <Text style={[type.button, { color: look.ink }]}>{label}</Text>
+            <View style={[{ flexShrink: 1 }, look.label]}>
+              <Text
+                style={[type.button, { textAlign: "center", color: look.ink }]}
+              >
+                {label}
+              </Text>
             </View>
             {badge === undefined ? null : (
               <View
                 style={{
-                  minWidth: BADGE,
-                  height: BADGE,
+                  minWidth: badgeSide,
+                  height: badgeSide,
                   marginLeft: spacing[2],
                   paddingHorizontal: 4.5,
                   alignItems: "center",
                   justifyContent: "center",
                   borderWidth: 1.5,
                   borderColor: look.ink,
-                  borderRadius: BADGE / 2,
+                  borderRadius: badgeSide / 2,
                 }}
               >
                 <Text

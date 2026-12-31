@@ -1,6 +1,6 @@
 import { spacing } from "@miolos/ui/tokens";
 import { useEffect, useRef, type ComponentRef } from "react";
-import { AccessibilityInfo, Linking, Text, View } from "react-native";
+import { AccessibilityInfo, Linking, View } from "react-native";
 
 import { copy } from "../copy";
 import { appPlatform } from "../platform/request";
@@ -10,6 +10,7 @@ import { Desk } from "../ui/desk";
 import { type } from "../ui/type";
 import { Wordmark } from "../ui/wordmark";
 import { storeUrl } from "./store";
+import { Text } from "../ui/text";
 
 export function UpdateScreen() {
   const { palette } = useTheme();

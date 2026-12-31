@@ -1,10 +1,11 @@
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { shadows, spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function SummaryCount({
   words,
@@ -26,7 +27,7 @@ export function SummaryCount({
       accessible={loaded}
       accessibilityLabel={loaded ? words.aria(count) : undefined}
       aria-hidden={!loaded}
-      style={{ transform: [{ rotate: `${tilt}deg` }] }}
+      style={{ flexShrink: 1, transform: [{ rotate: `${tilt}deg` }] }}
     >
       <Raised
         offset={shadows.md}
@@ -61,6 +62,7 @@ export function SummaryCount({
           style={[
             type.note,
             {
+              flexShrink: 1,
               fontSize: 11,
               letterSpacing: 11 * 0.14,
               textTransform: "uppercase",

@@ -1,12 +1,13 @@
 import { messages } from "@miolos/play/i18n";
 import { useOnboarding } from "@miolos/play/onboarding/use-onboarding-state";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { alpha, useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const { invitation, lead, rollover, noAccount } = messages.onboarding;
 

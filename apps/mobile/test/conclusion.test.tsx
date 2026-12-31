@@ -306,8 +306,8 @@ describe("a game that ended here", () => {
       const won = await local({}, {}, { theme });
       const stamp = () => flat(screen.getByTestId("round-stamp"));
       expect(stamp()).toMatchObject({
-        width: 108,
-        height: 108,
+        width: 2 * 108,
+        height: 2 * 108,
         borderWidth: 3,
         borderColor: palette.accentBinairo,
       });

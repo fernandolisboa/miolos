@@ -25,7 +25,12 @@ const total = (names: readonly string[]) =>
   names.reduce((sum, name) => sum + shots(name), 0);
 
 it("T-MOB-S1141 puts every flow in one list or makes it a sub-flow, and runs every shard", () => {
-  const listed = [...shards.jogos, ...shards.android, ...shards.aparencia];
+  const listed = [
+    ...shards.jogos,
+    ...shards.android,
+    ...shards.textoGrande,
+    ...shards.aparencia,
+  ];
   const called = new Set(flows.flatMap(subFlows));
 
   expect([...listed].sort()).toEqual(
@@ -46,7 +51,7 @@ it("T-MOB-S1141 puts every flow in one list or makes it a sub-flow, and runs eve
 });
 
 it("T-MOB-S1142 counts each shard's screenshots, and they add up to the full run", () => {
-  const games = total(shards.jogos);
+  const games = total(shards.jogos) + total(shards.textoGrande);
   // An appearance shard runs its flows in both themes.
   const looks = 2 * total(shards.aparencia);
 
@@ -60,8 +65,8 @@ it("T-MOB-S1142 counts each shard's screenshots, and they add up to the full run
   });
   const sum = (counts: Record<string, number>) =>
     Object.values(counts).reduce((a, b) => a + b, 0);
-  expect(sum(shards.screens.android)).toBe(290);
-  expect(sum(shards.screens.ios)).toBe(162);
+  expect(sum(shards.screens.android)).toBe(313);
+  expect(sum(shards.screens.ios)).toBe(185);
 });
 
 // One swipe on a busy simulator took 24 seconds, and Maestro's own limit is 20.
@@ -101,5 +106,41 @@ it.each([
 
     expect(said("dia")).toEqual([close, "start_api"]);
     expect(said("sudoku")).toEqual([]);
+  },
+);
+
+it.each([
+  [
+    "ios",
+    "xcrun simctl ui booted content_size extra-extra-extra-large",
+    "xcrun simctl ui booted content_size large",
+  ],
+  [
+    "android",
+    "adb shell settings put system font_scale 2.0",
+    "adb shell settings put system font_scale 1.0",
+  ],
+])(
+  "T-MOB-S1767 sets the large text, and the shard's end puts it back (%s)",
+  (platform, big, normal) => {
+    const script = readFileSync(
+      join(__dirname, "../scripts/maestro.sh"),
+      "utf8",
+    );
+    const [textSize] = /^text_size\(\) \{$[\s\S]*?^\}$/m.exec(script)!;
+    const [cleanup] = /^cleanup\(\) \{$[\s\S]*?^\}$/m.exec(script)!;
+    const stubs = ["xcrun", "adb"]
+      .map((name) => `${name}() { echo "${name} $*"; }`)
+      .join("\n");
+    const said = execFileSync(
+      "bash",
+      [
+        "-c",
+        `platform=${platform} api=\n${stubs}\n${textSize}\n${cleanup}\ntext_size grande\ncleanup`,
+      ],
+      { encoding: "utf8" },
+    );
+
+    expect(said).toContain(`${big}\n${normal}\n`);
   },
 );

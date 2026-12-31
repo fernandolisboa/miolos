@@ -2,11 +2,12 @@ import { type Accent } from "@miolos/ui/accents";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { router, type Href } from "expo-router";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { accentTint, alpha, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
+import { Text, useTextFit } from "./text";
 
 type PaperLinkProps = {
   readonly href: Href;
@@ -53,6 +54,7 @@ const LOOKS = {
 
 export function PaperLink(props: PaperLinkProps) {
   const { palette } = useTheme();
+  const { stacked } = useTextFit();
   const { variant, href, kicker, title, lead, tilt, tapeTilt } = props;
   const door = props.variant === "door";
   const markWidth = door ? props.markWidth : 0;
@@ -97,10 +99,13 @@ export function PaperLink(props: PaperLinkProps) {
       onPress={() => {
         router.push(href);
       }}
-      style={[{ transform: [{ rotate: `${tilt}deg` }] }, door && { flex: 1 }]}
+      style={[
+        { transform: [{ rotate: `${tilt}deg` }] },
+        door && !stacked && { flex: 1 },
+      ]}
     >
       <Raised
-        grow={door}
+        grow={door && !stacked}
         offset={shadows.md}
         shadowColor={
           props.variant === "door"

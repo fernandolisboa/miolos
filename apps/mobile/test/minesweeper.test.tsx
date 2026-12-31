@@ -729,7 +729,7 @@ describe("free Campo Minado", () => {
     // Under the label's line and its gap, so it stands level with the inputs.
     const [play] = form.children.slice(-1) as (typeof column)[];
     expect(within(play!).getByText("Jogar")).toBeOnTheScreen();
-    expect(flat(play!.props.style)).toEqual({ marginTop: 13 + 4 });
+    expect(flat(play!.props.style)).toEqual({ marginTop: 2 * 13 + 4 });
     const edge = () => flat(rows.props.style).borderColor;
     expect(edge()).toBe(light.line);
     await fireEvent(rows, "focus");

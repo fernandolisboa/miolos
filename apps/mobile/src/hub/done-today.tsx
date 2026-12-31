@@ -4,13 +4,14 @@ import { messages, playRoutes } from "@miolos/play/i18n";
 import { accentKey } from "@miolos/ui/accents";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import { DoneChip, DoneResult } from "./done-chip";
 import type { DoneViews } from "./use-done-views";
+import { Text } from "../ui/text";
 
 export function DoneToday({
   games,
@@ -81,9 +82,11 @@ function DoneRow({
       }}
       style={{
         flexDirection: "row",
+        flexWrap: "wrap",
         minHeight: 52,
         alignItems: "center",
         gap: 10,
+        paddingVertical: spacing[2],
         paddingHorizontal: 14,
       }}
     >
@@ -96,7 +99,12 @@ function DoneRow({
           backgroundColor: palette[accentKey[game]],
         }}
       />
-      <Text style={[type.doneGame, { flex: 1, color: palette.ink }]}>
+      <Text
+        style={[
+          type.doneGame,
+          { flexGrow: 1, flexShrink: 1, color: palette.ink },
+        ]}
+      >
         {name}
       </Text>
       {view?.result === undefined ? null : (

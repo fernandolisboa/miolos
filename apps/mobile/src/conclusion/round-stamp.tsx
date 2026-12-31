@@ -1,7 +1,6 @@
 import type { StampFace } from "@miolos/play/play/stamp-face";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { durations, easeSettle } from "@miolos/ui/tokens";
-import { Text } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -10,6 +9,7 @@ import Animated, {
 import { EndingFlourish } from "../play/stamp";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text, useTextFit } from "../ui/text";
 
 const SIDE = 108;
 const TILT = "-6deg";
@@ -35,6 +35,7 @@ export function RoundStamp({
 }) {
   const { palette } = useTheme();
   const reduced = useReducedMotion();
+  const side = SIDE * useTextFit().scale;
   const ink = { color: lost ? palette.ink2 : palette.ink };
 
   return (
@@ -50,11 +51,11 @@ export function RoundStamp({
         accessibilityLabel={spoken}
         style={[
           {
-            width: SIDE,
-            height: SIDE,
+            width: side,
+            height: side,
             alignItems: "center",
             justifyContent: "center",
-            borderRadius: SIDE / 2,
+            borderRadius: side / 2,
             borderWidth: lost ? 1.5 : 3,
             borderColor: lost ? palette.ink2 : palette[accentKey[accent]],
             transform: [{ rotate: lost ? "0deg" : TILT }],

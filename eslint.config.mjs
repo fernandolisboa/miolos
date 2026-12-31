@@ -534,9 +534,21 @@ const sessionTokenGroup = {
     "only apps/mobile/src/platform/session.ts reads or writes the session token: it decides when an account may be minted, and no other module may see it.",
 };
 
-const mobileImportPaths = webWallImportPaths.filter(
-  ({ name }) => name === "@miolos/core",
-);
+const mobileImportPaths = [
+  ...webWallImportPaths.filter(({ name }) => name === "@miolos/core"),
+  {
+    name: "react-native",
+    importNames: ["Text"],
+    message:
+      "apps/mobile draws text with Text, BoardText or AnimatedBoardText of src/ui/text.tsx, which hold the text-size policy (ADR-0202).",
+  },
+];
+
+const mobileAnimatedText = {
+  selector: "JSXMemberExpression[object.name='Animated'][property.name='Text']",
+  message:
+    "apps/mobile draws animated text with AnimatedBoardText of src/ui/text.tsx (ADR-0202).",
+};
 
 const mobileFreePlayPorts = {
   group: [
@@ -720,6 +732,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         mobileDynamicImport,
+        mobileAnimatedText,
         webNormalForm,
         ...mobileColorLiterals,
       ],

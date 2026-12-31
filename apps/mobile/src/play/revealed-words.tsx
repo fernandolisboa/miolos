@@ -1,8 +1,9 @@
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const SIZE = 34;
 

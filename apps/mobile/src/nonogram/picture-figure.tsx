@@ -1,6 +1,6 @@
 import type { ConclusionPicture } from "@miolos/play/play/types";
 import { durations, easeSettle, spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -9,6 +9,7 @@ import Animated, {
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
 import { PictureArt } from "./picture-art";
+import { Text } from "../ui/text";
 
 const SIDE = 104;
 const TILT = "-2deg";

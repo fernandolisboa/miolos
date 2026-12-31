@@ -10,7 +10,7 @@ import type { SudokuCellValue, SudokuDigit } from "@miolos/play/sudoku/state";
 import { inkOnAccent } from "@miolos/ui/accents";
 import { radii } from "@miolos/ui/tokens";
 import { memo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
@@ -27,6 +27,7 @@ import { alpha, useTheme } from "../theme";
 import { type } from "../ui/type";
 import { cellLook } from "./cell-look";
 import { GAP, pencilStrokes } from "./geometry";
+import { BoardText, AnimatedBoardText } from "../ui/text";
 
 const NOTES_INSET = 1.5;
 const CARET_INSET = 1;
@@ -153,8 +154,7 @@ export const SudokuCell = memo(function SudokuCell({
               fontSize={noteSize}
             />
           ) : (
-            <Animated.Text
-              allowFontScaling={false}
+            <AnimatedBoardText
               style={[
                 look.cut,
                 {
@@ -167,7 +167,7 @@ export const SudokuCell = memo(function SudokuCell({
               ]}
             >
               {value}
-            </Animated.Text>
+            </AnimatedBoardText>
           )}
           {wrong ? <WrongMark cell={size} /> : null}
           {selected ? (
@@ -220,8 +220,7 @@ function Notes({
         backgroundColor: digit === match ? palette.accentSudoku : undefined,
       }}
     >
-      <Text
-        allowFontScaling={false}
+      <BoardText
         style={[
           digit === match ? type.pencilNoteMatch : type.pencilNote,
           {
@@ -234,7 +233,7 @@ function Notes({
         ]}
       >
         {digit}
-      </Text>
+      </BoardText>
     </View>
   ));
 }

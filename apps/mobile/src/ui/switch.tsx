@@ -1,9 +1,10 @@
 import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { alpha, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function Switch({
   checked,

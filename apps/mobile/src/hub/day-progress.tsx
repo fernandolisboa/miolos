@@ -4,10 +4,11 @@ import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { completedGames, useDayState } from "@miolos/play/play/day-state";
 import { radii, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const LINEUP: ReadonlySet<Game> = new Set(DAY_GAMES);
 

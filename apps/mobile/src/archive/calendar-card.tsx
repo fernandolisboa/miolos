@@ -21,7 +21,7 @@ import {
 import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 import { copy } from "../copy";
@@ -29,6 +29,7 @@ import { WaitingNote } from "../play/waiting-note";
 import { useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 type Level = "days" | "months" | "years";
 

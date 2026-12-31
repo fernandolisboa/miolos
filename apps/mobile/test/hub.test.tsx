@@ -686,7 +686,7 @@ describe("the states of the day", () => {
     expect(screen.getByText("Buscando os jogos de hoje…")).toBeOnTheScreen();
     expect(said()).toEqual(["Buscando os jogos de hoje…"]);
     expect(within(screen.getByTestId("date")).queryByText(/./)).toBeNull();
-    expect(flat(screen.getByTestId("date")).minHeight).toBe(48);
+    expect(flat(screen.getByTestId("date")).minHeight).toBe(2 * 48);
     expect(cards()).toEqual(cardsBut());
     expect(screen.queryByRole("link", { name: "Jogar Binairo" })).toBeNull();
     expect(screen.queryByText(/de 7 concluídos/)).toBeNull();

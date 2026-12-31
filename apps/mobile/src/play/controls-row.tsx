@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
-  Text,
   useWindowDimensions,
   View,
   type HostInstance,
@@ -18,6 +17,7 @@ import { PaperTag } from "../ui/paper-tag";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import type { PlayGame, PlayReadouts } from "./play-frame";
+import { Text } from "../ui/text";
 
 export type ResetCopy = Readonly<
   Record<"label" | "question" | "cancel", string>

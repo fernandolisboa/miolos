@@ -1,10 +1,11 @@
 import { messages, routes } from "@miolos/play/i18n";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router, type Href } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Pressable } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "./type";
+import { Text } from "./text";
 
 export interface BackTarget {
   readonly href: Href;

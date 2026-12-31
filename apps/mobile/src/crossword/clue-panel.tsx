@@ -10,12 +10,13 @@ import {
 } from "@miolos/play/crossword/grid";
 import type { CrosswordPlayState } from "@miolos/play/crossword/state";
 import { messages } from "@miolos/play/i18n";
-import { radii, spacing } from "@miolos/ui/tokens";
+import { radii, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useState } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text, useTextFit } from "../ui/text";
 
 const copy = messages.games.crossword.play;
 const LINE_HEIGHT = 19.5;
@@ -69,7 +70,8 @@ function ClueRow({
   readonly onToggle?: () => void;
 }) {
   const { palette } = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const { scale, stacked } = useTextFit();
+  const lines = stacked ? 4 : 2;
   const box = {
     borderWidth: BORDER,
     borderColor: palette.line,
@@ -77,14 +79,20 @@ function ClueRow({
   } as const;
 
   return (
-    <View style={{ flexDirection: "row", gap: spacing[2] }}>
+    <View
+      testID="clue-row"
+      style={{
+        flexDirection: stacked ? "column" : "row",
+        gap: spacing[2],
+      }}
+    >
       <View
         testID="clue-bar"
         style={[
           box,
           {
-            flex: 1,
-            height: 2 * (LINE_HEIGHT * fontScale + spacing[2] + BORDER),
+            flex: stacked ? undefined : 1,
+            height: lines * LINE_HEIGHT * scale + 2 * (spacing[2] + BORDER),
             justifyContent: "center",
             paddingVertical: spacing[2],
             paddingHorizontal: spacing[3],
@@ -93,7 +101,7 @@ function ClueRow({
         ]}
       >
         <Text
-          numberOfLines={2}
+          numberOfLines={lines}
           style={[
             type.button,
             { fontSize: 15, lineHeight: LINE_HEIGHT, color: palette.ink },
@@ -112,6 +120,8 @@ function ClueRow({
           box,
           {
             justifyContent: "center",
+            alignItems: "center",
+            minHeight: touchTargetMin,
             paddingHorizontal: spacing[3],
             backgroundColor: open ? palette.paperTint : palette.paperCard,
           },

@@ -6,6 +6,7 @@ import Animated, {
 
 import { useTheme } from "../theme";
 import { type } from "./type";
+import { AnimatedBoardText } from "./text";
 
 const WEIGHT = 2;
 
@@ -26,14 +27,13 @@ export function LinedLetter({
   readonly color: string;
   readonly line: number | null;
   readonly settle?: Settle | null;
-  readonly textStyle?: ComponentProps<typeof Animated.Text>["style"];
+  readonly textStyle?: ComponentProps<typeof AnimatedBoardText>["style"];
 }) {
   const { palette } = useTheme();
 
   return (
     <View>
-      <Animated.Text
-        allowFontScaling={false}
+      <AnimatedBoardText
         style={[
           type.cellGiven,
           {
@@ -47,7 +47,7 @@ export function LinedLetter({
         ]}
       >
         {letter}
-      </Animated.Text>
+      </AnimatedBoardText>
       <Animated.View
         testID="line"
         style={[

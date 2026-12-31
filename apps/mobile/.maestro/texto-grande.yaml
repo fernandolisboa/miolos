@@ -1,0 +1,299 @@
+# The screens at the large system text scripts/maestro.sh sets. A new start of the
+# app goes back to Hoje: the way up a long page is slow at this size.
+appId: app.miolos
+onFlowComplete:
+  - runScript:
+      file: rede.js
+      env:
+        ESTADO: restored
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje
+- scrollUntilVisible:
+    element: "Jogar Cruzadinha"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje-cartoes
+- scrollUntilVisible:
+    element: "Um puzzle novo de cada jogo, todo dia, igual para todo mundo."
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje-portas
+
+- launchApp
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Jogar Binairo"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Jogar Binairo"
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-binairo
+- tapOn: "Regras do jogo"
+- assertVisible: "Preencha a grade.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-regras
+- tapOn:
+    point: "50%,85%"
+- assertNotVisible: "Preencha a grade.*"
+- scrollUntilVisible:
+    element: "Ajustes"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-binairo-controles
+- tapOn: "Ajustes"
+- assertVisible: "Ajustes do jogo"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-ajustes-jogo
+- runFlow: ajustes-fim.yaml
+- runFlow: topo.yaml
+- tapOn:
+    id: "cell-1"
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+      text: "linha 1, coluna 2: 1.*"
+    timeout: 10000
+- tapOn:
+    id: "cell-3"
+- extendedWaitUntil:
+    visible: "Binairo concluído em [0-9]+:[0-9]+.*"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-fim
+- scrollUntilVisible:
+    element: "1 jogo — .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- scrollUntilVisible:
+    element: "Compartilhar"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-fim-resto
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Binairo concluído em [0-9]+:[0-9]+"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje-feito
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Menu"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Menu"
+- extendedWaitUntil:
+    visible: "Estatísticas"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-menu
+- tapOn: "Estatísticas"
+- extendedWaitUntil:
+    visible: "0 dias cheios"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-estatisticas
+- scrollUntilVisible:
+    element: "Primeiro carimbo"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-medalha
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Menu"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Menu"
+- tapOn: "Ajustes"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Escuro"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-ajustes
+- scrollUntilVisible:
+    element: "Excluir minha conta"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Excluir minha conta"
+- scrollUntilVisible:
+    element: "Excluir de vez"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-excluir
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "O Miolos é feito pela.*"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Política de Privacidade"
+- extendedWaitUntil:
+    visible: "Voltar para Hoje"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-privacidade
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Modo livre"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Modo livre"
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-modo-livre
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- runScript: arquivo-datas.js
+- scrollUntilVisible:
+    element: "Arquivo"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Arquivo"
+- extendedWaitUntil:
+    visible:
+      id: "calendar-title"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "day-${output.ontem}"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-arquivo
+- tapOn:
+    id: "day-${output.ontem}"
+- scrollUntilVisible:
+    element: "Jogar .* de .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-arquivo-dia
+
+- launchApp
+- extendedWaitUntil:
+    visible: "1 de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Jogar Sudoku"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Jogar Sudoku"
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-sudoku
+
+# The fixed Cruzadinha: its clues are long ones.
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Cruzadinha
+- scrollUntilVisible:
+    element:
+      id: "clues-toggle"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-cruzadinha-barra
+- tapOn:
+    id: "clues-toggle"
+- scrollUntilVisible:
+    element:
+      id: "clue-down-1"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-cruzadinha-pistas
+
+# Termo's word waits for the network, so its notice and retry show.
+- launchApp
+- extendedWaitUntil:
+    visible: ".* de 7 concluídos"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Jogar Termo"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: "Jogar Termo"
+- extendedWaitUntil:
+    visible:
+      id: "tile-0-0-0"
+    timeout: 60000
+- runFlow: teclado.yaml
+- runScript: { file: rede.js, env: { ESTADO: cut } }
+- runFlow: { file: palavra.yaml, env: { PALAVRA: termo } }
+- extendedWaitUntil:
+    visible: "Tentar de novo"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-termo-sem-rede

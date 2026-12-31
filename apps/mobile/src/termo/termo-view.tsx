@@ -13,7 +13,7 @@ import { messages } from "@miolos/play/i18n";
 import type { TermoPlay } from "@miolos/play/termo/types";
 import { spacing } from "@miolos/ui/tokens";
 import { useMemo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { useAnnouncement } from "../play/use-announcement";
 import { useWinWave } from "../play/win-wave";
@@ -23,6 +23,7 @@ import { cardGrid, finishedGrid, TERMO_LAYOUT, tilePoints } from "./layout";
 import { TermoBoards } from "./termo-board";
 import { TermoKeyboard, TermoKeyboardSkeleton } from "./termo-keyboard";
 import { TermoWell } from "./termo-well";
+import { Text, useTextFit } from "../ui/text";
 
 const NOTICE_LINE = 18;
 
@@ -190,16 +191,17 @@ function Notice({
   readonly onRetry?: (() => void) | undefined;
 }) {
   const { palette } = useTheme();
+  const { scale, stacked } = useTextFit();
 
   return (
     <View
       testID="notice"
       style={{
-        flexDirection: "row",
+        flexDirection: stacked ? "column" : "row",
         alignItems: "center",
         justifyContent: "center",
         gap: spacing[2],
-        minHeight: height,
+        minHeight: height * scale,
         marginTop: spacing[2],
       }}
     >

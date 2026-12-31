@@ -1,9 +1,10 @@
 import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const DOT = 13;
 
@@ -25,6 +26,7 @@ export function RadioOption({
       accessibilityState={{ checked }}
       accessibilityLabel={label}
       onPress={onPress}
+      style={{ flexShrink: 1 }}
     >
       <Raised
         offset={checked ? shadows.sm : 0}
@@ -58,7 +60,9 @@ export function RadioOption({
             />
           ) : null}
         </View>
-        <Text style={[type.button, { color: palette.ink }]}>{label}</Text>
+        <Text style={[type.button, { flexShrink: 1, color: palette.ink }]}>
+          {label}
+        </Text>
       </Raised>
     </Pressable>
   );

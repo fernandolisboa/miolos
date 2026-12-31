@@ -516,9 +516,9 @@ describe("a Termo key", () => {
   });
 
   it.each([
-    ["classico", { minHeight: 36 }, 20],
-    ["dueto", { minHeight: 36 }, 20],
-    ["quarteto", { minHeight: 28 }, 0],
+    ["classico", { minHeight: 2 * 36 }, 20],
+    ["dueto", { minHeight: 2 * 36 }, 20],
+    ["quarteto", { minHeight: 2 * 28 }, 0],
   ] as const)(
     "T-MOB-S1075 lies on the site's columns under the %s board",
     async (variant, notice, gap) => {

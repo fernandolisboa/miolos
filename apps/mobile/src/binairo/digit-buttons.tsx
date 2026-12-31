@@ -2,11 +2,12 @@ import { BINAIRO_DIGITS, isActiveDigit } from "@miolos/play/binairo/digits";
 import type { PaintMode } from "@miolos/play/binairo/state";
 import { shadows } from "@miolos/ui/tokens";
 import { memo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { BoardText } from "../ui/text";
 
 export const DIGITS_HEIGHT = 56;
 
@@ -52,7 +53,7 @@ export const DigitButtons = memo(function DigitButtons({
                     : palette.paperCard,
                 }}
               >
-                <Text
+                <BoardText
                   style={[
                     type.digitKey,
                     {
@@ -61,7 +62,7 @@ export const DigitButtons = memo(function DigitButtons({
                   ]}
                 >
                   {label}
-                </Text>
+                </BoardText>
               </Raised>
             )}
           </Pressable>

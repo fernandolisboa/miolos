@@ -1,11 +1,12 @@
 import type { Accent } from "@miolos/ui/accents";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { useTheme } from "../theme";
 import { RulesSheet } from "./rules-sheet";
 import { type } from "./type";
+import { BoardText, Text, useTextFit } from "./text";
 
 const RING = 24;
 
@@ -28,13 +29,19 @@ export function PlayTitle({
   readonly children?: ReactNode;
 }) {
   const { palette } = useTheme();
+  const { stacked } = useTextFit();
   const [openHere, setOpenHere] = useState(false);
   const open = typeof rules === "string" ? openHere : rules.open;
   const color = open ? palette.ink : palette.ink2;
 
   return (
     <View
-      style={{ flexDirection: "row", alignItems: "baseline", gap: spacing[3] }}
+      style={{
+        flexDirection: "row",
+        flexWrap: stacked ? "wrap" : "nowrap",
+        alignItems: "baseline",
+        gap: spacing[3],
+      }}
     >
       <Text
         accessibilityRole="header"
@@ -68,7 +75,9 @@ export function PlayTitle({
       >
         {/* Out of the flow: Yoga adds text in here to the row's baseline height,
             3.5 dp too much on the first layout, so the board jumped (#524). */}
-        <Text style={[type.tip, { position: "absolute", color }]}>i</Text>
+        <BoardText style={[type.tip, { position: "absolute", color }]}>
+          i
+        </BoardText>
       </Pressable>
       {children}
       {typeof rules === "string" ? (

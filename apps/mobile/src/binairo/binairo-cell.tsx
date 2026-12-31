@@ -17,6 +17,7 @@ import { glow } from "../play/glow";
 import { WrongMark } from "../play/wrong-mark";
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
+import { AnimatedBoardText } from "../ui/text";
 
 const ACTIONS = [
   { name: "0", label: "0" },
@@ -136,7 +137,7 @@ export const BinairoCell = memo(function BinairoCell({
         />
       ) : null}
       {value === null ? null : (
-        <Animated.Text
+        <AnimatedBoardText
           style={[
             look.cut,
             {
@@ -149,7 +150,7 @@ export const BinairoCell = memo(function BinairoCell({
           ]}
         >
           {value}
-        </Animated.Text>
+        </AnimatedBoardText>
       )}
       {wrong ? <WrongMark cell={size} /> : null}
     </Animated.View>

@@ -5,9 +5,9 @@
 
 ## Context
 
-All type was in px, so a browser text size of 200% changed nothing. Separately,
-some controls had names that did not contain the words drawn on them, so voice
-control could not reach them.
+All type was in px, so a browser text size of 200% changed nothing, and the app
+had no rule for the system's text size. Separately, some controls on the site had
+names that did not contain the words drawn on them, out of voice control's reach.
 
 ## Decision
 
@@ -32,7 +32,15 @@ control could not reach them.
 5. **Exceptions.** A phone page title grows until its longest word fills the
    column. Chart ticks (each bar has a full name) and the archive's weekday
    heads grow only to their column.
-6. The app's text-size policy lands with its own change.
+6. **In the app** `Text` (`apps/mobile/src/ui/text.tsx`) grows to 2x, and
+   `BoardText` and `AnimatedBoardText` never grow: boards, keys, the (i). SVG
+   text never scales. ESLint bans React Native's `Text` and `Animated.Text`
+   everywhere else.
+7. **The app folds at the same 19.5em**, width over the capped scale. Boxes
+   around words grow by that scale, and sheets and the Hoje menu scroll.
+8. **Android drops a tight line height** (under 1.3 times the font size) when the
+   scale is over 1: Android 14 scales large type and `lineHeight` on different
+   curves, so 20 on 24 is drawn as 34 on 36.
 
 ## Consequences
 
@@ -41,9 +49,13 @@ control could not reach them.
 - A new px type size fails the test; add it to the list only if it is a mark.
 - Layout is checked in a browser by setting its default font size, not by
   zoom. No gate runs a browser for this.
+- The app's large text is only seen on a device: `.maestro/texto-grande.yaml`
+  shoots it at XXXL on iOS and at 2.0 on a 360dp Android.
 
 ## Rejected
 
 - **px folds with capped titles.** At 200% a 330px rail would hold a 108px title.
+- **A smaller cap for the app's headings.** Android's `maxFontSizeMultiplier`
+  caps the font size but not the line height or letter spacing.
 - **`font: -apple-system-body`.** It sets its own size on iOS Safari only, where
   the aA menu already works.

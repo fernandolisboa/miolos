@@ -1,13 +1,14 @@
 import { messages } from "@miolos/play/i18n";
 import type { SettingRow } from "@miolos/play/settings/game-settings";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { useTheme } from "../theme";
 import { Switch } from "../ui/switch";
 import { type } from "../ui/type";
 import { RadioOption } from "./radio-option";
+import { Text } from "../ui/text";
 
 const games = messages.settings.games;
 // The site's words for these two name a mouse and a key.
@@ -72,6 +73,7 @@ function Control({ row }: { readonly row: SettingRow }) {
       style={{
         alignSelf: row.stacked ? "stretch" : "auto",
         flexDirection: row.stacked ? "column" : "row",
+        flexWrap: row.stacked ? "nowrap" : "wrap",
         gap: spacing[2],
       }}
     >

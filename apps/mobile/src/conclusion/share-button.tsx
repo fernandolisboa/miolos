@@ -5,13 +5,14 @@ import type { PlayRecord } from "@miolos/play/play/play-record";
 import { buildShareText, shareSubject } from "@miolos/play/play/share-text";
 import { spacing } from "@miolos/ui/tokens";
 import { useEffect, useState } from "react";
-import { Share, Text, View } from "react-native";
+import { Share, View } from "react-native";
 
 import { copy } from "../copy";
 import { useAnnouncement } from "../play/use-announcement";
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 // see ADR-0192
 const SITE_ORIGIN = "https://miolos.app";

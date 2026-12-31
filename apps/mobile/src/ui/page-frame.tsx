@@ -1,6 +1,6 @@
 import { spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { useTheme } from "../theme";
@@ -8,6 +8,7 @@ import { BackLink, TO_HOJE } from "./back-link";
 import { Desk } from "./desk";
 import { type } from "./type";
 import { Wordmark } from "./wordmark";
+import { Text } from "./text";
 
 export function PageFrame({
   title,

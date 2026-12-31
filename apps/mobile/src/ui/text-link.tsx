@@ -1,8 +1,9 @@
 import { touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text } from "react-native";
+import { Pressable } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function TextLink({
   label,
@@ -24,6 +25,7 @@ export function TextLink({
       onPress={onPress}
       style={{
         alignSelf: "flex-start",
+        flexShrink: 1,
         minHeight: touchTargetMin,
         justifyContent: "center",
       }}
