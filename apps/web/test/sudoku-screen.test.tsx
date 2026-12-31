@@ -1003,9 +1003,9 @@ describe("the board and keypad arithmetic (T-WEB-S34)", () => {
 
   it("raises the board floor with the reader's text, up to a 360px phone's column (T-WEB-S2723)", () => {
     expect(decl(bodyOf(GAME_CSS, ".pageSudoku"), "--board-min")).toBe(
-      "min(17.5rem, 328px, 100vw - 2 * var(--space-4))",
+      "clamp(280px, 17.5rem, min(328px, 100vw - 2 * var(--space-4)))",
     );
-    expect(pixels("17.5rem")).toBe(boardFloor());
+    expect(boardFloor()).toBe(280);
   });
 
   it("keeps nine notes apart, and inside the caret, at the board floor (T-WEB-S2724)", () => {
