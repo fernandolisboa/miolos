@@ -1,13 +1,13 @@
 # A fresh install, on the Modo livre list. Its card is the last of Hoje, and the scroll
 # goes on to the line under it: on iOS a card in the last 34 points of the screen counts
-# as visible, and a tap there is lost. The first scroll of a just booted device is slow.
+# as visible, and a tap there is lost. A just booted device is slow to show and to scroll.
 appId: app.miolos
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible: ".* de 7 concluídos"
-    timeout: 60000
+    timeout: 120000
 - scrollUntilVisible:
     element: "Um puzzle novo de cada jogo, todo dia, igual para todo mundo."
     direction: DOWN
