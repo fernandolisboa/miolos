@@ -35,10 +35,16 @@ export function applyTimerAction(
         runningSince: null,
       };
 
-    case "resume":
-      if (timer.runningSince !== null) {
+    case "resume": {
+      const elapsed = elapsedMs(timer, action.now);
+      const floor = action.floorMs ?? 0;
+      if (timer.runningSince !== null && elapsed >= floor) {
         return timer;
       }
-      return { ...timer, runningSince: action.now };
+      return {
+        accumulatedMs: Math.max(elapsed, floor),
+        runningSince: action.now,
+      };
+    }
   }
 }

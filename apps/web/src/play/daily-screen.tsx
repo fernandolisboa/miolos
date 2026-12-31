@@ -44,7 +44,8 @@ export function DailyScreen(props: DailyScreenProps) {
 
   const copy = messages.games[game];
   const phase = dailyPhase(props);
-  const ended = useSawPlay(phase.kind === "board");
+  const sawPlay = useSawPlay(phase.kind === "board");
+  const ended = sawPlay && state.endedElsewhere !== true;
 
   if (phase.kind === "missing") {
     return <DailyUnavailable copy={copy.play.unavailable} />;

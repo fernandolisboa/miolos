@@ -557,3 +557,50 @@ describe("the cursor: any cell of the current row, gaps allowed (T-WEB-S640)", (
     expect(rejected.cursor).toBe(WORD_LENGTH - 1);
   });
 });
+
+describe("restore with a word in flight (T-WEB-S2654)", () => {
+  const submitted = () => termoPlayReducer(typed("banho"), { type: "submit" });
+  const open = (words: readonly string[]) =>
+    record({
+      guesses: words.map((guess) => ({ guess, tiles: [...MISS] })),
+      answer: undefined,
+      outcome: undefined,
+      concluded: false,
+    });
+  const restored = (state: TermoPlayState, stored: TermoPlayRecord) =>
+    termoPlayReducer(state, { type: "restore", record: stored, now: 9_000 });
+
+  it("puts the word back in the draft and ignores its late verdict", () => {
+    const flying = submitted();
+    const after = restored(flying, open(["cafes"]));
+
+    expect(after.pending).toBeNull();
+    expect(after.held).toBe(false);
+    expect(after.draft.join("")).toBe("banho");
+    expect(
+      termoPlayReducer(after, {
+        type: "verdict",
+        noticeNonce: flying.noticeNonce,
+        verdict: {
+          type: "judged",
+          guess: "banho",
+          tiles: [...MISS],
+          status: "playing",
+          answer: undefined,
+        },
+      }),
+    ).toBe(after);
+  });
+
+  it("drops a word the restored rows already hold", () => {
+    const after = restored(submitted(), open(["cafes", "banho"]));
+
+    expect(after.pending).toBeNull();
+    expect(after.draft.join("")).toBe("");
+    expect(after.cursor).toBe(0);
+  });
+
+  it("drops it on a closed board too", () => {
+    expect(restored(submitted(), record()).draft.join("")).toBe("");
+  });
+});

@@ -138,7 +138,7 @@ describe("usePlayLifecycle's persist effect (T-WEB-S33)", () => {
     setItem.mockRestore();
   });
 
-  it("still persists on pause and on resume, so a tab crash keeps the board", () => {
+  it("persists on pause, so a tab crash keeps the board, and not on resume", () => {
     render(<Probe />);
     act(() => {
       vi.advanceTimersByTime(0);
@@ -153,7 +153,7 @@ describe("usePlayLifecycle's persist effect (T-WEB-S33)", () => {
     act(() => {
       dispatchProbe.current({ type: "resume", now: 6_000 });
     });
-    expect(setItem).toHaveBeenCalledTimes(2);
+    expect(setItem).toHaveBeenCalledTimes(1);
     setItem.mockRestore();
   });
 });
