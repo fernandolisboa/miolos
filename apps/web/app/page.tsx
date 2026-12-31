@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { recordFor } from "@miolos/core";
 import {
-  formatLongDate,
+  formatTitleDate,
   formatWeekday,
   messages,
   routes,
@@ -71,7 +71,7 @@ export default function HojePage() {
             <p className={styles.tagline}>{messages.brand.tagline}</p>
             <p className={styles.date}>
               {`${formatWeekday(date)},`}{" "}
-              <span className={styles.dateRest}>{formatLongDate(date)}</span>
+              <span className={styles.dateRest}>{formatTitleDate(date)}</span>
             </p>
             <HubProgress date={date} />
           </div>

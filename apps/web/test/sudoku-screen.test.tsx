@@ -959,7 +959,6 @@ describe("the first paint (T-WEB-S30, T-WEB-S31)", () => {
 
 describe("the board and keypad arithmetic (T-WEB-S34)", () => {
   const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 48em)");
-  const SHARED_MOBILE = bodyOf(SHARED_CSS, "@media (max-width: 48em)");
 
   const CARD_BORDER = 1;
 
@@ -967,7 +966,9 @@ describe("the board and keypad arithmetic (T-WEB-S34)", () => {
   const GUTTERS = 2;
 
   function cellAtFloor(): number {
-    const padding = pixels(decl(bodyOf(SHARED_MOBILE, ".gridCard"), "padding"));
+    const padding = pixels(
+      decl(bodyOf(MOBILE, ".pageSudoku"), "--grid-card-pad"),
+    );
     const gap = pixels(decl(bodyOf(MOBILE, ".grid"), "gap"));
     const gutter = 2;
     return (
@@ -998,6 +999,39 @@ describe("the board and keypad arithmetic (T-WEB-S34)", () => {
 
   it("keeps every cell clear of WCAG 2.5.8's 24px floor at the board floor", () => {
     expect(cellAtFloor()).toBeGreaterThanOrEqual(24);
+  });
+
+  it("raises the board floor with the reader's text, up to a 360px phone's column (T-WEB-S2723)", () => {
+    expect(decl(bodyOf(GAME_CSS, ".pageSudoku"), "--board-min")).toBe(
+      "min(17.5rem, 328px, 100vw - 2 * var(--space-4))",
+    );
+    expect(pixels("17.5rem")).toBe(boardFloor());
+  });
+
+  it("keeps nine notes apart, and inside the caret, at the board floor (T-WEB-S2724)", () => {
+    const notes = bodyOf(GAME_CSS, ".notes");
+    const [, least = "", share = ""] =
+      /^clamp\(([\d.]+px), calc\(var\(--board-side\) \* ([\d.]+)\)/.exec(
+        decl(notes, "font-size") ?? "",
+      ) ?? [];
+    const digit = 0.73 * Math.max(pixels(least), boardFloor() * Number(share));
+    const border = 1.5;
+    const inset = pixels(decl(notes, "inset"));
+    const track = (cellAtFloor() - 2 * border - 2 * inset) / 3;
+
+    expect(track - digit).toBeGreaterThanOrEqual(0.75);
+    expect(border + inset).toBeGreaterThanOrEqual(
+      -pixels(
+        decl(
+          bodyOf(GAME_CSS, ".cellSelected,\n.cell:focus-visible"),
+          "outline-offset",
+        ),
+      ),
+    );
+
+    const chip = bodyOf(GAME_CSS, ".noteMatch");
+    expect(decl(chip, "place-self")).toBe("stretch");
+    expect(decl(chip, "padding")).toBeUndefined();
   });
 
   it("keeps every keypad key clear of the 44px touch target at the board floor", () => {
