@@ -1,4 +1,3 @@
-import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { shadows, spacing } from "@miolos/ui/tokens";
 import { View } from "react-native";
 
@@ -16,17 +15,15 @@ export function SummaryCount({
     readonly label: (n?: number) => string;
     readonly aria: (n: number) => string;
   };
-  readonly count: number | undefined;
+  readonly count: number;
   readonly tilt: number;
 }) {
   const { palette } = useTheme();
-  const loaded = count !== undefined;
 
   return (
     <View
-      accessible={loaded}
-      accessibilityLabel={loaded ? words.aria(count) : undefined}
-      aria-hidden={!loaded}
+      accessible
+      accessibilityLabel={words.aria(count)}
       style={{ flexShrink: 1, transform: [{ rotate: `${tilt}deg` }] }}
     >
       <Raised
@@ -56,7 +53,7 @@ export function SummaryCount({
             },
           ]}
         >
-          {loaded ? count : BLANK_VALUE}
+          {count}
         </Text>
         <Text
           style={[

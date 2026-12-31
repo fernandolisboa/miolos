@@ -2,12 +2,12 @@ import {
   MEDAL_DEFINITIONS,
   MEDAL_IDS,
   ORIGINAL_GAMES,
-  type MedalsResponse,
+  type MedalId,
 } from "@miolos/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { artOf } from "@miolos/play/medals/art";
+import { artOf, earnedMedals } from "@miolos/play/medals/art";
 import { medalCopy } from "@miolos/play/medals/copy";
 import { TONE_COLORS } from "../src/medals/medal-picture";
 import { MedalsSection, tipShift } from "../src/medals/medals-section";
@@ -15,26 +15,17 @@ import styles from "../src/medals/medals-section.module.css";
 import { ACCENTS } from "../src/play/accent";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
-const medalsClient = vi.hoisted(() => ({ fetchMedals: vi.fn() }));
-vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
-
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function renderEarned(medals: MedalsResponse["medals"]) {
-  medalsClient.fetchMedals.mockResolvedValue({ medals });
-  const view = render(<MedalsSection />);
-  await act(async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-  });
-  return view;
+function renderEarned(ids: readonly MedalId[]) {
+  return render(<MedalsSection medals={earnedMedals(ids)} />);
 }
 
 describe("every catalog medal is drawn from its rule (T-WEB-S780)", () => {
-  it("renders one medal with a mark for every catalog id", async () => {
-    const { container } = await renderEarned([...MEDAL_IDS]);
+  it("renders one medal with a mark for every catalog id", () => {
+    const { container } = renderEarned([...MEDAL_IDS]);
 
     const items = container.querySelectorAll(`.${styles.medal}`);
     expect(items).toHaveLength(MEDAL_IDS.length);
@@ -47,7 +38,7 @@ describe("every catalog medal is drawn from its rule (T-WEB-S780)", () => {
 });
 
 describe("each tone is drawn in the site's own colour (T-WEB-S780)", () => {
-  it("fills the ribbon, the stripes and the game squares with the CSS variables", async () => {
+  it("fills the ribbon, the stripes and the game squares with the CSS variables", () => {
     expect(TONE_COLORS).toEqual({
       app: "var(--accent-app)",
       paper: "var(--paper-card)",
@@ -55,7 +46,7 @@ describe("each tone is drawn in the site's own colour (T-WEB-S780)", () => {
       ...ACCENTS,
     });
 
-    const { container } = await renderEarned(["all-games", "full-1"]);
+    const { container } = renderEarned(["all-games", "full-1"]);
     const pictures = [...container.querySelectorAll("svg")];
     const drawn = (selector: string, property: "fill" | "stroke") =>
       pictures.map((svg) =>
@@ -104,8 +95,8 @@ describe("the medal's tip waits 200 ms, follows a mouse and focus, and toggles o
     ).toBe("hidden");
   });
 
-  it("opens when a mouse enters, never on a touch hover, and closes on leave", async () => {
-    const { container } = await renderEarned(["first-win"]);
+  it("opens when a mouse enters, never on a touch hover, and closes on leave", () => {
+    const { container } = renderEarned(["first-win"]);
     const item = container.querySelector(`.${styles.medal}`) as HTMLElement;
     const tip = screen.getByRole("tooltip", { hidden: true });
 
@@ -118,8 +109,8 @@ describe("the medal's tip waits 200 ms, follows a mouse and focus, and toggles o
     expect(tip).not.toBeVisible();
   });
 
-  it("opens on keyboard focus, closes on Escape, and a tap toggles it", async () => {
-    await renderEarned(["first-win"]);
+  it("opens on keyboard focus, closes on Escape, and a tap toggles it", () => {
+    renderEarned(["first-win"]);
     const button = screen.getByRole("button", {
       name: medalCopy["first-win"].name,
     });
@@ -147,7 +138,7 @@ describe("the medal's tip waits 200 ms, follows a mouse and focus, and toggles o
 });
 
 describe("a medal's tilt is fixed by its catalog place (T-WEB-S782)", () => {
-  it("earning another medal never turns one already shown", async () => {
+  it("earning another medal never turns one already shown", () => {
     const tiltOf = (container: HTMLElement) =>
       (
         within(container)
@@ -155,11 +146,11 @@ describe("a medal's tilt is fixed by its catalog place (T-WEB-S782)", () => {
           .querySelector(`.${styles.tilt}`) as HTMLElement
       ).style.rotate;
 
-    const alone = await renderEarned(["streak-7"]);
+    const alone = renderEarned(["streak-7"]);
     const before = tiltOf(alone.container);
     alone.unmount();
 
-    const joined = await renderEarned(["first-win", "wins-10", "streak-7"]);
+    const joined = renderEarned(["first-win", "wins-10", "streak-7"]);
     expect(tiltOf(joined.container)).toBe(before);
     expect(before).not.toBe("");
   });
@@ -172,14 +163,14 @@ describe("a tip that would leave the viewport is pulled back inside it (T-WEB-S7
     expect(tipShift(8, 352, 360)).toBe(0);
   });
 
-  it("writes the shift onto the open tip", async () => {
+  it("writes the shift onto the open tip", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
       DOMRect.fromRect({ x: -42, y: 0, width: 220, height: 40 }),
     );
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
       360,
     );
-    await renderEarned(["first-win"]);
+    renderEarned(["first-win"]);
     const button = screen.getByRole("button", {
       name: medalCopy["first-win"].name,
     });

@@ -2,15 +2,12 @@
 
 import { type StatsResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
-import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { flushPendingCompletions } from "@miolos/play/play/sync";
 import { retryFailedMint } from "@miolos/play/session/bootstrap";
-import { gameStats, hasNoResults } from "@miolos/play/stats/game-stats";
+import { gameStats } from "@miolos/play/stats/game-stats";
 import type { StatBar, StatRow as Row } from "@miolos/play/stats/stats-bars";
-import { useFullDays } from "@miolos/play/stats/use-full-days";
-import { useStats } from "@miolos/play/stats/use-stats";
-import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
+import { useStatistics } from "@miolos/play/stats/use-statistics";
 import { useState, type ReactNode } from "react";
 
 import { MedalsSection } from "../../src/medals/medals-section";
@@ -34,11 +31,9 @@ export function StatsView() {
 }
 
 function Statistics({ onRetry }: { readonly onRetry: () => void }) {
-  const stats = useStats();
-  const fullDays = useFullDays();
-  const calendar = useStatsCalendar();
+  const statistics = useStatistics();
 
-  if (stats === null || fullDays === null || calendar === null) {
+  if (statistics === null) {
     return (
       <Notice role="alert" body={messages.stats.fault}>
         <button type="button" className={styles.retry} onClick={onRetry}>
@@ -47,8 +42,11 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
       </Notice>
     );
   }
+  if (statistics === undefined) {
+    return <Notice waiting title={messages.stats.loading} />;
+  }
 
-  const empty = stats !== undefined && hasNoResults(stats);
+  const { stats, fullDates, calendar, medals, empty } = statistics;
   return (
     <>
       {empty ? (
@@ -60,16 +58,16 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
         <div className={styles.summaries}>
           <SummaryCount
             copy={messages.stats.fullDays}
-            count={fullDays?.dates.length}
+            count={fullDates.length}
           />
           <SummaryCount
             copy={messages.stats.perfectDays}
-            count={stats?.perfectDays}
+            count={stats.perfectDays}
           />
         </div>
       )}
 
-      <MedalsSection />
+      <MedalsSection medals={medals} />
       {!empty && (
         <section className={styles.games}>
           {DAY_GAMES.map((game) => (
@@ -77,26 +75,32 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
           ))}
         </section>
       )}
-      <StatsCalendar calendar={calendar} fullDates={fullDays?.dates} />
+      <StatsCalendar calendar={calendar} fullDates={fullDates} />
     </>
   );
 }
 
 function Notice({
   role,
+  waiting,
   title,
   body,
   children,
 }: {
   readonly role?: "alert";
+  readonly waiting?: boolean;
   readonly title?: string;
-  readonly body: string;
+  readonly body?: string;
   readonly children?: ReactNode;
 }) {
   return (
-    <div className={styles.notice} role={role}>
+    <div
+      className={styles.notice}
+      role={role}
+      data-stats-state={waiting ? "waiting" : undefined}
+    >
       {title !== undefined && <h2 className={styles.noticeTitle}>{title}</h2>}
-      <p className={styles.noticeBody}>{body}</p>
+      {body !== undefined && <p className={styles.noticeBody}>{body}</p>}
       {children}
     </div>
   );
@@ -110,18 +114,12 @@ function SummaryCount({
     readonly label: (n?: number) => string;
     readonly aria: (n: number) => string;
   };
-  readonly count: number | undefined;
+  readonly count: number;
 }) {
-  const loaded = count !== undefined;
   return (
-    <section
-      className={styles.summary}
-      aria-label={loaded ? copy.aria(count) : undefined}
-      aria-hidden={loaded ? undefined : true}
-      data-stats-state={loaded ? "value" : "skeleton"}
-    >
+    <section className={styles.summary} aria-label={copy.aria(count)}>
       <span aria-hidden className={`${styles.summaryNumeral} tabular-nums`}>
-        {loaded ? count : BLANK_VALUE}
+        {count}
       </span>
       <span aria-hidden className={styles.summaryLabel}>
         {copy.label(count)}
@@ -135,27 +133,24 @@ function GameBlock({
   stats,
 }: {
   readonly game: (typeof DAY_GAMES)[number];
-  readonly stats: StatsResponse | undefined;
+  readonly stats: StatsResponse;
 }) {
   const { rows, bars } = gameStats(game, stats);
-  const waiting = stats === undefined;
   return (
     <article className={styles.gameCard} style={accentVars(game)}>
       <div aria-hidden className={styles.tape} />
       <p className={styles.cardKicker}>{messages.games[game].kicker}</p>
       <h2 className={styles.cardTitle}>{messages.games[game].name}</h2>
-      <div data-stats-state={waiting ? "skeleton" : "value"}>
-        <div className={styles.statRows}>
-          {rows.map((row) => (
-            <StatRow key={row.label} {...row} />
-          ))}
-        </div>
-        {game === "termo" ? (
-          <Distribution bars={bars} waiting={waiting} />
-        ) : (
-          <Histogram bars={bars} waiting={waiting} />
-        )}
+      <div className={styles.statRows}>
+        {rows.map((row) => (
+          <StatRow key={row.label} {...row} />
+        ))}
       </div>
+      {game === "termo" ? (
+        <Distribution bars={bars} />
+      ) : (
+        <Histogram bars={bars} />
+      )}
     </article>
   );
 }
@@ -171,12 +166,11 @@ function StatRow({ label, value }: Row) {
 
 interface BarsProps {
   readonly bars: readonly StatBar[];
-  readonly waiting: boolean;
 }
 
-function Histogram({ bars, waiting }: BarsProps) {
+function Histogram({ bars }: BarsProps) {
   return (
-    <div className={styles.histogram} aria-hidden={waiting ? true : undefined}>
+    <div className={styles.histogram}>
       {bars.map((bar) => (
         <div
           key={bar.label}
@@ -199,12 +193,9 @@ function Histogram({ bars, waiting }: BarsProps) {
   );
 }
 
-function Distribution({ bars, waiting }: BarsProps) {
+function Distribution({ bars }: BarsProps) {
   return (
-    <div
-      className={styles.distribution}
-      aria-hidden={waiting ? true : undefined}
-    >
+    <div className={styles.distribution}>
       {bars.map((bar) => (
         <div
           key={bar.label}

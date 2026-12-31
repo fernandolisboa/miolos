@@ -56,7 +56,6 @@
   color: var(--ink);
   /* After `font:`, which resets font-variant-numeric. */
   font-variant-numeric: tabular-nums;
-  /* One numeral wide at minimum, so the skeleton's blank holds the box. */
   min-width: 1ch;
   text-align: center;
 }
@@ -72,6 +71,25 @@
   composes: errorCard from "../../src/free-play/free-play.module.css";
   --accent: var(--accent-app);
   margin-top: var(--space-8);
+}
+
+/* Holds the page long, so no scrollbar arrives with the numbers, and stays
+   unseen for 200 ms, so a quick answer does not flash it. */
+.notice[data-stats-state="waiting"] {
+  margin-bottom: 100dvh;
+  animation: notice-wait 0s 200ms backwards;
+}
+
+@keyframes notice-wait {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice[data-stats-state="waiting"] {
+    animation: none;
+  }
 }
 
 .noticeTitle {
@@ -196,7 +214,6 @@
 .statValue {
   font-weight: 600;
   color: var(--ink);
-  /* One value wide at minimum, so the skeleton's blank holds the box. */
   flex-shrink: 0;
   min-width: 3ch;
   text-align: right;

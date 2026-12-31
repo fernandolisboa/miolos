@@ -9,7 +9,7 @@ import {
   formatMonth,
   messages,
 } from "@miolos/play/i18n";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import StatsPage from "../app/estatisticas/page";
@@ -121,7 +121,8 @@ const NOTHING = statsResponseSchema.parse({
 });
 
 beforeEach(() => {
-  medalsClient.fetchMedals.mockReturnValue(new Promise(() => undefined));
+  medalsClient.fetchMedals.mockReset();
+  medalsClient.fetchMedals.mockResolvedValue({ medals: [] });
   clients.fetchFullDays.mockReset();
   clients.fetchFullDays.mockResolvedValue({ dates: [] });
   session.retryFailedMint.mockClear();
@@ -132,41 +133,64 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the stats screen's honest zero (T-WEB-S153)", () => {
-  it("renders the marker, every section and blanked tabular slots before any fetch settles", () => {
-    clients.fetchStats.mockReturnValue(new Promise(() => undefined));
-    clients.fetchStatsCalendar.mockReturnValue(new Promise(() => undefined));
+describe("the page waits for every answer, then draws once (T-WEB-S153)", () => {
+  it.each([
+    ["the counts and cards", () => clients.fetchStats],
+    ["the calendar", () => clients.fetchStatsCalendar],
+    ["the Dias Cheios", () => clients.fetchFullDays],
+    ["the medals", () => medalsClient.fetchMedals],
+  ])(
+    "shows only the title and the waiting line while %s are on their way",
+    async (_what, last) => {
+      clients.fetchStats.mockResolvedValue(STATS);
+      clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
+      clients.fetchFullDays.mockResolvedValue({ dates: ["2026-07-31"] });
+      medalsClient.fetchMedals.mockResolvedValue({ medals: ["first-win"] });
+      const answer: unknown = await last()();
+      let arrive: () => void = () => undefined;
+      last().mockReturnValue(
+        new Promise((resolve) => {
+          arrive = () => {
+            resolve(answer);
+          };
+        }),
+      );
 
-    const { container } = render(<StatsPage />);
+      const { container } = render(<StatsPage />);
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
 
+      expect(
+        screen.getAllByRole("heading").map((heading) => heading.textContent),
+      ).toEqual([messages.stats.title, messages.stats.loading]);
+      expect(container.querySelector("article")).toBeNull();
+
+      arrive();
+      expect(
+        await screen.findByLabelText(messages.stats.perfectDays.aria(2)),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(messages.stats.loading)).toBeNull();
+      expect(container.querySelectorAll("article")).toHaveLength(
+        TIMED_GAMES.length + 1,
+      );
+      expect(screen.getByText(messages.medals.title)).toBeInTheDocument();
+      expect(
+        screen.getByText(messages.stats.calendar.title),
+      ).toBeInTheDocument();
+    },
+  );
+});
+
+describe("the waiting line (T-WEB-S2682)", () => {
+  it("stays unseen for 200 ms and keeps the page longer than the screen", () => {
+    const css = stylesheet("app/estatisticas/page.module.css");
+    const waiting = bodyOf(css, '.notice[data-stats-state="waiting"]');
+    expect(decl(waiting, "margin-bottom")).toBe("100dvh");
+    expect(decl(waiting, "animation")).toBe("notice-wait 0s 200ms backwards");
     expect(
-      container.querySelector('[data-page="estatisticas"]'),
-    ).not.toBeNull();
-    expect(screen.getByText(messages.stats.title)).toBeInTheDocument();
-
-    expect(
-      screen.getByText(messages.stats.perfectDays.label()).closest("section"),
-    ).toHaveAttribute("aria-hidden", "true");
-
-    expect(screen.getAllByText(messages.stats.rows.best)).toHaveLength(
-      TIMED_GAMES.length,
-    );
-    expect(screen.getAllByText(messages.stats.rows.average)).toHaveLength(
-      TIMED_GAMES.length,
-    );
-    expect(
-      screen.getByText(messages.stats.rows.solved.termo),
-    ).toBeInTheDocument();
-    expect(screen.getByText(messages.stats.termo.fail)).toBeInTheDocument();
-
-    expect(container.textContent).toContain(" ");
-    expect(container.querySelectorAll(".tabular-nums").length).toBeGreaterThan(
-      0,
-    );
-
-    expect(
-      container.querySelector('[data-stats-state="skeleton"]'),
-    ).not.toBeNull();
+      decl(bodyOf(bodyOf(css, "@keyframes notice-wait"), "from"), "visibility"),
+    ).toBe("hidden");
   });
 });
 
@@ -328,41 +352,21 @@ describe("the calendar renders the three states honestly (T-WEB-S155)", () => {
 });
 
 describe("the Dias Cheios numeral (T-WEB-S850)", () => {
-  it("is a blank skeleton while loading, the calendar waits for it, then it counts the dates, first of the two summaries", async () => {
+  it("counts the dates, first of the two summaries", async () => {
     clients.fetchStats.mockResolvedValue(STATS);
     clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
-    let resolveFull: (value: { dates: string[] }) => void = () => undefined;
-    clients.fetchFullDays.mockReturnValue(
-      new Promise((resolve) => {
-        resolveFull = resolve;
-      }),
-    );
+    clients.fetchFullDays.mockResolvedValue({
+      dates: ["2026-07-31", "2026-08-01", "2026-08-02"],
+    });
 
     render(<StatsPage />);
-    await screen.findByLabelText(messages.stats.perfectDays.aria(2));
-    expect(
-      screen.getByText(messages.stats.fullDays.label()).closest("section"),
-    ).toHaveAttribute("aria-hidden", "true");
-    expect(
-      screen.queryByText(messages.stats.calendar.legend.onTime),
-    ).not.toBeInTheDocument();
 
-    resolveFull({ dates: ["2026-07-31", "2026-08-01", "2026-08-02"] });
     const full = await screen.findByLabelText(messages.stats.fullDays.aria(3));
     expect(full).toHaveTextContent("3");
-    expect(
-      screen.getByText(messages.stats.calendar.legend.onTime),
-    ).toBeInTheDocument();
-
-    const labels = [
-      ...document.querySelectorAll('section[data-stats-state="value"]'),
-    ]
-      .slice(0, 2)
-      .map((section) => section.getAttribute("aria-label"));
-    expect(labels).toEqual([
-      messages.stats.fullDays.aria(3),
+    expect(full.nextElementSibling).toHaveAttribute(
+      "aria-label",
       messages.stats.perfectDays.aria(2),
-    ]);
+    );
   });
 });
 
@@ -438,7 +442,7 @@ describe("a read that fails shows no number (T-WEB-S2422)", () => {
       expect(await screen.findByRole("alert")).toHaveTextContent(
         messages.stats.fault,
       );
-      expect(container.querySelector("[data-stats-state]")).toBeNull();
+      expect(container.querySelector("article")).toBeNull();
       expect(
         screen.queryByText(messages.stats.rows.best),
       ).not.toBeInTheDocument();
@@ -475,10 +479,14 @@ describe("a player with no result yet (T-WEB-S2423)", () => {
     clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
 
     const { container } = render(<StatsPage />);
+    const waiting = screen.getByRole("heading", {
+      name: messages.stats.loading,
+    });
 
+    // One card changes its words: a new one would be a late largest paint.
     expect(
       await screen.findByRole("heading", { name: messages.stats.empty.title }),
-    ).toBeInTheDocument();
+    ).toBe(waiting);
     expect(screen.getByText(messages.stats.empty.body)).toBeInTheDocument();
     expect(container.querySelector("article")).toBeNull();
     expect(

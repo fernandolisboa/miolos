@@ -95,28 +95,43 @@ afterEach(() => {
 });
 
 describe("the statistics screen", () => {
-  it("T-MOB-S1450 holds its places while waiting and announces no number", async () => {
-    await openStats({
-      "/stats": never,
-      "/stats/calendar": never,
-      "/stats/full-days": never,
-    });
+  it.each(Object.keys(served))(
+    "T-MOB-S1450 shows only the title and the waiting line until %s answers, then everything at once",
+    async (path) => {
+      const answered: Record<string, Route> = {
+        ...served,
+        "/medals": answers({ medals: ["first-win"] }),
+      };
+      let arrive = () => {};
+      const late = new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      const { said } = await openStats({
+        ...answered,
+        [path]: (sent) => late.then(() => (answered[path] ?? never)(sent)),
+      });
 
-    expect(screen.getByRole("header", { name: words.title })).toBeOnTheScreen();
-    expect(
-      screen.getByRole("header", { name: words.calendar.title }),
-    ).toBeOnTheScreen();
-    expect(screen.queryByLabelText(words.fullDays.aria(0))).toBeNull();
-    expect(screen.queryByLabelText(words.perfectDays.aria(0))).toBeNull();
-    expect(screen.queryByRole("image")).toBeNull();
-    expect(screen.queryByText(words.rows.best)).toBeNull();
-    expect(card("sudoku").getAllByText(words.rows.best, hidden)).toHaveLength(
-      1,
-    );
-    expect(card("sudoku").getAllByTestId(/^bucket-bar-/, hidden)).toHaveLength(
-      6,
-    );
-  });
+      expect(
+        screen
+          .getAllByRole("header")
+          .map((title) => title.props.children as string),
+      ).toEqual([words.title]);
+      expect(screen.getByText(words.loading)).toBeOnTheScreen();
+      expect(said()).toContain(words.loading);
+      expect(screen.queryByTestId("stats-sudoku", hidden)).toBeNull();
+
+      arrive();
+      await wait();
+
+      expect(screen.queryByText(words.loading)).toBeNull();
+      expect(
+        screen.getByLabelText(words.perfectDays.aria(2)),
+      ).toBeOnTheScreen();
+      expect(screen.getByText(messages.medals.title)).toBeOnTheScreen();
+      expect(screen.getByTestId("stats-sudoku")).toBeOnTheScreen();
+      expect(screen.getByText(words.calendar.title)).toBeOnTheScreen();
+    },
+  );
 
   it("T-MOB-S1451 shows the counts, each game's rows and bars scaled to its largest", async () => {
     await openStats();
