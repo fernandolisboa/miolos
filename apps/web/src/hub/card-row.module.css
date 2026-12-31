@@ -1,5 +1,4 @@
-/* The page sheets must declare none of these properties for the same element:
-   stylesheet order is not guaranteed (see ADR-0041, ADR-0156). */
+/* see ADR-0156 */
 .row {
   --max-per-row: 4;
   --rows: round(up, var(--card-count) / var(--max-per-row), 1);

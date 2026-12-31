@@ -110,6 +110,7 @@
 /* see ADR-0142 */
 @media (max-width: 389px) {
   .pair {
+    margin-right: var(--space-1);
     margin-left: -3px;
   }
 

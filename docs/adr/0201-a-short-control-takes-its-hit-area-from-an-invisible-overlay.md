@@ -17,8 +17,13 @@ Back links, the variant trigger, the (i) buttons and several buttons drew under
   rule: the rules (i) and the variant trigger stack above the board; Desfazer
   and Refazer grow outward up to 389px; a Cruzadinha clue row takes a
   `min-height` on a coarse pointer, so rows never overlap.
-- Exempt: board cells and letter keys (the floor of
+- Exempt: board cells
+  ([ADR-0035](./0035-the-nonogram-board-is-a-ruled-continuous-field.md)
+  decision 7, the floor of
   [ADR-0103](./0103-boards-size-from-the-space-they-have-not-from-fixed-cells.md));
+  a letter key's width only
+  ([ADR-0042](./0042-the-termo-board-is-read-only-output.md) decision 7), its
+  height stays 44px or more;
   a link inside a sentence; archive calendar days under 390px
   ([ADR-0159](./0159-the-archive-calendar-picks-months-and-years-in-place.md));
   the 36px-wide Cores palette segment

@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const HIT = 'target from "../components/hit-area.module.css"';
+const HIT_SIBLING = 'target from "./hit-area.module.css"';
 const HIT_FROM_APP = 'target from "../src/components/hit-area.module.css"';
 
 const TARGETS: readonly (readonly [string, readonly string[], string])[] = [
-  ["src/components/page-top-bar.module.css", [".back"], HIT],
+  ["src/components/page-top-bar.module.css", [".back"], HIT_SIBLING],
   ["src/play/screen.module.css", [".back"], HIT],
   [
     "src/play/conclusion-view.module.css",
@@ -20,7 +21,11 @@ const TARGETS: readonly (readonly [string, readonly string[], string])[] = [
     [".variantTrigger", ".quietLink"],
     HIT,
   ],
-  ["src/components/notice-card.module.css", [".cta", ".secondary"], HIT],
+  [
+    "src/components/notice-card.module.css",
+    [".cta", ".secondary"],
+    HIT_SIBLING,
+  ],
   ["src/termo/termo-board.module.css", [".noticeRetry"], HIT],
   ["app/page.module.css", [".cta", ".done"], HIT_FROM_APP],
 ];
@@ -72,6 +77,9 @@ describe("the controls with a neighbour in the way take their own rules (T-WEB-S
     expect(decl(bodyOf(narrow, ".control + .control::before"), "inset")).toBe(
       "0 -4px 0 0",
     );
+    expect(decl(bodyOf(narrow, ".pair"), "margin-right")).toBe(
+      "var(--space-1)",
+    );
   });
 
   it("stacks the variant trigger above the board section under the desktop bar", () => {
@@ -96,6 +104,7 @@ describe("a Cruzadinha clue row is a touch target on a coarse pointer (T-WEB-S26
       stylesheet("src/crossword/clues.module.css"),
       "@media (pointer: coarse)",
     );
+    expect(decl(bodyOf(coarse, ".list"), "gap")).toBe("0");
     expect(decl(bodyOf(coarse, ".item"), "min-height")).toBe(
       "var(--touch-target-min)",
     );

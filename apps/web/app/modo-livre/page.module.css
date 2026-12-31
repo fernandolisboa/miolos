@@ -140,7 +140,7 @@
       color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
-  .card:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) {
+  .card:last-child:nth-child(odd) {
     flex-direction: row;
     align-items: center;
     gap: var(--space-4);

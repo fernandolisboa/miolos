@@ -101,6 +101,10 @@
 }
 
 @media (pointer: coarse) {
+  .list {
+    gap: 0;
+  }
+
   .item {
     min-height: var(--touch-target-min);
   }

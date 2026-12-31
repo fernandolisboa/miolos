@@ -16,17 +16,30 @@ function rules(css: string): [string, string][] {
   ]);
 }
 
-function declared(
-  css: string,
-  className: string,
-  { exact }: { exact: boolean },
-): Set<string> {
+function subject(selector: string): string {
+  let bare = selector;
+  while (/\([^()]*\)/.test(bare)) {
+    bare = bare.replace(/\([^()]*\)/g, "");
+  }
+  return (
+    bare
+      .trim()
+      .split(/[\s>+~]+/)
+      .at(-1) ?? ""
+  );
+}
+
+function declared(css: string, className: string): Set<string> {
   const properties = new Set<string>();
-  for (const [selector, body] of rules(css)) {
-    const applies = exact
-      ? selector === className
-      : selector.startsWith(className) &&
-        !/^[\w-]/.test(selector.slice(className.length));
+  for (const [selectors, body] of rules(css)) {
+    const applies = selectors.split(",").some((selector) => {
+      const last = subject(selector);
+      return (
+        last.startsWith(className) &&
+        !/^[\w-]/.test(last.slice(className.length)) &&
+        !last.includes("[hidden]")
+      );
+    });
     if (!applies) {
       continue;
     }
@@ -66,9 +79,9 @@ describe("the shared rule does not depend on stylesheet order (T-WEB-S2666)", ()
         [".slot", ".card"],
         [".name", title],
       ] as const) {
-        const owned = declared(shared, mine, { exact: false });
+        const owned = declared(shared, mine);
         expect(owned.size, mine).toBeGreaterThan(0);
-        const page = declared(css, theirs, { exact: true });
+        const page = declared(css, theirs);
         expect(
           [...page].filter((property) => owned.has(property)),
           theirs,

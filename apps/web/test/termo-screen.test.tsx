@@ -875,8 +875,13 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
     expect(decl(keyboard, "grid-template-columns")).toBe(
       "repeat(22, minmax(0, 1fr))",
     );
-    expect(decl(keyboard, "grid-template-rows")).toBe("repeat(3, 48px)");
-    expect(pixels(decl(keyboard, "width"))).toBe(608);
+    const root = bodyOf(css, ".pageTermo");
+    expect(decl(keyboard, "grid-template-rows")).toBe(
+      "repeat(3, var(--key-row))",
+    );
+    expect(pixels(decl(root, "--key-row"))).toBe(48);
+    expect(decl(keyboard, "width")).toBe("var(--keyboard-width)");
+    expect(pixels(decl(root, "--keyboard-width"))).toBe(608);
     expect(decl(keyboard, "max-width")).toBe("100%");
 
     expect(decl(keyboard, "gap")).toBe("var(--space-2)");
@@ -893,7 +898,10 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
   });
 
   it("keeps the notice row reserved at its tallest state, so the retry button is a paint", () => {
-    expect(pixels(decl(bodyOf(css, ".noticeRow"), "min-height"))).toBe(36);
+    expect(decl(bodyOf(css, ".noticeRow"), "min-height")).toBe(
+      "var(--notice-min)",
+    );
+    expect(pixels(decl(bodyOf(css, ".pageTermo"), "--notice-min"))).toBe(36);
     expect(decl(bodyOf(css, ".notice"), "padding")).toBe(
       "var(--space-1) var(--space-2)",
     );
@@ -1146,13 +1154,20 @@ describe("the keyboard's (i) takes no line of its own (T-WEB-S2664)", () => {
     const affordance = bodyOf(css, ".affordance");
     expect(decl(affordance, "position")).toBe("absolute");
     expect(decl(affordance, "margin-top")).toBeUndefined();
-    expect(decl(affordance, "left")).toBe("max(0px, 50% - 304px)");
-    expect(pixels(decl(bodyOf(css, ".keyboard"), "width"))).toBe(2 * 304);
+    expect(decl(affordance, "left")).toBe(
+      "max(0px, 50% - var(--keyboard-width) / 2)",
+    );
+    expect(decl(bodyOf(css, ".keyboard"), "width")).toBe(
+      "var(--keyboard-width)",
+    );
     expect(decl(affordance, "bottom")?.replace(/\s+/g, " ")).toBe(
-      "calc( 3 * 48px + 2 * var(--space-2) + var(--keyboard-gap, var(--space-5)) + (var(--notice-min, 36px) - 24px) / 2 )",
+      "calc( 3 * var(--key-row) + 2 * var(--space-2) + var(--space-5) + (var(--notice-min) - 24px) / 2 )",
     );
     expect(decl(bodyOf(css, ".keyboard"), "grid-template-rows")).toBe(
-      "repeat(3, 48px)",
+      "repeat(3, var(--key-row))",
+    );
+    expect(decl(bodyOf(css, ".noticeRow"), "min-height")).toBe(
+      "var(--notice-min)",
     );
   });
 
@@ -1176,7 +1191,8 @@ describe("the stylesheet's SEVEN recorded deviations (T-WEB-S102)", () => {
       n: 2,
       facts: [
         [".keyboard", "grid-template-columns", "repeat(22, minmax(0, 1fr))"],
-        [".keyboard", "grid-template-rows", "repeat(3, 48px)"],
+        [".keyboard", "grid-template-rows", "repeat(3, var(--key-row))"],
+        [".pageTermo", "--key-row", "48px"],
       ],
     },
     {

@@ -9,6 +9,9 @@
   --board-max: 520px;
   --board-aspect: 0.83;
   --board-min: 338px;
+  --key-row: 48px;
+  --keyboard-width: 608px;
+  --notice-min: 36px;
 }
 
 .grid {
@@ -132,7 +135,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--notice-min, 36px);
+  min-height: var(--notice-min);
   margin-top: var(--space-2);
 }
 
@@ -178,9 +181,9 @@
 .keyboard {
   display: grid;
   grid-template-columns: repeat(22, minmax(0, 1fr));
-  grid-template-rows: repeat(3, 48px);
+  grid-template-rows: repeat(3, var(--key-row));
   gap: var(--space-2);
-  width: 608px;
+  width: var(--keyboard-width);
   max-width: 100%;
   margin-top: var(--keyboard-gap, var(--space-5));
   touch-action: manipulation;
@@ -256,10 +259,10 @@
 .affordance {
   position: absolute;
   bottom: calc(
-    3 * 48px + 2 * var(--space-2) + var(--keyboard-gap, var(--space-5)) +
-      (var(--notice-min, 36px) - 24px) / 2
+    3 * var(--key-row) + 2 * var(--space-2) + var(--space-5) +
+      (var(--notice-min) - 24px) / 2
   );
-  left: max(0px, 50% - 304px);
+  left: max(0px, 50% - var(--keyboard-width) / 2);
   display: flex;
 }
 

@@ -56,7 +56,7 @@
 }
 
 .cta {
-  composes: target from "../components/hit-area.module.css";
+  composes: target from "./hit-area.module.css";
   display: inline-block;
   margin-top: var(--space-7);
   border: 0;
@@ -87,7 +87,7 @@
 }
 
 .secondary {
-  composes: target from "../components/hit-area.module.css";
+  composes: target from "./hit-area.module.css";
   display: block;
   width: fit-content;
   margin-top: var(--space-4);
