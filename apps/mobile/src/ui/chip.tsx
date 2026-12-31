@@ -1,10 +1,11 @@
 import type { Accent } from "@miolos/ui/accents";
 import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text, useWindowDimensions } from "react-native";
+import { Pressable, useWindowDimensions } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
+import { Text } from "./text";
 
 export const useRoomy = () => useWindowDimensions().width > 400;
 

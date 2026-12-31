@@ -1,9 +1,9 @@
 import type { Accent } from "@miolos/ui/accents";
-import { Text } from "react-native";
 
 import { useTheme } from "../theme";
 import { SheetFrame } from "./sheet-frame";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function RulesSheet({
   visible,

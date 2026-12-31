@@ -1,0 +1,7 @@
+# A new start goes back to Hoje, with ${FEITOS} dailies done.
+appId: app.miolos
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "${FEITOS} de 7 concluídos"
+    timeout: 60000

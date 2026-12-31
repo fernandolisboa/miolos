@@ -5,17 +5,19 @@ import { useRef, useState } from "react";
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
   type HostInstance,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const words = messages.hoje.menu;
 
@@ -26,7 +28,8 @@ const LINKS: readonly (readonly [string, Href])[] = [
 
 export function HubMenu() {
   const { palette } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const button = useRef<HostInstance>(null);
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
   const open = at !== null;
@@ -108,26 +111,37 @@ export function HubMenu() {
                 borderRadius: radii.base,
               }}
             >
-              {LINKS.map(([label, href]) => (
-                <Pressable
-                  key={label}
-                  accessibilityRole="link"
-                  accessibilityLabel={label}
-                  onPress={() => {
-                    close();
-                    router.push(href);
-                  }}
-                  style={{
-                    minHeight: touchTargetMin,
-                    justifyContent: "center",
-                    paddingHorizontal: spacing[5],
-                  }}
-                >
-                  <Text style={[type.doneGame, { color: palette.ink }]}>
-                    {label}
-                  </Text>
-                </Pressable>
-              ))}
+              <ScrollView
+                testID="hub-menu-scroll"
+                bounces={false}
+                style={{
+                  maxHeight: Math.max(
+                    touchTargetMin,
+                    height - at.top - insets.bottom - spacing[8],
+                  ),
+                }}
+              >
+                {LINKS.map(([label, href]) => (
+                  <Pressable
+                    key={label}
+                    accessibilityRole="link"
+                    accessibilityLabel={label}
+                    onPress={() => {
+                      close();
+                      router.push(href);
+                    }}
+                    style={{
+                      minHeight: touchTargetMin,
+                      justifyContent: "center",
+                      paddingHorizontal: spacing[5],
+                    }}
+                  >
+                    <Text style={[type.doneGame, { color: palette.ink }]}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
             </Raised>
           </View>
         </Modal>

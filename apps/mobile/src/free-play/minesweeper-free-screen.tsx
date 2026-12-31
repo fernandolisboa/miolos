@@ -9,7 +9,7 @@ import { minesweeperMessages } from "@miolos/play/minesweeper/messages";
 import type { TapMode } from "@miolos/play/minesweeper/state";
 import { spacing } from "@miolos/ui/tokens";
 import { useMemo, useState } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { copy } from "../copy";
 import { FinishedMinefield } from "../minesweeper/minefield";
@@ -23,6 +23,7 @@ import { type } from "../ui/type";
 import { MinesweeperSizeForm } from "./minesweeper-size-form";
 import { FreePlaySolvedCard } from "./solved-card";
 import { resultCardRoom } from "../play/result-card";
+import { Text } from "../ui/text";
 
 export function MinesweeperFreeScreen({
   deps,

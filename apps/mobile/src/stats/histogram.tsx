@@ -1,10 +1,11 @@
 import type { StatBar } from "@miolos/play/stats/stats-bars";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function Histogram({
   bars,
@@ -58,9 +59,16 @@ export function Histogram({
           </View>
           <Text
             numberOfLines={1}
+            adjustsFontSizeToFit
             style={[
               type.note,
-              { fontSize: 11, lineHeight: 17, color: palette.ink },
+              {
+                alignSelf: "stretch",
+                textAlign: "center",
+                fontSize: 11,
+                lineHeight: 17,
+                color: palette.ink,
+              },
               index === today
                 ? { fontFamily: type.pencilNoteMatch.fontFamily }
                 : null,

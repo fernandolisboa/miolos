@@ -12,13 +12,14 @@ import { inkOnAccent } from "@miolos/ui/accents";
 import type { KeyGlyphName } from "@miolos/ui/key-glyphs";
 import { radii, shadows, spacing, type Palette } from "@miolos/ui/tokens";
 import { memo, useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { accentTint, alpha, useTheme } from "../theme";
 import { KeyGlyph } from "../ui/key-glyph";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import { GAP } from "./geometry";
+import { BoardText } from "../ui/text";
 
 const KEY_HEIGHT = 48;
 
@@ -172,9 +173,11 @@ const DigitButton = memo(function DigitButton({
             backgroundColor: look.face,
           }}
         >
-          <Text style={[type.sudokuKey, { color: look.ink }]}>{digit}</Text>
+          <BoardText style={[type.sudokuKey, { color: look.ink }]}>
+            {digit}
+          </BoardText>
           {mark === null ? null : (
-            <Text
+            <BoardText
               style={[
                 type.button,
                 {
@@ -188,7 +191,7 @@ const DigitButton = memo(function DigitButton({
               ]}
             >
               {mark}
-            </Text>
+            </BoardText>
           )}
         </Raised>
       )}

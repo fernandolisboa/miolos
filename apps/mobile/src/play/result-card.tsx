@@ -1,13 +1,14 @@
 import type { Game } from "@miolos/core";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Desk } from "../ui/desk";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import { Stamp } from "./stamp";
+import { Text } from "../ui/text";
 
 const MAX_WIDTH = 460;
 const MARGIN = spacing[5];

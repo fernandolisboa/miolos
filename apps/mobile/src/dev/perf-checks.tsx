@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Modal, Text, View } from "react-native";
+import { Modal, View } from "react-native";
 
 import { storageOpenMs } from "../platform/start-platform";
 import { useTheme } from "../theme";
@@ -15,6 +15,7 @@ import {
   type Summary,
 } from "./perf";
 import { StrokeBench } from "./stroke-bench";
+import { Text } from "../ui/text";
 
 // The order matters: nothing else may hold the thread while one of these runs.
 export function PerfChecks() {

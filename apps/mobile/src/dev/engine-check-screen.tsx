@@ -1,6 +1,6 @@
 import { spacing } from "@miolos/ui/tokens";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { Desk } from "../ui/desk";
@@ -8,6 +8,7 @@ import { type } from "../ui/type";
 import { devCopy } from "./copy";
 import { engineChecks, runCheck, type CheckResult } from "./engine-check";
 import { PerfChecks } from "./perf-checks";
+import { Text } from "../ui/text";
 
 export function EngineCheckScreen() {
   const { palette } = useTheme();

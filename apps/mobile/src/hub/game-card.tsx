@@ -3,7 +3,7 @@ import type { DoneView } from "@miolos/play/hub/done-summary";
 import { messages, playRoutes } from "@miolos/play/i18n";
 import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { useTheme } from "../theme";
 import { AccentLink } from "../ui/accent-link";
@@ -11,6 +11,7 @@ import { TapedCard } from "../ui/taped-card";
 import { type } from "../ui/type";
 import { DoneChip, DoneResult } from "./done-chip";
 import { GameThumbnail } from "./game-thumbnail";
+import { Text } from "../ui/text";
 
 const TILTS = [
   { tilt: -0.8, tapeTilt: -4 },

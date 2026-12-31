@@ -1,7 +1,6 @@
-import { Text } from "react-native";
-
 import { useTheme } from "../theme";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function SectionHeading({ children }: { readonly children: string }) {
   const { palette } = useTheme();

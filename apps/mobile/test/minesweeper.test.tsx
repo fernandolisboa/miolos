@@ -679,7 +679,7 @@ describe("free Campo Minado", () => {
     expect(rows).toHaveProp("keyboardType", "number-pad");
     expect(rows).toHaveProp("selectTextOnFocus", true);
     expect(flat(rows.props.style)).toEqual({
-      width: 64,
+      width: 128,
       minHeight: 44,
       paddingVertical: 0,
       paddingHorizontal: 8,
@@ -729,7 +729,7 @@ describe("free Campo Minado", () => {
     // Under the label's line and its gap, so it stands level with the inputs.
     const [play] = form.children.slice(-1) as (typeof column)[];
     expect(within(play!).getByText("Jogar")).toBeOnTheScreen();
-    expect(flat(play!.props.style)).toEqual({ marginTop: 13 + 4 });
+    expect(flat(play!.props.style)).toEqual({ marginTop: 2 * 13 + 4 });
     const edge = () => flat(rows.props.style).borderColor;
     expect(edge()).toBe(light.line);
     await fireEvent(rows, "focus");

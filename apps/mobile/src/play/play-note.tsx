@@ -1,9 +1,10 @@
 import { messages } from "@miolos/play/i18n";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function PlayNote() {
   const { palette } = useTheme();

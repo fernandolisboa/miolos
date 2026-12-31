@@ -1,8 +1,9 @@
 import { radii, spacing } from "@miolos/ui/tokens";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function WaitingNote({ children }: { readonly children: string }) {
   const { palette } = useTheme();

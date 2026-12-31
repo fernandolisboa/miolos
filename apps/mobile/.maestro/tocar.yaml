@@ -1,0 +1,9 @@
+# Scrolls down to ${ALVO} and presses it.
+appId: app.miolos
+---
+- scrollUntilVisible:
+    element: ${ALVO}
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn: ${ALVO}

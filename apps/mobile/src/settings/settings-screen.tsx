@@ -12,7 +12,7 @@ import { accentKey } from "@miolos/ui/accents";
 import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { DeleteAccount } from "../account/delete-account";
 import { copy } from "../copy";
@@ -34,6 +34,7 @@ import {
 } from "./device-choices";
 import { RadioOption } from "./radio-option";
 import { SettingRows } from "./setting-rows";
+import { Text } from "../ui/text";
 
 const words = messages.settings;
 const THEMES = ["system", "light", "dark"] as const;
@@ -300,7 +301,12 @@ function TelemetryCard() {
           <Text
             style={[
               type.body,
-              { fontSize: 15, lineHeight: 21, color: palette.ink },
+              {
+                flexShrink: 1,
+                fontSize: 15,
+                lineHeight: 21,
+                color: palette.ink,
+              },
             ]}
           >
             {telemetry.toggle}

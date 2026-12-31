@@ -1,0 +1,241 @@
+# The screens at the large system text scripts/maestro.sh sets. A new start of the
+# app goes back to Hoje: the way up a long page is slow at this size.
+appId: app.miolos
+onFlowComplete:
+  - runScript:
+      file: rede.js
+      env:
+        ESTADO: restored
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje
+- scrollUntilVisible:
+    element: "Jogar Cruzadinha"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje-cartoes
+- scrollUntilVisible:
+    element: "Um puzzle novo de cada jogo, todo dia, igual para todo mundo."
+    direction: DOWN
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje-portas
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "0" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Jogar Binairo" } }
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-binairo
+- tapOn: "Regras do jogo"
+- assertVisible: "Preencha a grade.*"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-regras
+# The sheet may fill the window, so the tap is in the gutter beside it.
+- tapOn:
+    point: "2%,50%"
+- assertNotVisible: "Preencha a grade.*"
+# The board takes a drag that starts on it: these start in the page's margin.
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: "2%,80%"
+          end: "2%,20%"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-binairo-controles
+- tapOn: "Ajustes"
+- assertVisible: "Ajustes do jogo"
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-ajustes-jogo
+- runFlow: ajustes-fim.yaml
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: "2%,30%"
+          end: "2%,90%"
+- waitForAnimationToEnd
+- tapOn:
+    id: "cell-1"
+- extendedWaitUntil:
+    visible:
+      id: "cell-1"
+      text: "linha 1, coluna 2: 1.*"
+    timeout: 10000
+- tapOn:
+    id: "cell-3"
+- extendedWaitUntil:
+    visible: "Binairo concluído em [0-9]+:[0-9]+.*"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-fim
+- scrollUntilVisible:
+    element: "1 jogo — .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- scrollUntilVisible:
+    element: "Compartilhar"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-fim-resto
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- scrollUntilVisible:
+    element: "Binairo concluído em [0-9]+:[0-9]+"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-hoje-feito
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Menu" } }
+- extendedWaitUntil:
+    visible: "Estatísticas"
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-menu
+- tapOn: "Estatísticas"
+- extendedWaitUntil:
+    visible: "0 dias cheios"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-estatisticas
+- scrollUntilVisible:
+    element: "Primeiro carimbo"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-medalha
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Menu" } }
+- tapOn: "Ajustes"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Escuro"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-ajustes
+- runFlow: { file: tocar.yaml, env: { ALVO: "Excluir minha conta" } }
+- scrollUntilVisible:
+    element: "Excluir de vez"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-excluir
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- scrollUntilVisible:
+    element: "O Miolos é feito pela.*"
+    direction: DOWN
+    timeout: 90000
+- tapOn: "Política de Privacidade"
+- extendedWaitUntil:
+    visible: "Voltar para Hoje"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-privacidade
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Modo livre" } }
+- extendedWaitUntil:
+    visible: "Puzzles infinitos.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-modo-livre
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runScript: arquivo-datas.js
+- runFlow: { file: tocar.yaml, env: { ALVO: "Arquivo" } }
+- extendedWaitUntil:
+    visible:
+      id: "calendar-title"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "day-${output.ontem}"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-arquivo
+- tapOn:
+    id: "day-${output.ontem}"
+- scrollUntilVisible:
+    element: "Jogar .* de .*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-arquivo-dia
+
+- runFlow: { file: reabrir.yaml, env: { FEITOS: "1" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Jogar Sudoku" } }
+- extendedWaitUntil:
+    visible:
+      id: "cell-0"
+    timeout: 60000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-sudoku
+
+# The fixed Cruzadinha: its clues are long ones.
+- runFlow:
+    file: partida.yaml
+    env:
+      PARTIDA: Partida de Cruzadinha
+- scrollUntilVisible:
+    element:
+      id: "clues-toggle"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-cruzadinha-barra
+- tapOn:
+    id: "clues-toggle"
+- scrollUntilVisible:
+    element:
+      id: "clue-down-1"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-cruzadinha-pistas
+
+# Termo's word waits for the network, so its notice and retry show.
+- runFlow: { file: reabrir.yaml, env: { FEITOS: ".*" } }
+- runFlow: { file: tocar.yaml, env: { ALVO: "Jogar Termo" } }
+- extendedWaitUntil:
+    visible:
+      id: "tile-0-0-0"
+    timeout: 60000
+- runFlow: teclado.yaml
+- runScript: { file: rede.js, env: { ESTADO: cut } }
+- runFlow: { file: palavra.yaml, env: { PALAVRA: termo } }
+- extendedWaitUntil:
+    visible: "Tentar de novo"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-termo-sem-rede

@@ -2,7 +2,7 @@ import type { Game, StatsResponse } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
 import { gameStats } from "@miolos/play/stats/game-stats";
 import { radii, spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
@@ -10,6 +10,7 @@ import { type } from "../ui/type";
 import { Distribution } from "./distribution";
 import { Histogram } from "./histogram";
 import { StatRows } from "./stat-rows";
+import { Text } from "../ui/text";
 
 const TILTS = [-0.4, 0.4, 0.3, -0.3, -0.4, 0.4];
 const TAPE_TILTS = [-4, 3, -3, 4, -4, 3];

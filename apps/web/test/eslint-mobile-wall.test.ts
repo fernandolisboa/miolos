@@ -336,3 +336,35 @@ describe("T-LINT-S850: the app's free play never reaches the conclusion", () => 
     },
   );
 });
+
+it.each([
+  "src/ui/eslint-probe.tsx",
+  "src/platform/session.ts",
+  "src/free-play/eslint-probe.tsx",
+  "src/app/modo-livre/eslint-probe.tsx",
+])(
+  "T-LINT-S888: %s draws text through src/ui/text.tsx, never straight from React Native",
+  async (file) => {
+    for (const source of [
+      'export { Text } from "react-native";',
+      'import { Text as T, View } from "react-native"; export { T, View };',
+    ]) {
+      expect
+        .soft(await wallHits(source, file), source)
+        .toEqual(["no-restricted-imports"]);
+    }
+    if (file.endsWith(".tsx")) {
+      expect
+        .soft(await wallHits("export const x = <Animated.Text />;", file))
+        .toEqual(["no-restricted-syntax"]);
+      expect
+        .soft(
+          await wallHits(
+            'import { View, type TextProps } from "react-native"; import { Text } from "../ui/text"; export { Text, View }; export type { TextProps };',
+            file,
+          ),
+        )
+        .toEqual([]);
+    }
+  },
+);

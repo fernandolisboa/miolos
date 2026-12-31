@@ -3,7 +3,7 @@ import { choiceLabel, type Choice } from "@miolos/play/free-play/choice";
 import { messages } from "@miolos/play/i18n";
 import { shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ChoiceChips } from "../play/choice-chips";
 import { alpha, useTheme } from "../theme";
@@ -11,6 +11,7 @@ import { Raised } from "../ui/raised";
 import { RulesSheet } from "../ui/rules-sheet";
 import { SheetFrame } from "../ui/sheet-frame";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const TAG_HEIGHT = 36;
 

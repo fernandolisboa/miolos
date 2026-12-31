@@ -1,6 +1,6 @@
 import { spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { useTheme } from "../theme";
@@ -8,6 +8,7 @@ import { BackLink, type BackTarget } from "../ui/back-link";
 import { Desk } from "../ui/desk";
 import { type } from "../ui/type";
 import { Wordmark } from "../ui/wordmark";
+import { Text } from "../ui/text";
 
 export function ArchivePage({
   back,

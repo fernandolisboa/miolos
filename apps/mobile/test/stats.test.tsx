@@ -361,17 +361,18 @@ describe("the medals", () => {
 
   it.each([
     ["at the left edge", 0, 0],
-    ["in the middle", 120, 62],
-    ["at the right edge", 236, 120],
+    ["in the middle", 240, 124],
+    ["at the right edge", 472, 240],
   ])(
     "T-MOB-S1459 put the description under its medal, inside the list (%s)",
     async (_where, x, left) => {
       await openStats(earned);
-      await layout("medal-list", { width: 340 });
+      // Twice the site's widths: Jest reads at 2x.
+      await layout("medal-list", { width: 680 });
       await layout("medal-first-win", {
         x,
         y: 10,
-        width: 104,
+        width: 208,
         height: 140,
       });
       await fireEvent.press(medal("first-win"));
@@ -379,7 +380,7 @@ describe("the medals", () => {
       expect(flat(screen.getByTestId("medal-tip", hidden))).toMatchObject({
         left,
         top: 158,
-        width: 220,
+        width: 440,
       });
     },
   );

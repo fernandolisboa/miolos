@@ -1,7 +1,7 @@
 import type { Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
 import { useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import {
@@ -23,6 +23,7 @@ import { TapedCard } from "../ui/taped-card";
 import { type } from "../ui/type";
 import { Wordmark } from "../ui/wordmark";
 import { devCopy } from "./copy";
+import { Text } from "../ui/text";
 
 const THEMES: readonly ThemeChoice[] = ["system", "light", "dark"];
 const LEVELS = ["easy", "medium", "hard"] as const;

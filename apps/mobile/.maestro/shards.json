@@ -16,6 +16,7 @@
     "dia"
   ],
   "android": ["sem-rede"],
+  "textoGrande": ["texto-grande"],
   "aparencia": [
     "aparencia",
     "hoje-aparencia",
@@ -29,7 +30,7 @@
     "conta-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 38, "390": 126, "360": 126 },
-    "ios": { "jogos": 36, "aparencia": 126 }
+    "android": { "jogos": 61, "390": 126, "360": 126 },
+    "ios": { "jogos": 59, "aparencia": 126 }
   }
 }

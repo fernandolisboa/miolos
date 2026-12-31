@@ -92,6 +92,15 @@ theme() {
   fi
 }
 
+# <grande|normal>: the system's text size
+text_size() {
+  if [ "$platform" = ios ]; then
+    xcrun simctl ui booted content_size "$([ "$1" = grande ] && echo extra-extra-extra-large || echo large)"
+  else
+    adb shell settings put system font_scale "$([ "$1" = grande ] && echo 2.0 || echo 1.0)"
+  fi
+}
+
 # <dumpsys insets type>: the height of that system bar in pixels
 bar() {
   local dump line
@@ -135,6 +144,7 @@ looks() {
 mkdir -p "$out"
 cleanup() {
   kill "$api" 2> /dev/null || true
+  text_size normal || true
   if [ "$platform" = android ]; then
     adb shell wm size reset
     adb shell wm density reset
@@ -152,7 +162,14 @@ case "$platform-$shard" in
       for flow in $(list android); do
         attempt "$flow" "$flow"
       done
+      # The smallest phone, where twice the text has the least room.
+      inside_bars 360 640
     fi
+    theme claro
+    text_size grande
+    for flow in $(list textoGrande); do
+      attempt "$flow" "$flow"
+    done
     ;;
   android-390)
     inside_bars 390 844

@@ -4,7 +4,7 @@ import { messages, routes } from "@miolos/play/i18n";
 import { radii, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ResultCard, ResultLine } from "../play/result-card";
 import { RevealedWords } from "../play/revealed-words";
@@ -12,6 +12,7 @@ import { useAnnouncement } from "../play/use-announcement";
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function FreePlaySolvedCard({
   game,

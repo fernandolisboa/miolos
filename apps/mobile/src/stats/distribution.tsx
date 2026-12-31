@@ -1,10 +1,11 @@
 import type { StatBar } from "@miolos/play/stats/stats-bars";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text, useTextFit } from "../ui/text";
 
 export function Distribution({
   bars,
@@ -16,6 +17,7 @@ export function Distribution({
   readonly today: number | "all" | undefined;
 }) {
   const { palette } = useTheme();
+  const { scale } = useTextFit();
   const figure = [
     type.button,
     { color: palette.ink, fontVariant: ["tabular-nums" as const] },
@@ -36,7 +38,9 @@ export function Distribution({
             gap: spacing[2],
           }}
         >
-          <Text style={[figure, { width: 16, fontSize: 12 }]}>{label}</Text>
+          <Text style={[figure, { width: 16 * scale, fontSize: 12 }]}>
+            {label}
+          </Text>
           <View style={{ flex: 1, height: 14, flexDirection: "row" }}>
             <View
               testID={`guess-bar-${index}`}

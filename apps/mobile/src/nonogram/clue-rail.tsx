@@ -1,6 +1,6 @@
 import { messages } from "@miolos/play/i18n";
 import { memo } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
@@ -13,6 +13,7 @@ import {
   type RailRun,
 } from "./rails";
 import { toneFill, toneInk } from "./tones";
+import { BoardText } from "../ui/text";
 
 const NONE_PLACED: readonly boolean[] = [];
 
@@ -109,8 +110,7 @@ function Clue({
             },
       ]}
     >
-      <Text
-        allowFontScaling={false}
+      <BoardText
         style={[
           type.clue,
           {
@@ -126,7 +126,7 @@ function Clue({
         ]}
       >
         {length}
-      </Text>
+      </BoardText>
       {struck && tone !== null ? (
         <View
           testID="strike"

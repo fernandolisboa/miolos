@@ -10,7 +10,7 @@ import type { DayEntry } from "@miolos/play/play/day-state";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useKnownDay } from "../day/known-day";
 import { useStreak } from "../streak/streak";
@@ -20,6 +20,7 @@ import { Raised } from "../ui/raised";
 import { TextLink } from "../ui/text-link";
 import { type } from "../ui/type";
 import { Tape } from "./tape";
+import { Text } from "../ui/text";
 
 const { conclusion, games } = messages;
 

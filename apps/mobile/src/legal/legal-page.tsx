@@ -2,12 +2,13 @@ import type { LegalBlock, LegalPage } from "@miolos/play/legal/page";
 import { spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
 
 import { useTheme } from "../theme";
 import { PageFrame } from "../ui/page-frame";
 import { SectionHeading } from "../ui/section-heading";
 import { type } from "../ui/type";
+import { Text, useTextFit } from "../ui/text";
 
 const LINE = 22;
 const BULLET = 5;
@@ -44,6 +45,7 @@ function open(href: string): void {
 
 function Block({ block }: { readonly block: LegalBlock }) {
   const { palette } = useTheme();
+  const { scale } = useTextFit();
   const body = [type.body, { lineHeight: LINE, color: palette.ink }];
   const spaced = [body, { marginTop: spacing[3] }];
 
@@ -59,7 +61,7 @@ function Block({ block }: { readonly block: LegalBlock }) {
                 style={{
                   width: BULLET,
                   height: BULLET,
-                  marginTop: (LINE - BULLET) / 2,
+                  marginTop: (LINE * scale - BULLET) / 2,
                   marginRight: spacing[5] - BULLET,
                   borderRadius: BULLET / 2,
                   backgroundColor: palette.ink,

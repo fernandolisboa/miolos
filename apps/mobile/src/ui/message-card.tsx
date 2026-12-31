@@ -1,10 +1,11 @@
 import { shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { Raised } from "./raised";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function MessageCard({
   title,

@@ -1,10 +1,11 @@
 import { radii, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useAnnouncement } from "../play/use-announcement";
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function Notice({
   text,

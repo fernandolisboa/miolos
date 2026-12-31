@@ -1,7 +1,7 @@
 import { messages } from "@miolos/play/i18n";
 import { shadows, spacing } from "@miolos/ui/tokens";
 import { useState, type ReactElement, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { useAnnouncement } from "../play/use-announcement";
@@ -11,6 +11,7 @@ import { Raised } from "../ui/raised";
 import { SectionHeading } from "../ui/section-heading";
 import { type } from "../ui/type";
 import { deleteAccountHere } from "./end-account";
+import { Text } from "../ui/text";
 
 const words = messages.deleteAccount;
 

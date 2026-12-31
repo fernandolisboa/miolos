@@ -1,10 +1,11 @@
 import type { Game } from "@miolos/core";
 import { accentKey } from "@miolos/ui/accents";
 import { radii, spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function DoneChip({
   game,

@@ -5,19 +5,21 @@ import { medalCopy } from "@miolos/play/medals/copy";
 import { useMedals } from "@miolos/play/medals/use-medals";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { useState } from "react";
-import { Pressable, Text, View, type LayoutRectangle } from "react-native";
+import { Pressable, View, type LayoutRectangle } from "react-native";
 
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { SectionHeading } from "../ui/section-heading";
 import { type } from "../ui/type";
 import { MedalPicture } from "./medal-picture";
+import { Text, useTextFit } from "../ui/text";
 
 const TIP_WIDTH = 220;
 
 export function Medals() {
   const read = useMedals();
   const { palette } = useTheme();
+  const { scale } = useTextFit();
   const [openId, setOpenId] = useState<MedalId>();
   const [width, setWidth] = useState(0);
   const [boxes, setBoxes] = useState<Partial<Record<MedalId, LayoutRectangle>>>(
@@ -28,7 +30,7 @@ export function Medals() {
     return null;
   }
   const box = openId === undefined ? undefined : boxes[openId];
-  const tipWidth = Math.min(TIP_WIDTH, width);
+  const tipWidth = Math.min(TIP_WIDTH * scale, width);
 
   return (
     <View style={{ marginTop: spacing[8], zIndex: 1 }}>
@@ -115,6 +117,7 @@ function Medal({
   readonly onPlace: (layout: LayoutRectangle) => void;
 }) {
   const { palette } = useTheme();
+  const { scale } = useTextFit();
   const { name, description } = medalCopy[id];
 
   return (
@@ -123,7 +126,7 @@ function Medal({
       onLayout={({ nativeEvent: { layout } }) => {
         onPlace(layout);
       }}
-      style={{ width: 104 }}
+      style={{ width: 104 * scale }}
     >
       <Pressable
         accessibilityRole="button"

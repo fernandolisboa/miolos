@@ -11,6 +11,7 @@ import { WrongMark } from "../play/wrong-mark";
 import { accentTint, useTheme } from "../theme";
 import { type } from "../ui/type";
 import { GAP } from "./layout";
+import { AnimatedBoardText } from "../ui/text";
 
 function cellLook(
   palette: Palette,
@@ -146,8 +147,7 @@ export const CrosswordCell = memo(function CrosswordCell({
         >
           {look.tint === null ? null : <CellTint color={look.tint} />}
           {number === null ? null : (
-            <Animated.Text
-              allowFontScaling={false}
+            <AnimatedBoardText
               style={[
                 type.button,
                 {
@@ -162,11 +162,10 @@ export const CrosswordCell = memo(function CrosswordCell({
               ]}
             >
               {number}
-            </Animated.Text>
+            </AnimatedBoardText>
           )}
           {value === null ? null : (
-            <Animated.Text
-              allowFontScaling={false}
+            <AnimatedBoardText
               style={[
                 look.cut,
                 {
@@ -181,7 +180,7 @@ export const CrosswordCell = memo(function CrosswordCell({
               ]}
             >
               {value}
-            </Animated.Text>
+            </AnimatedBoardText>
           )}
           {wrong ? <WrongMark cell={size} /> : null}
         </Animated.View>

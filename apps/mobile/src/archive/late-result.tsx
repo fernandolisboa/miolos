@@ -13,9 +13,9 @@ import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { accentKey } from "@miolos/ui/accents";
 import { spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
-import { ShareButton } from "../conclusion/share-button";
+import { ShareButton, useShareRoom } from "../conclusion/share-button";
 import { RevealedWords } from "../play/revealed-words";
 import { EndingFlourish } from "../play/stamp";
 import { useAnnouncement } from "../play/use-announcement";
@@ -23,11 +23,9 @@ import { useTheme } from "../theme";
 import { Desk } from "../ui/desk";
 import { TextLink } from "../ui/text-link";
 import { type } from "../ui/type";
+import { Text, useTextFit } from "../ui/text";
 
 const STAMP = 150;
-
-// The share button may come a moment later, and must not push the links down.
-const SHARE_ROOM = 52 + spacing[2] + 21;
 
 const { archive } = messages;
 
@@ -47,6 +45,9 @@ export function LateResult({
   readonly fresh: boolean;
 }) {
   const { palette } = useTheme();
+  const { scale } = useTextFit();
+  const stamp = STAMP * scale;
+  const shareRoom = useShareRoom();
   const snapshot = useRecordSnapshot(game, date);
   const record = snapshot.hydrated ? snapshot.record : undefined;
   const title =
@@ -82,13 +83,13 @@ export function LateResult({
           <View
             aria-hidden
             style={{
-              width: STAMP,
-              height: STAMP,
+              width: stamp,
+              height: stamp,
               alignItems: "center",
               justifyContent: "center",
               borderWidth: 3,
               borderColor: palette[accentKey[game]],
-              borderRadius: STAMP / 2,
+              borderRadius: stamp / 2,
               transform: [{ rotate: "-6deg" }],
             }}
           >
@@ -114,7 +115,10 @@ export function LateResult({
         {word === undefined ? null : (
           <RevealedWords lead={archive.result.wordLead} words={[word]} />
         )}
-        <View style={{ alignSelf: "stretch", minHeight: SHARE_ROOM }}>
+        <View
+          testID="share-room"
+          style={{ alignSelf: "stretch", minHeight: shareRoom }}
+        >
           <ShareButton
             game={game}
             date={date}

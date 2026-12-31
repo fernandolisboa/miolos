@@ -3,11 +3,12 @@ import { useSizeForm } from "@miolos/play/free-play/use-size-form";
 import { minesweeperFreeMessages } from "@miolos/play/minesweeper/free-messages";
 import { radii, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useState } from "react";
-import { Keyboard, Text, TextInput, View } from "react-native";
+import { Keyboard, TextInput, View } from "react-native";
 
 import { useTheme } from "../theme";
 import { Button } from "../ui/button";
 import { type } from "../ui/type";
+import { MAX_SCALE, Text, useTextFit } from "../ui/text";
 
 export function MinesweeperSizeForm({
   size,
@@ -18,6 +19,7 @@ export function MinesweeperSizeForm({
 }) {
   const { palette } = useTheme();
   const { fields, submit } = useSizeForm(size, onPlay);
+  const { scale } = useTextFit();
   const [focused, setFocused] = useState<string | null>(null);
   const play = () => {
     Keyboard.dismiss();
@@ -42,6 +44,7 @@ export function MinesweeperSizeForm({
             {label}
           </Text>
           <TextInput
+            maxFontSizeMultiplier={MAX_SCALE}
             accessibilityLabel={`${label}, ${range}`}
             keyboardType="number-pad"
             selectTextOnFocus
@@ -55,7 +58,7 @@ export function MinesweeperSizeForm({
               setFocused(null);
             }}
             style={{
-              width: 64,
+              width: 64 * scale,
               minHeight: touchTargetMin,
               paddingVertical: 0,
               paddingHorizontal: spacing[2],
@@ -86,7 +89,7 @@ export function MinesweeperSizeForm({
           </Text>
         </View>
       ))}
-      <View style={{ marginTop: type.kicker.lineHeight + spacing[1] }}>
+      <View style={{ marginTop: type.kicker.lineHeight * scale + spacing[1] }}>
         <Button
           variant="accent"
           accent="minesweeper"

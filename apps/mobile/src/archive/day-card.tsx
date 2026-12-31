@@ -4,12 +4,13 @@ import { archiveGameRoute, formatLongDate, messages } from "@miolos/play/i18n";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { DoneChip } from "../hub/done-chip";
 import { accentTint, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 // The chip's padding and border, so it adds no height to the kicker's line.
 const CHIP_OVERHANG = spacing[1] + 1.5;

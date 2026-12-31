@@ -3,13 +3,7 @@ import { gameRows, generalRows } from "@miolos/play/settings/game-settings";
 import { useSettings, type SettingsGame } from "@miolos/play/settings/settings";
 import { shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactElement } from "react";
-import {
-  Modal,
-  ScrollView,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Modal, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { alpha, useTheme } from "../theme";
@@ -17,6 +11,7 @@ import { Button } from "../ui/button";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
 import { SettingRows } from "./setting-rows";
+import { Text } from "../ui/text";
 
 const copy = messages.settings.games;
 

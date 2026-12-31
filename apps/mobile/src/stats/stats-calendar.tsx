@@ -17,12 +17,13 @@ import {
   shownMarks,
 } from "@miolos/play/stats/day-marks";
 import { radii, shadows, spacing, type Palette } from "@miolos/ui/tokens";
-import { Text, View, type ViewStyle } from "react-native";
+import { View, type ViewStyle } from "react-native";
 
 import { useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { SectionHeading } from "../ui/section-heading";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const GAP = 3;
 

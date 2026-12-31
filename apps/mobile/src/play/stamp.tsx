@@ -3,7 +3,7 @@ import { useSettings } from "@miolos/play/settings/settings";
 import { accentKey, type Accent } from "@miolos/ui/accents";
 import { durations, easeSettle, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -11,6 +11,7 @@ import Animated, {
 
 import { useTheme } from "../theme";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 const TILT = "-6deg";
 

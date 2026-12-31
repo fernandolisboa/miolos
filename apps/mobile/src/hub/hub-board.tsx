@@ -9,10 +9,9 @@ import { View } from "react-native";
 import { DoneToday } from "./done-today";
 import { GameCard } from "./game-card";
 import { useDoneViews, type DoneViews } from "./use-done-views";
+import { useTextFit } from "../ui/text";
 
 type Entries = Readonly<Record<Game, DayEntry>>;
-
-const COLUMNS = 2;
 
 const doneIn = (entries: Entries) =>
   DAY_GAMES.filter((game) => entries[game].status !== "pending");
@@ -52,9 +51,11 @@ export function CardGrid({
   readonly games: readonly Game[];
   readonly views?: DoneViews;
 }) {
+  const { stacked } = useTextFit();
+  const columns = stacked ? 1 : 2;
   const rows = Array.from(
-    { length: Math.ceil(games.length / COLUMNS) },
-    (_, row) => games.slice(row * COLUMNS, (row + 1) * COLUMNS),
+    { length: Math.ceil(games.length / columns) },
+    (_, row) => games.slice(row * columns, (row + 1) * columns),
   );
 
   return (
@@ -69,8 +70,8 @@ export function CardGrid({
             <GameCard
               key={game}
               game={game}
-              place={at * COLUMNS + column}
-              wide={row.length === 1}
+              place={at * columns + column}
+              wide={!stacked && row.length === 1}
               done={views && (views(game) ?? null)}
             />
           ))}

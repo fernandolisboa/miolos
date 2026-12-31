@@ -14,7 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
   cubicBezier,
   useReducedMotion,
@@ -33,6 +33,7 @@ import { HintContext } from "./hint-context";
 import { MistakeMarks } from "./mistake-marks";
 import { PlayPage } from "./play-page";
 import { useAnnouncement } from "./use-announcement";
+import { Text, useTextFit } from "../ui/text";
 
 export type PlayGame = Exclude<Game, "termo">;
 
@@ -279,19 +280,20 @@ function HintButton({
 // appears without moving the board (see ADR-0198).
 function FullSlot({ text }: { readonly text: string | null }) {
   const { palette } = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const { scale, stacked } = useTextFit();
+  const lines = stacked ? 2 : 1;
 
   return (
     <View
       testID="full-slot"
       style={{
-        height: type.note.lineHeight * fontScale,
+        height: lines * type.note.lineHeight * scale,
         marginBottom: -spacing[3],
       }}
     >
       {text === null ? null : (
         <Text
-          numberOfLines={1}
+          numberOfLines={lines}
           adjustsFontSizeToFit
           style={[type.note, { color: palette.ink, textAlign: "center" }]}
         >

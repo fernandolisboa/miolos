@@ -486,7 +486,7 @@ describe("while the words are drawn", () => {
     expect(byId("keyface-q")).toBeOnTheScreen();
     expect(screen.queryByTestId("key-q", hidden)).toBeNull();
     expect(styleById("board-card").width).toBeCloseTo(317.46);
-    expect(styleById("notice").minHeight).toBe(28);
+    expect(styleById("notice").minHeight).toBe(2 * 28);
     expect(styleById("termo-keyboard").marginTop).toBe(0);
     expect(byId("board-well").parent).toBe(byId("play-frame"));
     expect(screen.getByText("0 de 9")).toBeOnTheScreen();

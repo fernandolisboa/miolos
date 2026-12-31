@@ -1,9 +1,10 @@
 import { accentKey, inkOnAccent, type Accent } from "@miolos/ui/accents";
 import { radii, spacing, touchTargetMin } from "@miolos/ui/tokens";
-import { Pressable, Text } from "react-native";
+import { Pressable } from "react-native";
 
 import { useTheme } from "../theme";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function AccentLink({
   accent,

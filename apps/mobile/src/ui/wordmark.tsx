@@ -1,8 +1,9 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "../theme";
 import { BrandMark } from "./brand-mark";
 import { type } from "./type";
+import { Text } from "./text";
 
 export function Wordmark({
   label,

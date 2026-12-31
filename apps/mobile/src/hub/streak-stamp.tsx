@@ -1,11 +1,12 @@
 import { messages } from "@miolos/play/i18n";
 import { shadows, spacing } from "@miolos/ui/tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 
 import { useStreak } from "../streak/streak";
 import { alpha, useTheme } from "../theme";
 import { Raised } from "../ui/raised";
 import { type } from "../ui/type";
+import { Text } from "../ui/text";
 
 export function StreakStamp() {
   const { palette } = useTheme();

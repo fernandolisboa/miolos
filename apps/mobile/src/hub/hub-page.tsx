@@ -8,7 +8,7 @@ import { adSlotPlacements } from "@miolos/ui";
 import { spacing } from "@miolos/ui/tokens";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { copy } from "../copy";
 import { flags } from "../dev/flags";
@@ -23,6 +23,7 @@ import { ArchiveMark } from "./archive-mark";
 import { FreePlayMark } from "./free-play-mark";
 import { HubMenu } from "./hub-menu";
 import { StreakStamp } from "./streak-stamp";
+import { Text, useTextFit } from "../ui/text";
 
 export function HubPage({
   date,
@@ -33,21 +34,34 @@ export function HubPage({
   readonly meta?: ReactNode;
   readonly children: ReactNode;
 }) {
+  const { stacked } = useTextFit();
+
   return (
     <Desk>
       <View
         style={{ flexGrow: 1, paddingTop: 26, paddingHorizontal: spacing[5] }}
       >
         <View
+          testID="hoje-header"
           style={{
-            flexDirection: "row",
-            alignItems: "flex-start",
+            flexDirection: stacked ? "column" : "row",
+            alignItems: stacked ? "stretch" : "flex-start",
             justifyContent: "space-between",
             gap: spacing[3],
           }}
         >
           <Heading date={date} meta={meta} />
-          <View style={{ alignItems: "flex-end", gap: spacing[3] }}>
+          <View
+            style={
+              stacked
+                ? {
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                  }
+                : { alignItems: "flex-end", gap: spacing[3] }
+            }
+          >
             <StreakStamp />
             <HubMenu />
           </View>
@@ -55,7 +69,11 @@ export function HubPage({
         {children}
         <View
           testID="doors"
-          style={{ flexDirection: "row", gap: 14, marginTop: spacing[8] }}
+          style={{
+            flexDirection: stacked ? "column" : "row",
+            gap: stacked ? 22 : 14,
+            marginTop: spacing[8],
+          }}
         >
           <PaperLink
             variant="door"
@@ -104,12 +122,13 @@ function Heading({
   readonly meta: ReactNode;
 }) {
   const { palette } = useTheme();
+  const { scale, stacked } = useTextFit();
   // Under 375 the meta wraps to two lines, kept so the day mark moves nothing.
   const metaHeight = useWindowDimensions().width < 375 ? 38 : 20;
   const dateLine = [type.date, { color: palette.ink }];
 
   return (
-    <View style={{ flex: 1, alignItems: "flex-start" }}>
+    <View style={{ flex: stacked ? undefined : 1, alignItems: "flex-start" }}>
       <Pressable
         testID="wordmark"
         accessible={false}
@@ -139,7 +158,10 @@ function Heading({
       <View
         testID="date"
         accessible={date !== undefined}
-        style={{ minHeight: 2 * type.date.lineHeight, marginTop: spacing[2] }}
+        style={{
+          minHeight: 2 * type.date.lineHeight * scale,
+          marginTop: spacing[2],
+        }}
       >
         {date === undefined ? null : (
           <>
@@ -155,7 +177,7 @@ function Heading({
           flexWrap: "wrap",
           alignItems: "center",
           columnGap: spacing[3],
-          minHeight: metaHeight,
+          minHeight: metaHeight * scale,
           marginTop: 5,
         }}
       >
