@@ -46,7 +46,7 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-MOB`  | `S1773`   | `S1772`        | never used            |
 | `T-LINT` | `S916`    | `S888`         | `T-LINT-10`           |
 
-#577 (a daily open past midnight says the day turned) spent **`T-WEB-S2702…S2705`** (`day-turned.test.tsx`), out of a reserved `S2702…S2721` whose rest is **burned**. Re-aimed in place: `T-WEB-S185`, `S244`, `S579`, `S596`, `S924`. `S2682…S2701` were reserved for #576.
+#577 (a daily open past midnight says the day turned) spent **`T-WEB-S2702…S2705`** (`day-turned.test.tsx`), out of a reserved `S2702…S2721` whose rest is **burned**. Re-aimed in place: `T-WEB-S185`, `S244`, `S579`, `S596`, `S924`. Its iOS run also added **`T-MOB-S1439a`** (`shards.test.ts`: which log lines mean that Maestro's driver died). `S2682…S2701` were reserved for #576.
 
 #578 (the year in Hoje's date and Sudoku notes at large text) spent **`T-WEB-S2722…S2724`** (`hoje.smoke.test.tsx`: `S2722`; `sudoku-screen.test.tsx`: `S2723`, `S2724`). `S2682…S2721` were reserved for #576 and #577, and `S2725…S2741` are **burned**. Re-aimed in place: `T-WEB-S34` reads the Sudoku's own card padding.
 

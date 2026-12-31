@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import shards from "../.maestro/shards.json";
@@ -77,6 +84,35 @@ it("T-MOB-S1439 gives every scroll in a flow the time a slow device needs", () =
       .map(([step]) => `${flow}: ${step}`),
   );
   expect(short).toEqual([]);
+});
+
+const DRIVER =
+  "error: -[maestro_driver_iosUITests.maestro_driver_iosUITests testHttpServer] : ";
+
+it.each([
+  [`${DRIVER}Failed to get screenshot: Timed out`, true],
+  [
+    `${DRIVER}Failed to resolve query: Timed out while evaluating UI query.`,
+    true,
+  ],
+  [`${DRIVER}Failed to resolve query: No matches found`, false],
+  ['Assertion is false: "Como jogar" is visible', false],
+])("T-MOB-S1439a tells a dead driver from a failed check: %s", (line, dead) => {
+  const [fault] = /^device_fault\(\) \{$[\s\S]*?^\}$/m.exec(
+    readFileSync(join(__dirname, "../scripts/maestro.sh"), "utf8"),
+  )!;
+  const out = mkdtempSync(join(tmpdir(), "shard-"));
+  try {
+    writeFileSync(join(out, "xctest_runner.log"), `${line}\n`);
+    const said = execFileSync(
+      "bash",
+      ["-c", `out="$1"\n${fault}\ndevice_fault . || true`, "bash", out],
+      { encoding: "utf8" },
+    );
+    expect(said).toBe(dead ? `${line}\n` : "");
+  } finally {
+    rmSync(out, { recursive: true });
+  }
 });
 
 it.each([

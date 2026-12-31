@@ -62,7 +62,7 @@ run() {
 # or it was too slow for Maestro's driver, which then dies. "touching" matters: a
 # digitizer also disappears after every good touch. See ADR-0172.
 device_fault() {
-  local driver="testHttpServer\] : Failed to get (list of active applications|screenshot):"
+  local driver="testHttpServer\] : Failed to (get (list of active applications|screenshot):|resolve query: Timed out)"
   grep -rhsE -m1 "device offline|digitizer did disappear.* touching;|$driver" "$out/$1" |
     cut -c1-300
 }
