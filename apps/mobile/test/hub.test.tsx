@@ -437,6 +437,14 @@ describe("the guesses of a done Termo", () => {
 });
 
 describe("the header", () => {
+  it("T-MOB-S1813 keeps the year with the word before it, so it never wraps alone", async () => {
+    await openHoje({ "/day": answers(aDay(TODAY)) });
+    expect(
+      within(screen.getByTestId("date")).getByText(/^25 de dezembro/).props
+        .children,
+    ).toBe("25 de dezembro de\u00a02026");
+  });
+
   it("T-MOB-S1171 writes the server's day, and counts the games won out of the site's seven", async () => {
     await openHoje({
       "/day": answers(
@@ -643,7 +651,7 @@ it("T-MOB-S1172b every word on the dark Hoje is in the dark theme's ink, at the 
     ["Miolos", ink, 28],
     [messages.brand.tagline, ink2, 12],
     ["sexta-feira,", ink, 19],
-    ["25 de dezembro de 2026", ink, 19],
+    ["25 de dezembro de\u00a02026", ink, 19],
     ["5 de 7 concluídos", ink2, 12],
     ["Dia Cheio", ink, 11],
     ["2", accentApp, 30],
