@@ -5,6 +5,7 @@
   --stats-card-rot: 0.5deg;
   --tape-rot: 3deg;
   --board-max: 600px;
+  --board-min: clamp(280px, 17.5rem, min(328px, 100vw - 2 * var(--space-4)));
   --board-below: calc(var(--space-6) + 52px + var(--space-2) + 44px);
 }
 
@@ -82,13 +83,13 @@
 
 .notes {
   position: absolute;
-  inset: 3px;
+  inset: 2px;
   display: grid;
   grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
   place-items: center;
   color: var(--ink-2);
   font-family: var(--font-ui);
-  font-size: clamp(8px, calc(var(--board-side) * 0.026), 13px);
+  font-size: clamp(7px, calc(var(--board-side) * 0.026), 13px);
   font-weight: 500;
   line-height: 1;
   pointer-events: none;
@@ -150,8 +151,10 @@
 }
 
 .noteMatch {
-  padding: 1px 2px;
-  border-radius: 3px;
+  place-self: stretch;
+  display: grid;
+  place-content: center;
+  border-radius: 2px;
   background: var(--accent);
   color: var(--ink-on-accent);
   font-weight: 700;
@@ -392,6 +395,7 @@
 
 @media (max-width: 48em) {
   .pageSudoku {
+    --grid-card-pad: 6px;
     --board-below: calc(var(--space-4) + 2 * 48px + var(--space-2));
   }
 
