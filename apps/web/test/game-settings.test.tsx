@@ -36,6 +36,8 @@ import { flushGeneration } from "./free-generation";
 import { openTab } from "./open-tab";
 import { serverPaint } from "./server-paint";
 
+import { drawnText } from "./drawn-text";
+
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
   flushPendingCompletions: vi.fn((record?: unknown) => Promise.resolve(record)),
@@ -231,11 +233,11 @@ describe("Ajustes lists every setting, saves it on this device and updates open 
     ]);
 
     const general = screen.getByRole("group", { name: copy.general });
-    expect(
-      within(general)
-        .getAllByRole("switch")
-        .map((s) => s.textContent),
-    ).toEqual([copy.on, copy.on, copy.off]);
+    expect(within(general).getAllByRole("switch").map(drawnText)).toEqual([
+      copy.on,
+      copy.on,
+      copy.off,
+    ]);
     expect(
       within(general).getByRole("switch", { name: copy.flags.showClock.label }),
     ).toBeInTheDocument();

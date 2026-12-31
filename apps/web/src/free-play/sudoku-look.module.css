@@ -97,7 +97,7 @@
   );
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .formas.formas {
     --edge-gap: 3px;
   }

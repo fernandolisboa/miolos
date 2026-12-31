@@ -106,6 +106,7 @@ export function AttachForm({ onDismiss }: { onDismiss?: () => void }) {
           className={styles.emailInput}
           type="email"
           autoComplete="email"
+          size={1}
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);

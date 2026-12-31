@@ -10,6 +10,7 @@ import AdminPage, { metadata } from "../app/admin/page";
 import settingsStyles from "../app/ajustes/page.module.css";
 import { bodyOf, decl, stylesheet } from "./css-source";
 import { jsonResponse } from "./fetch-stub";
+import { drawnText as stateOf } from "./drawn-text";
 
 vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
@@ -270,7 +271,7 @@ describe("a boolean key is a switch row that saves on tap (T-WEB-S1082)", () => 
     const button = await toggle();
 
     expect(button).toHaveAttribute("aria-checked", "false");
-    expect(button).toHaveTextContent(copy.config.off);
+    expect(stateOf(button)).toBe(copy.config.off);
     expect(button).toHaveAccessibleDescription(copy.keys[KEY].hint);
     expect(
       screen.getByText(copy.config.switchDefault(false)),
@@ -293,7 +294,7 @@ describe("a boolean key is a switch row that saves on tap (T-WEB-S1082)", () => 
     save.finish(jsonResponse(200, admin({ ...CONFIG, [KEY]: true })));
     expect(await screen.findByText(copy.config.saved)).toBeInTheDocument();
     expect(button).toHaveAttribute("aria-checked", "true");
-    expect(button).toHaveTextContent(copy.config.on);
+    expect(stateOf(button)).toBe(copy.config.on);
     expect(button).toBeEnabled();
   });
 
@@ -311,7 +312,7 @@ describe("a boolean key is a switch row that saves on tap (T-WEB-S1082)", () => 
 
       expect(await screen.findByText(copy.config.failed)).toBeInTheDocument();
       expect(button).toHaveAttribute("aria-checked", "true");
-      expect(button).toHaveTextContent(copy.config.on);
+      expect(stateOf(button)).toBe(copy.config.on);
       expect(button).toBeEnabled();
       view.unmount();
     }

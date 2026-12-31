@@ -70,7 +70,7 @@
   padding: 0 var(--space-5);
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 19px;
+  font-size: 1.1875rem;
   text-decoration: none;
 }
 
@@ -83,9 +83,9 @@
   outline-offset: -2px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .link {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 }
 

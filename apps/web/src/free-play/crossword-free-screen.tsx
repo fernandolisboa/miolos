@@ -31,7 +31,16 @@ export function CrosswordFreeScreen({
   const generation = useFreeCrossword(size, deps);
   const { current, host } = useHostedCrossword(generation.phase);
   const board = current?.board;
-  const choices = [sizeChoice(size, setSize)];
+  const sizes = sizeChoice(size, setSize);
+  const choices = [
+    {
+      ...sizes,
+      options: sizes.options.map((option) => ({
+        ...option,
+        aria: `${sizes.label}: ${option.label}`,
+      })),
+    },
+  ];
 
   return (
     <>

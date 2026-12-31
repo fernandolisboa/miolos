@@ -15,7 +15,7 @@
   border-radius: var(--radius);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -37,7 +37,7 @@
 .heading {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink-2);
   text-transform: uppercase;
@@ -50,7 +50,7 @@
 .groupHeading {
   margin: 0 0 var(--space-1);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -74,7 +74,7 @@
   border-radius: var(--radius);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-settle);
@@ -113,5 +113,17 @@
 @media (prefers-reduced-motion: reduce) {
   .item {
     transition: none;
+  }
+}
+
+@media (max-width: 19.5em) {
+  .activeBar {
+    flex: none;
+    height: calc(4 * 1.3em + 2 * var(--space-2) + 3px);
+  }
+
+  .activeText {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 }

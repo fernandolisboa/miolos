@@ -1,5 +1,5 @@
 /* File order is load-bearing: test/css-source.ts `bodyOf` is first-match, so top-level
-   rules come first, then the 768px and 480px blocks, then reduced motion; one top-level `.cell`. */
+   rules come first, then the 48em and 480px blocks, then reduced motion; one top-level `.cell`. */
 
 .pageNonogram {
   --grid-card-rot: -0.7deg;
@@ -39,7 +39,7 @@
 }
 
 .sizeCard {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -265,7 +265,7 @@
   pointer-events: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .pageNonogram {
     --board-below: calc(
       var(--space-4) + 48px + 2 * var(--space-1) + 3px + var(--board-overhang)
@@ -286,7 +286,7 @@
   }
 }
 
-/* A phone's board takes the column's width and the page scrolls instead; the gutter is `.page`'s 768px padding. */
+/* A phone's board takes the column's width and the page scrolls instead; the gutter is `.page`'s 48em padding. */
 @media (max-width: 480px) {
   .pageNonogram {
     --board-min: min(100vw - 2 * var(--space-4), var(--board-max));

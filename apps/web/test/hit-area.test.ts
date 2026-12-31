@@ -65,7 +65,7 @@ describe("the controls with a neighbour in the way take their own rules (T-WEB-S
   it("grows Desfazer and Refazer outward, away from each other, where they are 40px wide", () => {
     const narrow = bodyOf(
       stylesheet("src/play/undo-control.module.css"),
-      "@media (max-width: 389px)",
+      "@media (max-width: 24.3125em)",
     );
     expect(decl(bodyOf(narrow, ".control::before"), "content")).toBe('""');
     expect(decl(bodyOf(narrow, ".control::before"), "position")).toBe(
@@ -90,7 +90,7 @@ describe("the controls with a neighbour in the way take their own rules (T-WEB-S
   it("stacks the rules (i) above the board, which would otherwise take the lower edge of its tap", () => {
     const column = bodyOf(
       stylesheet("src/play/screen.module.css"),
-      "@media (max-width: 1023px)",
+      "@media (max-width: 63.9375em)",
     );
     const toggle = bodyOf(column, ".rulesToggle");
     expect(decl(toggle, "position")).toBe("relative");

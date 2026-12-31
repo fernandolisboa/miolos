@@ -743,7 +743,7 @@ describe("the six tile states and the four key states, as stylesheet text (T-WEB
     expect(decl(bodyOf(css, ".tilePresent"), "text-decoration-thickness")).toBe(
       "3px",
     );
-    const geometry = bodyOf(css, "@media (max-width: 768px)");
+    const geometry = bodyOf(css, "@media (max-width: 48em)");
     expect(
       decl(bodyOf(geometry, ".tilePresent"), "text-decoration-thickness"),
     ).toBe("2px");
@@ -810,7 +810,7 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
     expect(pixels(decl(bodyOf(css, ".grid"), "gap"))).toBe(4);
     expect(pixels(decl(bodyOf(css, ".row"), "gap"))).toBe(4);
 
-    const geometry = bodyOf(css, "@media (max-width: 768px)");
+    const geometry = bodyOf(css, "@media (max-width: 48em)");
     expect(bodyOf(geometry, ".tilePresent")).toBeDefined();
     expect(pixels(decl(bodyOf(geometry, ".grid"), "gap"))).toBe(3);
     expect(pixels(decl(bodyOf(geometry, ".row"), "gap"))).toBe(3);
@@ -827,12 +827,12 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
       {
         padding: pixels(
           decl(
-            bodyOf(bodyOf(shared, "@media (max-width: 768px)"), ".gridCard"),
+            bodyOf(bodyOf(shared, "@media (max-width: 48em)"), ".gridCard"),
             "padding",
           ),
         ),
         gap: pixels(
-          decl(bodyOf(bodyOf(css, "@media (max-width: 768px)"), ".row"), "gap"),
+          decl(bodyOf(bodyOf(css, "@media (max-width: 48em)"), ".row"), "gap"),
         ),
       },
       {
@@ -856,12 +856,12 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
     const shared = stylesheet("src/play/screen.module.css");
     const padding = pixels(
       decl(
-        bodyOf(bodyOf(shared, "@media (max-width: 768px)"), ".gridCard"),
+        bodyOf(bodyOf(shared, "@media (max-width: 48em)"), ".gridCard"),
         "padding",
       ),
     );
     const gap = pixels(
-      decl(bodyOf(bodyOf(css, "@media (max-width: 768px)"), ".row"), "gap"),
+      decl(bodyOf(bodyOf(css, "@media (max-width: 48em)"), ".row"), "gap"),
     );
     const tile =
       (boardFloor() - 2 * (padding + 1) - (WORD_LENGTH - 1) * gap) /
@@ -1429,9 +1429,9 @@ function nonceText(container: HTMLElement): string {
 }
 
 function mobileChrome(css: string): string {
-  const geometry = bodyOf(css, "@media (max-width: 768px)");
+  const geometry = bodyOf(css, "@media (max-width: 48em)");
   const rest = css.slice(css.indexOf(geometry) + geometry.length);
-  return bodyOf(rest, "@media (max-width: 768px)");
+  return bodyOf(rest, "@media (max-width: 48em)");
 }
 
 describe("the active row is a roving-focus input row (T-WEB-S641)", () => {

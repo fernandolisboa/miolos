@@ -5,7 +5,7 @@ import { bodyOf, decl, pixels, stylesheet, token } from "./css-source";
 const sheet = stylesheet("app/arquivo/arquivo.module.css");
 
 function mobile(): string {
-  const at = sheet.indexOf("@media (max-width: 768px)");
+  const at = sheet.indexOf("@media (max-width: 48em)");
   expect(at).toBeGreaterThan(-1);
   return sheet.slice(at);
 }

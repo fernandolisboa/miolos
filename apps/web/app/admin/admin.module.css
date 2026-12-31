@@ -9,7 +9,7 @@
 }
 
 .label {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -28,7 +28,7 @@
   min-height: var(--touch-target-min);
   padding: 0 var(--space-3);
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink);
   background: var(--paper-desk);
   border: 1px solid var(--line);
@@ -51,7 +51,7 @@
 }
 
 .range {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -80,7 +80,7 @@
 
 .email {
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   overflow-wrap: anywhere;
   user-select: all;

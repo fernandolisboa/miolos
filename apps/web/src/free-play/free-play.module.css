@@ -5,17 +5,23 @@
   margin-bottom: var(--space-4);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .choicePicker {
     margin-bottom: var(--space-2);
   }
 }
 
 /* four chips do not fit one row on a phone: two by two, never three and one */
-@media (width < 560px) {
+@media (width < 35em) {
   .choicePicker:has(> :nth-child(4):last-child) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 19.5em) {
+  .choicePicker:has(> :nth-child(4):last-child) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -35,7 +41,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 25em) {
   .choicePicker {
     gap: var(--space-1);
   }
@@ -161,7 +167,7 @@
 
 .generating {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
   text-align: center;
 }
@@ -186,7 +192,7 @@
 
 .errorBody {
   margin: var(--space-3) 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -266,13 +272,13 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 600;
-  font-size: 30px;
+  font-size: 1.875rem;
   color: var(--ink);
 }
 
 .modeLine {
   margin: var(--space-4) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -297,14 +303,14 @@
 }
 
 .wordLead {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
 }
 
 .word {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 34px;
+  font-size: 2.125rem;
   letter-spacing: 0.06em;
   color: var(--ink);
 }
@@ -370,7 +376,7 @@
   composes: target from "../components/hit-area.module.css";
   align-self: center;
   margin-top: var(--space-2);
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   text-decoration: none;
   border-bottom: 1px solid var(--line);

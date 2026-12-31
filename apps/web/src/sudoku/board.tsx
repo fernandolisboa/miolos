@@ -18,7 +18,13 @@ import {
 import { boardHighlights, toneHighlight } from "@miolos/play/sudoku/highlights";
 import { noteDigits } from "@miolos/play/sudoku/notes";
 import type { SudokuCellValue, SudokuDigit } from "@miolos/play/sudoku/state";
-import { useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type KeyboardEvent,
+} from "react";
 
 import { WrongMark } from "../play/wrong-mark";
 import styles from "./sudoku-board.module.css";
@@ -211,18 +217,21 @@ export function Board({
             {value}
             {value === null && cellNotes.length > 0 ? (
               <span aria-hidden className={styles.notes}>
-                {DIGITS.map((digit) =>
-                  cellNotes.includes(digit) ? (
-                    <span
-                      key={digit}
-                      className={digit === noted ? styles.noteMatch : undefined}
-                    >
-                      {digit}
-                    </span>
-                  ) : (
-                    <span key={digit} />
-                  ),
-                )}
+                {DIGITS.map((digit) => (
+                  <Fragment key={digit}>
+                    {cellNotes.includes(digit) ? (
+                      <span
+                        className={
+                          digit === noted ? styles.noteMatch : undefined
+                        }
+                      >
+                        {digit}
+                      </span>
+                    ) : (
+                      <span />
+                    )}{" "}
+                  </Fragment>
+                ))}
               </span>
             ) : null}
             {cell.wrong ? <WrongMark /> : null}

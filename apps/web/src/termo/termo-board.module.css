@@ -11,7 +11,7 @@
   --board-min: 338px;
   --key-row: 48px;
   --keyboard-width: 608px;
-  --notice-min: 36px;
+  --notice-min: 2.25rem;
 }
 
 .grid {
@@ -137,12 +137,17 @@
   gap: var(--space-2);
   min-height: var(--notice-min);
   margin-top: var(--space-2);
+  /* The (i) takes the left end; the notice stays clear of it, centred. */
+  padding-inline: max(
+    0px,
+    50% - var(--keyboard-width) / 2 + 24px + var(--space-2)
+  );
 }
 
 .notice {
   margin: 0;
   padding: var(--space-1) var(--space-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-align: center;
@@ -276,7 +281,7 @@
   composes: hidden from "../components/visually-hidden.module.css";
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .tilePresent {
     text-decoration-thickness: 2px;
   }
@@ -290,7 +295,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .keyboard {
     box-sizing: border-box;
     width: 100%;
@@ -311,8 +316,18 @@
     box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
   }
 
+  .noticeRow {
+    padding-inline: 0;
+  }
+
   .affordance {
     display: none;
+  }
+}
+
+@media (max-width: 19.5em) {
+  .noticeRow {
+    flex-direction: column;
   }
 }
 

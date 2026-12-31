@@ -70,12 +70,12 @@
 
   --font-display: 'Fraunces', serif;
   --font-ui: 'Instrument Sans', sans-serif;
-  --text-kicker: 600 11px/1 var(--font-ui);
-  --text-body: 400 14px/1.5 var(--font-ui);
-  --text-button: 600 14px/1 var(--font-ui);
-  --text-card-title: 550 30px/1.1 var(--font-display);
-  --text-screen-title: 550 54px/1 var(--font-display);
-  --text-numeral-lg: 600 44px/1 var(--font-display);
+  --text-kicker: 600 0.6875rem/1 var(--font-ui);
+  --text-body: 400 0.875rem/1.5 var(--font-ui);
+  --text-button: 600 0.875rem/1 var(--font-ui);
+  --text-card-title: 550 1.875rem/1.1 var(--font-display);
+  --text-screen-title: 550 3.375rem/1 var(--font-display);
+  --text-numeral-lg: 600 2.75rem/1 var(--font-display);
 
   --radius: 6px;
   --radius-cell: 5px;

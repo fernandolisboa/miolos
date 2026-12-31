@@ -8,16 +8,16 @@ import { bodyOf, decl, ruleIndex, stylesheet } from "./css-source";
 
 const css = stylesheet("app/page.module.css");
 const row = stylesheet("src/hub/card-row.module.css");
-const rowWide = bodyOf(row, "@media (min-width: 1280px)");
-const rowPhone = bodyOf(row, "@media (max-width: 768px)");
-const rowDesktop = bodyOf(row, "@media (width > 768px)");
+const rowWide = bodyOf(row, "@media (min-width: 80em)");
+const rowPhone = bodyOf(row, "@media (max-width: 48em)");
+const rowDesktop = bodyOf(row, "@media (width > 48em)");
 const rowRounded = bodyOf(
   bodyOf(row, "@supports (inline-size: round(up, 1px, 1px))"),
-  "@media (width > 768px)",
+  "@media (width > 48em)",
 );
-const phone = bodyOf(css, "@media (max-width: 768px)");
-const desktop = bodyOf(css, "@media (width > 768px)");
-const wideCard = bodyOf(css, "@container hub-card (min-width: 400px)");
+const phone = bodyOf(css, "@media (max-width: 48em)");
+const desktop = bodyOf(css, "@media (width > 48em)");
+const wideCard = bodyOf(css, "@container hub-card (min-width: 25rem)");
 const SLOT_ODD_LAST =
   ".slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))";
 const ODD_LAST =
@@ -96,7 +96,7 @@ describe("the hub's cards wrap into balanced, centred rows of at most seven (T-W
     ).toBe("block");
   });
 
-  it("keeps the button and the done stamp in one box on one line", () => {
+  it("keeps the button and the done stamp in one box, on one line while it fits", () => {
     expect(decl(bodyOf(css, ".cta"), "box-sizing")).toBe("border-box");
     expect(decl(bodyOf(css, ".done"), "white-space")).toBe("nowrap");
     expect(decl(bodyOf(css, ".action"), "margin-top")).toBe("auto");
@@ -131,7 +131,7 @@ describe("a desktop card wider than 400px lays out as a row, and its tilt eases 
   });
 
   it("comes after every top-level card rule it overrides, and leaves the phone alone", () => {
-    const query = ruleIndex(css, "@container hub-card (min-width: 400px)");
+    const query = ruleIndex(css, "@container hub-card (min-width: 25rem)");
     for (const rule of [".card", ".thumb", ".cardBody", ".action", ".cta"]) {
       expect(ruleIndex(css, rule), rule).toBeLessThan(query);
     }

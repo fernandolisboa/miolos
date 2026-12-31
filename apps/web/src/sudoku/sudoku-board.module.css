@@ -301,6 +301,7 @@
 }
 
 .keypadMark {
+  composes: drawn from "../components/drawn-text.module.css";
   position: absolute;
   top: 2px;
   right: 4px;
@@ -368,7 +369,7 @@
 }
 
 .levelCard {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -389,7 +390,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .pageSudoku {
     --board-below: calc(var(--space-4) + 2 * 48px + var(--space-2));
   }

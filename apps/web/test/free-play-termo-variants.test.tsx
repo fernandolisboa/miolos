@@ -426,7 +426,7 @@ describe("the variant chunk never reaches the free pool (T-WEB-S895)", () => {
 
 describe("the variant layout, as stylesheet text (T-WEB-S896)", () => {
   const css = stylesheet("src/free-play/termo-variants.module.css");
-  const phone = bodyOf(css, "@media (max-width: 768px)");
+  const phone = bodyOf(css, "@media (max-width: 48em)");
   const quartetoPhone = bodyOf(phone, ".page.quarteto");
 
   it("sizes a tile from one board's width through --boards-across", () => {
@@ -437,7 +437,7 @@ describe("the variant layout, as stylesheet text (T-WEB-S896)", () => {
     expect(decl(bodyOf(css, ".page.quarteto"), "--boards-across")).toBe("4");
     expect(
       decl(
-        bodyOf(bodyOf(css, "@media (max-width: 1119px)"), ".page.quarteto"),
+        bodyOf(bodyOf(css, "@media (max-width: 69.9375em)"), ".page.quarteto"),
         "--boards-across",
       ),
     ).toBe("2");
@@ -445,7 +445,7 @@ describe("the variant layout, as stylesheet text (T-WEB-S896)", () => {
 
   it("drops the title, tightens the notice and the tile gap for Quarteto on a phone, through hooks the shared sheets default", () => {
     expect(decl(quartetoPhone, "--title-display")).toBe("none");
-    expect(decl(quartetoPhone, "--notice-min")).toBe("28px");
+    expect(decl(quartetoPhone, "--notice-min")).toBe("1.75rem");
     expect(decl(quartetoPhone, "--keyboard-gap")).toBe("0px");
     expect(decl(quartetoPhone, "--tile-gap")).toBe("2px");
     expect(
@@ -467,7 +467,7 @@ describe("the variant layout, as stylesheet text (T-WEB-S896)", () => {
     const floorWidth = (body: string) =>
       pixels(decl(body, "--board-min")) * Number(decl(body, "--board-aspect"));
     const tablet = bodyOf(
-      bodyOf(css, "@media (max-width: 1119px)"),
+      bodyOf(css, "@media (max-width: 69.9375em)"),
       ".page.quarteto",
     );
 

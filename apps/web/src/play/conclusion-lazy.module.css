@@ -15,7 +15,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 560px;
-  height: 280px;
+  height: 17.5rem;
   background: var(--paper-card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -51,7 +51,7 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 550;
   line-height: 1.15;
 }
@@ -61,8 +61,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 150px;
-  height: 150px;
+  width: 9.375rem;
+  height: 9.375rem;
   margin-top: var(--space-6);
   border: 3px solid var(--ink);
   border-radius: 50%;
@@ -70,14 +70,14 @@
 }
 
 .stampLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .stampTime {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 2.5rem;
   font-weight: 600;
   line-height: 1.15;
 }
@@ -89,9 +89,9 @@
   color: var(--ink);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .skeletonCard {
-    height: 220px;
+    height: 13.75rem;
   }
 
   .fallbackCard {

@@ -45,7 +45,8 @@ function cellAt(index: number, size = 5): HTMLElement {
 }
 
 function radio(size: CrosswordSize): HTMLElement {
-  return screen.getByRole("radio", { name: messages.freePlay.size.aria(size) });
+  const { label, option } = messages.freePlay.size;
+  return screen.getByRole("radio", { name: `${label}: ${option(size)}` });
 }
 
 function puzzleOf(

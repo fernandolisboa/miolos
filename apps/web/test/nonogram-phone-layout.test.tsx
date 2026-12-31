@@ -17,7 +17,7 @@ describe("on a phone the Nonogram board takes the column's width (T-WEB-S1105)",
     );
     expect(
       decl(
-        bodyOf(bodyOf(GAME_CSS, "@media (max-width: 768px)"), ".pageNonogram"),
+        bodyOf(bodyOf(GAME_CSS, "@media (max-width: 48em)"), ".pageNonogram"),
         "--board-min",
       ),
     ).toBeUndefined();
@@ -25,7 +25,7 @@ describe("on a phone the Nonogram board takes the column's width (T-WEB-S1105)",
 
   it("mirrors the gutter `.page` keeps on a phone", () => {
     const padding = decl(
-      bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 768px)"), ".page"),
+      bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 48em)"), ".page"),
       "padding",
     );
     expect(padding?.split(/\s+/)[1]).toBe("var(--space-4)");

@@ -39,6 +39,7 @@ function texture(color: string): Declaration {
 }
 
 const px = (value: number) => `${String(value)}px`;
+const rem = (value: number) => `${String(value / 16)}rem`;
 
 const scaleGroups: Group[] = [
   [
@@ -47,7 +48,7 @@ const scaleGroups: Group[] = [
     ...Object.entries(typography).map(
       ([key, { family, weight, size, lineHeight }]): Declaration => [
         `--text-${cssVar(key).slice(2)}`,
-        `${String(weight)} ${px(size)}/${String(lineHeight)} ${fontVars[family]}`,
+        `${String(weight)} ${rem(size)}/${String(lineHeight)} ${fontVars[family]}`,
       ],
     ),
   ],

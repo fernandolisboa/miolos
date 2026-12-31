@@ -35,7 +35,7 @@
 }
 
 .sizeCard {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -140,7 +140,7 @@
   margin: var(--space-6) 0 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .pageQueens {
     --board-below: 0px;
   }

@@ -1,6 +1,6 @@
 import { useCrosswordBoard } from "@miolos/play/crossword/use-crossword-board";
 import { messages } from "@miolos/play/i18n";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import boardStyles from "../src/crossword/crossword-board.module.css";
@@ -59,9 +59,9 @@ describe("a 7x7 Cruzadinha renders and navigates by its own side (T-WEB-S675)", 
   it("places each clue number on the cell where its entry starts", () => {
     render(<Harness />);
 
-    expect(within(cell(0)).getByText("1")).toBeTruthy();
-    expect(within(cell(6)).getByText("2")).toBeTruthy();
-    expect(within(cell(42)).getByText("3")).toBeTruthy();
+    const drawn = (index: number) =>
+      cell(index).querySelector("[data-text]")?.getAttribute("data-text");
+    expect([0, 6, 42].map(drawn)).toEqual(["1", "2", "3"]);
     expect(document.querySelectorAll(`.${boardStyles.number}`)).toHaveLength(3);
   });
 
@@ -88,7 +88,7 @@ describe("a 7x7 Cruzadinha renders and navigates by its own side (T-WEB-S675)", 
     render(<Harness />);
 
     const item = screen.getByRole("button", {
-      name: `${copy.clueLabel(3, "across")} · pista atuante`,
+      name: `3 · pista atuante · ${copy.direction.across}`,
     });
     fireEvent.click(item);
 
@@ -109,7 +109,7 @@ describe("a 7x7 Cruzadinha renders and navigates by its own side (T-WEB-S675)", 
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} · pista saudade`,
+        name: `2 · pista saudade · ${copy.direction.down}`,
       }),
     );
     for (const key of ["s", "a", "u", "d", "a", "d"]) {

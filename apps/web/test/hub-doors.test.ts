@@ -34,13 +34,19 @@ describe("the hub's two doors sit side by side at every width (T-WEB-S307)", () 
     ).toBe("repeat(2, minmax(0, 1fr))");
   });
 
-  it("never redefines the doors' grid in another rule", () => {
+  it("redefines the doors' grid only in the large-text fold", () => {
     expect(
       selectorsDeclaring(
         /\.doors(?![\w-])|\bnav\b/,
         /^(display|grid|grid-template.*|grid-auto.*|flex.*|columns)$/,
       ),
-    ).toEqual([".doors"]);
+    ).toEqual([".doors", ".doors"]);
+    expect(
+      decl(
+        bodyOf(bodyOf(css, "@media (max-width: 19.5em)"), ".doors"),
+        "grid-template-columns",
+      ),
+    ).toBe("minmax(0, 1fr)");
   });
 
   it("never places or sizes a door against the grid", () => {

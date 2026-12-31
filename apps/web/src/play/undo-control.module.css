@@ -90,8 +90,9 @@
   background: var(--ink);
   color: var(--paper-card);
   font: var(--text-body);
-  font-size: 13px;
-  white-space: nowrap;
+  font-size: 0.8125rem;
+  width: max-content;
+  max-width: 16rem;
   border-radius: var(--radius);
   opacity: 0;
   pointer-events: none;
@@ -108,7 +109,7 @@
 }
 
 /* see ADR-0142 */
-@media (max-width: 389px) {
+@media (max-width: 24.3125em) {
   .pair {
     margin-right: var(--space-1);
     margin-left: -3px;

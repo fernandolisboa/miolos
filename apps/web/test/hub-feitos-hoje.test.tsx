@@ -328,7 +328,7 @@ describe("the board settles once, before hydration (T-WEB-S1100)", () => {
       () => {
         writePlayRecord(sudoku());
       },
-      messages.hoje.playedAria(messages.games.termo.name),
+      `${messages.games.termo.name} ${messages.hoje.played}, ${messages.hoje.playedAria(messages.games.termo.name)}`,
     ],
     [
       "a record gone after the script ran",
@@ -392,6 +392,7 @@ describe("a game finished after the board settled never moves it (T-WEB-S1101)",
         expect(
           within(tileFor(game)).getByLabelText(
             messages.hoje.doneAria(messages.games[game].name, elapsed),
+            { exact: false },
           ),
         ).toBeInTheDocument();
       }
@@ -411,7 +412,7 @@ describe("a game finished after the board settled never moves it (T-WEB-S1101)",
 
 describe("the hub's stylesheet hides a tucked tile and counts only what shows (T-WEB-S1102)", () => {
   const css = stylesheet("app/page.module.css");
-  const phone = bodyOf(css, "@media (max-width: 768px)");
+  const phone = bodyOf(css, "@media (max-width: 48em)");
 
   it("keeps the board unseen while the hold is on", () => {
     expect(
@@ -426,13 +427,13 @@ describe("the hub's stylesheet hides a tucked tile and counts only what shows (T
   });
 
   it("reserves the masthead's stamp line, two lines where the stamp wraps", () => {
-    expect(decl(bodyOf(css, ".metaLine"), "min-block-size")).toBe("20px");
+    expect(decl(bodyOf(css, ".metaLine"), "min-block-size")).toBe("1.25rem");
     expect(
       decl(
-        bodyOf(bodyOf(css, "@media (max-width: 374px)"), ".metaLine"),
+        bodyOf(bodyOf(css, "@media (max-width: 23.375em)"), ".metaLine"),
         "min-block-size",
       ),
-    ).toBe("38px");
+    ).toBe("2.375rem");
   });
 
   it("lets [hidden] beat every display the board sets", () => {
@@ -449,7 +450,7 @@ describe("the hub's stylesheet hides a tucked tile and counts only what shows (T
 
   it("draws the rows as equal slips across the content box, and as one sheet of 52px rows on a phone", () => {
     expect(decl(bodyOf(css, ".doneList"), "grid-template-columns")).toBe(
-      "repeat(auto-fit, minmax(330px, 1fr))",
+      "repeat(auto-fit, minmax(min(100%, 20.625rem), 1fr))",
     );
     expect(decl(bodyOf(css, ".doneRow"), "min-height")).toBe("52px");
     expect(decl(bodyOf(phone, ".doneList"), "display")).toBe("block");
@@ -471,21 +472,18 @@ describe("a Feitos hoje row (T-WEB-S1103)", () => {
 
     const sudokuRow = tileFor("sudoku");
     const link = within(sudokuRow).getByRole("link", {
-      name: messages.hoje.doneAria(
-        messages.games.sudoku.name,
-        formatElapsed(SUDOKU_MS),
-      ),
+      name: `${messages.games.sudoku.name} ${formatElapsed(SUDOKU_MS)} ${messages.hoje.done}, ${messages.hoje.doneAria(messages.games.sudoku.name, formatElapsed(SUDOKU_MS))}`,
     });
     expect(link).toHaveAttribute("href", playRoutes.sudoku);
     expect(link.textContent).toBe(
-      `${messages.games.sudoku.name}${formatElapsed(SUDOKU_MS)}${messages.hoje.done}`,
+      `${messages.games.sudoku.name} ${formatElapsed(SUDOKU_MS)} ${messages.hoje.done}`,
     );
 
     const termo = within(tileFor("termo")).getByRole("link", {
-      name: messages.hoje.playedAria(messages.games.termo.name),
+      name: `${messages.games.termo.name} ${messages.hoje.played}, ${messages.hoje.playedAria(messages.games.termo.name)}`,
     });
-    expect(termo.textContent).toBe(
-      `${messages.games.termo.name}${messages.hoje.played}`,
+    expect(termo.textContent?.replace(/\s+/g, " ")).toBe(
+      `${messages.games.termo.name} ${messages.hoje.played}`,
     );
     expect(
       screen.getByRole("heading", { name: messages.hoje.doneToday }),
@@ -524,7 +522,7 @@ describe("a Feitos hoje row (T-WEB-S1103)", () => {
     const row = within(tileFor("queens")).getByRole("link", {
       name: messages.games.queens.name,
     });
-    expect(row.textContent).toBe(messages.games.queens.name);
+    expect(row.textContent?.trim()).toBe(messages.games.queens.name);
   });
 
   it("has no heading at all while nothing is finished", async () => {

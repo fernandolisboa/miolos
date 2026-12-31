@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   margin-top: var(--space-4);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
@@ -76,6 +76,10 @@
   border-color: var(--ink);
 }
 
+.state {
+  composes: drawn from "./drawn-text.module.css";
+}
+
 .switch:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -89,7 +93,7 @@
 }
 
 .switchHint {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -102,7 +106,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .switchRow {
     flex-wrap: wrap;
   }

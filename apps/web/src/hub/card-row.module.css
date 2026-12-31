@@ -10,7 +10,7 @@
   gap: var(--space-8) var(--card-gap);
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 80em) {
   .row {
     --max-per-row: 7;
     --card-gap: var(--space-5);
@@ -55,12 +55,12 @@
 }
 
 .name {
-  font: 550 20px/1.1 var(--font-display);
+  font: 550 1.25rem/1.1 var(--font-display);
   text-wrap: balance;
 }
 
 /* A lone card keeps one slot of a full row. */
-@media (width > 768px) {
+@media (width > 48em) {
   .slot:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) {
     flex-basis: calc(
       (100% - (var(--max-per-row) - 1) * var(--card-gap)) / var(--max-per-row) -
@@ -71,7 +71,7 @@
 }
 
 @supports (inline-size: round(up, 1px, 1px)) {
-  @media (width > 768px) {
+  @media (width > 48em) {
     .slot {
       container: hub-card / inline-size;
       transform: rotate(calc(var(--tilt) * min(1, var(--per-row) / 4)));
@@ -79,7 +79,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -92,6 +92,12 @@
   }
 
   .name {
-    font-size: clamp(18px, 5.6vw, 20px);
+    font-size: clamp(1.125rem, 5.6vw, 1.25rem);
+  }
+}
+
+@media (max-width: 19.5em) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

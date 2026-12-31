@@ -45,6 +45,7 @@ import {
 } from "./css-source";
 import { freeHintSteps, spendFreeHints } from "./free-hints";
 import { SPOKEN } from "./hint-reason";
+import { drawnText as markOf } from "./drawn-text";
 
 const sync = vi.hoisted(() => ({
   startCompletionSync: vi.fn(() => () => undefined),
@@ -957,8 +958,8 @@ describe("the first paint (T-WEB-S30, T-WEB-S31)", () => {
 });
 
 describe("the board and keypad arithmetic (T-WEB-S34)", () => {
-  const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 768px)");
-  const SHARED_MOBILE = bodyOf(SHARED_CSS, "@media (max-width: 768px)");
+  const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 48em)");
+  const SHARED_MOBILE = bodyOf(SHARED_CSS, "@media (max-width: 48em)");
 
   const CARD_BORDER = 1;
 
@@ -1142,7 +1143,8 @@ describe("the keypad tells a placed-out digit (T-WEB-S651)", () => {
       keypad.digitCompleteAria(DIGIT),
     );
     expect(key()).toHaveClass(className("keypadComplete"));
-    expect(key().textContent).toBe(`${DIGIT}✓`);
+    expect(key().textContent).toBe(String(DIGIT));
+    expect(markOf(key())).toBe("✓");
     expect(key()).toBeEnabled();
 
     type(container, ELSEWHERE, String(DIGIT));
@@ -1152,7 +1154,7 @@ describe("the keypad tells a placed-out digit (T-WEB-S651)", () => {
     );
     expect(key()).toHaveClass(className("keypadOver"));
     expect(key()).not.toHaveClass(className("keypadComplete"));
-    expect(key().textContent).toBe(`${DIGIT}10`);
+    expect(markOf(key())).toBe("10");
 
     type(container, ELSEWHERE, "Backspace");
     expect(key()).toHaveClass(className("keypadComplete"));

@@ -14,7 +14,7 @@ const COLORED = stylesheet("src/colored-nonogram/colored-board.module.css");
 const NONOGRAM_SHEET = stylesheet("src/nonogram/nonogram-board.module.css");
 const SHARED_MOBILE = bodyOf(
   stylesheet("src/play/screen.module.css"),
-  "@media (max-width: 768px)",
+  "@media (max-width: 48em)",
 );
 
 const DIGIT = 6.609375;

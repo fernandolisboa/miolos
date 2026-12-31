@@ -153,9 +153,7 @@ export function Board({
             }}
           >
             {number === undefined ? null : (
-              <span aria-hidden className={styles.number}>
-                {number}
-              </span>
+              <span aria-hidden className={styles.number} data-text={number} />
             )}
             {blocked ? null : value}
             {wrong.has(index) ? <WrongMark /> : null}

@@ -123,11 +123,13 @@ describe("a client built before an eighth game and new fields keeps working (T-W
           messages.games.nonogram.name,
           formatElapsed(NONOGRAM_MS),
         ),
+        { exact: false },
       ),
     ).toBeInTheDocument();
     expect(
       await within(tileFor("termo")).findByLabelText(
         messages.hoje.doneGuessesAria(messages.games.termo.name, 4),
+        { exact: false },
       ),
     ).toBeInTheDocument();
     expect(

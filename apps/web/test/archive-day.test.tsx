@@ -106,10 +106,10 @@ describe("the archive day page (T-WEB-S184)", () => {
     for (const game of ["binairo", "nonogram", "sudoku", "termo"] as const) {
       expect(
         screen.getByRole("link", {
-          name: messages.archive.day.cardAria(
+          name: `${messages.games[game].kicker} ${messages.games[game].name}, ${messages.archive.day.cardAria(
             messages.games[game].name,
             formatLongDate("2026-08-03"),
-          ),
+          )}`,
         }),
       ).toHaveAttribute("href", `/arquivo/2026-08-03/${game}`);
     }

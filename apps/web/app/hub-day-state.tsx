@@ -17,6 +17,7 @@ import { useStats } from "@miolos/play/stats/use-stats";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { spokenName } from "../src/components/spoken-name";
 import { OpeningMark } from "../src/hub/opening";
 import { useTucked } from "../src/hub/use-tucked";
 import styles from "./page.module.css";
@@ -98,20 +99,24 @@ function CardStamp({
         <Link
           className={styles.done}
           href={playRoutes[game]}
-          aria-label={view.label}
+          aria-label={spokenName([view.chip, view.result], view.label)}
         >
           <span aria-hidden className={styles.doneChip}>
             {view.chip}
-          </span>
-          {view.result !== undefined && (
-            <span aria-hidden className={`${styles.doneResult} tabular-nums`}>
-              {view.result}
-            </span>
-          )}
+          </span>{" "}
+          {view.result !== undefined && <DoneResult result={view.result} />}
           <OpeningMark />
         </Link>
       )}
     </DoneSummary>
+  );
+}
+
+function DoneResult({ result }: { readonly result: string | undefined }) {
+  return (
+    <span aria-hidden className={`${styles.doneResult} tabular-nums`}>
+      {result}
+    </span>
   );
 }
 
@@ -158,15 +163,20 @@ function DoneRowLink({
     <Link
       className={styles.doneRow}
       href={playRoutes[game]}
-      aria-label={view?.label ?? messages.games[game].name}
+      aria-label={
+        view === undefined
+          ? messages.games[game].name
+          : spokenName(
+              [messages.games[game].name, view.result, view.chip],
+              view.label,
+            )
+      }
     >
       <span aria-hidden className={styles.doneSwatch} />
       <span aria-hidden className={styles.doneName}>
         {messages.games[game].name}
-      </span>
-      <span aria-hidden className={`${styles.doneResult} tabular-nums`}>
-        {view?.result}
-      </span>
+      </span>{" "}
+      <DoneResult result={view?.result} />{" "}
       {view !== undefined && (
         <span aria-hidden className={styles.doneChip}>
           {view.chip}

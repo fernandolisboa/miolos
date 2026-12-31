@@ -168,7 +168,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .pageBinairo {
     --board-below: calc(var(--space-4) + 56px);
   }

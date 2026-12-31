@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { renderTokensCss } from "../scripts/render-tokens-css.ts";
-import { dark, light } from "../src/tokens";
+import { dark, light, typography } from "../src/tokens";
 
 describe("the design tokens", () => {
   it("T-UI-S1: tokens.css is the generator's output, byte for byte", () => {
@@ -16,6 +16,16 @@ describe("the design tokens", () => {
 
   it("T-UI-S2: both palettes name the same colours", () => {
     expect(Object.keys(dark)).toEqual(Object.keys(light));
+  });
+
+  it("T-UI-S473: every text style is in rem, so it grows with the reader's text", () => {
+    const sizes = [
+      ...renderTokensCss().matchAll(/--text-[\w-]+: \d+ (\S+?)\//g),
+    ];
+    expect(sizes).toHaveLength(Object.keys(typography).length);
+    for (const [, size] of sizes) {
+      expect(size).toMatch(/^[\d.]+rem$/);
+    }
   });
 
   it("T-UI-S453: a dark block is quieter than the letters and still a block", () => {

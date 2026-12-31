@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import styles from "./switch.module.css";
 
 export function Switch({
@@ -15,7 +13,7 @@ export function Switch({
   readonly describedBy?: string;
   readonly disabled?: boolean;
   readonly onToggle: (next: boolean) => void;
-  readonly children: ReactNode;
+  readonly children: string;
 }) {
   return (
     <button
@@ -33,7 +31,7 @@ export function Switch({
       <span className={styles.track} aria-hidden="true">
         <span className={styles.knob} />
       </span>
-      <span>{children}</span>
+      <span className={styles.state} data-text={children} />
     </button>
   );
 }

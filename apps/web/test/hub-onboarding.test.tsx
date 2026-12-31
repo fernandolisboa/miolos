@@ -270,7 +270,7 @@ describe("HubOnboarding is a full-width band, not a half-width note (T-WEB-S303)
       "minmax(0, 2fr) minmax(0, 3fr)",
     );
 
-    const mobile = bodyOf(css, "@media (max-width: 768px)");
+    const mobile = bodyOf(css, "@media (max-width: 48em)");
     const mobileCard = bodyOf(mobile, ".intro");
     expect(decl(mobileCard, "display")).toBe("block");
 

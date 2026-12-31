@@ -1,0 +1,4 @@
+/* see ADR-0202 */
+.drawn::before {
+  content: attr(data-text);
+}

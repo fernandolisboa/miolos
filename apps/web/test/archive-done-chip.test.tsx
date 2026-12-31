@@ -349,6 +349,12 @@ describe("archiveCardStatus reads the record the hub's way (T-WEB-S215)", () => 
 const copy = messages.archive.day;
 const LONG_DATE = formatLongDate(DATE);
 const nameOf = (game: Game) => messages.games[game].name;
+const spoken = (
+  game: Game,
+  sentence: (name: string, longDate: string) => string,
+  chip?: string,
+) =>
+  `${[messages.games[game].kicker, chip, nameOf(game)].filter(Boolean).join(" ")}, ${sentence(nameOf(game), LONG_DATE)}`;
 
 function cardFor(container: HTMLElement, game: Game): HTMLElement {
   const anchor = container.querySelector<HTMLElement>(
@@ -408,13 +414,14 @@ describe("the day card's done chip (T-WEB-S217)", () => {
     expect(container.textContent).not.toMatch(/\d\d:\d\d/);
   });
 
-  it("carries aria-hidden, so the anchor's label is the only channel", () => {
+  it("is in the card's name, so it can be said", () => {
     writePlayRecord(sudokuRecord());
 
     const { container } = render(<ArchiveDayView date={DATE} games={GAMES} />);
 
-    const chip = within(cardFor(container, "sudoku")).getByText(copy.done);
-    expect(chip).toHaveAttribute("aria-hidden");
+    expect(cardFor(container, "sudoku")).toHaveAccessibleName(
+      spoken("sudoku", copy.cardAriaDone, copy.done),
+    );
   });
 });
 
@@ -456,13 +463,15 @@ describe("the day page never reads a server (T-WEB-S220)", () => {
 });
 
 describe("the done card's accessible name (T-WEB-S219)", () => {
+  const link = (name: string) => screen.getByRole("link", { name });
+
   it("names the destination before hydration and after it", () => {
     writePlayRecord(sudokuRecord());
 
     const markup = renderToStaticMarkup(
       <ArchiveDayView date={DATE} games={GAMES} />,
     );
-    expect(markup).toContain(copy.cardAria(nameOf("sudoku"), LONG_DATE));
+    expect(markup).toContain(`aria-label="${spoken("sudoku", copy.cardAria)}"`);
     expect(markup).not.toContain(
       copy.cardAriaDone(nameOf("sudoku"), LONG_DATE),
     );
@@ -470,15 +479,9 @@ describe("the done card's accessible name (T-WEB-S219)", () => {
     render(<ArchiveDayView date={DATE} games={GAMES} />);
 
     expect(
-      screen.getByLabelText(copy.cardAriaDone(nameOf("sudoku"), LONG_DATE)),
+      link(spoken("sudoku", copy.cardAriaDone, copy.done)),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(copy.cardAria(nameOf("sudoku"), LONG_DATE)),
-    ).toBeNull();
-
-    expect(
-      screen.getByLabelText(copy.cardAria(nameOf("binairo"), LONG_DATE)),
-    ).toBeInTheDocument();
+    expect(link(spoken("binairo", copy.cardAria))).toBeInTheDocument();
   });
 
   it("gives a played card its own sentence", () => {
@@ -487,7 +490,7 @@ describe("the done card's accessible name (T-WEB-S219)", () => {
     render(<ArchiveDayView date={DATE} games={GAMES} />);
 
     expect(
-      screen.getByLabelText(copy.cardAriaPlayed(nameOf("termo"), LONG_DATE)),
+      link(spoken("termo", copy.cardAriaPlayed, copy.played)),
     ).toBeInTheDocument();
   });
 
@@ -536,7 +539,7 @@ describe("the chip's row reserves the chip's declared box (T-WEB-S221)", () => {
 
   it("keeps the mobile chip inside the same row, at the same type size", () => {
     const mobile = bodyOf(
-      bodyOf(sheet, "@media (max-width: 768px)"),
+      bodyOf(sheet, "@media (max-width: 48em)"),
       ".doneChip",
     );
     const chip = bodyOf(sheet, ".doneChip");

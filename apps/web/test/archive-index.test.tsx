@@ -1,6 +1,11 @@
 import { GAMES, type Game } from "@miolos/core";
 import type { ArchivedDay } from "@miolos/db";
-import { formatLongDate, formatMonth, messages } from "@miolos/play/i18n";
+import {
+  formatLongDate,
+  formatMonth,
+  formatMonthShort,
+  messages,
+} from "@miolos/play/i18n";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,7 +78,9 @@ describe("the archive index (T-WEB-S167)", () => {
       "/arquivo/mes/2026-07",
       "/arquivo/mes/2026-08",
     ]);
-    expect(months[1]).toHaveAccessibleName(formatMonth("2026-08-01"));
+    expect(months[1]).toHaveAccessibleName(
+      `${formatMonthShort("2026-08-01")}, ${formatMonth("2026-08-01")}`,
+    );
   });
 
   it("keeps a month href in the body whenever a month exists — the visual gate's discovery grammar", () => {

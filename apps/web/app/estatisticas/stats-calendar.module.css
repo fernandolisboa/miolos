@@ -17,7 +17,7 @@
   flex-wrap: wrap;
   gap: var(--space-5);
   margin-top: var(--space-4);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink);
 }
 
@@ -36,7 +36,7 @@
 
 .months {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.75rem), 1fr));
   gap: var(--space-5);
   margin-top: var(--space-6);
 }
@@ -53,7 +53,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 
 .weekdays {
@@ -91,7 +91,7 @@
 }
 
 .dayNumeral {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ink-2);
 }
 
@@ -152,12 +152,12 @@
   right: 2px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .calendar {
     margin-top: var(--space-8);
   }
 
   .dayNumeral {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }

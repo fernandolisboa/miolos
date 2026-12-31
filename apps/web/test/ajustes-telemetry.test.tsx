@@ -17,6 +17,7 @@ import {
   setTelemetrySending,
 } from "@miolos/play/account/telemetry-client";
 import { jsonResponse } from "./fetch-stub";
+import { drawnText as stateOf } from "./drawn-text";
 
 const API_URL = "https://api.example.test";
 const copy = messages.settings.telemetry;
@@ -92,7 +93,7 @@ describe("the Medições de uso card in Ajustes (T-WEB-S1021)", () => {
     render(<TelemetrySection />);
     const toggle = await screen.findByRole("switch", { name: copy.toggle });
     expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(toggle).toHaveTextContent(copy.on);
+    expect(stateOf(toggle)).toBe(copy.on);
   });
 
   it("turns measurements off and on, holding still while the write is in flight", async () => {
@@ -102,11 +103,11 @@ describe("the Medições de uso card in Ajustes (T-WEB-S1021)", () => {
 
     fireEvent.click(toggle);
     expect(toggle).toBeDisabled();
-    expect(toggle).toHaveTextContent(copy.busy);
+    expect(stateOf(toggle)).toBe(copy.busy);
     await waitFor(() => {
       expect(toggle).toHaveAttribute("aria-checked", "false");
     });
-    expect(toggle).toHaveTextContent(copy.off);
+    expect(stateOf(toggle)).toBe(copy.off);
     expect(toggle).toBeEnabled();
 
     fireEvent.click(toggle);

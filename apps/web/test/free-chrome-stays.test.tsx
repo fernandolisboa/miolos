@@ -81,7 +81,7 @@ const CASES: readonly Case[] = [
   {
     name: "Cruzadinha",
     screen: <CrosswordFreeScreen deps={DEPS} />,
-    pick: size.aria(7),
+    pick: `${size.label}: ${size.option(7)}`,
   },
   {
     name: "Nonogram",

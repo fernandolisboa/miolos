@@ -53,21 +53,25 @@ function sourcesUnder(directory: string, extension: string): string[] {
 function mobilePadding(): number {
   return pixels(
     decl(
-      bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 768px)"), ".gridCard"),
+      bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 48em)"), ".gridCard"),
       "padding",
     ),
   );
 }
 
 function clampAt(value: string | undefined, viewport: number): number {
-  const match = /^clamp\(\s*(\d+)px,\s*([\d.]+)vw,\s*(\d+)px\s*\)$/.exec(
-    value ?? "",
-  );
+  const match =
+    /^clamp\(\s*([\d.]+(?:px|rem)),\s*([\d.]+)vw,\s*([\d.]+(?:px|rem))\s*\)$/.exec(
+      value ?? "",
+    );
   if (match === null) {
-    throw new Error(`\`${String(value)}\` is not clamp(Npx, Nvw, Npx)`);
+    throw new Error(`\`${String(value)}\` is not clamp(N, Nvw, N)`);
   }
-  const [, low, vw, high] = match.map(Number);
-  return Math.min(high ?? 0, Math.max(low ?? 0, ((vw ?? 0) * viewport) / 100));
+  const [, low, vw, high] = match;
+  return Math.min(
+    pixels(high),
+    Math.max(pixels(low), (Number(vw) * viewport) / 100),
+  );
 }
 
 describe("the board well sizes every board from the space it has (T-WEB-S596)", () => {
@@ -170,7 +174,7 @@ describe("every board keeps a usable cell at the floor (T-WEB-S598)", () => {
     const binairoGap = pixels(
       decl(
         bodyOf(
-          bodyOf(GAME_SHEETS.binairo, "@media (max-width: 768px)"),
+          bodyOf(GAME_SHEETS.binairo, "@media (max-width: 48em)"),
           ".grid",
         ),
         "gap",
@@ -185,7 +189,7 @@ describe("every board keeps a usable cell at the floor (T-WEB-S598)", () => {
 
     const termoGap = pixels(
       decl(
-        bodyOf(bodyOf(GAME_SHEETS.termo, "@media (max-width: 768px)"), ".row"),
+        bodyOf(bodyOf(GAME_SHEETS.termo, "@media (max-width: 48em)"), ".row"),
         "gap",
       ),
     );
@@ -201,7 +205,7 @@ describe("every board keeps a usable cell at the floor (T-WEB-S598)", () => {
     const gap = pixels(
       decl(
         bodyOf(
-          bodyOf(GAME_SHEETS.crossword, "@media (max-width: 768px)"),
+          bodyOf(GAME_SHEETS.crossword, "@media (max-width: 48em)"),
           ".grid",
         ),
         "gap",
@@ -242,7 +246,7 @@ describe("a 7x7 Cruzadinha keeps a usable cell at its own floor (T-WEB-S598)", (
 
   it("keeps cells at 24px or more in the desktop and the phone band", () => {
     const phoneGap = pixels(
-      decl(bodyOf(bodyOf(sheet, "@media (max-width: 768px)"), ".grid"), "gap"),
+      decl(bodyOf(bodyOf(sheet, "@media (max-width: 48em)"), ".grid"), "gap"),
     );
 
     expect(
@@ -321,7 +325,7 @@ describe("the reset confirm opens over the hint and never moves the page (T-WEB-
     expect(decl(slot, "flex-direction") ?? "row").toBe("row");
     expect(decl(slot, "position")).toBe("relative");
     const phone = bodyOf(
-      bodyOf(SHARED_CSS, "@media (max-width: 1023px)"),
+      bodyOf(SHARED_CSS, "@media (max-width: 63.9375em)"),
       ".reset",
     );
     expect(decl(phone, "display")).toBeUndefined();
@@ -355,7 +359,7 @@ describe("the reset confirm opens over the hint and never moves the page (T-WEB-
     expect(
       resolve(
         decl(
-          bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 1023px)"), ".hint"),
+          bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 63.9375em)"), ".hint"),
           "min-height",
         ),
       ),
@@ -413,7 +417,7 @@ describe("one fold at 1023px, one two-column band above it (T-WEB-S601)", () => 
 
   it("collapses to one column at 1023px, every row but the last spanning both tracks", () => {
     const column = bodyOf(
-      bodyOf(SHARED_CSS, "@media (max-width: 1023px)"),
+      bodyOf(SHARED_CSS, "@media (max-width: 63.9375em)"),
       ".page",
     );
     const rows = (decl(column, "grid-template-areas") ?? "")
@@ -449,14 +453,16 @@ describe("the hint's reason takes no room under the board (T-WEB-S602)", () => {
 });
 
 describe("the full-but-wrong line hangs out of flow from a fixed slot (T-WEB-S2504)", () => {
-  const phone = bodyOf(SHARED_CSS, "@media (max-width: 1023px)");
+  const phone = bodyOf(SHARED_CSS, "@media (max-width: 63.9375em)");
   const line = bodyOf(SHARED_CSS, ".fullLine");
 
   it("keeps the slot at one height, and the line out of its flow", () => {
     const slot = bodyOf(SHARED_CSS, ".fullSlot");
     expect(decl(slot, "flex")).toBe("none");
     expect(decl(slot, "height")).toBe("0");
-    expect(decl(bodyOf(phone, ".fullSlot"), "height")).toBe("8px");
+    expect(decl(bodyOf(phone, ".fullSlot"), "height")).toBe(
+      "calc(1.25rem - var(--space-3))",
+    );
     expect(decl(line, "position")).toBe("absolute");
     expect(decl(line, "white-space")).toBe("nowrap");
   });
@@ -475,7 +481,7 @@ describe("the full-but-wrong line hangs out of flow from a fixed slot (T-WEB-S25
 });
 
 describe("the Cruzadinha's line follows its board when the clues sit beside it (T-WEB-S2504)", () => {
-  const beside = "(width >= 640px)";
+  const beside = "(width >= 40rem)";
 
   it("switches at the width the clue list does, to the centre of the board's column", () => {
     const columns = bodyOf(

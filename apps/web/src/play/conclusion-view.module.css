@@ -34,6 +34,7 @@
 .topBar {
   grid-area: bar;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -47,18 +48,20 @@
   composes: target from "../components/hit-area.module.css";
   font: var(--text-button);
   text-decoration: none;
+  flex: 1 1 8rem;
+  max-width: max-content;
 }
 
 .wordmark {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   transform: rotate(-1deg);
 }
 
 .topDateLong {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
@@ -75,7 +78,7 @@
 }
 
 .topDateShort {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
@@ -118,7 +121,7 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 52px;
+  font-size: 3.25rem;
   font-weight: 550;
   line-height: 1.05;
 }
@@ -135,8 +138,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 150px;
-  height: 150px;
+  width: 9.375rem;
+  height: 9.375rem;
   border: 3px solid var(--accent);
   border-radius: 50%;
   color: var(--ink);
@@ -155,14 +158,14 @@
 }
 
 .stampLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .stampTime {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 2.5rem;
   font-weight: 600;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -171,7 +174,7 @@
 .stampHints {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* Loss chrome (ADR-0043): declared after `.stamp`, so at equal specificity
@@ -194,8 +197,8 @@
 
 /* Nothing here may use --accent-app, which is 1.40:1 against terracotta. */
 .picture {
-  width: 132px;
-  height: 132px;
+  width: 8.25rem;
+  height: 8.25rem;
   fill: var(--accent);
   animation: picture-settle var(--duration-slow) var(--ease-settle) both;
   animation-delay: var(--duration-fast);
@@ -223,7 +226,7 @@
 
 .pictureLead {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -234,7 +237,7 @@
 .pictureName {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -254,7 +257,7 @@
    charsPerLine > 85. */
 .dayWordResult {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -262,7 +265,7 @@
 
 .dayWordLead {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -271,7 +274,7 @@
 .dayWord {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -284,7 +287,7 @@
 
 .sync {
   margin: var(--space-6) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -295,7 +298,7 @@
 
 .remoteNote {
   margin: var(--space-3) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-style: italic;
   line-height: 1.5;
   color: var(--ink-2);
@@ -304,7 +307,7 @@
 
 .remoteBody {
   margin: var(--space-4) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -344,14 +347,15 @@
 }
 
 .streakCardNumeral {
-  font: 600 52px/1 var(--font-display);
+  flex-shrink: 0;
+  font: 600 3.25rem/1 var(--font-display);
   min-width: 34px;
   text-align: center;
   color: var(--accent-app);
 }
 
 .streakCardLabel {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--accent-app);
 }
@@ -372,7 +376,7 @@
 
 .dayCardTitle {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -416,7 +420,7 @@
 .chipName {
   display: block;
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 550;
   color: var(--ink-2);
 }
@@ -428,7 +432,7 @@
 .chipValue {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -483,7 +487,7 @@
   align-self: center;
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 19px;
+  font-size: 1.1875rem;
   text-decoration: none;
   --rule-width: 2px;
   border-bottom: var(--rule-width) solid var(--line);
@@ -523,13 +527,13 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 34px;
+  font-size: 2.125rem;
   line-height: 1.15;
 }
 
 .emptyBodyText {
   margin: var(--space-4) 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -566,7 +570,7 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 560px;
-  height: 280px;
+  height: 17.5rem;
   background: var(--paper-card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -593,7 +597,7 @@
   }
 }
 
-@media (max-width: 1140px) {
+@media (max-width: 71.25em) {
   .pageResult {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto auto;
@@ -632,7 +636,7 @@
 
 /* 20px, not 18px: impeccable's body-text-viewport-edge fires on a long <p>
    closer than 16px to the edge. */
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     padding: var(--space-5) var(--space-5) var(--space-6);
   }
@@ -654,7 +658,7 @@
   }
 
   .title {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
 
   .titleRow {
@@ -666,21 +670,21 @@
   }
 
   .stamp {
-    width: 108px;
-    height: 108px;
+    width: 6.75rem;
+    height: 6.75rem;
   }
 
   .stampLabel {
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.16em;
   }
 
   .stampTime {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 
   .stampHints {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .dayWordRow {
@@ -688,7 +692,7 @@
   }
 
   .dayWord {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 
   .figureRow {
@@ -696,8 +700,8 @@
   }
 
   .picture {
-    width: 104px;
-    height: 104px;
+    width: 6.5rem;
+    height: 6.5rem;
   }
 
   .pictureCaption {
@@ -705,7 +709,7 @@
   }
 
   .pictureName {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 
   .sync {
@@ -724,7 +728,7 @@
   }
 
   .streakCardNumeral {
-    font-size: 36px;
+    font-size: 2.25rem;
     min-width: 24px;
   }
 
@@ -739,12 +743,12 @@
 
   .chipName {
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 600;
   }
 
   .chipValue {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .cta {
@@ -754,21 +758,21 @@
   }
 
   .secondaryLink {
-    font-size: 15px;
+    font-size: 0.9375rem;
     padding-bottom: calc(5px - var(--rule-width));
   }
 
   .emptyTitle {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
 
   .emptyBodyText {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 
   .skeletonCard {
-    height: 220px;
+    height: 13.75rem;
   }
 }
 
@@ -786,7 +790,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-8);
-  font-size: 14px;
+  font-size: 0.875rem;
   border-bottom: 1px solid var(--line-soft);
   padding-bottom: 10px;
 }
@@ -804,6 +808,7 @@
   font-weight: 600;
   color: var(--ink);
   /* One value wide at minimum, so the skeleton's blank holds the box. */
+  flex-shrink: 0;
   min-width: 3ch;
   text-align: right;
 }
@@ -841,7 +846,7 @@
 }
 
 .bucketLabel {
-  font-size: 11px;
+  font-size: clamp(11px, 3.2vw, 0.6875rem);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -864,8 +869,8 @@
 }
 
 .distLabel {
-  width: 16px;
-  font-size: 12px;
+  width: 1rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -888,7 +893,7 @@
 .distCount {
   min-width: 2ch;
   text-align: right;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -901,11 +906,11 @@
   margin: var(--space-6) 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--ink-2);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .statsBlock {
     margin-top: var(--space-5);
   }
@@ -915,11 +920,11 @@
   }
 
   .closingLine {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 22.4375em) {
   .histogram {
     gap: var(--space-1);
   }

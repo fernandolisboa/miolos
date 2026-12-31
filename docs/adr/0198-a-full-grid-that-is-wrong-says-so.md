@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-12-30 (issue #544)
 **Depends on:** [ADR-0032](./0032-a-nonogram-is-finished-when-the-picture-is-painted.md), [ADR-0037](./0037-the-nonogram-board-is-a-three-state-brush-board.md), [ADR-0103](./0103-boards-size-from-the-space-they-have-not-from-fixed-cells.md), [ADR-0128](./0128-the-three-mistake-limit-is-a-local-opt-in-challenge.md)
 **Amends:** [ADR-0037](./0037-the-nonogram-board-is-a-three-state-brush-board.md) decision 5 (a full, wrong picture says so once, for the whole board); [ADR-0113](./0113-the-hint-reason-shows-in-a-card-on-the-hinted-cell.md) decision 6 (one column reserves 8px again, for this line only; the hint still reserves nothing); [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md) (one more data readout, `fullButWrong`, and no new stateful child)
+**Amended by:** [ADR-0202](./0202-reading-text-follows-the-readers-size.md) (#553) — decision 6: the slot's height follows the reader's text size.
 
 ## Context
 

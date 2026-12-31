@@ -30,14 +30,12 @@ export const metadata: Metadata = { alternates: { canonical: routes.home } };
 const CALENDAR_CELLS = Array.from({ length: 21 }, (_, cell) => cell);
 
 function Door({
-  id,
   href,
   kicker,
   title,
   lead,
   mark,
 }: {
-  id: string;
   href: string;
   kicker: string;
   title: string;
@@ -45,25 +43,16 @@ function Door({
   mark: ReactNode;
 }) {
   return (
-    <Link
-      className={styles.door}
-      href={href}
-      aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-lead`}
-    >
+    <Link className={styles.door} href={href}>
       <span aria-hidden className={styles.doorTape} />
       <span aria-hidden className={styles.doorMark}>
         {mark}
       </span>
       <span className={styles.doorName}>
-        <span className={styles.kicker}>{kicker}</span>
-        <span id={`${id}-title`} className={styles.cardTitle}>
-          {title}
-        </span>
-      </span>
-      <span id={`${id}-lead`} className={styles.doorLead}>
-        {lead}
-      </span>
+        <span className={styles.kicker}>{kicker}</span>{" "}
+        <span className={styles.cardTitle}>{title}</span>
+      </span>{" "}
+      <span className={styles.doorLead}>{lead}</span>
     </Link>
   );
 }
@@ -75,7 +64,7 @@ export default function HojePage() {
     <div className={styles.page}>
       <main className={styles.main}>
         <header className={styles.header}>
-          <div>
+          <div className={styles.headerStart}>
             <h1 className={styles.wordmark}>
               <Wordmark detailed />
             </h1>
@@ -126,7 +115,6 @@ export default function HojePage() {
 
         <nav className={styles.doors} aria-label={messages.hoje.links.aria}>
           <Door
-            id="hub-door-free-play"
             href={routes.freePlay}
             kicker={messages.hoje.links.freePlayKicker}
             title={messages.hoje.links.freePlay}
@@ -140,7 +128,6 @@ export default function HojePage() {
             }
           />
           <Door
-            id="hub-door-archive"
             href={routes.archive}
             kicker={messages.hoje.links.archiveKicker}
             title={messages.hoje.links.archive}

@@ -51,7 +51,8 @@
 }
 
 .summaryNumeral {
-  font: 600 40px/1 var(--font-ui);
+  flex-shrink: 0;
+  font: 600 2.5rem/1 var(--font-ui);
   color: var(--ink);
   /* After `font:`, which resets font-variant-numeric. */
   font-variant-numeric: tabular-nums;
@@ -61,7 +62,7 @@
 }
 
 .summaryLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -178,7 +179,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-8);
-  font-size: 14px;
+  font-size: 0.875rem;
   border-bottom: 1px solid var(--line-soft);
   padding-bottom: 10px;
 }
@@ -196,6 +197,7 @@
   font-weight: 600;
   color: var(--ink);
   /* One value wide at minimum, so the skeleton's blank holds the box. */
+  flex-shrink: 0;
   min-width: 3ch;
   text-align: right;
 }
@@ -233,7 +235,7 @@
 }
 
 .bucketLabel {
-  font-size: 11px;
+  font-size: clamp(11px, 3.2vw, 0.6875rem);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -252,8 +254,8 @@
 }
 
 .distLabel {
-  width: 16px;
-  font-size: 12px;
+  width: 1rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -272,7 +274,7 @@
 .distCount {
   min-width: 2ch;
   text-align: right;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -281,11 +283,11 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     min-height: auto;
     padding: var(--space-5) var(--space-5) var(--space-6);
@@ -296,7 +298,7 @@
   }
 
   .title {
-    font-size: 34px;
+    font-size: var(--title-size-phone);
   }
 
   .summaries {
@@ -309,7 +311,7 @@
   }
 
   .summaryNumeral {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 
   .games {
@@ -334,7 +336,7 @@
   }
 
   .cardTitle {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .bucketTrack {
@@ -342,6 +344,6 @@
   }
 
   .sectionHeading {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }

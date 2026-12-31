@@ -124,7 +124,7 @@ describe("the tapped game on Hoje says it is opening (T-WEB-S2631)", () => {
 
 describe("the opening card presses into its shadow without moving the page (T-WEB-S2632)", () => {
   const css = stylesheet("app/page.module.css");
-  const phone = bodyOf(css, "@media (max-width: 768px)");
+  const phone = bodyOf(css, "@media (max-width: 48em)");
 
   it.each([
     [".card:has([data-opening])", "4px 4px 0"],
