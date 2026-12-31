@@ -23,7 +23,7 @@ export function GameStatsCard({
 }: {
   readonly game: Game;
   readonly place: number;
-  readonly stats: StatsResponse | undefined;
+  readonly stats: StatsResponse;
 }) {
   const { palette } = useTheme();
   const { kicker, name } = messages.games[game];
@@ -56,10 +56,7 @@ export function GameStatsCard({
         >
           {name}
         </Text>
-        <View
-          aria-hidden={stats === undefined}
-          style={{ gap: spacing[5], marginTop: spacing[5] }}
-        >
+        <View style={{ gap: spacing[5], marginTop: spacing[5] }}>
           <StatRows rows={rows} />
           {game === "termo" ? (
             <Distribution accent={game} bars={bars} today="all" />

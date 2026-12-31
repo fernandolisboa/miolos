@@ -31,28 +31,6 @@ export function StatsCalendar({
   calendar,
   fullDates,
 }: {
-  readonly calendar: StatsCalendarResponse | undefined;
-  readonly fullDates: readonly string[] | undefined;
-}) {
-  const words = messages.stats.calendar;
-  const ready = calendar !== undefined && fullDates !== undefined;
-
-  return (
-    <View style={{ marginTop: spacing[8] }}>
-      <SectionHeading>{words.title}</SectionHeading>
-      {ready ? (
-        <Months calendar={calendar} fullDates={fullDates} />
-      ) : (
-        <View aria-hidden style={{ minHeight: 300 }} />
-      )}
-    </View>
-  );
-}
-
-function Months({
-  calendar,
-  fullDates,
-}: {
   readonly calendar: StatsCalendarResponse;
   readonly fullDates: readonly string[];
 }) {
@@ -63,7 +41,8 @@ function Months({
   const markOf = marksByDate(calendar.days, fullDates);
 
   return (
-    <>
+    <View style={{ marginTop: spacing[8] }}>
+      <SectionHeading>{words.title}</SectionHeading>
       <View
         style={{
           flexDirection: "row",
@@ -101,7 +80,7 @@ function Months({
           </Raised>
         ))}
       </View>
-    </>
+    </View>
   );
 }
 

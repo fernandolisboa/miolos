@@ -1,8 +1,7 @@
 import type { MedalId } from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
-import { earnedMedals, type EarnedMedal } from "@miolos/play/medals/art";
+import type { EarnedMedal } from "@miolos/play/medals/art";
 import { medalCopy } from "@miolos/play/medals/copy";
-import { useMedals } from "@miolos/play/medals/use-medals";
 import { radii, shadows, spacing } from "@miolos/ui/tokens";
 import { useState } from "react";
 import { Pressable, View, type LayoutRectangle } from "react-native";
@@ -16,8 +15,11 @@ import { Text, useTextFit } from "../ui/text";
 
 const TIP_WIDTH = 220;
 
-export function Medals() {
-  const read = useMedals();
+export function Medals({
+  medals,
+}: {
+  readonly medals: readonly EarnedMedal[];
+}) {
   const { palette } = useTheme();
   const { scale } = useTextFit();
   const [openId, setOpenId] = useState<MedalId>();
@@ -25,8 +27,7 @@ export function Medals() {
   const [boxes, setBoxes] = useState<Partial<Record<MedalId, LayoutRectangle>>>(
     {},
   );
-  const shown = earnedMedals(read?.medals ?? []);
-  if (shown.length === 0) {
+  if (medals.length === 0) {
     return null;
   }
   const box = openId === undefined ? undefined : boxes[openId];
@@ -48,7 +49,7 @@ export function Medals() {
           marginTop: spacing[4],
         }}
       >
-        {shown.map((medal) => (
+        {medals.map((medal) => (
           <Medal
             key={medal.id}
             {...medal}

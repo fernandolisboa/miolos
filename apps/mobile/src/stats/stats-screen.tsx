@@ -2,16 +2,15 @@ import { messages } from "@miolos/play/i18n";
 import { platform } from "@miolos/play/platform";
 import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { flushPendingCompletions } from "@miolos/play/play/sync";
-import { hasNoResults } from "@miolos/play/stats/game-stats";
-import { useFullDays } from "@miolos/play/stats/use-full-days";
-import { useStats } from "@miolos/play/stats/use-stats";
-import { useStatsCalendar } from "@miolos/play/stats/use-stats-calendar";
-import { spacing } from "@miolos/ui/tokens";
+import { useStatistics } from "@miolos/play/stats/use-statistics";
+import { spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { FailureCard } from "../day/failure-card";
 import { failure } from "../platform/network";
+import { useAnnouncement } from "../play/use-announcement";
+import { WaitingNote } from "../play/waiting-note";
 import { alpha, useTheme } from "../theme";
 import { MessageCard } from "../ui/message-card";
 import { PageFrame } from "../ui/page-frame";
@@ -34,11 +33,10 @@ export function StatsScreen() {
 }
 
 function Statistics({ onRetry }: { readonly onRetry: () => void }) {
-  const stats = useStats();
-  const fullDays = useFullDays();
-  const calendar = useStatsCalendar();
+  const statistics = useStatistics();
   const { palette } = useTheme();
-  const failed = stats === null || fullDays === null || calendar === null;
+  const failed = statistics === null;
+  useAnnouncement(statistics === undefined ? messages.stats.loading : null);
 
   useEffect(
     () =>
@@ -51,7 +49,7 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
     [failed, onRetry],
   );
 
-  if (failed) {
+  if (statistics === null) {
     return (
       <View style={{ marginTop: 26 }}>
         <FailureCard
@@ -63,8 +61,15 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
     );
   }
 
-  const empty = stats !== undefined && hasNoResults(stats);
+  if (statistics === undefined) {
+    return (
+      <View style={{ marginTop: 26, minHeight: 3 * touchTargetMin }}>
+        <WaitingNote>{messages.stats.loading}</WaitingNote>
+      </View>
+    );
+  }
 
+  const { stats, fullDates, calendar, medals, empty } = statistics;
   return (
     <>
       {empty ? (
@@ -86,17 +91,17 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
         >
           <SummaryCount
             words={messages.stats.fullDays}
-            count={fullDays?.dates.length}
+            count={fullDates.length}
             tilt={-0.6}
           />
           <SummaryCount
             words={messages.stats.perfectDays}
-            count={stats?.perfectDays}
+            count={stats.perfectDays}
             tilt={0.5}
           />
         </View>
       )}
-      <Medals />
+      <Medals medals={medals} />
       {empty ? null : (
         <View style={{ marginTop: 26, gap: spacing[5] }}>
           {DAY_GAMES.map((game, place) => (
@@ -104,7 +109,7 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
           ))}
         </View>
       )}
-      <StatsCalendar calendar={calendar} fullDates={fullDays?.dates} />
+      <StatsCalendar calendar={calendar} fullDates={fullDates} />
     </>
   );
 }

@@ -8,7 +8,6 @@ import { describe, expect, it } from "vitest";
 
 import { formatLongDate, messages } from "../src/i18n";
 import { artOf, earnedMedals } from "../src/medals/art";
-import { BLANK_VALUE } from "../src/play/blank-value";
 import { dayAria, marksByDate, shownMarks } from "../src/stats/day-marks";
 import { gameStats, hasNoResults } from "../src/stats/game-stats";
 
@@ -79,17 +78,6 @@ describe("a game's rows and bars", () => {
     ]);
     expect(bars[3]?.name).toBe(copy.termo.rowAria(4, 5));
     expect(bars[6]?.name).toBe(copy.termo.failAria(3));
-  });
-
-  it("T-PLAY-S1498: waiting keeps every row and bar with blank values", () => {
-    for (const game of ["sudoku", "termo"] as const) {
-      const waiting = gameStats(game, undefined);
-      expect(waiting.rows.map((row) => row.value)).toEqual(
-        waiting.rows.map(() => BLANK_VALUE),
-      );
-      expect(waiting.bars).toHaveLength(game === "termo" ? 7 : 6);
-      expect(waiting.bars.every((bar) => bar.share === 0)).toBe(true);
-    }
   });
 });
 
