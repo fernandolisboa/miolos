@@ -225,6 +225,8 @@ describe("a Campo Minado played on another device opens on the played stamp (T-W
     remote({ status: "completed", elapsedMs: 95_000, hintsUsed: 0 });
 
     expect(screen.queryByRole("img", { name: copy.played.aria })).toBeNull();
-    expect(screen.getByText(formatElapsed(95_000))).toBeInTheDocument();
+    expect(screen.getByRole("article")).toHaveTextContent(
+      formatElapsed(95_000),
+    );
   });
 });

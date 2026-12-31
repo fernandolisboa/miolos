@@ -2,7 +2,7 @@
 
 import type { DailyCrosswordResponse } from "@miolos/core";
 import { useCrosswordPlay } from "@miolos/play/crossword/use-crossword-play";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 
 import { DailyScreen } from "../play/daily-screen";
 import { PlayView } from "./play-view";
@@ -12,7 +12,7 @@ export function CrosswordScreen({
 }: {
   readonly daily: DailyCrosswordResponse;
 }) {
-  const claim = useServerDayClaim(daily.date, "crossword");
+  const claim = useDailyClaim(daily.date, "crossword");
   const play = useCrosswordPlay(daily, claim !== undefined);
 
   return (

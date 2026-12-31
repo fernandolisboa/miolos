@@ -1,6 +1,7 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { usePastDay } from "@miolos/play/day/use-past-day";
 import {
   formatLongDate,
   formatShortDate,
@@ -9,7 +10,11 @@ import {
   type Route,
 } from "@miolos/play/i18n";
 import { BLANK_VALUE } from "@miolos/play/play/blank-value";
-import { chipValue, DAY_CHIP_ROWS } from "@miolos/play/play/conclusion-day";
+import {
+  chipValue,
+  DAY_CHIP_ROWS,
+  nextPendingDaily,
+} from "@miolos/play/play/conclusion-day";
 import type { DayEntry } from "@miolos/play/play/day-state";
 import type { StampFace } from "@miolos/play/play/stamp-face";
 import type { ConclusionCopy } from "@miolos/play/play/types";
@@ -103,18 +108,22 @@ export function ConclusionCardHead({
 }
 
 export function ConclusionAside({
+  date,
   streak,
   entryOf,
-  next,
   share,
   prompt,
 }: {
+  readonly date: string;
   readonly streak: boolean;
   readonly entryOf: (game: Game) => DayEntry;
-  readonly next: { readonly game: Game; readonly route: Route } | undefined;
   readonly share?: ReactNode;
   readonly prompt?: ReactNode;
 }) {
+  const past = usePastDay(date);
+  // A past day's next game would open today's puzzle.
+  const next = past ? undefined : nextPendingDaily(entryOf);
+
   return (
     <aside className={styles.side}>
       {streak && <StreakCard />}

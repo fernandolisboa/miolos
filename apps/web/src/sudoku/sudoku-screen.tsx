@@ -1,7 +1,7 @@
 "use client";
 
 import type { DailySudokuResponse } from "@miolos/core";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { useSudokuPlay } from "@miolos/play/sudoku/use-sudoku-play";
 
 import { DailyScreen } from "../play/daily-screen";
@@ -12,7 +12,7 @@ export function SudokuScreen({
 }: {
   readonly daily: DailySudokuResponse;
 }) {
-  const claim = useServerDayClaim(daily.date, "sudoku");
+  const claim = useDailyClaim(daily.date, "sudoku");
   const play = useSudokuPlay(daily, claim !== undefined);
 
   return (

@@ -35,9 +35,8 @@ const spies = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@miolos/play/play/day-state", async (original) => ({
-  ...(await original<object>()),
-  useServerDayClaim: spies.claim,
+vi.mock("@miolos/play/day/use-daily-claim", () => ({
+  useDailyClaim: spies.claim,
 }));
 vi.mock("../src/play/conclusion-lazy", async (original) => ({
   ...(await original<object>()),

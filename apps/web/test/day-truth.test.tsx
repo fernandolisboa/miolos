@@ -496,7 +496,7 @@ describe("the day-truth seam is one function body wide (T-WEB-S244)", () => {
     return out;
   }
 
-  it("`src/day` is imported by `play/day-state.ts` and Hoje's new-day refresh, and by nothing else", () => {
+  it("`src/day` is imported by `play/day-state.ts`, Hoje's new-day refresh, the dailies and their endings, and by nothing else", () => {
     const files = [
       ...sourceFiles(join(WEB_ROOT, "src")),
       ...sourceFiles(join(WEB_ROOT, "app")),
@@ -505,15 +505,28 @@ describe("the day-truth seam is one function body wide (T-WEB-S244)", () => {
 
     const importers = files
       .filter((path) =>
-        /["'][^"']*\/day\/day-(truth|client)["']/.test(
+        /["'][^"']*\/day\/(day-(truth|client)|use-(daily-claim|past-day))["']/.test(
           readFileSync(path, "utf8"),
         ),
       )
       .map((path) => relative(WEB_ROOT, path).replaceAll("\\", "/"));
 
-    expect(importers).toEqual([
-      "app/hub-new-day.tsx",
+    expect(importers.sort()).toEqual([
       `${PLAY_SRC}/play/day-state.ts`,
+      "app/hub-new-day.tsx",
+      ...[
+        "binairo/binairo-screen",
+        "crossword/crossword-screen",
+        "minesweeper/minesweeper-screen",
+        "nonogram/nonogram-conclusion",
+        "nonogram/nonogram-screen",
+        "play/conclusion-chrome",
+        "play/conclusion-view",
+        "play/past-day",
+        "queens/queens-screen",
+        "sudoku/sudoku-screen",
+        "termo/termo-screen",
+      ].map((module) => `src/${module}.tsx`),
     ]);
   });
 });

@@ -1,5 +1,6 @@
 import type { DayGameState, Game } from "@miolos/core";
 import { useFetchedFreeHints } from "@miolos/play/api/use-fetched-free-hints";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { FreeHintsContext } from "@miolos/play/play/free-hints";
 import { spacing } from "@miolos/ui/tokens";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
@@ -23,7 +24,6 @@ import {
   type DailyAnswer,
   type DailyPuzzle,
 } from "./daily-puzzle";
-import { useDailyClaim } from "./use-daily-claim";
 
 interface Daily<G extends Game> {
   readonly game: G;

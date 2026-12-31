@@ -1,9 +1,9 @@
 "use client";
 
 import type { DailyMinesweeperResponse } from "@miolos/core";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { messages } from "@miolos/play/i18n";
 import { useMinesweeperPlay } from "@miolos/play/minesweeper/use-minesweeper-play";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import {
   ConclusionChunkFallback,
@@ -30,7 +30,7 @@ export function MinesweeperScreen({
 }: {
   readonly daily: DailyMinesweeperResponse;
 }) {
-  const claim = useServerDayClaim(daily.date, "minesweeper");
+  const claim = useDailyClaim(daily.date, "minesweeper");
   const play = useMinesweeperPlay(daily, claim !== undefined);
 
   return (

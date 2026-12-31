@@ -1,0 +1,42 @@
+.today {
+  display: contents;
+}
+
+/* The page gives up the notice's height, so a board that fitted still does. */
+.past {
+  --page-min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.past main {
+  flex: 1 0 auto;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  width: fit-content;
+  margin: var(--space-3) auto 0;
+  max-width: calc(100% - 2 * var(--space-4));
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper-card);
+  border: 1.5px dashed var(--accent-app);
+  border-radius: var(--radius);
+}
+
+.line {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.link {
+  composes: target from "../components/hit-area.module.css";
+  font: var(--text-button);
+}

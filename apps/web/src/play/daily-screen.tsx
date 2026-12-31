@@ -15,6 +15,7 @@ import {
 } from "./conclusion-lazy";
 import { EndingStage } from "./ending-stage";
 import { JustEnded } from "./just-ended";
+import { PastDay } from "./past-day";
 
 type DailyScreenProps = {
   readonly game: Game;
@@ -34,6 +35,14 @@ type DailyScreenProps = {
 );
 
 export function DailyScreen(props: DailyScreenProps) {
+  return (
+    <PastDay game={props.game} date={props.state.date}>
+      <DailyLadder {...props} />
+    </PastDay>
+  );
+}
+
+function DailyLadder(props: DailyScreenProps) {
   const { game, state, view } = props;
   const preload = props.conclusion?.preload ?? preloadConclusionView;
 

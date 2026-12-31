@@ -1,8 +1,8 @@
 "use client";
 
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { messages } from "@miolos/play/i18n";
 import { dayPicture } from "@miolos/play/nonogram/day-picture";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
 import type {
   ConclusionPicture,
   ConclusionResult,
@@ -22,7 +22,7 @@ export function NonogramConclusion({
 }) {
   const snapshot = useRecordSnapshot("nonogram", date);
   const stored = snapshot.hydrated ? snapshot.record : undefined;
-  const claim = useServerDayClaim(date, "nonogram");
+  const claim = useDailyClaim(date, "nonogram");
 
   const shown =
     stored?.game === "nonogram" && stored.concluded && stored.grid !== undefined

@@ -1,3 +1,4 @@
+import { pastDayCopy } from "@miolos/play/day/past-day-copy";
 import { formatDayAndMonth } from "@miolos/play/i18n";
 
 const storedDay = (because: string, date: string) =>
@@ -32,9 +33,7 @@ export const copy = {
   daily: {
     loading: "Buscando o puzzle…",
     loadingDay: "Buscando os jogos de hoje…",
-    pastDay: (date: string) =>
-      `Virou o dia! Este puzzle é de ${formatDayAndMonth(date)}.`,
-    openToday: "Abrir o de hoje",
+    ...pastDayCopy,
   },
   share: {
     failed: "Não deu para abrir o compartilhamento. Tente de novo.",

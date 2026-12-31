@@ -1,10 +1,10 @@
 "use client";
 
 import type { DailyNonogramResponse } from "@miolos/core";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { messages } from "@miolos/play/i18n";
 import { submittedCells } from "@miolos/play/nonogram/engine";
 import { useNonogramPlay } from "@miolos/play/nonogram/use-nonogram-play";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
 
 import {
   ConclusionChunkFallback,
@@ -29,7 +29,7 @@ export function NonogramScreen({
 }: {
   readonly daily: DailyNonogramResponse;
 }) {
-  const claim = useServerDayClaim(daily.date, "nonogram");
+  const claim = useDailyClaim(daily.date, "nonogram");
   const play = useNonogramPlay(daily, claim !== undefined);
   const { state } = play;
 
