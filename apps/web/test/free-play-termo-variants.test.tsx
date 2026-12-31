@@ -333,9 +333,7 @@ describe("a split key keeps its letter above the marks (T-WEB-S2462)", () => {
     const termo = stylesheet("src/termo/termo-board.module.css");
     const border = 1.5;
 
-    expect(decl(bodyOf(termo, ".keyboard"), "grid-template-rows")).toBe(
-      "repeat(3, 48px)",
-    );
+    expect(pixels(decl(bodyOf(termo, ".pageTermo"), "--key-row"))).toBe(48);
     expect(decl(key, "align-items")).toBe("flex-start");
     expect(decl(segments, "inset")).toBe("auto 2px 2px");
     expect(

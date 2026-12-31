@@ -100,6 +100,16 @@
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
+@media (pointer: coarse) {
+  .list {
+    gap: 0;
+  }
+
+  .item {
+    min-height: var(--touch-target-min);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .item {
     transition: none;

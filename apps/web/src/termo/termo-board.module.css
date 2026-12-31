@@ -6,9 +6,12 @@
   --grid-card-rot: 0.7deg;
   --stats-card-rot: -0.9deg;
   --tape-rot: 4deg;
-  --board-max: 360px;
+  --board-max: 520px;
   --board-aspect: 0.83;
   --board-min: 338px;
+  --key-row: 48px;
+  --keyboard-width: 608px;
+  --notice-min: 36px;
 }
 
 .grid {
@@ -42,7 +45,7 @@
   font-size: clamp(
     14px,
     calc(var(--board-side) * 0.105 / var(--boards-across, 1)),
-    34px
+    54px
   );
   font-weight: 600;
   line-height: 1;
@@ -132,7 +135,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--notice-min, 36px);
+  min-height: var(--notice-min);
   margin-top: var(--space-2);
 }
 
@@ -152,6 +155,7 @@
 }
 
 .noticeRetry {
+  composes: target from "../components/hit-area.module.css";
   box-sizing: border-box;
   padding: var(--space-1) var(--space-2);
   background: none;
@@ -177,9 +181,9 @@
 .keyboard {
   display: grid;
   grid-template-columns: repeat(22, minmax(0, 1fr));
-  grid-template-rows: repeat(3, 48px);
+  grid-template-rows: repeat(3, var(--key-row));
   gap: var(--space-2);
-  width: 608px;
+  width: var(--keyboard-width);
   max-width: 100%;
   margin-top: var(--keyboard-gap, var(--space-5));
   touch-action: manipulation;
@@ -250,9 +254,16 @@
   text-decoration-thickness: 2px;
 }
 
+/* Out of flow so the board takes its line: the left end of the notice row,
+   which sits above the three key rows. */
 .affordance {
+  position: absolute;
+  bottom: calc(
+    3 * var(--key-row) + 2 * var(--space-2) + var(--space-5) +
+      (var(--notice-min) - 24px) / 2
+  );
+  left: max(0px, 50% - var(--keyboard-width) / 2);
   display: flex;
-  margin-top: var(--space-3);
 }
 
 /* After `.key` and `.tile` (same specificity, later wins); the shared sheet's copy cannot reach classes hashed here. */

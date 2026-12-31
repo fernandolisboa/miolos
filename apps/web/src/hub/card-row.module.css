@@ -1,0 +1,97 @@
+/* see ADR-0156 */
+.row {
+  --max-per-row: 4;
+  --rows: round(up, var(--card-count) / var(--max-per-row), 1);
+  --per-row: round(up, var(--card-count) / var(--rows), 1);
+  --card-gap: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8) var(--card-gap);
+}
+
+@media (min-width: 1280px) {
+  .row {
+    --max-per-row: 7;
+    --card-gap: var(--space-5);
+  }
+}
+
+.slot {
+  box-sizing: border-box;
+  /* The 0.1px keeps a row whose bases sum to exactly 100% from wrapping on a
+     layout unit that rounds up (Firefox's is 1/60px). */
+  flex: 0 0
+    calc(
+      (100% - (var(--per-row) - 1) * var(--card-gap)) / var(--per-row) - 0.1px
+    );
+  min-inline-size: 0;
+  transform: rotate(var(--tilt));
+}
+
+.slot:nth-child(6n + 1 of :not([hidden])) {
+  --tilt: -0.8deg;
+  --tape-tilt: -4deg;
+}
+.slot:nth-child(6n + 2 of :not([hidden])) {
+  --tilt: 0.6deg;
+  --tape-tilt: 3deg;
+}
+.slot:nth-child(6n + 3 of :not([hidden])) {
+  --tilt: -0.5deg;
+  --tape-tilt: -3deg;
+}
+.slot:nth-child(6n + 4 of :not([hidden])) {
+  --tilt: 0.9deg;
+  --tape-tilt: 5deg;
+}
+.slot:nth-child(6n + 5 of :not([hidden])) {
+  --tilt: -0.6deg;
+  --tape-tilt: -5deg;
+}
+.slot:nth-child(6n + 6 of :not([hidden])) {
+  --tilt: 0.5deg;
+  --tape-tilt: 3deg;
+}
+
+.name {
+  font: 550 20px/1.1 var(--font-display);
+  text-wrap: balance;
+}
+
+/* A lone card keeps one slot of a full row. */
+@media (width > 768px) {
+  .slot:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) {
+    flex-basis: calc(
+      (100% - (var(--max-per-row) - 1) * var(--card-gap)) / var(--max-per-row) -
+        0.1px
+    );
+    transform: rotate(var(--tilt));
+  }
+}
+
+@supports (inline-size: round(up, 1px, 1px)) {
+  @media (width > 768px) {
+    .slot {
+      container: hub-card / inline-size;
+      transform: rotate(calc(var(--tilt) * min(1, var(--per-row) / 4)));
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px var(--space-4);
+  }
+
+  .slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) {
+    grid-column: 1 / -1;
+    transform: rotate(calc(var(--tilt) / 2));
+  }
+
+  .name {
+    font-size: clamp(18px, 5.6vw, 20px);
+  }
+}

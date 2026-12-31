@@ -36,7 +36,7 @@ In English: purple/blue gradients; glassmorphism; card-inside-card; grey text on
 
 ## Accessibility & Inclusion
 
-- Touch targets ≥44px everywhere; verified in the winning mobile references.
+- Touch targets ≥44px everywhere (exemptions: ADR-0201); verified in the winning mobile references.
 - Body text contrast ≥4.5:1 against its paper background. **An accent may colour a shape — a fill, a washi tape, a hard shadow, a rule, a stamp ring, a card border, a graph bar, a board cell. The shared per-game accent may never colour a word** — no `color: var(--accent)` on text, at any size, on any paper. A *literal* accent token may colour a word only where its measured contrast against the paper behind it clears 4.5:1 — per token and per paper: terracotta fails on desk (4.3182:1) and passes on card (4.5063:1) ([ADR-0041](./docs/adr/0041-accents-colour-shapes-never-words.md) decision 1, whose consequence (h) measures the sites that use the exception; [ADR-0067](./docs/adr/0067-termo-accent-deepens-to-carry-a-light-label.md) deepened the Termo accent so its fills carry a light label like the other three). Text on paper is otherwise `--ink` or `--ink-2`, and a label on an accent fill is `--ink-on-accent`. Accents are used for identity, never as the only carrier of meaning (done/pending states pair color with a chip, border or label).
 - `prefers-reduced-motion`: every "ink settles" animation has an instant/crossfade alternative.
 - Haptics (Vibration API) are reinforcement only, never state-bearing — desktop and iOS Safari get visual-only feedback.

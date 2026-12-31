@@ -381,11 +381,9 @@ describe("the reset confirm opens over the hint and never moves the page (T-WEB-
     );
     expect(decl(ajustesPlaceholder, "box-sizing")).toBe("border-box");
 
-    const keyboard = bodyOf(GAME_SHEETS.termo, ".keyboard");
-    const rows = /repeat\(\d+,\s*(\d+px)\)/.exec(
-      decl(keyboard, "grid-template-rows") ?? "",
-    );
-    expect(pixels(rows?.[1])).toBeGreaterThanOrEqual(minimum);
+    expect(
+      pixels(decl(bodyOf(GAME_SHEETS.termo, ".pageTermo"), "--key-row")),
+    ).toBeGreaterThanOrEqual(minimum);
   });
 });
 

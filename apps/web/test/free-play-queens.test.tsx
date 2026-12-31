@@ -8,9 +8,12 @@ import {
   type FreePlayLevel,
 } from "@miolos/play/free-play/catalog";
 import { messages } from "@miolos/play/i18n";
+import { DAY_GAMES } from "@miolos/play/play/day-games";
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import FreePlayIndexPage from "../app/modo-livre/page";
 import { QueensFreeScreen } from "../src/free-play/queens-free-screen";
 import { useFreeQueens } from "@miolos/play/free-play/use-free-queens";
 import styles from "../src/queens/queens-board.module.css";
@@ -228,32 +231,28 @@ describe("a failed free Rainhas offers a retry that recovers (T-WEB-S481)", () =
 describe("the free-play cards lay out without an orphan (T-WEB-S482)", () => {
   const index = stylesheet("app/modo-livre/page.module.css");
   const mobile = bodyOf(index, "@media (max-width: 768px)");
-  const ROTATION = /^rotate\(-?\d+(\.\d+)?deg\)$/;
-  const TAPE = /^(translateX\(-50%\) )?rotate\(-?[3-5]deg\)$/;
+  const ODD_LAST = ".card:last-child:nth-child(odd)";
 
-  it("puts them two rows of three on desktop: every card spans two of six tracks", () => {
-    expect(decl(bodyOf(index, ".games"), "grid-template-columns")).toBe(
-      "repeat(6, 1fr)",
+  it("tells the shared row how many cards it holds", () => {
+    const page = new DOMParser().parseFromString(
+      renderToStaticMarkup(<FreePlayIndexPage />),
+      "text/html",
     );
-    expect(decl(bodyOf(index, ".card"), "grid-column")).toBe("span 2");
-    expect(index).not.toMatch(/\.card:nth-child\([^)]*\)\s*\{[^}]*grid-column/);
+    expect(page.querySelector("section")?.getAttribute("style")).toBe(
+      `--card-count:${String(DAY_GAMES.length)}`,
+    );
   });
 
-  it("fills the single column on a phone", () => {
-    expect(decl(bodyOf(mobile, ".games"), "display")).toBe("flex");
-    expect(decl(bodyOf(mobile, ".games"), "flex-direction")).toBe("column");
-    expect(mobile).not.toMatch(/\.card:nth-child\([^)]*\)\s*\{[^}]*width\s*:/);
+  it("lays an odd last card out as a row on a phone, its description still shown", () => {
+    expect(decl(bodyOf(mobile, ODD_LAST), "flex-direction")).toBe("row");
+    expect(decl(bodyOf(mobile, ".cardDescription"), "display")).toBeUndefined();
   });
 
-  it.each([
-    ["desktop", index, 5],
-    ["desktop", index, 6],
-    ["≤ 768px", mobile, 5],
-    ["≤ 768px", mobile, 6],
-  ])("rotates a late card and its tape (%s, card %i)", (_label, css, child) => {
-    const card = `.card:nth-child(${String(child)})`;
-    expect(decl(bodyOf(css, card), "transform")).toMatch(ROTATION);
-    expect(decl(bodyOf(css, `${card} .tape`), "transform")).toMatch(TAPE);
+  it("reads the shared tilt on the tape, and tilts no card by its place", () => {
+    expect(decl(bodyOf(index, ".tape"), "transform")).toBe(
+      "translateX(-50%) rotate(var(--tape-tilt))",
+    );
+    expect(index).not.toMatch(/\.card:nth-child\(\d+\)/);
   });
 });
 

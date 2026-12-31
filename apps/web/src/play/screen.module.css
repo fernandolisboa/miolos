@@ -34,6 +34,7 @@
 }
 
 .back {
+  composes: target from "../components/hit-area.module.css";
   font: var(--text-button);
   text-decoration: none;
 }
@@ -451,6 +452,8 @@
   }
 
   .rulesToggle {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-self: center;
     margin-right: auto;

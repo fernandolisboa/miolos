@@ -38,6 +38,7 @@ import {
 
 import { DailyUnavailable } from "../src/components/daily-unavailable";
 import { ConclusionView } from "../src/play/conclusion-view";
+import tipStyles from "../src/play/info-tip.module.css";
 import sharedStyles from "../src/play/screen.module.css";
 import { Board } from "../src/termo/board";
 import { Keyboard, KeyboardSkeleton } from "../src/termo/keyboard";
@@ -769,7 +770,7 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
 
   it("declares the board ceiling, aspect and floor on the page element, and no card cap", () => {
     const root = bodyOf(css, ".pageTermo");
-    expect(pixels(decl(root, "--board-max"))).toBe(360);
+    expect(pixels(decl(root, "--board-max"))).toBe(520);
     expect(Number(decl(root, "--board-aspect"))).toBeGreaterThan(0.8);
     expect(
       pixels(decl(root, "--board-min")) * Number(decl(root, "--board-aspect")),
@@ -874,8 +875,13 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
     expect(decl(keyboard, "grid-template-columns")).toBe(
       "repeat(22, minmax(0, 1fr))",
     );
-    expect(decl(keyboard, "grid-template-rows")).toBe("repeat(3, 48px)");
-    expect(pixels(decl(keyboard, "width"))).toBe(608);
+    const root = bodyOf(css, ".pageTermo");
+    expect(decl(keyboard, "grid-template-rows")).toBe(
+      "repeat(3, var(--key-row))",
+    );
+    expect(pixels(decl(root, "--key-row"))).toBe(48);
+    expect(decl(keyboard, "width")).toBe("var(--keyboard-width)");
+    expect(pixels(decl(root, "--keyboard-width"))).toBe(608);
     expect(decl(keyboard, "max-width")).toBe("100%");
 
     expect(decl(keyboard, "gap")).toBe("var(--space-2)");
@@ -892,16 +898,16 @@ describe("geometry, as stylesheet text (T-WEB-S91)", () => {
   });
 
   it("keeps the notice row reserved at its tallest state, so the retry button is a paint", () => {
-    expect(pixels(decl(bodyOf(css, ".noticeRow"), "min-height"))).toBe(36);
+    expect(decl(bodyOf(css, ".noticeRow"), "min-height")).toBe(
+      "var(--notice-min)",
+    );
+    expect(pixels(decl(bodyOf(css, ".pageTermo"), "--notice-min"))).toBe(36);
     expect(decl(bodyOf(css, ".notice"), "padding")).toBe(
       "var(--space-1) var(--space-2)",
     );
   });
 
-  it("keeps the affordance a SIBLING rule, with a margin a grid item could not honour", () => {
-    expect(decl(bodyOf(css, ".affordance"), "margin-top")).toBe(
-      "var(--space-3)",
-    );
+  it("keeps the affordance off the phone", () => {
     expect(decl(bodyOf(mobileChrome(css), ".affordance"), "display")).toBe(
       "none",
     );
@@ -1131,6 +1137,48 @@ describe("the first paint of /termo (T-WEB-S356)", () => {
   });
 });
 
+describe("the board grows into a desktop's height (T-WEB-S2663)", () => {
+  it("lets the tile's letter follow the 520px board up to 54px", () => {
+    const tile = bodyOf(
+      stylesheet("src/termo/termo-board.module.css"),
+      ".tile",
+    );
+    expect(decl(tile, "font-size")).toMatch(/,\s*54px\s*\)$/);
+  });
+});
+
+describe("the keyboard's (i) takes no line of its own (T-WEB-S2664)", () => {
+  const css = stylesheet("src/termo/termo-board.module.css");
+
+  it("leaves the flow for the left end of the notice row, above the three key rows", () => {
+    const affordance = bodyOf(css, ".affordance");
+    expect(decl(affordance, "position")).toBe("absolute");
+    expect(decl(affordance, "margin-top")).toBeUndefined();
+    expect(decl(affordance, "left")).toBe(
+      "max(0px, 50% - var(--keyboard-width) / 2)",
+    );
+    expect(decl(bodyOf(css, ".keyboard"), "width")).toBe(
+      "var(--keyboard-width)",
+    );
+    expect(decl(affordance, "bottom")?.replace(/\s+/g, " ")).toBe(
+      "calc( 3 * var(--key-row) + 2 * var(--space-2) + var(--space-5) + (var(--notice-min) - 24px) / 2 )",
+    );
+    expect(decl(bodyOf(css, ".keyboard"), "grid-template-rows")).toBe(
+      "repeat(3, var(--key-row))",
+    );
+    expect(decl(bodyOf(css, ".noticeRow"), "min-height")).toBe(
+      "var(--notice-min)",
+    );
+  });
+
+  it("opens its tip inwards, from its left edge", () => {
+    const play = playFixture();
+    render(<PlayView play={play.play} />);
+    const button = screen.getByRole("button", { name: messages.play.tipAria });
+    expect(button.parentElement?.className).toContain(tipStyles.alignStart);
+  });
+});
+
 describe("the stylesheet's SEVEN recorded deviations (T-WEB-S102)", () => {
   const css = stylesheet("src/termo/termo-board.module.css");
   const shadow =
@@ -1138,12 +1186,13 @@ describe("the stylesheet's SEVEN recorded deviations (T-WEB-S102)", () => {
   const ring = "2px solid var(--ink)";
   type Fact = readonly [selector: string, property: string, value: string];
   const deviations: readonly { n: number; facts: readonly Fact[] }[] = [
-    { n: 1, facts: [[".pageTermo", "--board-max", "360px"]] },
+    { n: 1, facts: [[".pageTermo", "--board-max", "520px"]] },
     {
       n: 2,
       facts: [
         [".keyboard", "grid-template-columns", "repeat(22, minmax(0, 1fr))"],
-        [".keyboard", "grid-template-rows", "repeat(3, 48px)"],
+        [".keyboard", "grid-template-rows", "repeat(3, var(--key-row))"],
+        [".pageTermo", "--key-row", "48px"],
       ],
     },
     {

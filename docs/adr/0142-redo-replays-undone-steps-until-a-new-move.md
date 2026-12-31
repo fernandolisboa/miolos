@@ -3,6 +3,7 @@
 **Status:** Accepted — 2026-10-18 (issue #400)
 **Supersedes in part:** [ADR-0126](./0126-undo-steps-back-one-gesture-in-memory-never-past-a-hint.md) decision 7's "No redo" ("no Termo" stands).
 **Amends:** [ADR-0126](./0126-undo-steps-back-one-gesture-in-memory-never-past-a-hint.md) decisions 4 and 6 (every Recomeçar clears the history; the control is a pair); [ADR-0128](./0128-the-three-mistake-limit-is-a-local-opt-in-challenge.md) decision 2 (redo counts like undo: nothing); [ADR-0123](./0123-on-a-phone-the-rules-sit-behind-an-i-and-the-hint-shares-the-reset-row.md) decision 2 (under 360px the hint takes its own row); [ADR-0035](./0035-the-nonogram-board-is-a-ruled-continuous-field.md) decision 7 (two chrome controls narrower than 44px under 390px); [ADR-0077](./0077-the-play-screen-chrome-is-one-component.md) (`PlayChromeReadouts` carries `onRedo`); [ADR-0112](./0112-the-grid-game-routes-bundle-budget-is-a-leak-tripwire.md) (`/sudoku` 53 KB, `/nonogram` 51 KB).
+**Amended by:** [ADR-0201](./0201-a-short-control-takes-its-hit-area-from-an-invisible-overlay.md) (#552) — decision 6: from 360px to 389px the two buttons stay 40px wide and take a 44px hit area that grows outward, so this is no longer an exception to the 44px rule.
 
 ## Context
 

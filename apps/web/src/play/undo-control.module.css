@@ -110,11 +110,22 @@
 /* see ADR-0142 */
 @media (max-width: 389px) {
   .pair {
+    margin-right: var(--space-1);
     margin-left: -3px;
   }
 
   .control {
     width: 40px;
+  }
+
+  .control::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -4px;
+  }
+
+  .control + .control::before {
+    inset: 0 -4px 0 0;
   }
 }
 

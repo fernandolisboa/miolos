@@ -177,7 +177,7 @@ export function TermoPage({
             {children}
 
             <span className={styles.affordance}>
-              <InfoTip text={copy.keyboard.affordance} align="center" />
+              <InfoTip text={copy.keyboard.affordance} align="start" />
             </span>
 
             <p role="status" className={styles.announcer}>

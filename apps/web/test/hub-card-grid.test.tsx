@@ -7,14 +7,19 @@ import HojePage from "../app/page";
 import { bodyOf, decl, ruleIndex, stylesheet } from "./css-source";
 
 const css = stylesheet("app/page.module.css");
-const wide = bodyOf(css, "@media (min-width: 1280px)");
-const phone = bodyOf(css, "@media (max-width: 768px)");
-const desktop = bodyOf(css, "@media (width > 768px)");
-const rounded = bodyOf(
-  bodyOf(css, "@supports (inline-size: round(up, 1px, 1px))"),
+const row = stylesheet("src/hub/card-row.module.css");
+const rowWide = bodyOf(row, "@media (min-width: 1280px)");
+const rowPhone = bodyOf(row, "@media (max-width: 768px)");
+const rowDesktop = bodyOf(row, "@media (width > 768px)");
+const rowRounded = bodyOf(
+  bodyOf(row, "@supports (inline-size: round(up, 1px, 1px))"),
   "@media (width > 768px)",
 );
+const phone = bodyOf(css, "@media (max-width: 768px)");
+const desktop = bodyOf(css, "@media (width > 768px)");
 const wideCard = bodyOf(css, "@container hub-card (min-width: 400px)");
+const SLOT_ODD_LAST =
+  ".slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))";
 const ODD_LAST =
   ".card:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))";
 
@@ -28,7 +33,7 @@ function rowsOf(count: number, max: number): number[] {
 
 describe("the hub's cards wrap into balanced, centred rows of at most seven (T-WEB-S1096)", () => {
   it("derives the row length from the card count alone", () => {
-    const games = bodyOf(css, ".games");
+    const games = bodyOf(row, ".row");
     expect(decl(games, "--max-per-row")).toBe("4");
     expect(decl(games, "--rows")).toBe(
       "round(up, var(--card-count) / var(--max-per-row), 1)",
@@ -36,21 +41,21 @@ describe("the hub's cards wrap into balanced, centred rows of at most seven (T-W
     expect(decl(games, "--per-row")).toBe(
       "round(up, var(--card-count) / var(--rows), 1)",
     );
-    expect(decl(bodyOf(wide, ".games"), "--max-per-row")).toBe("7");
+    expect(decl(bodyOf(rowWide, ".row"), "--max-per-row")).toBe("7");
   });
 
   it("wraps and centres the rows across the whole content box, uncapped", () => {
-    const games = bodyOf(css, ".games");
+    const games = bodyOf(row, ".row");
     expect(decl(games, "display")).toBe("flex");
     expect(decl(games, "flex-wrap")).toBe("wrap");
     expect(decl(games, "justify-content")).toBe("center");
     expect(decl(games, "max-inline-size")).toBeUndefined();
     expect(decl(games, "margin")).toBeUndefined();
-    expect(decl(bodyOf(wide, ".games"), "max-inline-size")).toBeUndefined();
+    expect(decl(bodyOf(rowWide, ".row"), "max-inline-size")).toBeUndefined();
   });
 
   it("gives each card exactly its share of the row, whatever its content", () => {
-    const card = bodyOf(css, ".card");
+    const card = bodyOf(row, ".slot");
     expect(decl(card, "box-sizing")).toBe("border-box");
     expect(decl(card, "min-inline-size")).toBe("0");
     expect(
@@ -79,11 +84,11 @@ describe("the hub's cards wrap into balanced, centred rows of at most seven (T-W
   );
 
   it("lays a phone out in two columns, an odd last card across both as a row with its tagline", () => {
-    expect(decl(bodyOf(phone, ".games"), "display")).toBe("grid");
-    expect(decl(bodyOf(phone, ".games"), "grid-template-columns")).toBe(
+    expect(decl(bodyOf(rowPhone, ".row"), "display")).toBe("grid");
+    expect(decl(bodyOf(rowPhone, ".row"), "grid-template-columns")).toBe(
       "repeat(2, minmax(0, 1fr))",
     );
-    expect(decl(bodyOf(phone, ODD_LAST), "grid-column")).toBe("1 / -1");
+    expect(decl(bodyOf(rowPhone, SLOT_ODD_LAST), "grid-column")).toBe("1 / -1");
     expect(decl(bodyOf(phone, ODD_LAST), "flex-direction")).toBe("row");
     expect(decl(bodyOf(phone, ".cardDescription"), "display")).toBe("none");
     expect(
@@ -109,20 +114,20 @@ describe("a desktop card wider than 400px lays out as a row, and its tilt eases 
 
   it("keeps a lone card at one slot of a full row, with its full tilt", () => {
     const lone = bodyOf(
-      desktop,
-      ".card:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))",
+      rowDesktop,
+      ".slot:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden]))",
     );
     expect(decl(lone, "flex-basis")).toContain("/ var(--max-per-row)");
     expect(decl(lone, "transform")).toBe("rotate(var(--tilt))");
   });
 
   it("measures the card and eases its tilt only where round() exists", () => {
-    const card = bodyOf(rounded, ".card");
+    const card = bodyOf(rowRounded, ".slot");
     expect(decl(card, "container")).toBe("hub-card / inline-size");
     expect(decl(card, "transform")).toContain("var(--per-row)");
     expect(decl(bodyOf(desktop, ".card"), "container")).toBeUndefined();
     expect(decl(bodyOf(desktop, ".card"), "transform")).toBeUndefined();
-    expect(decl(bodyOf(css, ".card"), "transform")).toBe("rotate(var(--tilt))");
+    expect(decl(bodyOf(row, ".slot"), "transform")).toBe("rotate(var(--tilt))");
   });
 
   it("comes after every top-level card rule it overrides, and leaves the phone alone", () => {

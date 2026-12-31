@@ -123,6 +123,8 @@
 }
 
 .variantTrigger {
+  composes: target from "../components/hit-area.module.css";
+  z-index: 1;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -365,6 +367,7 @@
 }
 
 .quietLink {
+  composes: target from "../components/hit-area.module.css";
   align-self: center;
   margin-top: var(--space-2);
   font-size: 14px;
