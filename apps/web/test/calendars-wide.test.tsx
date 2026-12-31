@@ -53,7 +53,7 @@ beforeEach(() => {
     todayTermoGuesses: null,
   });
   clients.fetchFullDays.mockResolvedValue({ dates: [] });
-  medalsClient.fetchMedals.mockReturnValue(new Promise(() => undefined));
+  medalsClient.fetchMedals.mockResolvedValue({ medals: [] });
 });
 
 afterEach(() => {
@@ -66,7 +66,7 @@ async function renderMonths(
   clients.fetchStatsCalendar.mockResolvedValue(calendar);
   const { container } = render(<StatsPage />);
   await waitFor(() => {
-    expect(container.querySelector('[data-stats-state="skeleton"]')).toBeNull();
+    expect(container.querySelector('[data-stats-state="waiting"]')).toBeNull();
   });
   return [...container.querySelectorAll<HTMLElement>("[class*='_month_']")];
 }

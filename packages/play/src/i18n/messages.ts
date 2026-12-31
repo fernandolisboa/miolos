@@ -429,6 +429,7 @@ export const messages = {
       } satisfies Record<Game, string>,
     },
     emptyValue: "—",
+    loading: "Buscando as suas estatísticas…",
     fault:
       "Não deu para buscar as suas estatísticas. Tente de novo daqui a pouco.",
     empty: {

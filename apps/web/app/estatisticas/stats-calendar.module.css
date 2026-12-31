@@ -6,12 +6,6 @@
   margin-top: var(--space-12);
 }
 
-/* Reserved dimensions for the unsettled state, so the enumeration landing
-   shifts nothing above it. */
-.calendarSkeleton {
-  min-height: 300px;
-}
-
 .legend {
   display: flex;
   flex-wrap: wrap;
