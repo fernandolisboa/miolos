@@ -139,6 +139,20 @@ describe("Hoje page", () => {
     expect(screen.getByText(messages.hoje.streak.label)).toBeInTheDocument();
   });
 
+  it("never leaves the year alone on a line of the date (T-WEB-S2722)", () => {
+    vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+    render(<HojePage />);
+
+    const date = screen.getByText(/^31 de dezembro de/);
+    expect(date.textContent).toBe("31 de dezembro de\u00a02026");
+    expect(date.parentElement?.textContent).toBe(
+      "quinta-feira, 31 de dezembro de\u00a02026",
+    );
+    expect(
+      decl(bodyOf(stylesheet("app/page.module.css"), ".dateRest"), "display"),
+    ).toBe("inline-block");
+  });
+
   it("renders all five game cards pending, with copy from the messages module", () => {
     render(<HojePage />);
     for (const game of GAMES) {
