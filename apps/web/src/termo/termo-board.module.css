@@ -6,7 +6,7 @@
   --grid-card-rot: 0.7deg;
   --stats-card-rot: -0.9deg;
   --tape-rot: 4deg;
-  --board-max: 360px;
+  --board-max: 520px;
   --board-aspect: 0.83;
   --board-min: 338px;
 }
@@ -42,7 +42,7 @@
   font-size: clamp(
     14px,
     calc(var(--board-side) * 0.105 / var(--boards-across, 1)),
-    34px
+    54px
   );
   font-weight: 600;
   line-height: 1;
@@ -152,6 +152,7 @@
 }
 
 .noticeRetry {
+  composes: target from "../components/hit-area.module.css";
   box-sizing: border-box;
   padding: var(--space-1) var(--space-2);
   background: none;
@@ -250,9 +251,16 @@
   text-decoration-thickness: 2px;
 }
 
+/* Out of flow so the board takes its line: the left end of the notice row,
+   which sits above the three key rows. */
 .affordance {
+  position: absolute;
+  bottom: calc(
+    3 * 48px + 2 * var(--space-2) + var(--keyboard-gap, var(--space-5)) +
+      (var(--notice-min, 36px) - 24px) / 2
+  );
+  left: max(0px, 50% - 304px);
   display: flex;
-  margin-top: var(--space-3);
 }
 
 /* After `.key` and `.tile` (same specificity, later wins); the shared sheet's copy cannot reach classes hashed here. */

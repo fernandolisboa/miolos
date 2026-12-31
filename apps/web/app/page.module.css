@@ -101,34 +101,13 @@
 }
 
 .games {
-  --max-per-row: 4;
-  --rows: round(up, var(--card-count) / var(--max-per-row), 1);
-  --per-row: round(up, var(--card-count) / var(--rows), 1);
-  --card-gap: var(--space-4);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-8) var(--card-gap);
+  composes: row from "../src/hub/card-row.module.css";
   margin-top: 52px;
 }
 
-@media (min-width: 1280px) {
-  .games {
-    --max-per-row: 7;
-    --card-gap: var(--space-5);
-  }
-}
-
 .card {
+  composes: slot from "../src/hub/card-row.module.css";
   --cta-box-min-height: 38px;
-  box-sizing: border-box;
-  /* The 0.1px keeps a row whose bases sum to exactly 100% from wrapping on a
-     layout unit that rounds up (Firefox's is 1/60px). */
-  flex: 0 0
-    calc(
-      (100% - (var(--per-row) - 1) * var(--card-gap)) / var(--per-row) - 0.1px
-    );
-  min-inline-size: 0;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -141,32 +120,6 @@
   /* 5px 5px 0 sits between --shadow-md and --shadow-lg; no token carries it. */
   box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 22%, transparent);
   text-align: center;
-  transform: rotate(var(--tilt));
-}
-
-.card:nth-child(6n + 1 of :not([hidden])) {
-  --tilt: -0.8deg;
-  --tape-tilt: -4deg;
-}
-.card:nth-child(6n + 2 of :not([hidden])) {
-  --tilt: 0.6deg;
-  --tape-tilt: 3deg;
-}
-.card:nth-child(6n + 3 of :not([hidden])) {
-  --tilt: -0.5deg;
-  --tape-tilt: -3deg;
-}
-.card:nth-child(6n + 4 of :not([hidden])) {
-  --tilt: 0.9deg;
-  --tape-tilt: 5deg;
-}
-.card:nth-child(6n + 5 of :not([hidden])) {
-  --tilt: -0.6deg;
-  --tape-tilt: -5deg;
-}
-.card:nth-child(6n + 6 of :not([hidden])) {
-  --tilt: 0.5deg;
-  --tape-tilt: 3deg;
 }
 
 :root[data-hub-hold] .games,
@@ -249,9 +202,8 @@
 }
 
 .gameTitle {
+  composes: name from "../src/hub/card-row.module.css";
   margin: 0;
-  font: 550 20px/1.1 var(--font-display);
-  text-wrap: balance;
 }
 
 .cardDescription {
@@ -265,6 +217,7 @@
 }
 
 .cta {
+  composes: target from "../src/components/hit-area.module.css";
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -291,6 +244,7 @@
 }
 
 .done {
+  composes: target from "../src/components/hit-area.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -575,21 +529,13 @@
 }
 
 /* A card over 400px lays out as a row; a narrow one stays a column, both
-   children spanning the grid. A lone card keeps one slot of a full row. */
+   children spanning the grid. */
 @media (width > 768px) {
   .card {
     display: grid;
     grid-template: auto 1fr / auto minmax(0, 1fr);
     justify-items: center;
     column-gap: var(--space-6);
-  }
-
-  .card:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) {
-    flex-basis: calc(
-      (100% - (var(--max-per-row) - 1) * var(--card-gap)) / var(--max-per-row) -
-        0.1px
-    );
-    transform: rotate(var(--tilt));
   }
 
   .thumb {
@@ -599,15 +545,6 @@
   .cardBody {
     grid-column: 1 / -1;
     justify-self: stretch;
-  }
-}
-
-@supports (inline-size: round(up, 1px, 1px)) {
-  @media (width > 768px) {
-    .card {
-      container: hub-card / inline-size;
-      transform: rotate(calc(var(--tilt) * min(1, var(--per-row) / 4)));
-    }
   }
 }
 
@@ -686,9 +623,6 @@
   }
 
   .games {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px var(--space-4);
     margin-top: 26px;
   }
 
@@ -701,10 +635,8 @@
   }
 
   .card:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden])) {
-    grid-column: 1 / -1;
     flex-direction: row;
     text-align: start;
-    transform: rotate(calc(var(--tilt) / 2));
   }
 
   .card:has([data-opening]) {
@@ -731,10 +663,6 @@
   .cardTitle {
     margin-top: 2px;
     font-size: 22px;
-  }
-
-  .gameTitle {
-    font-size: clamp(18px, 5.6vw, 20px);
   }
 
   .cardDescription {

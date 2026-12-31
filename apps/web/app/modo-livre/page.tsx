@@ -28,7 +28,10 @@ export default function FreePlayIndexPage() {
         <OfflineNote />
       </div>
 
-      <section className={styles.games}>
+      <section
+        className={styles.games}
+        style={{ "--card-count": DAY_GAMES.length }}
+      >
         {DAY_GAMES.map((game) => (
           <Link
             key={game}

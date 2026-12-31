@@ -83,6 +83,7 @@
 }
 
 .back {
+  composes: target from "../components/hit-area.module.css";
   display: inline-block;
   margin-top: var(--space-6);
   color: var(--ink);

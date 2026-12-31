@@ -8,6 +8,7 @@
 **Amended by:** [ADR-0123](./0123-on-a-phone-the-rules-sit-behind-an-i-and-the-hint-shares-the-reset-row.md) (#375) — decision 6: in one column the hint shares the reset row and the confirm opens upward as a card. [ADR-0111](./0111-cruzadinha-free-play-offers-5x5-or-7x7.md) (#330) — decision 8: a 7×7 free-play Cruzadinha has a 232px floor on its page modifier; 5×5 keeps 200px. [ADR-0117](./0117-the-daily-cruzadinha-is-7x7.md) (#330) — decision 8: the 232px 7×7 floor applies to the daily and the archive too, not only to free play.
 **Amended by:** [ADR-0136](./0136-campo-minado-free-play-screen.md) (#373) — decision 3: a game may keep its cell floor by scrolling inside the well (`--board-floor-side`; the scrolling and the shadow's room live in the game's own sheet).
 **Amended by:** [ADR-0158](./0158-on-a-phone-the-nonogram-board-takes-the-full-width.md) (#455) — decision 3: up to 480px wide the Nonogram's floor is the column's width, so its board spans the phone and the page scrolls.
+**Amended in place:** #552 — Termo's ceiling is 520px (decision 1) and its tile font stops at 54px. From 769px the keyboard's (i) is out of flow, at the left end of the notice row, so the board takes its line.
 
 ## Context
 

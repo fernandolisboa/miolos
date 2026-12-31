@@ -1,0 +1,11 @@
+/* An invisible overlay takes the tap on whichever axis the drawing leaves
+   short of the touch target, so nothing in flow moves; see ADR-0201. */
+.target {
+  position: relative;
+}
+
+.target::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - var(--touch-target-min)) / 2);
+}

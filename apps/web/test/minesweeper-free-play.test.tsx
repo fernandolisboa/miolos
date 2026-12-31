@@ -57,11 +57,20 @@ describe("Campo Minado sits in both catalogues, the daily and free play (T-WEB-S
   });
 
   it("centres a last card that would sit alone on its row, whatever the roster", () => {
-    const hub = stylesheet("app/modo-livre/page.module.css");
+    const index = stylesheet("app/modo-livre/page.module.css");
+    const row = stylesheet("src/hub/card-row.module.css");
+    expect(decl(bodyOf(index, ".card"), "composes")).toContain("slot from");
+    expect(decl(bodyOf(row, ".row"), "justify-content")).toBe("center");
     expect(
-      decl(bodyOf(hub, ".card:last-child:nth-child(3n + 1)"), "grid-column"),
-    ).toBe("3 / span 2");
-    expect(hub).not.toMatch(/\.card:nth-child\(7\)\s*\{[^}]*grid-column/);
+      decl(
+        bodyOf(
+          bodyOf(row, "@media (max-width: 768px)"),
+          ".slot:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))",
+        ),
+        "grid-column",
+      ),
+    ).toBe("1 / -1");
+    expect(index).not.toMatch(/grid-column/);
   });
 });
 

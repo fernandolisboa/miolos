@@ -3,10 +3,9 @@
   display: inline-flex;
 }
 
-/* The visible ring is 24px so the row under a board keeps its height; the
-   pseudo-element widens the hit area to the touch minimum without layout. */
+/* The visible ring is 24px so the row under a board keeps its height. */
 .button {
-  position: relative;
+  composes: target from "../components/hit-area.module.css";
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -23,12 +22,6 @@
   transition:
     color var(--duration-fast) var(--ease-settle),
     border-color var(--duration-fast) var(--ease-settle);
-}
-
-.button::before {
-  content: "";
-  position: absolute;
-  inset: calc((24px - var(--touch-target-min)) / 2);
 }
 
 .button[aria-expanded="true"],

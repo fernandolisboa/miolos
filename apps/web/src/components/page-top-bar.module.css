@@ -6,6 +6,7 @@
 }
 
 .back {
+  composes: target from "../components/hit-area.module.css";
   font: var(--text-button);
   text-decoration: none;
 }

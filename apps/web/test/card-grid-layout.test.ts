@@ -51,12 +51,13 @@ function rowCentres(
 
 describe("the stats grid takes any number of cards, the last row centred, and no card is styled by its place (T-WEB-S925)", () => {
   const hub = stylesheet("app/page.module.css");
+  const row = stylesheet("src/hub/card-row.module.css");
   const stats = stylesheet("app/estatisticas/page.module.css");
   const statsMobile = bodyOf(stats, "@media (max-width: 768px)");
 
   it("never styles a card by its absolute place", () => {
-    for (const css of [hub, stats]) {
-      expect(css).not.toMatch(/(card|gameCard):nth-child\(\d+\)/i);
+    for (const css of [hub, row, stats]) {
+      expect(css).not.toMatch(/(card|gameCard|slot):nth-child\(\d+\)/i);
     }
   });
 
@@ -76,13 +77,13 @@ describe("the stats grid takes any number of cards, the last row centred, and no
   it("tilts every hub card and its tape on a six-step cycle, read once by each", () => {
     for (const step of CYCLE) {
       const body = bodyOf(
-        hub,
-        `.card:nth-child(6n + ${String(step)} of :not([hidden]))`,
+        row,
+        `.slot:nth-child(6n + ${String(step)} of :not([hidden]))`,
       );
       expect(decl(body, "--tilt"), String(step)).toMatch(ANGLE);
       expect(decl(body, "--tape-tilt"), String(step)).toMatch(/^-?[3-5]deg$/);
     }
-    expect(decl(bodyOf(hub, ".card"), "transform")).toBe("rotate(var(--tilt))");
+    expect(decl(bodyOf(row, ".slot"), "transform")).toBe("rotate(var(--tilt))");
     expect(decl(bodyOf(hub, ".tape"), "transform")).toBe(
       "translateX(-50%) rotate(var(--tape-tilt))",
     );
