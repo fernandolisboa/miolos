@@ -11,7 +11,7 @@ const FREE_CSS = stylesheet("src/free-play/free-play.module.css");
 
 describe("on a phone the Nonogram board takes the column's width (T-WEB-S1105)", () => {
   it("floors the well at the column width, capped by the size's ceiling, only up to 480px", () => {
-    const phone = bodyOf(GAME_CSS, "@media (max-width: 30em)");
+    const phone = bodyOf(GAME_CSS, "@media (max-width: 480px)");
     expect(decl(bodyOf(phone, ".pageNonogram"), "--board-min")).toBe(
       "min(100vw - 2 * var(--space-4), var(--board-max))",
     );

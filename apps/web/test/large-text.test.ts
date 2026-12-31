@@ -14,8 +14,9 @@ const SHEETS = ["app", "src"].flatMap((root) =>
     .map((file) => `${root}/${file}`),
 );
 
-// see ADR-0202: boards, keys, the (i), thumbnails and chart ticks
+// see ADR-0202: boards, keys, the (i), thumbnails, chart ticks and weekday heads
 const PX_TEXT = [
+  "app/arquivo/arquivo.module.css .weekday",
   "app/estatisticas/page.module.css .bucketLabel",
   "src/binairo/binairo-screen.module.css .cell",
   "src/binairo/binairo-screen.module.css .controlDigit",
@@ -39,6 +40,15 @@ const PX_TEXT = [
   "src/sudoku/sudoku-board.module.css .notes",
   "src/termo/termo-board.module.css .key",
   "src/termo/termo-board.module.css .tile",
+];
+
+// see ADR-0136 and ADR-0158: they follow board cells, which stay px
+const PX_FOLDS = [
+  "src/minesweeper/minefield.module.css @container (max-width: 390px)",
+  "src/minesweeper/minefield.module.css @container (max-width: 785px)",
+  "src/minesweeper/minefield.module.css @media (width < 1280px)",
+  "src/minesweeper/minefield.module.css @media (width >= 1280px)",
+  "src/nonogram/nonogram-board.module.css @media (max-width: 480px)",
 ];
 
 function pixelText(file: string): string[] {
@@ -75,13 +85,34 @@ describe("reading text follows the reader's size (T-WEB-S2671)", () => {
     expect([...found].sort()).toEqual([...PX_TEXT].sort());
   });
 
-  it("folds on the reader's text size, never on pixels", () => {
+  it("folds on the reader's text size, except around the board cells", () => {
     const pixelFolds = SHEETS.flatMap((file) =>
-      [...stylesheet(file).matchAll(/@media[^{]*\dpx[^{]*\{/g)].map(
-        ([prelude]) => `${file} ${prelude}`,
-      ),
+      [
+        ...stylesheet(file).matchAll(/@(media|container)[^{;]*\dpx[^{;]*\{/g),
+      ].map(([prelude]) => `${file} ${prelude.slice(0, -1).trim()}`),
     );
-    expect(pixelFolds).toEqual([]);
+    expect(pixelFolds.sort()).toEqual(PX_FOLDS);
+  });
+
+  it("draws every mark from data-text through one rule", () => {
+    expect(
+      decl(
+        bodyOf(
+          stylesheet("src/components/drawn-text.module.css"),
+          ".drawn::before",
+        ),
+        "content",
+      ),
+    ).toBe("attr(data-text)");
+    for (const [file, selector] of [
+      ["src/components/switch.module.css", ".state"],
+      ["src/crossword/crossword-board.module.css", ".number"],
+      ["src/sudoku/sudoku-board.module.css", ".keypadMark"],
+    ] as const) {
+      expect(decl(bodyOf(stylesheet(file), selector), "composes")).toMatch(
+        /^drawn from ".*\/drawn-text\.module\.css"$/,
+      );
+    }
   });
 });
 
@@ -103,6 +134,35 @@ describe("large text on a phone gets one column and more lines (T-WEB-S2672)", (
         "grid-template-columns",
       ),
     ).toBe("minmax(0, 1fr)");
+  });
+
+  it("lets a row of setting choices shrink under its column width", () => {
+    expect(
+      decl(
+        bodyOf(
+          stylesheet("src/components/choice.module.css"),
+          ".stacked .choices",
+        ),
+        "grid-template-columns",
+      ),
+    ).toBe("repeat(auto-fit, minmax(min(100%, 12rem), 1fr))");
+  });
+
+  it.each([
+    ["src/play/conclusion-view.module.css", ".streakCardNumeral"],
+    ["app/estatisticas/page.module.css", ".summaryNumeral"],
+  ])("never squeezes the numeral into its label: %s %s", (file, selector) => {
+    expect(decl(bodyOf(stylesheet(file), selector), "flex-shrink")).toBe("0");
+  });
+
+  it("wraps a done stamp only in the fold", () => {
+    const hub = stylesheet("app/page.module.css");
+    const stamp = bodyOf(hub, ".done");
+    expect(decl(stamp, "white-space")).toBe("nowrap");
+    expect(decl(stamp, "flex-wrap")).toBeUndefined();
+    const narrow = bodyOf(bodyOf(hub, FOLD), ".done");
+    expect(decl(narrow, "white-space")).toBe("normal");
+    expect(decl(narrow, "flex-wrap")).toBe("wrap");
   });
 
   it("gives the clue bar its own row of four lines, with Pistas below", () => {

@@ -132,7 +132,7 @@ describe("Campo Minado keeps 24px cells and scrolls the rest (T-WEB-S889)", () =
   });
 
   it("turns Especialista into 16 columns of 30 rows when 30 cells no longer fit a laptop-narrow well", () => {
-    const media = bodyOf(MINE_CSS, "@media (width < 80em)");
+    const media = bodyOf(MINE_CSS, "@media (width < 1280px)");
     const query = bodyOf(media, "@container (max-width: 785px)");
 
     expect(785).toBe(30 * PITCH + CHROME - 1);
@@ -153,7 +153,7 @@ describe("Campo Minado keeps 24px cells and scrolls the rest (T-WEB-S889)", () =
   });
 
   it("keeps Especialista landscape from 1280px, overhanging its column instead of scrolling it", () => {
-    const media = bodyOf(MINE_CSS, "@media (width >= 80em)");
+    const media = bodyOf(MINE_CSS, "@media (width >= 1280px)");
     const well = bodyOf(media, ".pageExpert :has(> [data-board-card])");
 
     expect(decl(well, "overflow-x")).toBe("visible");

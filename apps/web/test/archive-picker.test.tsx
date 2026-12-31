@@ -103,7 +103,9 @@ describe("the calendar drills from days to months to years (T-WEB-S1110)", () =>
       "/arquivo/mes/2026-10",
       "/arquivo/mes/2026-11",
     ]);
-    expect(links[0]).toHaveAccessibleName(formatMonth("2026-10-01"));
+    expect(links[0]).toHaveAccessibleName(
+      `${formatMonthShort("2026-10-01")}, ${formatMonth("2026-10-01")}`,
+    );
     expect(links[0]).toHaveAttribute("aria-current", "true");
     expect(links[0]).toHaveFocus();
     expect(monthGrid).toHaveTextContent(formatMonthShort("2026-01-01"));
@@ -155,7 +157,7 @@ describe("the calendar drills from days to months to years (T-WEB-S1110)", () =>
     fireEvent.click(within(title()).getByRole("button"));
 
     const current = within(monthGrid).getByRole("link", {
-      name: formatMonth("2026-10-01"),
+      name: `${formatMonthShort("2026-10-01")}, ${formatMonth("2026-10-01")}`,
     });
     const notCancelled = fireEvent.click(current);
 

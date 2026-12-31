@@ -5,6 +5,7 @@ import { archiveCardStatus } from "@miolos/play/archive/card-status";
 import { useRecordSnapshot } from "@miolos/play/play/use-record-snapshot";
 import Link from "next/link";
 
+import { spokenName } from "../../src/components/spoken-name";
 import { accentVars } from "../../src/play/accent";
 import styles from "./arquivo.module.css";
 
@@ -15,6 +16,9 @@ interface ArchiveDayCardProps {
   readonly name: string;
   readonly kicker: string;
   readonly href: string;
+  readonly cardAria: string;
+  readonly cardAriaDone: string;
+  readonly cardAriaPlayed: string;
   readonly done: string;
   readonly played: string;
 }
@@ -26,6 +30,9 @@ export function ArchiveDayCard({
   name,
   kicker,
   href,
+  cardAria,
+  cardAriaDone,
+  cardAriaPlayed,
   done,
   played,
 }: ArchiveDayCardProps) {
@@ -37,6 +44,12 @@ export function ArchiveDayCard({
 
   const chip =
     status === "completed" ? done : status === "played" ? played : undefined;
+  const sentence =
+    status === "completed"
+      ? cardAriaDone
+      : status === "played"
+        ? cardAriaPlayed
+        : cardAria;
 
   return (
     <Link
@@ -46,6 +59,7 @@ export function ArchiveDayCard({
       style={accentVars(game)}
       href={href}
       prefetch={false}
+      aria-label={spokenName([kicker, chip, name], sentence)}
     >
       <span aria-hidden className={styles.tape} />
       <div className={styles.cardTop}>

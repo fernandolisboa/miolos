@@ -121,7 +121,7 @@
 }
 
 /* 30 × 25px + card chrome − 1px: the well is too narrow for 30 columns */
-@media (width < 80em) {
+@media (width < 1280px) {
   @container (max-width: 785px) {
     .expert:not(.finished) {
       --columns: 16;
@@ -136,7 +136,7 @@
   }
 }
 
-@media (width >= 80em) {
+@media (width >= 1280px) {
   .pageExpert :has(> [data-board-card]) {
     overflow-x: visible;
     align-items: center;

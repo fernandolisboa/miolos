@@ -24,6 +24,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { spokenName } from "../../src/components/spoken-name";
 import styles from "./arquivo.module.css";
 
 type View = "days" | "months" | "years";
@@ -165,7 +166,10 @@ export function CalendarPicker({
                   href={archiveMonthRoute(cell.period)}
                   prefetch={false}
                   scroll={false}
-                  aria-label={formatMonth(`${cell.period}-01`)}
+                  aria-label={spokenName(
+                    [formatMonthShort(`${cell.period}-01`)],
+                    formatMonth(`${cell.period}-01`),
+                  )}
                   aria-current={cell.period === month ? "true" : undefined}
                   onClick={(event) => onMonth(event, cell.period)}
                 >

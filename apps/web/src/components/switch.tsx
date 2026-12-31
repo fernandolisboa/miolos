@@ -31,7 +31,6 @@ export function Switch({
       <span className={styles.track} aria-hidden="true">
         <span className={styles.knob} />
       </span>
-      {/* drawn, so the setting's name does not change with its state */}
       <span className={styles.state} data-text={children} />
     </button>
   );

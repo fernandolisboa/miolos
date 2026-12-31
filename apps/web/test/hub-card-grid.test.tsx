@@ -98,7 +98,7 @@ describe("the hub's cards wrap into balanced, centred rows of at most seven (T-W
 
   it("keeps the button and the done stamp in one box, on one line while it fits", () => {
     expect(decl(bodyOf(css, ".cta"), "box-sizing")).toBe("border-box");
-    expect(decl(bodyOf(css, ".done"), "flex-wrap")).toBe("wrap");
+    expect(decl(bodyOf(css, ".done"), "white-space")).toBe("nowrap");
     expect(decl(bodyOf(css, ".action"), "margin-top")).toBe("auto");
   });
 });

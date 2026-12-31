@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GAMES, type Game } from "@miolos/core";
-import { archiveGameRoute, messages } from "@miolos/play/i18n";
+import { archiveGameRoute, formatLongDate, messages } from "@miolos/play/i18n";
 import { readDayState } from "@miolos/play/play/day-state";
 import {
   readPlayRecord,
@@ -347,9 +347,14 @@ describe("archiveCardStatus reads the record the hub's way (T-WEB-S215)", () => 
 });
 
 const copy = messages.archive.day;
+const LONG_DATE = formatLongDate(DATE);
 const nameOf = (game: Game) => messages.games[game].name;
-const wordsOf = (game: Game, chip?: string) =>
-  [messages.games[game].kicker, chip, nameOf(game)].filter(Boolean).join(" ");
+const spoken = (
+  game: Game,
+  sentence: (name: string, longDate: string) => string,
+  chip?: string,
+) =>
+  `${[messages.games[game].kicker, chip, nameOf(game)].filter(Boolean).join(" ")}, ${sentence(nameOf(game), LONG_DATE)}`;
 
 function cardFor(container: HTMLElement, game: Game): HTMLElement {
   const anchor = container.querySelector<HTMLElement>(
@@ -409,13 +414,14 @@ describe("the day card's done chip (T-WEB-S217)", () => {
     expect(container.textContent).not.toMatch(/\d\d:\d\d/);
   });
 
-  it("is read as part of the card's name, so it can be said", () => {
+  it("is in the card's name, so it can be said", () => {
     writePlayRecord(sudokuRecord());
 
     const { container } = render(<ArchiveDayView date={DATE} games={GAMES} />);
 
-    const chip = within(cardFor(container, "sudoku")).getByText(copy.done);
-    expect(chip).not.toHaveAttribute("aria-hidden");
+    expect(cardFor(container, "sudoku")).toHaveAccessibleName(
+      spoken("sudoku", copy.cardAriaDone, copy.done),
+    );
   });
 });
 
@@ -459,28 +465,39 @@ describe("the day page never reads a server (T-WEB-S220)", () => {
 describe("the done card's accessible name (T-WEB-S219)", () => {
   const link = (name: string) => screen.getByRole("link", { name });
 
-  it("is the words on the card, before hydration and after it", () => {
+  it("names the destination before hydration and after it", () => {
     writePlayRecord(sudokuRecord());
 
     const markup = renderToStaticMarkup(
       <ArchiveDayView date={DATE} games={GAMES} />,
     );
-    expect(markup).not.toContain('aria-label="Sudoku');
-    expect(markup).not.toContain(copy.done);
+    expect(markup).toContain(`aria-label="${spoken("sudoku", copy.cardAria)}"`);
+    expect(markup).not.toContain(
+      copy.cardAriaDone(nameOf("sudoku"), LONG_DATE),
+    );
 
     render(<ArchiveDayView date={DATE} games={GAMES} />);
 
-    expect(link(wordsOf("sudoku", copy.done))).toBeInTheDocument();
-    expect(link(wordsOf("binairo"))).toBeInTheDocument();
+    expect(
+      link(spoken("sudoku", copy.cardAriaDone, copy.done)),
+    ).toBeInTheDocument();
+    expect(link(spoken("binairo", copy.cardAria))).toBeInTheDocument();
   });
 
-  it("says a played card is played, not done", () => {
+  it("gives a played card its own sentence", () => {
     writePlayRecord(lostTermoRecord());
 
     render(<ArchiveDayView date={DATE} games={GAMES} />);
 
-    expect(link(wordsOf("termo", copy.played))).toBeInTheDocument();
-    expect(copy.played).not.toBe(copy.done);
+    expect(
+      link(spoken("termo", copy.cardAriaPlayed, copy.played)),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the done and played names DIFFERENT", () => {
+    expect(copy.cardAriaDone("Termo", LONG_DATE)).not.toBe(
+      copy.cardAriaPlayed("Termo", LONG_DATE),
+    );
   });
 });
 

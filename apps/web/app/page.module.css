@@ -254,11 +254,11 @@
 .done {
   composes: target from "../src/components/hit-area.module.css";
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--cta-box-min-height);
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -277,10 +277,6 @@
 .doneResult {
   font-size: 0.875rem;
   color: var(--ink-2);
-}
-
-.doneResult[data-text]::before {
-  content: attr(data-text);
 }
 
 .doneToday {
@@ -541,7 +537,7 @@
   text-align: center;
 }
 
-/* A card over 400px lays out as a row; a narrow one stays a column, both
+/* A card over 25rem lays out as a row; a narrow one stays a column, both
    children spanning the grid. */
 @media (width > 48em) {
   .card {
@@ -842,5 +838,10 @@
 @media (max-width: 19.5em) {
   .doors {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .done {
+    flex-wrap: wrap;
+    white-space: normal;
   }
 }

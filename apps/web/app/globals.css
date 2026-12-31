@@ -5,6 +5,7 @@
 :root {
   --font-display: var(--font-fraunces), serif;
   --font-ui: var(--font-instrument-sans), sans-serif;
+  --title-size-phone: min(2.125rem, 14vw);
 }
 
 body {

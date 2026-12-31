@@ -160,10 +160,7 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
     );
     expect(link).toHaveAttribute("href", routes.termo);
 
-    expect(link.querySelector("[data-text]")).toHaveAttribute(
-      "data-text",
-      "\u00a0",
-    );
+    expect(link.textContent).toContain("\u00a0");
   });
 
   it("collapses to the chip-only form on settled-null and keeps the shipped name", async () => {

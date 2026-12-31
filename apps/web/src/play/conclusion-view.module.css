@@ -347,6 +347,7 @@
 }
 
 .streakCardNumeral {
+  flex-shrink: 0;
   font: 600 3.25rem/1 var(--font-display);
   min-width: 34px;
   text-align: center;

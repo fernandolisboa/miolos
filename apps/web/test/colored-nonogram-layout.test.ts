@@ -120,7 +120,7 @@ describe("the coloured board fits: overhang, chips and palette at the 280px floo
   });
 });
 
-const PHONE = bodyOf(NONOGRAM_SHEET, "@media (max-width: 30em)");
+const PHONE = bodyOf(NONOGRAM_SHEET, "@media (max-width: 480px)");
 
 describe("bare row clues stand apart, and a phone's 15×15 loses no cell to them (T-WEB-S2583)", () => {
   const bareGap = pixels(

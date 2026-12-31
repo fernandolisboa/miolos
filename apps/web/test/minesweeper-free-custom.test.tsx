@@ -561,7 +561,7 @@ describe("a field wider than its well says which side goes on", () => {
 
   it("T-WEB-S2607 has no cue where the wide Especialista card is not cut", () => {
     expect(stylesheet("src/minesweeper/minefield.module.css")).toMatch(
-      /@media \(width >= 80em\) \{[\s\S]*?\.pageExpert \.edge \{\s*display: none;/,
+      /@media \(width >= 1280px\) \{[\s\S]*?\.pageExpert \.edge \{\s*display: none;/,
     );
   });
 

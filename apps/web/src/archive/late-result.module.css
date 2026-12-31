@@ -129,6 +129,6 @@
   }
 
   .title {
-    font-size: min(2.125rem, 14vw);
+    font-size: var(--title-size-phone);
   }
 }

@@ -1,4 +1,10 @@
-import { formatElapsed, messages } from "@miolos/play/i18n";
+import {
+  formatElapsed,
+  formatLongDate,
+  formatMonth,
+  formatMonthShort,
+  messages,
+} from "@miolos/play/i18n";
 import {
   writePlayRecord,
   type SudokuPlayRecord,
@@ -7,9 +13,10 @@ import {
 import { CLASSIC_LAYOUT } from "@miolos/games/sudoku";
 import { NO_MISTAKES } from "@miolos/play/play/mistakes";
 import { noteDigits } from "@miolos/play/sudoku/notes";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CalendarPicker } from "../app/arquivo/calendar-picker";
 import { ArchiveDayView } from "../app/arquivo/day-view";
 import { DoneRow, HubCardAction } from "../app/hub-day-state";
 import HojePage from "../app/page";
@@ -147,7 +154,7 @@ describe("a done stamp starts its name with the words on it (T-WEB-S2674)", () =
     expect(link().textContent).toBe(`Sudoku ${elapsed} ${messages.hoje.done}`);
   });
 
-  it("leaves the loading placeholder out of the name and the text", async () => {
+  it("leaves the loading blank out of the name", async () => {
     writePlayRecord(termoDone);
     render(<HubCardAction game="termo" date={DATE} />);
     const done = messages.hoje.done;
@@ -155,7 +162,6 @@ describe("a done stamp starts its name with the words on it (T-WEB-S2674)", () =
       `${done}, ${messages.hoje.completedAria("Termo")}`,
     );
     expect(link().textContent?.trim()).toBe(done);
-    expect(link().querySelector("[data-text]")).not.toBeNull();
 
     await waitFor(() => {
       expect(link()).toHaveAccessibleName(
@@ -165,19 +171,36 @@ describe("a done stamp starts its name with the words on it (T-WEB-S2674)", () =
   });
 });
 
-describe("an archive card is named by the words on it (T-WEB-S2675)", () => {
-  it("reads kicker, chip and game", () => {
+describe("an archive card's name starts with the words on it (T-WEB-S2675)", () => {
+  it("then says where it goes, with the date", () => {
     writePlayRecord(sudokuDone);
     render(<ArchiveDayView date={DATE} games={["sudoku", "binairo"]} />);
     const { sudoku, binairo } = messages.games;
-    expect(
-      screen.getByRole("link", {
-        name: `${sudoku.kicker} ${messages.archive.day.done} ${sudoku.name}`,
-      }),
-    ).not.toHaveAttribute("aria-label");
-    expect(
-      screen.getByRole("link", { name: `${binairo.kicker} ${binairo.name}` }),
-    ).toBeInTheDocument();
+    const { day } = messages.archive;
+    const date = formatLongDate(DATE);
+    for (const name of [
+      `${sudoku.kicker} ${day.done} ${sudoku.name}, ${day.cardAriaDone(sudoku.name, date)}`,
+      `${binairo.kicker} ${binairo.name}, ${day.cardAria(binairo.name, date)}`,
+    ]) {
+      const link = screen.getByRole("link", { name });
+      const words = link.textContent?.replace(/\s+/g, " ") ?? "?";
+      expect(name.startsWith(`${words},`)).toBe(true);
+    }
+  });
+});
+
+describe("a month in the picker starts its name with the word on it (T-WEB-S2681)", () => {
+  it("then spells the month out", () => {
+    render(
+      <CalendarPicker month="2026-07" months={["2026-07"]}>
+        <p />
+      </CalendarPicker>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: formatMonth(DATE) }));
+    const month = screen.getByRole("link", {
+      name: `${formatMonthShort(DATE)}, ${formatMonth(DATE)}`,
+    });
+    expect(month.textContent).toBe(formatMonthShort(DATE));
   });
 });
 

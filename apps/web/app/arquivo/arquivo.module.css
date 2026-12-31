@@ -113,7 +113,7 @@
 
 .weekday {
   font: var(--text-kicker);
-  font-size: min(0.6875rem, 3.2vw);
+  font-size: clamp(11px, 3.2vw, 0.6875rem);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -354,7 +354,7 @@
   }
 
   .title {
-    font-size: min(2.125rem, 14vw);
+    font-size: var(--title-size-phone);
   }
 
   .calendarCard {
@@ -391,7 +391,7 @@
   }
 }
 
-/* Below 390px seven 44px columns overflow the card, so the day cells shrink to fit. */
+/* Where seven 44px columns overflow the card, the day cells shrink to fit. */
 @media (max-width: 24.3125em) {
   .weekdays,
   .calendarGrid {

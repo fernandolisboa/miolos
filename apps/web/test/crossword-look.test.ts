@@ -73,10 +73,10 @@ describe("the Cruzadinha's board and clue bar (T-WEB-S2483)", () => {
           "align-items padding-top padding-bottom line-height font-size",
       },
       { prelude: ".size7 .number", properties: "font-size" },
-      { prelude: ".number::before", properties: "content" },
       {
         prelude: ".number",
-        properties: "position top left font-family font-size font-weight color",
+        properties:
+          "composes position top left font-family font-size font-weight color",
       },
       { prelude: ".cellSelected .number", properties: "color" },
     ]);

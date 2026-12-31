@@ -3,6 +3,7 @@ import { monthOf } from "@miolos/play/archive/calendar";
 import {
   archiveGameRoute,
   archiveMonthRoute,
+  formatLongDate,
   formatMonth,
   formatTitleDate,
   messages,
@@ -21,6 +22,7 @@ export function ArchiveDayView({
   readonly games: readonly Game[];
 }) {
   const copy = messages.archive;
+  const longDate = formatLongDate(date);
   const month = monthOf(date);
 
   return (
@@ -47,6 +49,15 @@ export function ArchiveDayView({
               name={messages.games[game].name}
               kicker={messages.games[game].kicker}
               href={archiveGameRoute(date, game)}
+              cardAria={copy.day.cardAria(messages.games[game].name, longDate)}
+              cardAriaDone={copy.day.cardAriaDone(
+                messages.games[game].name,
+                longDate,
+              )}
+              cardAriaPlayed={copy.day.cardAriaPlayed(
+                messages.games[game].name,
+                longDate,
+              )}
               done={copy.day.done}
               played={copy.day.played}
             />
