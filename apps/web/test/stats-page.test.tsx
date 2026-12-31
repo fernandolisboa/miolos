@@ -431,10 +431,13 @@ describe("the calendar rings a Dia Cheio apart from the Dia Perfeito diamond (T-
 
 describe("a read that fails shows no number (T-WEB-S2422)", () => {
   it.each(["fetchStats", "fetchStatsCalendar", "fetchFullDays"] as const)(
-    "says so in place of everything when %s gives no answer",
+    "says so in place of everything when %s gives no answer, with the others still on their way",
     async (client) => {
-      clients.fetchStats.mockResolvedValue(STATS);
-      clients.fetchStatsCalendar.mockResolvedValue(CALENDAR);
+      const pending = new Promise(() => undefined);
+      clients.fetchStats.mockReturnValue(pending);
+      clients.fetchStatsCalendar.mockReturnValue(pending);
+      clients.fetchFullDays.mockReturnValue(pending);
+      medalsClient.fetchMedals.mockReturnValue(pending);
       clients[client].mockResolvedValue(undefined);
 
       const { container } = render(<StatsPage />);

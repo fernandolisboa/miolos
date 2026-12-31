@@ -231,9 +231,12 @@ describe("the statistics screen", () => {
   );
 
   it.each(["/stats", "/stats/calendar", "/stats/full-days"])(
-    "T-MOB-S1454 shows the failure card, never zeros, when %s gives no answer",
+    "T-MOB-S1454 shows the failure card, never zeros, when %s gives no answer, with the others still on their way",
     async (path) => {
-      await openStats({ [path]: () => reply(500, {}) });
+      await openStats({
+        ...Object.fromEntries(Object.keys(served).map((all) => [all, never])),
+        [path]: () => reply(500, {}),
+      });
 
       expect(
         screen.getByRole("header", { name: copy.serverFault.title }),

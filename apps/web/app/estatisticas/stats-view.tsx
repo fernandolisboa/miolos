@@ -35,7 +35,7 @@ function Statistics({ onRetry }: { readonly onRetry: () => void }) {
 
   if (statistics === null) {
     return (
-      <Notice role="alert" body={messages.stats.fault}>
+      <Notice key="fault" role="alert" body={messages.stats.fault}>
         <button type="button" className={styles.retry} onClick={onRetry}>
           {messages.freePlay.error.retry}
         </button>
