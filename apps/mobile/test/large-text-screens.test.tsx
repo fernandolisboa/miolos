@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react-native";
 import { Dimensions, Text as NativeText } from "react-native";
 
+import { CalendarCard } from "../src/archive/calendar-card";
 import { LateResult } from "../src/archive/late-result";
 import { RoundStamp } from "../src/conclusion/round-stamp";
 import { MinesweeperSizeForm } from "../src/free-play/minesweeper-size-form";
@@ -105,6 +106,16 @@ it("T-MOB-S1765 at 2x on a narrow phone Hoje is one column", async () => {
   expect(flat(screen.getByTestId("hoje-header")).flexDirection).toBe("column");
   expect(flat(screen.getByTestId("doors")).flexDirection).toBe("column");
   expect(flat(screen.getByTestId("progress")).minHeight).toBe(76);
+});
+
+it("T-MOB-S1772 the calendar's seven column heads never grow into each other", async () => {
+  await render(<CalendarCard dates={[TODAY]} />);
+  for (const weekday of messages.archive.calendar.weekdays) {
+    expect(screen.getByText(weekday, hidden)).toHaveProp(
+      "allowFontScaling",
+      false,
+    );
+  }
 });
 
 it.each([

@@ -21,7 +21,8 @@ rule for the system's. Some site controls had names without the words drawn on t
    drawn with `content: attr(data-text)` inside an `aria-hidden` element or a control
    named by `aria-label(ledby)`: browsers put `::before` text in a computed name.
 5. **Some text grows less:** chart ticks and the archive's weekday heads to their
-   column, a phone page title on the site until its longest word fills it.
+   column, a phone page title on the site until its longest word fills it. In the app
+   the seven weekday heads do not grow: at 2x on 360dp they ran into one another.
 6. **In the app** `Text` (`apps/mobile/src/ui/text.tsx`) grows to 2x; `BoardText`,
    `AnimatedBoardText` and SVG text never grow. ESLint bans React Native's `Text`
    elsewhere. The fold reads the width over the capped scale, boxes around words grow by
