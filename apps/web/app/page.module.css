@@ -56,6 +56,10 @@
   line-height: 1.25;
 }
 
+.dateRest {
+  display: inline-block;
+}
+
 /* Room for the day stamp, so its arrival after hydration never moves the page. */
 .metaLine {
   min-block-size: 1.25rem;

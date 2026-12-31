@@ -9,6 +9,7 @@
 **Amended by:** [ADR-0136](./0136-campo-minado-free-play-screen.md) (#373) — decision 3: a game may keep its cell floor by scrolling inside the well (`--board-floor-side`; the scrolling and the shadow's room live in the game's own sheet).
 **Amended by:** [ADR-0158](./0158-on-a-phone-the-nonogram-board-takes-the-full-width.md) (#455) — decision 3: up to 480px wide the Nonogram's floor is the column's width, so its board spans the phone and the page scrolls.
 **Amended in place:** #552 — Termo's ceiling is 520px (decision 1) and its tile font stops at 54px. From 769px the keyboard's (i) is out of flow, at the left end of the notice row, so the board takes its line.
+**Amended in place:** #578 — decision 3: the Sudoku's floor grows with the reader's text from 280px up to 328px, so larger text scrolls the page instead of shrinking nine columns; its card padding on a phone is 6px, as the Nonogram's.
 **Amended by:** [ADR-0202](./0202-reading-text-follows-the-readers-size.md) (#553) — decision 4: the fold is in em; decision 8: the clue bar's height and the clue lists' caps follow the reader's text size.
 
 ## Context
