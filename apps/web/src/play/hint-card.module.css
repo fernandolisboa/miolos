@@ -14,7 +14,7 @@
     color-mix(in srgb, var(--accent) 30%, transparent);
   color: var(--ink);
   font: var(--text-body);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-wrap: pretty;
   pointer-events: none;
   animation: arrive var(--duration-base) var(--ease-settle);

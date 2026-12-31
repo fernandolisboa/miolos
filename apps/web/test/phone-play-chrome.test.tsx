@@ -12,8 +12,8 @@ import shared from "../src/play/screen.module.css";
 import { bodyOf, decl, stylesheet } from "./css-source";
 
 const SHARED_CSS = stylesheet("src/play/screen.module.css");
-const ONE_COLUMN = bodyOf(SHARED_CSS, "@media (max-width: 1023px)");
-const PHONE = bodyOf(SHARED_CSS, "@media (max-width: 768px)");
+const ONE_COLUMN = bodyOf(SHARED_CSS, "@media (max-width: 63.9375em)");
+const PHONE = bodyOf(SHARED_CSS, "@media (max-width: 48em)");
 const RESET_CSS = stylesheet("src/play/reset-control.module.css");
 const RULES = messages.games.sudoku.play.rules;
 
@@ -115,7 +115,7 @@ describe("in two columns the rules read inline; in one they open as a card (T-WE
       -1,
     );
     expect(SHARED_CSS.search(/^\.rules:popover-open\s*\{/m)).toBeLessThan(
-      SHARED_CSS.indexOf("@media (max-width: 1023px)"),
+      SHARED_CSS.indexOf("@media (max-width: 63.9375em)"),
     );
     expect(decl(open, "position")).toBe("fixed");
     expect(decl(open, "inset")).toBe("var(--space-3) var(--space-3) auto");
@@ -201,7 +201,10 @@ describe("in one column Recomeçar, Ajustes and the hint share one row (T-WEB-S9
   });
 
   it("opens the confirm upward as a card, so it never runs off the page", () => {
-    const ask = bodyOf(bodyOf(RESET_CSS, "@media (max-width: 1023px)"), ".ask");
+    const ask = bodyOf(
+      bodyOf(RESET_CSS, "@media (max-width: 63.9375em)"),
+      ".ask",
+    );
 
     expect(decl(ask, "inset")).toBe("auto 0 0");
     expect(decl(ask, "background")).toBe("var(--paper-card)");

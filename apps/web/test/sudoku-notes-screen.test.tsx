@@ -261,7 +261,7 @@ describe("Rascunho on the keypad and the keyboard (T-WEB-S838)", () => {
     press("@", { code: "Digit2", shiftKey: true });
 
     expect(notesIn(FIRST)?.children[1]?.textContent).toBe("2");
-    expect(cell(FIRST).textContent).toBe("2");
+    expect(cell(FIRST).textContent.trim()).toBe("2");
     expect(pencil()).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -376,7 +376,9 @@ describe("Número fixo notes in Rascunho, daily and free (T-WEB-S931, T-WEB-S935
     tap(keypad.noteDigitAria(6));
     fireEvent.click(open, { detail: 1 });
 
-    expect(open.querySelector(`.${styles.notes ?? ""}`)?.textContent).toBe("6");
+    expect(
+      open.querySelector(`.${styles.notes ?? ""}`)?.textContent.trim(),
+    ).toBe("6");
     expect(open.querySelector(`.${styles.noteMatch ?? "-"}`)?.textContent).toBe(
       "6",
     );

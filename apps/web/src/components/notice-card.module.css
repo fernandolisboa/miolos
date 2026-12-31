@@ -43,13 +43,13 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 34px;
+  font-size: 2.125rem;
   line-height: 1.15;
 }
 
 .body {
   margin: var(--space-4) 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -101,7 +101,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   /* 20px, not 16px: impeccable's body-text-viewport-edge fires on a long <p>
      closer than 16px to the edge, and 16.0 tips red on sub-pixel rounding. */
   .page {
@@ -113,11 +113,11 @@
   }
 
   .title {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
 
   .body {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 

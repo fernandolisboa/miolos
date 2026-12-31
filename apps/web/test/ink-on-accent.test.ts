@@ -346,7 +346,7 @@ describe("accents colour shapes, never words (T-WEB-S73)", () => {
       ".dayCardTitle",
     );
     expect(decl(eyebrow, "font")).toBeUndefined();
-    expect(decl(eyebrow, "font-size")).toBe("11px");
+    expect(decl(eyebrow, "font-size")).toBe("0.6875rem");
     expect(decl(eyebrow, "letter-spacing")).toBe("0.14em");
   });
 });

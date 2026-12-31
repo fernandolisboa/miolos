@@ -2,7 +2,7 @@
   margin: var(--space-3) 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
   color: var(--ink-2);
   text-wrap: pretty;

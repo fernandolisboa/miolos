@@ -292,7 +292,7 @@ describe("the day's word (T-WEB-S98)", () => {
   it("sits below the stamp's own slot, at both viewports", () => {
     expect(pixels(decl(bodyOf(css, ".dayWord"), "font-size"))).toBe(34);
     expect(pixels(decl(bodyOf(css, ".stampTime"), "font-size"))).toBe(40);
-    const mobile = bodyOf(css, "@media (max-width: 768px)");
+    const mobile = bodyOf(css, "@media (max-width: 48em)");
     expect(pixels(decl(bodyOf(mobile, ".dayWord"), "font-size"))).toBe(24);
     expect(pixels(decl(bodyOf(mobile, ".stampTime"), "font-size"))).toBe(28);
   });

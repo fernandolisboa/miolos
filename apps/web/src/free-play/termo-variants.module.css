@@ -74,7 +74,7 @@ button.splitKey {
     var(--paper-tint);
 }
 
-@media (max-width: 1119px) {
+@media (max-width: 69.9375em) {
   .page.quarteto {
     --boards-across: 2;
     --board-aspect: 0.555;
@@ -82,7 +82,7 @@ button.splitKey {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     --grid-card-pad: 6px;
   }
@@ -90,7 +90,7 @@ button.splitKey {
   .page.quarteto {
     --board-min: 505px;
     --title-display: none;
-    --notice-min: 28px;
+    --notice-min: 1.75rem;
     --tile-gap: 2px;
     --keyboard-gap: 0px;
   }

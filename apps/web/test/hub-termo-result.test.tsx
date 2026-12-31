@@ -140,6 +140,7 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
     const card = within(cardFor("termo"));
     const link = await card.findByLabelText(
       messages.hoje.doneGuessesAria(messages.games.termo.name, 4),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.termo);
     expect(card.getByText(messages.hoje.done)).toBeInTheDocument();
@@ -155,10 +156,14 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
 
     const link = within(cardFor("termo")).getByLabelText(
       messages.hoje.completedAria(messages.games.termo.name),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.termo);
 
-    expect(link.textContent).toContain(" ");
+    expect(link.querySelector("[data-text]")).toHaveAttribute(
+      "data-text",
+      "\u00a0",
+    );
   });
 
   it("collapses to the chip-only form on settled-null and keeps the shipped name", async () => {
@@ -176,11 +181,12 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
 
     const link = within(cardFor("termo")).getByLabelText(
       messages.hoje.completedAria(messages.games.termo.name),
+      { exact: false },
     );
 
     await waitFor(() => {
-      expect(link.textContent).toBe(
-        `${messages.games.termo.name}${messages.hoje.done}`,
+      expect(link.textContent?.replace(/\s+/g, " ")).toBe(
+        `${messages.games.termo.name} ${messages.hoje.done}`,
       );
     });
   });
@@ -200,10 +206,11 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
 
     const link = within(cardFor("termo")).getByLabelText(
       messages.hoje.completedAria(messages.games.termo.name),
+      { exact: false },
     );
     await waitFor(() => {
-      expect(link.textContent).toBe(
-        `${messages.games.termo.name}${messages.hoje.done}`,
+      expect(link.textContent?.replace(/\s+/g, " ")).toBe(
+        `${messages.games.termo.name} ${messages.hoje.done}`,
       );
     });
     expect(within(cardFor("termo")).queryByText("4/6")).not.toBeInTheDocument();
@@ -223,7 +230,9 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
 
     const card = within(cardFor("termo"));
     expect(
-      card.getByLabelText(messages.hoje.playedAria(messages.games.termo.name)),
+      card.getByLabelText(messages.hoje.playedAria(messages.games.termo.name), {
+        exact: false,
+      }),
     ).toBeInTheDocument();
     expect(card.getByText(messages.hoje.played)).toBeInTheDocument();
     expect(
@@ -241,6 +250,7 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
     render(<HojePage />);
     await within(cardFor("termo")).findByLabelText(
       messages.hoje.doneGuessesAria(messages.games.termo.name, 4),
+      { exact: false },
     );
 
     const sudoku = within(cardFor("sudoku"));
@@ -249,6 +259,7 @@ describe("the hub Termo tile's server-fetched result (T-WEB-S156)", () => {
         messages.games.sudoku.name,
         formatElapsed(SUDOKU_ELAPSED_MS),
       ),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.sudoku);
     expect(

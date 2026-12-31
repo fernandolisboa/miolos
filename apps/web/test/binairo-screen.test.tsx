@@ -320,6 +320,7 @@ describe("paint mode (T-WEB-8)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     const zero = screen.getByLabelText(
       messages.games.binairo.play.controls.zeroAria,
+      { exact: false },
     );
 
     expect(zero).toHaveAttribute("aria-pressed", "false");
@@ -340,7 +341,7 @@ describe("paint mode (T-WEB-8)", () => {
     expect(screen.queryByText("apagar")).toBeNull();
     expect(screen.getAllByRole("button", { pressed: false })).toHaveLength(2);
 
-    fireEvent.click(screen.getByLabelText(controls.oneAria));
+    fireEvent.click(screen.getByLabelText(controls.oneAria, { exact: false }));
     fireEvent.click(cellAt(container, FIRST_EMPTY));
     expect(cellAt(container, FIRST_EMPTY).textContent).toBe("1");
 
@@ -382,7 +383,9 @@ describe("the mouse buttons write the two values (T-WEB-S499)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     stubElementFromPoint(container);
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.zeroAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.zeroAria, {
+        exact: false,
+      }),
     );
 
     press(container, FIRST_EMPTY, { button: 0, pointerType: "mouse" });
@@ -397,7 +400,9 @@ describe("the mouse buttons write the two values (T-WEB-S499)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     stubElementFromPoint(container);
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.oneAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.oneAria, {
+        exact: false,
+      }),
     );
     const grid = gridOf(container);
     const base = { clientY: 0, pointerId: 1, pointerType: "mouse", button: 2 };
@@ -430,7 +435,9 @@ describe("the mouse buttons write the two values (T-WEB-S499)", () => {
     expect(fireEvent.contextMenu(gridOf(container))).toBe(false);
     expect(
       fireEvent.contextMenu(
-        screen.getByLabelText(messages.games.binairo.play.controls.zeroAria),
+        screen.getByLabelText(messages.games.binairo.play.controls.zeroAria, {
+          exact: false,
+        }),
       ),
     ).toBe(true);
   });
@@ -442,7 +449,9 @@ describe("the drag path (T-WEB-8b)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     stubElementFromPoint(container);
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.oneAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.oneAria, {
+        exact: false,
+      }),
     );
     const grid = gridOf(container);
 
@@ -476,7 +485,9 @@ describe("the drag path (T-WEB-8b)", () => {
 describe("a single tap in paint mode (T-WEB-8c)", () => {
   function enterPaintMode(): void {
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.zeroAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.zeroAria, {
+        exact: false,
+      }),
     );
   }
 
@@ -549,7 +560,9 @@ describe("a single tap in paint mode (T-WEB-8c)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     stubElementFromPoint(container);
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.oneAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.oneAria, {
+        exact: false,
+      }),
     );
     const grid = gridOf(container);
 
@@ -571,7 +584,9 @@ describe("a single tap in paint mode (T-WEB-8c)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     stubElementFromPoint(container);
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.oneAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.oneAria, {
+        exact: false,
+      }),
     );
     const grid = gridOf(container);
 
@@ -594,7 +609,9 @@ describe("a single tap in paint mode (T-WEB-8c)", () => {
     const { container } = render(<BinairoScreen daily={DAILY} />);
     stubElementFromPoint(container);
     fireEvent.click(
-      screen.getByLabelText(messages.games.binairo.play.controls.oneAria),
+      screen.getByLabelText(messages.games.binairo.play.controls.oneAria, {
+        exact: false,
+      }),
     );
     const grid = gridOf(container);
 
@@ -939,7 +956,7 @@ describe("the first paint (T-WEB-9d)", () => {
 });
 
 describe("the board and controls track the board side (layout tripwires)", () => {
-  const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 768px)");
+  const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 48em)");
 
   it("sizes the board fluidly at every width, never from a fixed track", () => {
     const grid = bodyOf(GAME_CSS, ".grid");
@@ -1069,12 +1086,12 @@ describe("Primeiro valor in Ajustes turns the board's order around (T-WEB-S609)"
     stubElementFromPoint(container);
     const { affordance, zeroAria } = messages.games.binairo.play.controls;
 
-    fireEvent.click(screen.getByLabelText(zeroAria));
+    fireEvent.click(screen.getByLabelText(zeroAria, { exact: false }));
     expect(screen.getByText(affordance(0))).toBeInTheDocument();
     press(container, FIRST_EMPTY, { button: 0, pointerType: "mouse" });
     expect(cellAt(container, FIRST_EMPTY).textContent).toBe("0");
 
-    fireEvent.click(screen.getByLabelText(zeroAria));
+    fireEvent.click(screen.getByLabelText(zeroAria, { exact: false }));
     expect(screen.getByText(affordance(1))).toBeInTheDocument();
   });
 });

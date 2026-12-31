@@ -230,7 +230,7 @@ describe("a failed free Rainhas offers a retry that recovers (T-WEB-S481)", () =
 
 describe("the free-play cards lay out without an orphan (T-WEB-S482)", () => {
   const index = stylesheet("app/modo-livre/page.module.css");
-  const mobile = bodyOf(index, "@media (max-width: 768px)");
+  const mobile = bodyOf(index, "@media (max-width: 48em)");
   const ODD_LAST = ".card:last-child:nth-child(odd)";
 
   it("tells the shared row how many cards it holds", () => {

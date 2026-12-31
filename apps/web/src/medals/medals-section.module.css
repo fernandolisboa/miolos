@@ -20,7 +20,7 @@
 .medal {
   position: relative;
   display: flex;
-  width: 104px;
+  width: 6.5rem;
 }
 
 .button {
@@ -94,7 +94,7 @@
 }
 
 .name {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -116,7 +116,7 @@
   box-shadow: var(--shadow-sm) color-mix(in srgb, var(--ink) 10%, transparent);
   color: var(--ink);
   font: var(--text-body);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
   text-wrap: pretty;
   transform: translateX(calc(-50% + var(--tip-shift, 0px)));

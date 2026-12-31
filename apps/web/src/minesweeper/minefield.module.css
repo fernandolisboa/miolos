@@ -121,7 +121,7 @@
 }
 
 /* 30 × 25px + card chrome − 1px: the well is too narrow for 30 columns */
-@media (width < 1280px) {
+@media (width < 80em) {
   @container (max-width: 785px) {
     .expert:not(.finished) {
       --columns: 16;
@@ -136,7 +136,7 @@
   }
 }
 
-@media (width >= 1280px) {
+@media (width >= 80em) {
   .pageExpert :has(> [data-board-card]) {
     overflow-x: visible;
     align-items: center;
@@ -318,7 +318,7 @@
 
 .finishedTime {
   font-family: var(--font-ui);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--ink);

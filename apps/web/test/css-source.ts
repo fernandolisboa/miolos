@@ -50,13 +50,19 @@ export function decl(body: string, property: string): string | undefined {
 }
 
 export function pixels(value: string | undefined): number {
-  const match = /^(?:var\(--[\w-]+,\s*)?(-?[\d.]+)px\)?$/.exec(
+  const sum = /^calc\(([\d.]+(?:px|rem)) \+ ([\d.]+(?:px|rem))\)$/.exec(
+    value?.trim() ?? "",
+  );
+  if (sum !== null) {
+    return pixels(sum[1]) + pixels(sum[2]);
+  }
+  const match = /^(?:var\(--[\w-]+,\s*)?(-?[\d.]+)(px|rem)\)?$/.exec(
     value?.trim() ?? "",
   );
   if (match === null) {
-    throw new Error(`\`${String(value)}\` is not a px length`);
+    throw new Error(`\`${String(value)}\` is not a px or rem length`);
   }
-  return Number(match[1]);
+  return Number(match[1]) * (match[2] === "rem" ? 16 : 1);
 }
 
 export function boardFloor(): number {

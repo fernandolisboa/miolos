@@ -2,7 +2,7 @@
 
 .lead {
   margin: var(--space-2) 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -27,7 +27,7 @@
   min-height: var(--touch-target-min);
   padding: 0 var(--space-3);
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink);
   background: var(--paper-desk);
   border: 1px solid var(--line);
@@ -46,7 +46,7 @@
   gap: var(--space-3);
   margin-top: var(--space-3);
   min-height: var(--touch-target-min);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink);
   cursor: pointer;
@@ -67,7 +67,7 @@
 
 .privacyLine {
   margin: var(--space-3) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
@@ -89,7 +89,7 @@
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-3) 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink);
 }
 
@@ -159,7 +159,7 @@
 
 .sentLine {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -167,7 +167,7 @@
 
 .sentNote {
   margin: var(--space-2) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
@@ -178,7 +178,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .actions {
     flex-wrap: wrap;
   }

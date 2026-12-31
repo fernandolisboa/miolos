@@ -203,7 +203,7 @@ describe("the picker's stylesheet (T-WEB-S1112)", () => {
   });
 
   it("below 390px the day columns shrink instead of overflowing the card", () => {
-    const narrow = sheet.slice(sheet.indexOf("@media (max-width: 389px)"));
+    const narrow = sheet.slice(sheet.indexOf("@media (max-width: 24.3125em)"));
     expect(
       decl(
         bodyOf(narrow, ".weekdays,\n  .calendarGrid"),

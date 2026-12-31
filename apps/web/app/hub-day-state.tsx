@@ -13,6 +13,7 @@ import {
   useDayState,
   type DayEntry,
 } from "@miolos/play/play/day-state";
+import { BLANK_VALUE } from "@miolos/play/play/blank-value";
 import { useStats } from "@miolos/play/stats/use-stats";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -98,20 +99,40 @@ function CardStamp({
         <Link
           className={styles.done}
           href={playRoutes[game]}
-          aria-label={view.label}
+          aria-label={nameOf([view.chip, view.result], view.label)}
         >
           <span aria-hidden className={styles.doneChip}>
             {view.chip}
-          </span>
-          {view.result !== undefined && (
-            <span aria-hidden className={`${styles.doneResult} tabular-nums`}>
-              {view.result}
-            </span>
-          )}
+          </span>{" "}
+          {view.result !== undefined && <DoneResult result={view.result} />}
           <OpeningMark />
         </Link>
       )}
     </DoneSummary>
+  );
+}
+
+// The words on the stamp first, so voice control can say them.
+function nameOf(
+  words: readonly (string | undefined)[],
+  sentence: string,
+): string {
+  const visible = words.filter(
+    (word) => word !== undefined && word !== BLANK_VALUE,
+  );
+  return `${visible.join(" ")}, ${sentence}`;
+}
+
+function DoneResult({ result }: { readonly result: string | undefined }) {
+  const loading = result === BLANK_VALUE;
+  return (
+    <span
+      aria-hidden
+      className={`${styles.doneResult} tabular-nums`}
+      data-text={loading ? result : undefined}
+    >
+      {loading ? null : result}
+    </span>
   );
 }
 
@@ -158,15 +179,20 @@ function DoneRowLink({
     <Link
       className={styles.doneRow}
       href={playRoutes[game]}
-      aria-label={view?.label ?? messages.games[game].name}
+      aria-label={
+        view === undefined
+          ? messages.games[game].name
+          : nameOf(
+              [messages.games[game].name, view.result, view.chip],
+              view.label,
+            )
+      }
     >
       <span aria-hidden className={styles.doneSwatch} />
       <span aria-hidden className={styles.doneName}>
         {messages.games[game].name}
-      </span>
-      <span aria-hidden className={`${styles.doneResult} tabular-nums`}>
-        {view?.result}
-      </span>
+      </span>{" "}
+      <DoneResult result={view?.result} />{" "}
       {view !== undefined && (
         <span aria-hidden className={styles.doneChip}>
           {view.chip}

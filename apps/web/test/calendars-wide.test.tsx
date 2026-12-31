@@ -135,7 +135,7 @@ describe("the stats months sit side by side (T-WEB-S791)", () => {
     const months = bodyOf(sheet, ".months");
     expect(decl(months, "display")).toBe("grid");
     expect(decl(months, "grid-template-columns")).toMatch(
-      /^repeat\(auto-fill, minmax\(\d+px, 1fr\)\)$/,
+      /^repeat\(auto-fill, minmax\(min\(100%, [\d.]+rem\), 1fr\)\)$/,
     );
     expect(decl(bodyOf(sheet, ".month"), "width")).toBeUndefined();
   });

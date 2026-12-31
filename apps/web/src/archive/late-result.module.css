@@ -26,7 +26,7 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: 2.75rem;
   font-weight: 550;
   line-height: 1.08;
   color: var(--ink);
@@ -41,8 +41,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 150px;
-  height: 150px;
+  width: 9.375rem;
+  height: 9.375rem;
   border: 3px solid var(--accent);
   border-radius: 50%;
   transform: rotate(-6deg);
@@ -50,7 +50,7 @@
 }
 
 .stampLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -58,7 +58,7 @@
 
 .stampDay {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: 2.5rem;
   font-weight: 600;
   line-height: 1.15;
 }
@@ -66,14 +66,14 @@
 .stampMonth {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
 .note {
   margin: 0;
   max-width: 40ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -89,7 +89,7 @@
 
 .wordLead {
   margin: 0;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -98,7 +98,7 @@
 .word {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -122,13 +122,13 @@
   border-bottom: 2px solid var(--line);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .panel {
     min-height: auto;
     padding: 40px var(--space-5) var(--space-8);
   }
 
   .title {
-    font-size: 34px;
+    font-size: min(2.125rem, 14vw);
   }
 }

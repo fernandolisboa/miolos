@@ -46,9 +46,11 @@ export function Keypad({
           >
             {digit}
             {mark === null ? null : (
-              <span aria-hidden className={styles.keypadMark}>
-                {mark}
-              </span>
+              <span
+                aria-hidden
+                className={styles.keypadMark}
+                data-text={mark}
+              />
             )}
           </button>
         );

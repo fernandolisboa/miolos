@@ -28,7 +28,7 @@
 .lead {
   margin: var(--space-4) 0 0;
   max-width: 52ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -43,13 +43,13 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 550;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
 }
 
 .body {
   margin: var(--space-3) 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -64,12 +64,12 @@
 
 .revision {
   margin: var(--space-4) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--ink-2);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     padding: var(--space-5) var(--space-5) var(--space-6);
   }
@@ -79,12 +79,12 @@
   }
 
   .title {
-    font-size: 34px;
+    font-size: min(2.125rem, 14vw);
   }
 
   .lead {
     margin-top: var(--space-3);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 
@@ -93,10 +93,10 @@
   }
 
   .heading {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .body {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }

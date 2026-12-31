@@ -35,7 +35,7 @@ export function Controls({
               key={value}
               type="button"
               className={`${styles.control} ${styles.controlDigit}${active ? ` ${styles.controlDigitActive}` : ""}`}
-              aria-label={aria}
+              aria-label={`${label}, ${aria}`}
               aria-pressed={active}
               onClick={() => onToggleMode(value)}
             >

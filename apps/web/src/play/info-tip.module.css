@@ -49,7 +49,7 @@
   box-shadow: var(--shadow-sm) color-mix(in srgb, var(--ink) 10%, transparent);
   color: var(--ink);
   font: var(--text-body);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: start;
   text-wrap: pretty;
 }

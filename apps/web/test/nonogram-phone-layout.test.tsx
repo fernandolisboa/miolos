@@ -11,13 +11,13 @@ const FREE_CSS = stylesheet("src/free-play/free-play.module.css");
 
 describe("on a phone the Nonogram board takes the column's width (T-WEB-S1105)", () => {
   it("floors the well at the column width, capped by the size's ceiling, only up to 480px", () => {
-    const phone = bodyOf(GAME_CSS, "@media (max-width: 480px)");
+    const phone = bodyOf(GAME_CSS, "@media (max-width: 30em)");
     expect(decl(bodyOf(phone, ".pageNonogram"), "--board-min")).toBe(
       "min(100vw - 2 * var(--space-4), var(--board-max))",
     );
     expect(
       decl(
-        bodyOf(bodyOf(GAME_CSS, "@media (max-width: 768px)"), ".pageNonogram"),
+        bodyOf(bodyOf(GAME_CSS, "@media (max-width: 48em)"), ".pageNonogram"),
         "--board-min",
       ),
     ).toBeUndefined();
@@ -25,7 +25,7 @@ describe("on a phone the Nonogram board takes the column's width (T-WEB-S1105)",
 
   it("mirrors the gutter `.page` keeps on a phone", () => {
     const padding = decl(
-      bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 768px)"), ".page"),
+      bodyOf(bodyOf(SHARED_CSS, "@media (max-width: 48em)"), ".page"),
       "padding",
     );
     expect(padding?.split(/\s+/)[1]).toBe("var(--space-4)");

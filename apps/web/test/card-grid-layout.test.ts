@@ -53,7 +53,7 @@ describe("the stats grid takes any number of cards, the last row centred, and no
   const hub = stylesheet("app/page.module.css");
   const row = stylesheet("src/hub/card-row.module.css");
   const stats = stylesheet("app/estatisticas/page.module.css");
-  const statsMobile = bodyOf(stats, "@media (max-width: 768px)");
+  const statsMobile = bodyOf(stats, "@media (max-width: 48em)");
 
   it("never styles a card by its absolute place", () => {
     for (const css of [hub, row, stats]) {

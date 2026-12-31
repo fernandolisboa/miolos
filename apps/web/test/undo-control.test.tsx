@@ -141,13 +141,13 @@ describe("UndoControl is a quiet icon named Desfazer (T-WEB-S827)", () => {
     expect(decl(bodyOf(TIP_CSS, ".control:not(button)"), "cursor")).toBe(
       "default",
     );
-    const phone = bodyOf(SCREEN_CSS, "@media (max-width: 1023px)");
+    const phone = bodyOf(SCREEN_CSS, "@media (max-width: 63.9375em)");
     expect(decl(bodyOf(phone, ".reset"), "gap")).toBe("0");
-    const narrow = bodyOf(SCREEN_CSS, "@media (max-width: 374px)");
+    const narrow = bodyOf(SCREEN_CSS, "@media (max-width: 23.375em)");
     expect(decl(bodyOf(narrow, ".hint"), "padding-inline")).toBe(
       "var(--space-3)",
     );
-    const narrowest = bodyOf(SCREEN_CSS, "@media (max-width: 359px)");
+    const narrowest = bodyOf(SCREEN_CSS, "@media (max-width: 22.4375em)");
     expect(decl(bodyOf(narrowest, ".page"), "grid-template-areas")).toMatch(
       /"reset reset"\s+"hint {2}hint"$/,
     );

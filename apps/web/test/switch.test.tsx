@@ -41,7 +41,10 @@ describe("the shared Switch (T-WEB-S1080)", () => {
     (checked) => {
       const { onToggle, button } = renderSwitch({ checked });
       expect(button).toHaveAttribute("aria-checked", String(checked));
-      expect(button).toHaveTextContent(checked ? "Ligado" : "Desligado");
+      expect(button.querySelector("[data-text]")).toHaveAttribute(
+        "data-text",
+        checked ? "Ligado" : "Desligado",
+      );
 
       fireEvent.click(button);
       expect(onToggle).toHaveBeenCalledExactlyOnceWith(!checked);

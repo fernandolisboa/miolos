@@ -159,6 +159,7 @@ describe("a game completed on another device (T-WEB-S240)", () => {
       expect(
         cardFor("nonogram").getByLabelText(
           messages.hoje.completedAria(messages.games.nonogram.name),
+          { exact: false },
         ),
       ).toBeInTheDocument();
     });
@@ -192,6 +193,7 @@ describe("a game completed on another device (T-WEB-S240)", () => {
     expect(
       cardFor("sudoku").getByLabelText(
         messages.hoje.completedAria(messages.games.sudoku.name),
+        { exact: false },
       ),
     ).toBeInTheDocument();
   });
@@ -243,6 +245,7 @@ describe("a cross-device done tile shows its time exactly as a local one (T-WEB-
       expect(
         cardFor("nonogram").getByLabelText(
           messages.hoje.doneAria(messages.games.nonogram.name, elapsed),
+          { exact: false },
         ),
       ).toBeInTheDocument();
     });
@@ -274,14 +277,17 @@ describe("a cross-device done tile shows its time exactly as a local one (T-WEB-
       expect(
         cardFor("nonogram").getByLabelText(
           messages.hoje.doneAria(messages.games.nonogram.name, elapsed),
+          { exact: false },
         ),
       ).toBeInTheDocument();
     });
     const localAnchor = cardFor("binairo").getByLabelText(
       messages.hoje.doneAria(messages.games.binairo.name, elapsed),
+      { exact: false },
     );
     const serverAnchor = cardFor("nonogram").getByLabelText(
       messages.hoje.doneAria(messages.games.nonogram.name, elapsed),
+      { exact: false },
     );
     expect(serverAnchor.innerHTML).toBe(localAnchor.innerHTML);
     expect(serverAnchor.className).toBe(localAnchor.className);
@@ -333,6 +339,7 @@ describe("a cross-device done tile keeps its href and writes no record (T-WEB-S2
     const link = await waitFor(() =>
       cardFor("sudoku").getByLabelText(
         messages.hoje.completedAria(messages.games.sudoku.name),
+        { exact: false },
       ),
     );
     expect(link).toHaveAttribute("href", playRoutes.sudoku);

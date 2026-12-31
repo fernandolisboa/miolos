@@ -561,7 +561,7 @@ describe("a field wider than its well says which side goes on", () => {
 
   it("T-WEB-S2607 has no cue where the wide Especialista card is not cut", () => {
     expect(stylesheet("src/minesweeper/minefield.module.css")).toMatch(
-      /@media \(width >= 1280px\) \{[\s\S]*?\.pageExpert \.edge \{\s*display: none;/,
+      /@media \(width >= 80em\) \{[\s\S]*?\.pageExpert \.edge \{\s*display: none;/,
     );
   });
 
@@ -577,7 +577,7 @@ describe("a field wider than its well says which side goes on", () => {
 
   it("T-WEB-S2605 lays four chips two by two on a narrow screen", () => {
     expect(stylesheet("src/free-play/free-play.module.css")).toMatch(
-      /@media \(width < 560px\) \{\s*\.choicePicker:has\(> :nth-child\(4\):last-child\) \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
+      /@media \(width < 35em\) \{\s*\.choicePicker:has\(> :nth-child\(4\):last-child\) \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
     );
   });
 });

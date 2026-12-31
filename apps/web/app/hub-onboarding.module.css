@@ -43,7 +43,7 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 550;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
 }
 
@@ -87,7 +87,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .intro {
     display: block;
     margin-top: var(--space-6);
@@ -104,7 +104,7 @@
   }
 
   .invitation {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .body {

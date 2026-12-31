@@ -2,6 +2,8 @@
   box-sizing: border-box;
   width: max-content;
   max-width: min(40ch, calc(100vw - var(--space-6)));
+  max-height: calc(100svh - 2 * var(--space-3));
+  overflow: auto;
   padding: var(--space-5);
   background: var(--paper-card);
   border: 1px solid var(--line);
@@ -21,12 +23,12 @@
 
 .menuLine {
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--ink-2);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .menu {
     padding: var(--space-3);
   }

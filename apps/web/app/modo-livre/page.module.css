@@ -26,7 +26,7 @@
 .lead {
   margin: var(--space-3) 0 0;
   max-width: 52ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -103,13 +103,13 @@
 
 .cardDescription {
   margin-top: var(--space-2);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     padding: var(--space-5) var(--space-5) var(--space-6);
   }
@@ -119,12 +119,12 @@
   }
 
   .title {
-    font-size: 34px;
+    font-size: min(2.125rem, 14vw);
   }
 
   .lead {
     margin-top: var(--space-3);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 
@@ -159,7 +159,7 @@
   }
 
   .kicker {
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.14em;
   }
 
@@ -169,6 +169,6 @@
 
   .cardDescription {
     margin-top: var(--space-1);
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }

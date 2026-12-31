@@ -271,7 +271,7 @@ describe("physical typing after a clue or an on-screen key (T-WEB-S441)", () => 
     render(<CrosswordScreen daily={DAILY} />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} · verbo`,
+        name: `2 · verbo · ${copy.direction.down}`,
       }),
     );
     expect(document.activeElement).toBe(cellAt(2));
@@ -341,13 +341,13 @@ describe("the clue bar and lists (T-WEB-S438)", () => {
 
     expect(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} · verbo`,
+        name: `2 · verbo · ${copy.direction.down}`,
       }),
     ).toBeDefined();
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} · verbo`,
+        name: `2 · verbo · ${copy.direction.down}`,
       }),
     );
 
@@ -402,7 +402,7 @@ describe("the clue list folds behind a Pistas button on a narrow board (T-WEB-S6
 
     fireEvent.click(
       within(lists()).getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} · verbo`,
+        name: `2 · verbo · ${copy.direction.down}`,
       }),
     );
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
@@ -412,8 +412,8 @@ describe("the clue list folds behind a Pistas button on a narrow board (T-WEB-S6
 
   it("folds only below a 640px board column, where the button shows", () => {
     const board = stylesheet("src/crossword/crossword-board.module.css");
-    const narrow = bodyOf(board, "@container crossword (width < 640px)");
-    const wide = bodyOf(board, "@container crossword (width >= 640px)");
+    const narrow = bodyOf(board, "@container crossword (width < 40rem)");
+    const wide = bodyOf(board, "@container crossword (width >= 40rem)");
 
     expect(decl(bodyOf(board, ".layout"), "container")).toBe(
       "crossword / inline-size",
@@ -464,7 +464,7 @@ describe("the keyboard: apagar after P, under the board's column (T-WEB-S622)", 
 
   it("puts the keyboard in the board's column beside the clue list, never across both", () => {
     const board = stylesheet("src/crossword/crossword-board.module.css");
-    const wide = bodyOf(board, "@container crossword (width >= 640px)");
+    const wide = bodyOf(board, "@container crossword (width >= 40rem)");
     const areas = decl(bodyOf(wide, ".columns"), "grid-template-areas") ?? "";
 
     expect(areas.split(/\s*"\s*/).filter(Boolean)).toEqual([
@@ -498,14 +498,17 @@ describe("the clue bar keeps one height for every clue (T-WEB-S605)", () => {
     expect(decl(bar, "box-sizing")).toBe("border-box");
     expect(decl(text, "-webkit-line-clamp")).toBe("2");
     expect(decl(text, "overflow")).toBe("hidden");
-    expect(clues).not.toMatch(/@container|@media \(max-width/);
+    // one other height, for text so large that two lines cut most clues
+    expect(clues.match(/@container|@media \([^)]*width[^)]*\)/g)).toEqual([
+      "@media (max-width: 19.5em)",
+    ]);
   });
 
   it("keeps the whole clue in the status text a screen reader hears", () => {
     render(<CrosswordScreen daily={DAILY} />);
     fireEvent.click(
       screen.getByRole("button", {
-        name: `${copy.clueLabel(2, "down")} · verbo`,
+        name: `2 · verbo · ${copy.direction.down}`,
       }),
     );
 
@@ -575,7 +578,8 @@ describe("daily rendering (T-WEB-S439)", () => {
   it("shows the play view once hydrated, with the shipped clue count", () => {
     render(<CrosswordScreen daily={DAILY} />);
     expect(
-      screen.getAllByRole("button", { name: /horizontal|vertical/ }).length,
+      screen.getAllByRole("button", { name: /· (Horizontal|Vertical)$/ })
+        .length,
     ).toBe(3);
   });
 

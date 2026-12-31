@@ -14,11 +14,19 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-3);
   justify-content: space-between;
   align-items: flex-start;
 }
 
+.headerStart {
+  flex: 1 1 10rem;
+  max-width: max-content;
+}
+
 .headerEnd {
+  margin-inline-start: auto;
   display: flex;
   align-items: flex-start;
   gap: var(--space-5);
@@ -29,14 +37,14 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 600;
-  font-size: 42px;
+  font-size: 2.625rem;
   line-height: 1.1;
   transform: rotate(-1deg);
 }
 
 .tagline {
   margin: var(--space-1) 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
@@ -44,15 +52,15 @@
   margin: var(--space-3) 0 0;
   font-family: var(--font-display);
   font-weight: 450;
-  font-size: 28px;
+  font-size: 1.75rem;
   line-height: 1.25;
 }
 
 /* Room for the day stamp, so its arrival after hydration never moves the page. */
 .metaLine {
-  min-block-size: 20px;
+  min-block-size: 1.25rem;
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
@@ -94,7 +102,7 @@
 
 .streakLabel {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-app);
@@ -210,7 +218,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.35;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -246,11 +254,11 @@
 .done {
   composes: target from "../src/components/hit-area.module.css";
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--cta-box-min-height);
-  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -260,15 +268,19 @@
   border-radius: var(--radius);
   padding: 5px var(--space-3);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transform: rotate(-3deg);
 }
 
 .doneResult {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
+}
+
+.doneResult[data-text]::before {
+  content: attr(data-text);
 }
 
 .doneToday {
@@ -281,7 +293,7 @@
 
 .doneList {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20.625rem), 1fr));
   gap: 14px;
   margin: 0;
   padding: 0;
@@ -291,10 +303,11 @@
 .doneRow {
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   min-height: 52px;
-  padding: 0 18px;
+  padding: var(--space-2) 18px;
   background: var(--paper-card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -326,7 +339,7 @@
 }
 
 .doneName {
-  font: 550 18px/1.2 var(--font-display);
+  font: 550 1.125rem/1.2 var(--font-display);
 }
 
 .doneRow > .doneResult {
@@ -414,7 +427,7 @@
 
 .doorLead {
   max-width: 32ch;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -478,7 +491,7 @@
   margin: var(--space-8) 0 var(--space-6);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   text-align: center;
   text-wrap: balance;
@@ -515,7 +528,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target-min);
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
   text-underline-offset: 3px;
 }
@@ -523,14 +536,14 @@
 .footerCompany {
   flex-basis: 100%;
   margin: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ink-2);
   text-align: center;
 }
 
 /* A card over 400px lays out as a row; a narrow one stays a column, both
    children spanning the grid. */
-@media (width > 768px) {
+@media (width > 48em) {
   .card {
     display: grid;
     grid-template: auto 1fr / auto minmax(0, 1fr);
@@ -548,7 +561,7 @@
   }
 }
 
-@container hub-card (min-width: 400px) {
+@container hub-card (min-width: 25rem) {
   .thumb {
     grid-area: 1 / 1 / -1 / 2;
     margin-inline-start: var(--space-4);
@@ -569,28 +582,28 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     padding: 26px var(--space-5) 0;
   }
 
   .wordmark {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 
   .tagline {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .signOff {
     flex-direction: column;
     margin-top: var(--space-6);
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .date {
     margin-top: var(--space-2);
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
 
   .dateRest {
@@ -599,7 +612,7 @@
 
   .metaLine {
     margin-top: 5px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .headerEnd {
@@ -615,7 +628,7 @@
   }
 
   .streakNumeral {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 
   .streakLabel {
@@ -656,13 +669,13 @@
 
   .kicker {
     /* 11px is the floor impeccable-detect enforces for functional text. */
-    font-size: 11px;
+    font-size: 0.6875rem;
     letter-spacing: 0.14em;
   }
 
   .cardTitle {
     margin-top: 2px;
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .cardDescription {
@@ -672,7 +685,7 @@
   .card:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))
     .cardDescription {
     display: block;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .card:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))
@@ -698,7 +711,7 @@
   }
 
   .doneResult {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .doneToday {
@@ -723,7 +736,7 @@
 
   .doneRow {
     gap: 10px;
-    padding: 0 14px;
+    padding: var(--space-2) 14px;
     background: none;
     border: 0;
     border-radius: 0;
@@ -736,7 +749,7 @@
 
   .doneName {
     flex: 1;
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .doors {
@@ -770,7 +783,7 @@
   }
 
   .doorLead {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.4;
   }
 
@@ -814,14 +827,20 @@
   }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 23.375em) {
   .metaLine {
-    min-block-size: 38px;
+    min-block-size: 2.375rem;
   }
 }
 
-@media (max-width: 768px) and (hover: hover) {
+@media (max-width: 48em) and (hover: hover) {
   .door:hover {
     --door-shadow: var(--shadow-sm);
+  }
+}
+
+@media (max-width: 19.5em) {
+  .doors {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

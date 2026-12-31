@@ -1278,8 +1278,8 @@ describe("the board geometry (T-WEB-S48)", () => {
     15: 3,
   };
 
-  const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 768px)");
-  const SHARED_MOBILE = bodyOf(SHARED_CSS, "@media (max-width: 768px)");
+  const MOBILE = bodyOf(GAME_CSS, "@media (max-width: 48em)");
+  const SHARED_MOBILE = bodyOf(SHARED_CSS, "@media (max-width: 48em)");
 
   function sizeClass(size: NonogramSize): string {
     return bodyOf(GAME_CSS, `.pageSize${String(size)}`);

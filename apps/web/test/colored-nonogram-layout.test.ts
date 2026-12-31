@@ -14,7 +14,7 @@ const COLORED = stylesheet("src/colored-nonogram/colored-board.module.css");
 const NONOGRAM_SHEET = stylesheet("src/nonogram/nonogram-board.module.css");
 const SHARED_MOBILE = bodyOf(
   stylesheet("src/play/screen.module.css"),
-  "@media (max-width: 768px)",
+  "@media (max-width: 48em)",
 );
 
 const DIGIT = 6.609375;
@@ -120,7 +120,7 @@ describe("the coloured board fits: overhang, chips and palette at the 280px floo
   });
 });
 
-const PHONE = bodyOf(NONOGRAM_SHEET, "@media (max-width: 480px)");
+const PHONE = bodyOf(NONOGRAM_SHEET, "@media (max-width: 30em)");
 
 describe("bare row clues stand apart, and a phone's 15×15 loses no cell to them (T-WEB-S2583)", () => {
   const bareGap = pixels(

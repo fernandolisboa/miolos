@@ -37,13 +37,12 @@ describe("the hub's primary nav is Modo livre, then Arquivo (T-WEB-S770)", () =>
 
     expect(links).toHaveLength(2);
     const [freePlay, archive] = links;
-    expect(freePlay).toHaveAccessibleName(messages.hoje.links.freePlay);
-    expect(freePlay).toHaveAccessibleDescription(
-      messages.hoje.links.freePlayLead,
+    const copy = messages.hoje.links;
+    expect(freePlay).toHaveAccessibleName(
+      `${copy.freePlayKicker} ${copy.freePlay} ${copy.freePlayLead}`,
     );
-    expect(archive).toHaveAccessibleName(messages.hoje.links.archive);
-    expect(archive).toHaveAccessibleDescription(
-      messages.hoje.links.archiveLead,
+    expect(archive).toHaveAccessibleName(
+      `${copy.archiveKicker} ${copy.archive} ${copy.archiveLead}`,
     );
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       routes.freePlay,

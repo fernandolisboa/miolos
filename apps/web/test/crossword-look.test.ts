@@ -6,7 +6,7 @@ const BOARD = stylesheet("src/crossword/crossword-board.module.css");
 const KEYS = stylesheet("src/crossword/crossword-keyboard.module.css");
 const TERMO = stylesheet("src/termo/termo-board.module.css");
 const CLUES = stylesheet("src/crossword/clues.module.css");
-const NARROW = "@media (max-width: 768px)";
+const NARROW = "@media (max-width: 48em)";
 
 const face = (css: string, prelude: string) =>
   ["font-family", "font-weight", "font-size", "box-shadow"].map((property) =>
@@ -73,6 +73,7 @@ describe("the Cruzadinha's board and clue bar (T-WEB-S2483)", () => {
           "align-items padding-top padding-bottom line-height font-size",
       },
       { prelude: ".size7 .number", properties: "font-size" },
+      { prelude: ".number::before", properties: "content" },
       {
         prelude: ".number",
         properties: "position top left font-family font-size font-weight color",

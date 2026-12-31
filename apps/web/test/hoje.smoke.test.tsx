@@ -228,6 +228,7 @@ describe("the hub's done/pending tiles (T-WEB-S16)", () => {
 
     const link = within(cardFor("sudoku")).getByLabelText(
       messages.hoje.doneAria(messages.games.sudoku.name, ELAPSED),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.sudoku);
   });
@@ -285,6 +286,7 @@ describe("the Nonogram tile, activated (T-WEB-S55)", () => {
 
     const link = within(cardFor("nonogram")).getByLabelText(
       messages.hoje.doneAria(messages.games.nonogram.name, NONOGRAM_ELAPSED),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.nonogram);
     expect(
@@ -311,6 +313,7 @@ describe("the Termo tile, activated (T-WEB-S101)", () => {
     const card = within(cardFor("termo"));
     const link = card.getByLabelText(
       messages.hoje.completedAria(messages.games.termo.name),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.termo);
     expect(card.getByText(messages.hoje.done)).toBeInTheDocument();
@@ -330,6 +333,7 @@ describe("the Termo tile, activated (T-WEB-S101)", () => {
     const card = within(cardFor("termo"));
     const link = card.getByLabelText(
       messages.hoje.playedAria(messages.games.termo.name),
+      { exact: false },
     );
     expect(link).toHaveAttribute("href", routes.termo);
 
@@ -370,7 +374,7 @@ describe("the hub's first paint (T-WEB-S17)", () => {
       "var(--cta-box-min-height)",
     );
 
-    const mobile = bodyOf(css, "@media (max-width: 768px)");
+    const mobile = bodyOf(css, "@media (max-width: 48em)");
     expect(decl(bodyOf(mobile, ".card"), "--cta-box-min-height")).toBe(
       "var(--touch-target-min)",
     );

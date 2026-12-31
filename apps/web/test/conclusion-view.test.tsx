@@ -1084,7 +1084,7 @@ describe("the conclusion's layout (tripwires)", () => {
 
   it("packs the stacked result rows to the start instead of stretching them", () => {
     const stacked = bodyOf(
-      bodyOf(CSS, "@media (max-width: 1140px)"),
+      bodyOf(CSS, "@media (max-width: 71.25em)"),
       ".pageResult",
     );
 
@@ -1109,7 +1109,7 @@ describe("the conclusion's layout (tripwires)", () => {
       ["top level", bodyOf(CSS, ".cta")],
       [
         "the mobile band",
-        bodyOf(bodyOf(CSS, "@media (max-width: 768px)"), ".cta"),
+        bodyOf(bodyOf(CSS, "@media (max-width: 48em)"), ".cta"),
       ],
     ] as const) {
       const padding = decl(body, "padding");
@@ -1128,7 +1128,7 @@ describe("the conclusion's layout (tripwires)", () => {
       ["top level", bodyOf(CSS, ".chip")],
       [
         "the mobile band",
-        bodyOf(bodyOf(CSS, "@media (max-width: 768px)"), ".chip"),
+        bodyOf(bodyOf(CSS, "@media (max-width: 48em)"), ".chip"),
       ],
     ] as const) {
       const padding = decl(body, "padding");
@@ -1515,7 +1515,7 @@ describe("the share button's treatment (T-WEB-S205)", () => {
 
   const CONCLUSION = stylesheet("src/play/conclusion-view.module.css");
   const SHARE = bodyOf(CSS, ".share");
-  const MOBILE = bodyOf(CSS, "@media (max-width: 768px)");
+  const MOBILE = bodyOf(CSS, "@media (max-width: 48em)");
 
   it("is paper with a hard offset shadow, on the system's own radius", () => {
     expect(decl(SHARE, "background")).toBe("var(--paper-card)");

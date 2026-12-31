@@ -80,6 +80,7 @@ function brush(value: 0 | 1): void {
   fireEvent.click(
     screen.getByLabelText(
       value === 0 ? copy.controls.zeroAria : copy.controls.oneAria,
+      { exact: false },
     ),
   );
 }
@@ -358,7 +359,9 @@ describe("a pointer stroke leaves the caret and the focus on its end cell (T-WEB
 
   it("does not steal the focus from a control outside the board when the caret moves", () => {
     render(<BinairoScreen daily={DAILY} />);
-    const control = screen.getByLabelText(copy.controls.oneAria);
+    const control = screen.getByLabelText(copy.controls.oneAria, {
+      exact: false,
+    });
     act(() => {
       control.focus();
     });

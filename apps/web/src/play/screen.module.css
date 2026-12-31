@@ -5,7 +5,7 @@
   box-sizing: border-box;
   min-height: 100svh;
   display: grid;
-  grid-template-columns: clamp(280px, 26vw, 330px) minmax(0, 1fr);
+  grid-template-columns: clamp(17.5rem, 26vw, 20.625rem) minmax(0, 1fr);
   column-gap: clamp(48px, 5vw, 72px);
   grid-template-rows: auto auto auto 1fr auto;
   grid-template-areas:
@@ -28,6 +28,7 @@
 .topBar {
   grid-area: bar;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -37,18 +38,20 @@
   composes: target from "../components/hit-area.module.css";
   font: var(--text-button);
   text-decoration: none;
+  flex: 1 1 8rem;
+  max-width: max-content;
 }
 
 .wordmark {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   transform: rotate(-1deg);
 }
 
 .topDate {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
 }
 
@@ -68,7 +71,7 @@
 
 .timerBar {
   font-family: var(--font-ui);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -91,6 +94,7 @@
    which stands impeccable's hero-eyebrow-chip and kicker-above-heading down. */
 .titleRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
@@ -103,7 +107,7 @@
 }
 
 .progressBar {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -123,7 +127,7 @@
   border: 0;
   background: none;
   margin: 18px 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -133,6 +137,8 @@
   position: fixed;
   inset: var(--space-3) var(--space-3) auto;
   max-width: 34rem;
+  max-height: calc(100svh - 2 * var(--space-3));
+  overflow: auto;
   margin: 0 auto;
   padding: var(--space-4);
   background: var(--paper-card);
@@ -182,7 +188,7 @@
 }
 
 .statLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -190,13 +196,13 @@
 
 .timerCard {
   font-family: var(--font-ui);
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
 .progressCard {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -215,6 +221,7 @@
   grid-area: reset;
   align-self: end;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-4);
   padding-bottom: 14px;
@@ -376,15 +383,15 @@
   top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   white-space: nowrap;
   color: var(--ink);
 }
 
-/* From 640px the Cruzadinha lists its clues beside the board, which is then off
+/* From 40rem the Cruzadinha lists its clues beside the board, which is then off
    the section's centre. */
-@container full-slot (width >= 640px) {
+@container full-slot (width >= 40rem) {
   .fullLine {
     left: var(--full-line-left, 50%);
   }
@@ -409,7 +416,7 @@
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   .page {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-4);
@@ -482,7 +489,7 @@
   }
 
   .fullSlot {
-    height: 8px;
+    height: calc(1.25rem - var(--space-3));
   }
 
   .fullLine {
@@ -519,14 +526,14 @@
   .hint::after {
     content: attr(data-left);
     box-sizing: border-box;
-    min-width: 22px;
-    height: 22px;
+    min-width: 1.375rem;
+    height: 1.375rem;
     margin-left: var(--space-2);
     padding: 0 6px;
-    border-radius: 11px;
+    border-radius: 0.6875rem;
     box-shadow: inset 0 0 0 1.5px currentColor;
     font-variant-numeric: tabular-nums;
-    line-height: 22px;
+    line-height: 1.375rem;
     text-align: center;
   }
 
@@ -535,13 +542,13 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .page {
     padding: var(--space-3) var(--space-4) var(--space-5);
   }
 
   .title {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 
   .titleBlock {
@@ -550,7 +557,7 @@
 
   .rules {
     margin-top: var(--space-2);
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 
@@ -564,13 +571,13 @@
   }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 23.375em) {
   .hint {
     padding-inline: var(--space-3);
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 22.4375em) {
   .page {
     grid-template-rows: auto auto 1fr auto auto;
     grid-template-areas:
@@ -585,5 +592,17 @@
      the text can sit lower. */
   .fullLine {
     top: 3px;
+  }
+}
+
+@media (max-width: 19.5em) {
+  .fullSlot {
+    height: calc(2.5rem - var(--space-3));
+  }
+
+  .fullLine {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
   }
 }

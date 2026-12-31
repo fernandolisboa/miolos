@@ -310,6 +310,10 @@
   line-height: 1;
 }
 
+.keypadMark::before {
+  content: attr(data-text);
+}
+
 .keypadDigit:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -368,7 +372,7 @@
 }
 
 .levelCard {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -389,7 +393,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .pageSudoku {
     --board-below: calc(var(--space-4) + 2 * 48px + var(--space-2));
   }

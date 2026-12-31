@@ -51,7 +51,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 48em) {
   .keyboard {
     grid-template-rows: repeat(3, var(--touch-target-min));
     grid-template-columns: none;
