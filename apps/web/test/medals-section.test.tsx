@@ -1,11 +1,30 @@
-import { TIMED_GAMES, type MedalsResponse } from "@miolos/core";
+import {
+  statsResponseSchema,
+  TIMED_GAMES,
+  type MedalsResponse,
+} from "@miolos/core";
 import { messages } from "@miolos/play/i18n";
-import { act, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import StatsPage from "../app/estatisticas/page";
 import styles from "../src/medals/medals-section.module.css";
 import { medalCopy } from "@miolos/play/medals/copy";
+
+const TIMED = {
+  solved: 1,
+  bestMs: 238_000,
+  averageMs: null,
+  averageSampleCount: 0,
+  histogram: [1, 0, 0, 0, 0, 0],
+};
+const STATS = statsResponseSchema.parse({
+  date: "2026-08-02",
+  ...Object.fromEntries(TIMED_GAMES.map((game) => [game, TIMED])),
+  termo: { solved: 0, distribution: [0, 0, 0, 0, 0, 0, 0] },
+  perfectDays: 0,
+  todayTermoGuesses: null,
+});
 
 const clients = vi.hoisted(() => ({
   fetchStats: vi.fn(),
@@ -20,9 +39,9 @@ const medalsClient = vi.hoisted(() => ({
 vi.mock("@miolos/play/medals/medals-client", () => medalsClient);
 
 beforeEach(() => {
-  clients.fetchStats.mockReturnValue(new Promise(() => undefined));
-  clients.fetchStatsCalendar.mockReturnValue(new Promise(() => undefined));
-  clients.fetchFullDays.mockReturnValue(new Promise(() => undefined));
+  clients.fetchStats.mockResolvedValue(STATS);
+  clients.fetchStatsCalendar.mockResolvedValue({ days: [] });
+  clients.fetchFullDays.mockResolvedValue({ dates: [] });
 });
 
 afterEach(() => {
@@ -65,21 +84,6 @@ describe("the earned medals (T-WEB-S161)", () => {
 });
 
 describe("the medal section's nothings (T-WEB-S162)", () => {
-  it("renders no medal DOM at all while unsettled, and the rest of the stats screen is unaffected", () => {
-    medalsClient.fetchMedals.mockReturnValue(new Promise(() => undefined));
-
-    const { container } = render(<StatsPage />);
-
-    expect(screen.queryByText(messages.medals.title)).not.toBeInTheDocument();
-    expect(medalItems(container)).toHaveLength(0);
-    expect(container.querySelector(`.${styles.medals}`)).toBeNull();
-
-    expect(screen.getByText(messages.stats.title)).toBeInTheDocument();
-    expect(screen.getAllByText(messages.stats.rows.best)).toHaveLength(
-      TIMED_GAMES.length,
-    );
-  });
-
   it.each([
     ["settled-null", undefined],
     ["zero earned", { medals: [] }],
@@ -94,19 +98,16 @@ describe("the medal section's nothings (T-WEB-S162)", () => {
 
       const { container } = render(<StatsPage />);
 
-      await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-      });
+      await screen.findByText(messages.stats.perfectDays.label());
       expect(medalsClient.fetchMedals).toHaveBeenCalled();
       expect(screen.queryByText(messages.medals.title)).not.toBeInTheDocument();
       expect(medalItems(container)).toHaveLength(0);
       expect(container.querySelector(`.${styles.medals}`)).toBeNull();
 
       expect(screen.getByText(messages.stats.title)).toBeInTheDocument();
-      expect(
-        screen.getByText(messages.stats.perfectDays.label()),
-      ).toBeInTheDocument();
+      expect(screen.getAllByText(messages.stats.rows.best)).toHaveLength(
+        TIMED_GAMES.length,
+      );
     },
   );
 });

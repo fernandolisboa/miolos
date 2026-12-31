@@ -1,7 +1,6 @@
 import { TIMED_GAMES, type Game, type StatsResponse } from "@miolos/core";
 
 import { messages } from "../i18n";
-import { BLANK_VALUE } from "../play/blank-value";
 import {
   guessBars,
   timeBars,
@@ -20,20 +19,20 @@ export function hasNoResults(stats: StatsResponse): boolean {
 
 export function gameStats(
   game: Game,
-  stats: StatsResponse | undefined,
+  stats: StatsResponse,
 ): { readonly rows: readonly StatRow[]; readonly bars: readonly StatBar[] } {
   if (game === "termo") {
-    const block = stats?.termo;
+    const block = stats.termo;
     return {
       rows: [
         {
           label: messages.stats.rows.solved.termo,
-          value: block === undefined ? BLANK_VALUE : String(block.solved),
+          value: String(block.solved),
         },
       ],
       bars: guessBars(block),
     };
   }
-  const block = stats?.[game];
+  const block = stats[game];
   return { rows: timedRows(game, block), bars: timeBars(game, block) };
 }

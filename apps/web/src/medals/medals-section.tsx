@@ -3,9 +3,8 @@
 import { useLayoutEffect, useRef } from "react";
 
 import { messages } from "@miolos/play/i18n";
-import { earnedMedals, type EarnedMedal } from "@miolos/play/medals/art";
+import type { EarnedMedal } from "@miolos/play/medals/art";
 import { medalCopy } from "@miolos/play/medals/copy";
-import { useMedals } from "@miolos/play/medals/use-medals";
 
 import { useTip } from "../play/use-tip";
 import { MedalPicture } from "./medal-picture";
@@ -23,13 +22,12 @@ export function tipShift(
   return right > edge ? edge - right : 0;
 }
 
-export function MedalsSection() {
-  const medals = useMedals();
-  if (medals === undefined || medals === null) {
-    return null;
-  }
-  const shown = earnedMedals(medals.medals);
-  if (shown.length === 0) {
+export function MedalsSection({
+  medals,
+}: {
+  readonly medals: readonly EarnedMedal[];
+}) {
+  if (medals.length === 0) {
     return null;
   }
   return (
@@ -37,7 +35,7 @@ export function MedalsSection() {
       <h2 className={styles.heading}>{messages.medals.title}</h2>
 
       <ul role="list" className={styles.list}>
-        {shown.map((medal) => (
+        {medals.map((medal) => (
           <Medal key={medal.id} {...medal} />
         ))}
       </ul>

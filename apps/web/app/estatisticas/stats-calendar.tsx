@@ -21,24 +21,15 @@ export function StatsCalendar({
   calendar,
   fullDates,
 }: {
-  readonly calendar: StatsCalendarResponse | undefined;
-  readonly fullDates: readonly string[] | undefined;
+  readonly calendar: StatsCalendarResponse;
+  readonly fullDates: readonly string[];
 }) {
   const copy = messages.stats.calendar;
-  if (calendar === undefined || fullDates === undefined) {
-    return (
-      <section className={styles.calendar} data-stats-state="skeleton">
-        <h2 className={pageStyles.sectionHeading}>{copy.title}</h2>
-        <div aria-hidden className={styles.calendarSkeleton} />
-      </section>
-    );
-  }
-
   // The server's days end on its own today.
   const today = calendar.days.at(-1)?.date;
   const markOf = marksByDate(calendar.days, fullDates);
   return (
-    <section className={styles.calendar} data-stats-state="value">
+    <section className={styles.calendar}>
       <h2 className={pageStyles.sectionHeading}>{copy.title}</h2>
 
       <div className={styles.legend}>
