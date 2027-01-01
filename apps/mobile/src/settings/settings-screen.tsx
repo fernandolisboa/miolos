@@ -1,6 +1,8 @@
+import { useAccountVersion } from "@miolos/play/account/account-changes";
+import { useHasAccount } from "@miolos/play/account/use-has-account";
 import { useTelemetrySending } from "@miolos/play/account/use-telemetry-sending";
 import { messages, routes } from "@miolos/play/i18n";
-import { turnSyncOff } from "@miolos/play/settings/account-sync";
+import { turnSyncOff, turnSyncOn } from "@miolos/play/settings/account-sync";
 import { gameRows, generalRows } from "@miolos/play/settings/game-settings";
 import {
   settingsGames,
@@ -11,19 +13,20 @@ import { useSyncState } from "@miolos/play/settings/sync-state";
 import { accentKey } from "@miolos/ui/accents";
 import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { DeleteAccount } from "../account/delete-account";
+import { EmailCard } from "../account/email-card";
 import { copy } from "../copy";
 import { useAccountCount } from "../platform/session";
 import { feel } from "../play/haptics";
 import { useAnnouncement } from "../play/use-announcement";
 import { alpha, useTheme } from "../theme";
 import { PageFrame } from "../ui/page-frame";
+import { Line } from "../ui/line";
 import { Raised } from "../ui/raised";
-import { SectionHeading } from "../ui/section-heading";
-import { Switch } from "../ui/switch";
+import { SwitchRow } from "../ui/switch-row";
 import { TextLink } from "../ui/text-link";
 import { type } from "../ui/type";
 import {
@@ -32,6 +35,7 @@ import {
   readHaptics,
   readThemeChoice,
 } from "./device-choices";
+import { Card } from "./card";
 import { RadioOption } from "./radio-option";
 import { SettingRows } from "./setting-rows";
 import { Text } from "../ui/text";
@@ -48,6 +52,7 @@ export function SettingsScreen() {
   return (
     <PageFrame title={words.title} lead={words.lead}>
       <View style={{ marginTop: spacing[6], gap: spacing[6] }}>
+        <EmailCard />
         <ThemeCard />
         <HapticsCard />
         <GamesCard />
@@ -55,59 +60,6 @@ export function SettingsScreen() {
       </View>
       <DeleteAccount />
     </PageFrame>
-  );
-}
-
-function Card({
-  heading,
-  children,
-}: {
-  readonly heading: string;
-  readonly children: ReactNode;
-}) {
-  const { palette } = useTheme();
-
-  return (
-    <Raised
-      offset={shadows.sm}
-      shadowColor={alpha(palette.ink, 0.12)}
-      faceStyle={{
-        paddingTop: spacing[4],
-        paddingHorizontal: spacing[4],
-        paddingBottom: spacing[5],
-        backgroundColor: palette.paperCard,
-        borderWidth: 1,
-        borderColor: palette.line,
-      }}
-    >
-      <SectionHeading>{heading}</SectionHeading>
-      {children}
-    </Raised>
-  );
-}
-
-function Line({
-  children,
-  quiet = false,
-}: {
-  readonly children: string;
-  readonly quiet?: boolean;
-}) {
-  const { palette } = useTheme();
-
-  return (
-    <Text
-      style={[
-        type.body,
-        {
-          marginTop: spacing[3],
-          lineHeight: 22,
-          color: quiet ? palette.ink2 : palette.ink,
-        },
-      ]}
-    >
-      {children}
-    </Text>
   );
 }
 
@@ -170,27 +122,14 @@ function HapticsCard() {
 }
 
 function GamesCard() {
-  const { on } = useSyncState();
+  const account = `${useAccountCount()} ${useAccountVersion()}`;
   const settings = useSettings();
   const [active, setActive] = useState<Tab>("general");
 
   return (
     <Card heading={words.games.heading}>
       <Line>{words.games.lead}</Line>
-      {/* Until the app can attach an account (#490), only a switch left on shows. */}
-      {on ? (
-        <SettingRows
-          rows={[
-            {
-              key: "sync",
-              kind: "switch",
-              text: words.games.sync,
-              checked: on,
-              set: turnSyncOff,
-            },
-          ]}
-        />
-      ) : null}
+      <SyncRow key={account} />
       <View
         accessibilityRole="tablist"
         accessibilityLabel={words.games.tabs.label}
@@ -220,6 +159,36 @@ function GamesCard() {
         }
       />
     </Card>
+  );
+}
+
+function SyncRow() {
+  const { on } = useSyncState();
+  const hasAccount = useHasAccount();
+
+  // A switch left on stays reachable, so it can always be turned off.
+  if (!on && !hasAccount) {
+    return null;
+  }
+
+  return (
+    <SettingRows
+      rows={[
+        {
+          key: "sync",
+          kind: "switch",
+          text: words.games.sync,
+          checked: on,
+          set: (next) => {
+            if (next) {
+              void turnSyncOn();
+            } else {
+              turnSyncOff();
+            }
+          },
+        },
+      ]}
+    />
   );
 }
 
@@ -277,7 +246,6 @@ function GameTab({
 }
 
 function TelemetryCard() {
-  const { palette } = useTheme();
   const { sending, busy, failed, toggle } = useTelemetrySending();
   const { telemetry } = words;
   useAnnouncement(failed ? telemetry.error : null);
@@ -288,41 +256,15 @@ function TelemetryCard() {
       {sending === undefined ? null : sending === null ? (
         <Line quiet>{telemetry.unavailable}</Line>
       ) : (
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: spacing[4],
-            marginTop: spacing[4],
+        <SwitchRow
+          text={telemetry.toggle}
+          checked={sending}
+          disabled={busy}
+          label={busy ? telemetry.busy : sending ? telemetry.on : telemetry.off}
+          onToggle={(next) => {
+            void toggle(next);
           }}
-        >
-          <Text
-            style={[
-              type.body,
-              {
-                flexShrink: 1,
-                fontSize: 15,
-                lineHeight: 21,
-                color: palette.ink,
-              },
-            ]}
-          >
-            {telemetry.toggle}
-          </Text>
-          <Switch
-            checked={sending}
-            disabled={busy}
-            label={
-              busy ? telemetry.busy : sending ? telemetry.on : telemetry.off
-            }
-            accessibilityLabel={telemetry.toggle}
-            onToggle={(next) => {
-              void toggle(next);
-            }}
-          />
-        </View>
+        />
       )}
       {failed ? <Line quiet>{telemetry.error}</Line> : null}
       <View style={{ marginTop: spacing[2] }}>

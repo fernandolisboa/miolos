@@ -756,7 +756,7 @@ export const messages = {
       account:
         "A conta anônima e o seu histórico de jogos — quais puzzles você concluiu, quando, em quanto tempo e com quantas dicas ou tentativas, e em que dias você abriu o Miolos. É disso que a sequência é calculada. Puzzles antigos concluídos pelo arquivo são registrados do mesmo jeito, e ficam de fora da sequência.",
       appKey:
-        "No aplicativo, a chave que abre a sua conta fica guardada no cofre do próprio celular. No iPhone ela continua lá mesmo se você apagar o aplicativo, e a sua sequência volta quando você instalar de novo; ela também vai no backup criptografado do iPhone. Excluir a conta pelo aplicativo apaga a chave, e o aplicativo começa uma conta nova, vazia.",
+        "No aplicativo, a chave que abre a sua conta fica guardada no cofre do próprio celular. No iPhone ela continua lá mesmo se você apagar o aplicativo, e a sua sequência volta quando você instalar de novo; ela também vai no backup criptografado do iPhone. Excluir a conta pelo aplicativo, ou sair dela em Ajustes, apaga a chave, e o aplicativo começa uma conta nova, vazia.",
       email:
         "O seu e-mail, somente se você escolher vinculá-lo. Ninguém precisa vincular e-mail para jogar.",
       google:
@@ -797,7 +797,7 @@ export const messages = {
     },
     noPassword: {
       heading: "O que não existe aqui",
-      body: "Não existe senha no Miolos — o acesso é pelo link mágico por e-mail ou pela sua conta Google. Não vendemos os seus dados a ninguém.",
+      body: "Não existe senha no Miolos: o acesso é pelo link mágico ou pelo código que mandamos por e-mail, ou pela sua conta Google. Não vendemos os seus dados a ninguém.",
     },
     revision:
       "Esta política cresce junto com o produto: uma versão completa acompanha as próximas funcionalidades.",

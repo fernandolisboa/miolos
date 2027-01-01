@@ -10,6 +10,7 @@ import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "../theme";
+import { useKeyboardRoom } from "./keyboard-room";
 
 const TILE = `${spacing[6]}px ${spacing[6]}px`;
 
@@ -31,18 +32,21 @@ export function Desk({ children }: { readonly children: ReactNode }) {
   const counters = useScrollCounters(grabs);
   const notice = use(DeskNotice);
   const insets = useSafeAreaInsets();
+  const { scroll, room } = useKeyboardRoom();
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.paperDesk }}>
       <ScrollView
+        ref={scroll}
         testID="desk"
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         {...counters}
         contentContainerStyle={{
           flexGrow: 1,
           paddingTop: insets.top,
           paddingRight: insets.right,
-          paddingBottom: insets.bottom,
+          paddingBottom: insets.bottom + room,
           paddingLeft: insets.left,
           backgroundImage: `radial-gradient(${dot} 1px, transparent 1px)`,
           backgroundSize: TILE,

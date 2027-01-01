@@ -6,6 +6,45 @@ const storedDay = (because: string, date: string) =>
 
 export const copy = {
   wordmark: "Miolos",
+  fromSite: {
+    invite: "Já joga no site? Traga a sua sequência para cá.",
+    ended:
+      "Este celular saiu da sua conta. Se ela ainda existe, é só entrar de novo.",
+  },
+  signIn: {
+    lead: "Já joga no site com e-mail? Use o mesmo aqui e a sequência vem junto. Ainda não tem? Vincule um, e ela ganha um plano B.",
+    goesAlong: "O que você já jogou neste celular vai junto.",
+    send: "Me manda o código",
+    notSent: "O código não saiu. Tente de novo.",
+    sent: (email: string) =>
+      `Mandamos um código para ${email}. Não chegou? Olhe no spam.`,
+    codeLabel: "Código de 8 números",
+    enter: "Entrar",
+    entering: "Entrando…",
+    again: "Mandar outro código",
+    otherEmail: "Usar outro e-mail",
+    missing: "Faltou número: são 8.",
+    wrong: "Esse código não bateu. Confira e tente de novo.",
+    expired: "Esse código já não vale. Peça outro que a gente manda.",
+    failed:
+      "Não deu para entrar agora. Tente de novo; se não for, peça outro código.",
+    twoAccounts:
+      "Este e-mail é de outra conta, e a deste celular já entra com o Google. Para juntar, desconecte o Google no site, em Ajustes, e peça outro código.",
+    siteToo:
+      "Joga no site também? Vincule este mesmo e-mail lá, em Ajustes, e vira tudo uma conta só.",
+  },
+  signOut: {
+    start: "Sair neste celular",
+    confirmTitle: "Sair da conta neste celular?",
+    confirmBody:
+      "A sua sequência fica guardada: entre com o mesmo e-mail e ela volta. Aqui o Miolos começa do zero, e partida pela metade fica para trás.",
+    confirm: "Sair",
+    busy: "Saindo…",
+    cancel: "Cancelar",
+    done: "Você saiu. Até a próxima!",
+    error:
+      "Não deu para sair agora, e nada mudou. Confira a internet e tente de novo.",
+  },
   erase: "apagar",
   queens: { place: "pôr rainha" },
   nonogram: { fill: "preencher", paint: "pintar com a cor escolhida" },

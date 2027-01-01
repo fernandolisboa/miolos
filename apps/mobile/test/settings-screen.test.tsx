@@ -58,6 +58,7 @@ describe("Ajustes", () => {
         .map(({ props }) => props.children as unknown),
     ).toEqual([
       words.title,
+      words.account.heading,
       words.theme.heading,
       copy.settings.haptics.heading,
       words.games.heading,
