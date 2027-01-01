@@ -239,7 +239,7 @@ describe("a deletion while other requests are out", () => {
     expect(api.to("/stats")).toHaveLength(0);
   });
 
-  it("T-MOB-S1426 a deletion pressed while a dead session is replaced deletes the account that took its place", async () => {
+  it("T-MOB-S1426 a deletion pressed while a dead session is replaced deletes the empty account that took its place, and does not claim the other one", async () => {
     const mint = held();
     const { api, app } = await signedIn({
       "/day": (sent) =>
@@ -253,7 +253,7 @@ describe("a deletion while other requests are out", () => {
     expect(api.to("/account/delete")).toHaveLength(0);
     mint.resolve(api.mint(api.sent[0]!));
 
-    await expect(ended).resolves.toBe("deleted");
+    await expect(ended).resolves.toBe("gone");
     expect((await day).status).not.toBe(401);
     expect(api.to("/account/delete").map(bearerOf)).toEqual([NEXT]);
   });

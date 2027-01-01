@@ -92,6 +92,14 @@ export async function apiPostRaw(
   return await apiSend("POST", path, body, absence);
 }
 
+export async function apiDeleteRaw(
+  path: string,
+  body: unknown,
+  absence: string,
+): Promise<HttpResponse | undefined> {
+  return await apiSend("DELETE", path, body, absence);
+}
+
 async function apiSendParsed<T>(
   method: HttpRequest["method"],
   path: string,
@@ -151,5 +159,5 @@ export async function apiDelete(
   body: unknown,
   absence: string,
 ): Promise<boolean> {
-  return (await apiSend("DELETE", path, body, absence))?.ok === true;
+  return (await apiDeleteRaw(path, body, absence))?.ok === true;
 }

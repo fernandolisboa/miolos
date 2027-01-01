@@ -4,6 +4,7 @@ import { onRecordSettled } from "@miolos/play/play/sync";
 import { fetchStreak } from "@miolos/play/streak/streak-client";
 import { useSyncExternalStore } from "react";
 
+import { noteStreak } from "../account/phone-account";
 import { onAccountReplaced } from "../platform/session";
 
 let streak: StreakResponse | undefined;
@@ -32,6 +33,7 @@ async function read(): Promise<void> {
   const next = await fetchStreak();
   if (next !== undefined && request === latest) {
     due = false;
+    noteStreak(next.streak);
     show(next);
   }
 }

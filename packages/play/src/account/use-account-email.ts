@@ -55,6 +55,7 @@ export function useAccountEmail() {
     account,
     detached,
     detach,
+    refresh,
     reminder: { busy, failed, change: changeReminder },
   };
 }
