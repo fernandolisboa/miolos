@@ -105,13 +105,6 @@ export async function userOwnsSession(
   return rows.length > 0;
 }
 
-export async function revokeSessionsForUser(
-  db: Db,
-  userId: string,
-): Promise<void> {
-  await db.delete(sessions).where(eq(sessions.userId, userId));
-}
-
 export async function attachEmailToUser(
   db: Db,
   init: {

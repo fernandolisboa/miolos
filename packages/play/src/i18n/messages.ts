@@ -674,7 +674,7 @@ export const messages = {
     sending: "Enviando…",
     sent: (email: string) => `Enviamos um link para ${email}.`,
     sentNote:
-      "Vale por 30 minutos e funciona uma única vez. A sua conta fica aberta só no navegador em que você confirmar.",
+      "Vale por 30 minutos e funciona uma única vez. A conta abre no navegador em que você confirmar.",
     errors: {
       generic: "Não foi possível enviar o link. Tente de novo.",
       invalidEmail: "Confira o e-mail digitado.",
@@ -990,6 +990,8 @@ export const messages = {
       none: "Sua conta não tem e-mail. Sem e-mail nem Google, não dá para recuperar a sua sequência em outro aparelho.",
       unavailable: "Não conseguimos carregar os dados da conta agora.",
       reminderError: "Não deu certo agora. Tente de novo em instantes.",
+      lostDevice:
+        "Perdeu um aparelho? Remova o e-mail e vincule de novo: a conta sai de todos os outros.",
       detach: {
         start: "Remover e-mail",
         confirmTitle: "Remover o e-mail desta conta?",

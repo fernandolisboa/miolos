@@ -563,11 +563,11 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
     expect(await readStreak(cookieToken)).toBe(4);
 
     expect(await requireUserId(ctx.db, b.token)).toBeUndefined();
-    expect(await requireUserId(ctx.db, x.token)).toBeUndefined();
-    expect(await ctx.db.select().from(sessions)).toHaveLength(1);
+    expect(await requireUserId(ctx.db, x.token)).toBe(x.userId);
+    expect(await ctx.db.select().from(sessions)).toHaveLength(2);
   });
 
-  it("T-API-S71: recovery and device move, by name — a fresh empty account requesting the attached email resolves the clicking browser to the old history", async () => {
+  it("T-API-S71: recovery and device move, by name — a fresh empty account requesting the attached email resolves the clicking browser to the old history, and the old device stays signed in", async () => {
     const today = await todaySaoPaulo(ctx.db);
 
     const old = await createSession(OLDER);
@@ -588,8 +588,8 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
     expect(await requireUserId(ctx.db, cookieToken)).toBe(old.userId);
     expect(await readStreak(cookieToken)).toBe(2);
 
-    expect(await ctx.db.select().from(sessions)).toHaveLength(1);
-    expect(await requireUserId(ctx.db, old.token)).toBeUndefined();
+    expect(await ctx.db.select().from(sessions)).toHaveLength(2);
+    expect(await requireUserId(ctx.db, old.token)).toBe(old.userId);
     expect(await requireUserId(ctx.db, fresh.token)).toBeUndefined();
   });
 
@@ -716,7 +716,7 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
     expect(replay.status).toBe(410);
   });
 
-  it("T-API-S82: an attacker-requested token confirmed by the victim leaves the attacker's original cookie resolving to NOTHING — no pre-existing session survives a cross-account merge", async () => {
+  it("T-API-S82: an attacker-requested token confirmed by the victim leaves the attacker's original cookie resolving to NOTHING, while the victim's other device stays signed in", async () => {
     const today = await todaySaoPaulo(ctx.db);
 
     const victim = await createSession(OLDER);
@@ -734,11 +734,12 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
     expect(await response.json()).toEqual({ merged: true });
 
     expect(await requireUserId(ctx.db, attacker.token)).toBeUndefined();
+    expect(await requireUserId(ctx.db, victim.token)).toBe(victim.userId);
 
     const cookieToken = cookieTokenOf(response);
     expect(await requireUserId(ctx.db, cookieToken)).toBe(victim.userId);
 
-    expect(await ctx.db.select().from(sessions)).toHaveLength(1);
+    expect(await ctx.db.select().from(sessions)).toHaveLength(2);
     expect(await readStreak(cookieToken)).toBe(1);
     expect(await ctx.db.select().from(completions)).toHaveLength(1);
   });
@@ -788,7 +789,7 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
     ["the first merge", 0],
     ["the liveness retry", 1],
   ])(
-    "T-API-S322: a merging confirm deletes the requester's sessions inside %s — its old cookie never resolves to the holder, not even before the revocation",
+    "T-API-S322: a merging confirm deletes the requester's sessions inside %s — its old cookie never resolves to the holder, and the holder's own sessions stay",
     async (_label, failures) => {
       const holder = await createSession(OLDER);
       await ctx.db
@@ -813,6 +814,7 @@ describe("POST /attach/confirm — attach, single use, expiry (plan 031 §7)", (
       expect(mergeControl.calls).toBe(failures + 1);
       expect(resolvedRightAfterMerge).toEqual([undefined]);
       expect(await requireUserId(ctx.db, requester.token)).toBeUndefined();
+      expect(await requireUserId(ctx.db, holder.token)).toBe(holder.userId);
       expect(await requireUserId(ctx.db, cookieTokenOf(response))).toBe(
         holder.userId,
       );

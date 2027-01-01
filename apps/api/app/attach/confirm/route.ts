@@ -16,7 +16,6 @@ import {
   claimAttachToken,
   findVerifiedHolder,
   getAttachAccountState,
-  revokeSessionsForUser,
   userOwnsSession,
 } from "../../../src/attach/service";
 import {
@@ -179,10 +178,6 @@ export async function POST(request: NextRequest): Promise<Response> {
     (await requireUserId(db, presented)) !== claimed.userId
   ) {
     return errorResponse(409, "other-browser");
-  }
-
-  if (resolved.merged) {
-    await revokeSessionsForUser(db, resolved.winnerId);
   }
 
   try {

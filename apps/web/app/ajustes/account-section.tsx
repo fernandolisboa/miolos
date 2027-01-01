@@ -109,6 +109,7 @@ function AccountBody() {
         }}
         onFailure={refresh}
       />
+      <p className={styles.note}>{copy.lostDevice}</p>
       <ConfirmAction
         labels={copy.detach}
         run={async () => {
