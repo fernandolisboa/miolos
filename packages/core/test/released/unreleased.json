@@ -35,6 +35,20 @@
       "required": ["userId", "created", "sessionToken"]
     }
   },
+  "DELETE /session/native": {
+    "request": {
+      "type": "object",
+      "properties": { "confirm": { "type": "boolean", "const": true } },
+      "required": ["confirm"],
+      "additionalProperties": false
+    },
+    "requests": [{ "confirm": true }],
+    "response": {
+      "type": "object",
+      "properties": { "ended": { "type": "boolean", "const": true } },
+      "required": ["ended"]
+    }
+  },
   "GET /daily/binairo": {
     "response": {
       "type": "object",
@@ -2937,6 +2951,35 @@
       "required": ["sent"]
     }
   },
+  "POST /attach/request-code": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 254 },
+        "recoveryConsent": { "type": "boolean", "const": true },
+        "reminderConsent": { "type": "boolean" }
+      },
+      "required": ["email", "recoveryConsent", "reminderConsent"],
+      "additionalProperties": false
+    },
+    "requests": [
+      {
+        "email": " Alguem@Exemplo.com ",
+        "recoveryConsent": true,
+        "reminderConsent": false
+      },
+      {
+        "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+miolos@exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.exemplo.gov.br",
+        "recoveryConsent": true,
+        "reminderConsent": true
+      }
+    ],
+    "response": {
+      "type": "object",
+      "properties": { "sent": { "type": "boolean", "const": true } },
+      "required": ["sent"]
+    }
+  },
   "POST /attach/confirm": {
     "request": {
       "type": "object",
@@ -2947,6 +2990,23 @@
       "additionalProperties": false
     },
     "requests": [{ "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }],
+    "response": {
+      "type": "object",
+      "properties": {
+        "merged": { "type": "boolean" },
+        "sessionToken": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+      },
+      "required": ["merged", "sessionToken"]
+    }
+  },
+  "POST /attach/confirm-code": {
+    "request": {
+      "type": "object",
+      "properties": { "code": { "type": "string", "pattern": "^\\d{8}$" } },
+      "required": ["code"],
+      "additionalProperties": false
+    },
+    "requests": [{ "code": "01234567" }],
     "response": {
       "type": "object",
       "properties": {

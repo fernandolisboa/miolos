@@ -52,7 +52,11 @@ export const privacyPage: LegalPage = {
     { heading: consents.heading, blocks: [paragraph(consents.body)] },
     {
       heading: deletion.heading,
-      blocks: [paragraph(deletion.selfService), writeTo(deletion.contactLead)],
+      blocks: [
+        paragraph(deletion.selfService),
+        paragraph(deletion.recentRequest),
+        writeTo(deletion.contactLead),
+      ],
     },
     {
       heading: noPassword.heading,

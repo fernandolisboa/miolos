@@ -7,77 +7,119 @@ export async function cleanupStaleTokens(db: Db): Promise<void> {
     .where(sql`${attachTokens.createdAt} <= now() - interval '1 hour'`);
 }
 
-export async function countRecentTokens(
+const MAX_SENDS_PER_HOUR = 3;
+const GUESSES_PER_CODE = 5;
+
+export function emailMark(email: string | typeof attachTokens.email) {
+  return sql`'sha256:' || encode(sha256(convert_to(${email}, 'UTF8')), 'hex')`;
+}
+
+async function isOverLimit(
   db: Db,
   userId: string,
-): Promise<number> {
-  const rows = await db
-    .select({ tokenHash: attachTokens.tokenHash })
-    .from(attachTokens)
-    .where(
-      sql`${attachTokens.userId} = ${userId} and ${attachTokens.createdAt} > now() - interval '1 hour'`,
-    );
-  return rows.length;
-}
-
-export async function countRecentTokensForEmail(
-  db: Db,
   email: string,
-): Promise<number> {
+): Promise<boolean> {
   const rows = await db
-    .select({ tokenHash: attachTokens.tokenHash })
+    .select({
+      byUser: sql<number>`count(*) filter (where ${attachTokens.userId} = ${userId})::int`,
+      byEmail: sql<number>`count(*) filter (where ${attachTokens.email} in (${email}, ${emailMark(email)}))::int`,
+    })
     .from(attachTokens)
-    .where(
-      sql`${attachTokens.email} = ${email} and ${attachTokens.createdAt} > now() - interval '1 hour'`,
-    );
-  return rows.length;
+    .where(sql`${attachTokens.createdAt} > now() - interval '1 hour'`);
+  const { byUser = 0, byEmail = 0 } = rows[0] ?? {};
+  return Math.max(byUser, byEmail) > MAX_SENDS_PER_HOUR;
 }
 
-export async function mintAttachToken(
+// The row is counted after it is written, so requests sent at once see each other.
+export async function reserveSend(
   db: Db,
-  init: {
+  row: {
     userId: string;
     email: string;
     reminderConsent: boolean;
     tokenHash: string;
+    attemptsLeft?: 0;
   },
-): Promise<void> {
-  await db.insert(attachTokens).values({
-    tokenHash: init.tokenHash,
-    userId: init.userId,
-    email: init.email,
-    reminderConsent: init.reminderConsent,
-  });
+): Promise<boolean> {
+  await cleanupStaleTokens(db);
+  await db.insert(attachTokens).values(row);
+  if (!(await isOverLimit(db, row.userId, row.email))) {
+    return true;
+  }
+  await db
+    .delete(attachTokens)
+    .where(eq(attachTokens.tokenHash, row.tokenHash));
+  return false;
 }
+
+export async function openCode(db: Db, tokenHash: string): Promise<void> {
+  await db
+    .update(attachTokens)
+    .set({ attemptsLeft: GUESSES_PER_CODE })
+    .where(eq(attachTokens.tokenHash, tokenHash));
+}
+
+function isFresh() {
+  return sql`${attachTokens.createdAt} > now() - interval '30 minutes'
+    and not exists (
+      select 1 from users w
+       where w.id = ${attachTokens.userId}
+         and ${attachTokens.createdAt} <= w.recovery_consent_withdrawn_at
+    )`;
+}
+
+export type Claim = {
+  userId: string;
+  email: string;
+  reminderConsent: boolean;
+  createdAt: Date;
+};
 
 export async function claimAttachToken(
   db: Db,
   tokenHash: string,
-): Promise<
-  | { userId: string; email: string; reminderConsent: boolean; createdAt: Date }
-  | undefined
-> {
+): Promise<Claim | undefined> {
   const rows = await db
     .delete(attachTokens)
     .where(
-      sql`${attachTokens.tokenHash} = ${tokenHash} and ${attachTokens.createdAt} > now() - interval '30 minutes'
-        and not exists (
-          select 1 from users w
-           where w.id = ${attachTokens.userId}
-             and ${attachTokens.createdAt} <= w.recovery_consent_withdrawn_at
-        )`,
+      sql`${attachTokens.tokenHash} = ${tokenHash}
+        and ${attachTokens.attemptsLeft} is null
+        and ${attachTokens.userId} is not null
+        and ${isFresh()}`,
     )
     .returning();
   const row = rows[0];
-  if (!row) {
-    return undefined;
+  return row?.userId ? { ...row, userId: row.userId } : undefined;
+}
+
+export async function claimCode(
+  db: Db,
+  userId: string,
+  tokenHash: string,
+): Promise<Claim | "wrong" | "none"> {
+  // Guesses queue on the user's row: locking several codes at once can deadlock.
+  const live = sql`${attachTokens.userId} = (
+      select id from users where id = ${userId} for no key update
+    )
+    and ${attachTokens.attemptsLeft} > 0
+    and ${isFresh()}`;
+  const isRight = eq(attachTokens.tokenHash, tokenHash);
+  const rows = await db
+    .update(attachTokens)
+    .set({
+      attemptsLeft: sql`case when ${isRight} then 0 else ${attachTokens.attemptsLeft} - 1 end`,
+    })
+    .where(
+      sql`${live} and (${isRight} or not exists (
+        select 1 from ${attachTokens} where ${live} and ${isRight}
+      ))`,
+    )
+    .returning();
+  const claimed = rows.find((row) => row.tokenHash === tokenHash);
+  if (claimed) {
+    return { ...claimed, userId };
   }
-  return {
-    userId: row.userId,
-    email: row.email,
-    reminderConsent: row.reminderConsent,
-    createdAt: row.createdAt,
-  };
+  return rows.some((row) => row.attemptsLeft) ? "wrong" : "none";
 }
 
 export async function findVerifiedHolder(

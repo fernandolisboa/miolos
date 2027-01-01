@@ -64,6 +64,16 @@ export async function deleteSession(db: Db, tokenHash: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
 }
 
+export async function signOut(db: Db, tokenHash: string): Promise<boolean> {
+  const { rows } = await db.execute(sql`
+    delete from sessions s using users u
+     where s.token_hash = ${tokenHash}
+       and u.id = s.user_id and u.email is not null
+    returning s.user_id
+  `);
+  return rows.length > 0;
+}
+
 export async function sessionExists(
   db: Db,
   tokenHash: string,

@@ -31,7 +31,7 @@ async function createUser(): Promise<string> {
 }
 
 describe("attach_tokens (migration 0004, ADR-0050 decision 2)", () => {
-  it("T-DB-S28: created_at is DB-side, the user cascade deletes the rows, and the hash PK rejects a duplicate", async () => {
+  it("T-DB-S28: created_at is DB-side, and the hash PK rejects a duplicate", async () => {
     const userId = await createUser();
 
     await ctx.db.insert(attachTokens).values({
@@ -55,9 +55,43 @@ describe("attach_tokens (migration 0004, ADR-0050 decision 2)", () => {
     );
     expect(duplicate).toBeInstanceOf(Error);
     expect(messages(duplicate)).toContain("attach_tokens");
+  });
+});
+
+describe("attach_tokens also holds sign-in codes (migration 0020, ADR-0203)", () => {
+  it("T-DB-S921: attempts_left is null on a link and keeps a code's number of guesses, zero included", async () => {
+    const userId = await createUser();
+    const email = "jogador@example.com";
+    await ctx.db.insert(attachTokens).values([
+      { tokenHash: "link", userId, email },
+      { tokenHash: "open", userId, email, attemptsLeft: 5 },
+      { tokenHash: "spent", userId, email, attemptsLeft: 0 },
+    ]);
+
+    const rows = await ctx.db
+      .select({
+        tokenHash: attachTokens.tokenHash,
+        attemptsLeft: attachTokens.attemptsLeft,
+      })
+      .from(attachTokens)
+      .orderBy(attachTokens.tokenHash);
+    expect(rows).toEqual([
+      { tokenHash: "link", attemptsLeft: null },
+      { tokenHash: "open", attemptsLeft: 5 },
+      { tokenHash: "spent", attemptsLeft: 0 },
+    ]);
+  });
+
+  it("T-DB-S922: deleting the user leaves the row, with no user on it", async () => {
+    const userId = await createUser();
+    await ctx.db
+      .insert(attachTokens)
+      .values({ tokenHash: "hash-1", userId, email: "jogador@example.com" });
 
     await ctx.db.delete(users).where(eq(users.id, userId));
-    expect(await ctx.db.select().from(attachTokens)).toEqual([]);
+    expect(await ctx.db.select().from(attachTokens)).toMatchObject([
+      { tokenHash: "hash-1", userId: null },
+    ]);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   dailyBinairoResponseSchema,
   dayResponseSchema,
   GAMES,
+  nativeAttachConfirmResponseSchema,
   nativeSessionResponseSchema,
   recordFor,
   streakResponseSchema,
@@ -127,6 +128,30 @@ describe("the local API the app is driven against", () => {
         ).toMatchObject({ game, date });
       }
     }
+  });
+
+  it("T-API-S1285 hands over the sign-in code it did not send, and that code opens the account", async () => {
+    expect((await call("/__local/mail")).status).toBe(404);
+    const mint = await call("/session/native", undefined, {});
+    const { sessionToken } = nativeSessionResponseSchema.parse(mint.json);
+
+    const asked = await call("/attach/request-code", sessionToken, {
+      email: "jogadora@example.com",
+      recoveryConsent: true,
+      reminderConsent: false,
+    });
+    expect(asked.status).toBe(200);
+    const mail = (await call("/__local/mail")).json as { text: string };
+    expect(mail).toMatchObject({ to: ["jogadora@example.com"] });
+    const code = /^\d{8}$/m.exec(mail.text)?.[0];
+
+    const confirmed = await call("/attach/confirm-code", sessionToken, {
+      code,
+    });
+    expect(nativeAttachConfirmResponseSchema.parse(confirmed.json).merged).toBe(
+      false,
+    );
+    expect((await call("/day", sessionToken)).status).toBe(401);
   });
 
   it("T-API-S1009 answers nothing while the network is cut, and answers again once restored", async () => {

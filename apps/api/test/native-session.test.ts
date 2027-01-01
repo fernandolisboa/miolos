@@ -246,7 +246,11 @@ describe("a session carried as a bearer token (#475, ADR-0166)", () => {
       await hashSessionToken(body.sessionToken),
     ]);
 
-    expect(Object.keys(nativeRoute).sort()).toEqual(["POST", "dynamic"]);
+    expect(Object.keys(nativeRoute).sort()).toEqual([
+      "DELETE",
+      "POST",
+      "dynamic",
+    ]);
 
     for (const [name, value] of [
       ["sec-fetch-site", "cross-site"],

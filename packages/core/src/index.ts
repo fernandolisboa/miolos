@@ -99,6 +99,8 @@ export {
   type ApiRootResponse,
 } from "./contracts/api-root";
 export {
+  nativeSessionEndResponseSchema,
+  nativeSessionEndSchema,
   nativeSessionResponseSchema,
   sessionResponseSchema,
   type SessionResponse,
@@ -219,6 +221,7 @@ export {
   type TermoCompletionRequest,
 } from "./contracts/completion";
 export {
+  attachConfirmCodeSchema,
   attachConfirmResponseSchema,
   attachConfirmSchema,
   attachDismissResponseSchema,

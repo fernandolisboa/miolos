@@ -31,3 +31,8 @@ export function cookieToken(request: NextRequest): string | undefined {
   const { carrier, token } = presentedSession(request);
   return carrier === "cookie" ? token : undefined;
 }
+
+export function bearerToken(request: NextRequest): string | undefined {
+  const { carrier, token } = presentedSession(request);
+  return carrier === "bearer" ? token : undefined;
+}

@@ -789,6 +789,8 @@ export const messages = {
       heading: "Excluir seus dados",
       selfService:
         "A exclusão é imediata e você mesmo faz, nesta página, na seção abaixo: apaga a conta, a sequência e todo o histórico, de uma vez.",
+      recentRequest:
+        "Se você pediu um link ou código pouco antes, uma marca embaralhada do endereço fica por até duas horas, para segurar pedidos em excesso, e some.",
       contactLead:
         "Também atendemos pedidos de exclusão e qualquer dúvida de privacidade pelo e-mail",
       contactEmail,

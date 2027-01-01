@@ -12,6 +12,21 @@ if (process.env.NODE_ENV === "production" || process.env.VERCEL !== undefined) {
   process.exit(1);
 }
 
+let lastMail: unknown;
+const network = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  const request = new Request(input, init);
+  if (new URL(request.url).hostname !== "api.resend.com") {
+    return network(request);
+  }
+  lastMail = await request.json();
+  return new Response(null, { status: 200 });
+};
+Object.assign(process.env, {
+  RESEND_API_KEY: "local",
+  WEB_ORIGIN: "http://localhost:3000",
+});
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 const vite = await createViteServer({
@@ -191,7 +206,7 @@ async function summary(origin: string): Promise<Response> {
   });
 }
 
-function network(state: string | null): Response {
+function cutNetwork(state: string | null): Response {
   if (state !== "cut" && state !== "restored") {
     return new Response(null, { status: 400 });
   }
@@ -201,10 +216,15 @@ function network(state: string | null): Response {
 
 async function answer(incoming: IncomingMessage, url: URL): Promise<Response> {
   if (url.pathname === "/__local/network" && incoming.method === "POST") {
-    return network(url.searchParams.get("state"));
+    return cutNetwork(url.searchParams.get("state"));
   }
   if (url.pathname === "/__local/summary" && incoming.method === "GET") {
     return summary(url.origin);
+  }
+  if (url.pathname === "/__local/mail" && incoming.method === "GET") {
+    return lastMail === undefined
+      ? new Response(null, { status: 404 })
+      : Response.json(lastMail);
   }
   lastBearer = incoming.headers.authorization ?? lastBearer;
   const chunks: Buffer[] = [];

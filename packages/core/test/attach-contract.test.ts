@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   accountDeleteResponseSchema,
   accountDeleteSchema,
+  attachConfirmCodeSchema,
   attachConfirmResponseSchema,
   attachConfirmSchema,
   attachDismissResponseSchema,
@@ -105,6 +106,33 @@ describe("attachConfirmSchema (D2 — the token shape)", () => {
         JSON.stringify(bad),
       ).toBe(false);
     }
+  });
+});
+
+describe("attachConfirmCodeSchema (ADR-0203)", () => {
+  it("T-CORE-S760: a code is a string of exactly eight ASCII digits, leading zeros included", () => {
+    for (const code of ["12345678", "00000000", "01234567"]) {
+      expect(attachConfirmCodeSchema.parse({ code })).toEqual({ code });
+    }
+    for (const code of [
+      "1234567",
+      "123456789",
+      "1234 5678",
+      "12345678\n",
+      "1234567a",
+      "١٢٣٤٥٦٧٨",
+      "",
+      12345678,
+    ]) {
+      expect(
+        attachConfirmCodeSchema.safeParse({ code }).success,
+        JSON.stringify(code),
+      ).toBe(false);
+    }
+    expect(
+      attachConfirmCodeSchema.safeParse({ code: "12345678", email: "a@b.co" })
+        .success,
+    ).toBe(false);
   });
 });
 

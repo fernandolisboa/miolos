@@ -20,6 +20,7 @@ import {
   archiveResponseSchema,
 } from "./contracts/archive";
 import {
+  attachConfirmCodeSchema,
   attachConfirmSchema,
   attachDismissResponseSchema,
   attachDismissSchema,
@@ -67,6 +68,8 @@ import {
   onboardingStateResponseSchema,
 } from "./contracts/onboarding";
 import {
+  nativeSessionEndResponseSchema,
+  nativeSessionEndSchema,
   nativeSessionResponseSchema,
   sessionResponseSchema,
 } from "./contracts/session";
@@ -237,6 +240,23 @@ const daily = {
   termo: { response: dailyTermoResponseSchema },
 } satisfies Record<Game, AppEndpoint>;
 
+const attachRequest: AppEndpoint = {
+  request: attachRequestSchema,
+  requests: [
+    {
+      email: " Alguem@Exemplo.com ",
+      recoveryConsent: true,
+      reminderConsent: false,
+    },
+    {
+      email: `${"a".repeat(64)}+miolos@${"exemplo.".repeat(22)}gov.br`,
+      recoveryConsent: true,
+      reminderConsent: true,
+    },
+  ],
+  response: attachRequestResponseSchema,
+};
+
 export const APP_ERROR: AppEndpoint = { response: apiErrorResponseSchema };
 
 export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
@@ -244,6 +264,11 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
 
   "POST /session": { response: sessionResponseSchema },
   "POST /session/native": { response: nativeSessionResponseSchema },
+  "DELETE /session/native": {
+    request: nativeSessionEndSchema,
+    requests: [{ confirm: true }],
+    response: nativeSessionEndResponseSchema,
+  },
 
   "GET /daily/binairo": daily.binairo,
   "GET /daily/crossword": daily.crossword,
@@ -348,25 +373,16 @@ export const APP_CONTRACT: Readonly<Record<string, AppEndpoint>> = {
   },
 
   "GET /attach/state": { response: attachStateResponseSchema },
-  "POST /attach/request": {
-    request: attachRequestSchema,
-    requests: [
-      {
-        email: " Alguem@Exemplo.com ",
-        recoveryConsent: true,
-        reminderConsent: false,
-      },
-      {
-        email: `${"a".repeat(64)}+miolos@${"exemplo.".repeat(22)}gov.br`,
-        recoveryConsent: true,
-        reminderConsent: true,
-      },
-    ],
-    response: attachRequestResponseSchema,
-  },
+  "POST /attach/request": attachRequest,
+  "POST /attach/request-code": attachRequest,
   "POST /attach/confirm": {
     request: attachConfirmSchema,
     requests: [{ token }],
+    response: nativeAttachConfirmResponseSchema,
+  },
+  "POST /attach/confirm-code": {
+    request: attachConfirmCodeSchema,
+    requests: [{ code: "01234567" }],
     response: nativeAttachConfirmResponseSchema,
   },
   "POST /attach/dismiss": {

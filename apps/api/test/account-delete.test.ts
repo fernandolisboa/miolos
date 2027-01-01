@@ -109,7 +109,7 @@ describe("POST /account/delete — real self-service deletion (D13)", () => {
     return rows[0]?.n ?? 0;
   };
 
-  it("T-API-S77: the cascade removes the whole footprint, the cookie is cleared, and only the literal confirm passes", async () => {
+  it("T-API-S77: the cascade removes the whole footprint but a scrambled mark of the address just asked about, the cookie is cleared, and only the literal confirm passes", async () => {
     const { token, userId } = await createSession(OLDER);
     await ctx.db.insert(completions).values({
       userId,
@@ -162,7 +162,12 @@ describe("POST /account/delete — real self-service deletion (D13)", () => {
     expect(await ctx.db.select().from(sessions)).toHaveLength(0);
     expect(await ctx.db.select().from(completions)).toHaveLength(0);
     expect(await ctx.db.select().from(hintGrants)).toHaveLength(0);
-    expect(await ctx.db.select().from(attachTokens)).toHaveLength(0);
+    expect(await ctx.db.select().from(attachTokens)).toMatchObject([
+      {
+        userId: null,
+        email: `sha256:${await hashSessionToken("jogadora@example.com")}`,
+      },
+    ]);
 
     expect(await ctx.db.select().from(pushSubscriptions)).toHaveLength(0);
     expect(await seenDayCount()).toBe(0);
