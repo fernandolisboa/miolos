@@ -11,5 +11,6 @@ export function forgetAttachAddresses(userId: string) {
     update attach_tokens
        set user_id = null, email = ${emailMark(attachTokens.email)}
      where user_id = ${userId}
+        or email = (select email from users where id = ${userId})
   `;
 }
