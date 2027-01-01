@@ -1,10 +1,13 @@
 import {
   accountDetachEmailResponseSchema,
+  accountGoogleResponseSchema,
   accountStateResponseSchema,
   reminderConsentResponseSchema,
+  type AccountGoogleResponse,
   type AccountStateResponse,
 } from "@miolos/core";
-import { apiConfirm, apiGet, apiPostParsed } from "@miolos/play/api/client";
+
+import { apiConfirm, apiGet, apiPostParsed } from "../api/client";
 
 const ABSENCE =
   "account calls skipped, the settings screen shows its neutral fallback";
@@ -34,4 +37,15 @@ export async function detachAccountEmail(): Promise<boolean> {
     "no-email",
     ABSENCE,
   );
+}
+
+export async function fetchGoogleState(): Promise<
+  AccountGoogleResponse["google"] | undefined
+> {
+  const response = await apiGet(
+    "/account/google",
+    accountGoogleResponseSchema,
+    ABSENCE,
+  );
+  return response?.google;
 }

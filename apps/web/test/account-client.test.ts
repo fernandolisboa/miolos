@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   detachAccountEmail,
   setReminderConsent,
-} from "../src/account/account-client";
+} from "@miolos/play/account/account-client";
 import { jsonResponse, stubFetch } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";

@@ -1,7 +1,6 @@
 import {
   apiErrorResponseSchema,
   attachConfirmResponseSchema,
-  attachRequestResponseSchema,
   attachStateResponseSchema,
   type AttachConfirmResponse,
   type AttachRequest,
@@ -13,41 +12,26 @@ import {
   apiPostRaw,
   parseJsonResponse,
 } from "@miolos/play/api/client";
-
-const ABSENCE = "attach calls skipped, the prompt stays absent";
+import {
+  ATTACH_ABSENCE,
+  requestAttach,
+  type AttachRequestResult,
+} from "@miolos/play/attach/request-attach";
 
 export async function fetchAttachState(): Promise<
   AttachStateResponse | undefined
 > {
-  return await apiGet("/attach/state", attachStateResponseSchema, ABSENCE);
+  return await apiGet(
+    "/attach/state",
+    attachStateResponseSchema,
+    ATTACH_ABSENCE,
+  );
 }
-
-export type AttachRequestResult =
-  "sent" | "rate-limited" | "already-attached" | undefined;
 
 export async function requestAttachLink(
   body: AttachRequest,
 ): Promise<AttachRequestResult> {
-  const response = await apiPostRaw("/attach/request", body, ABSENCE);
-  if (response === undefined) {
-    return undefined;
-  }
-  try {
-    if (response.status === 429) {
-      return "rate-limited";
-    }
-    if (response.status === 409) {
-      return "already-attached";
-    }
-    if (!response.ok) {
-      return undefined;
-    }
-    return attachRequestResponseSchema.safeParse(await response.json()).success
-      ? "sent"
-      : undefined;
-  } catch {
-    return undefined;
-  }
+  return await requestAttach("/attach/request", body);
 }
 
 export type AttachConfirmResult =
@@ -63,7 +47,11 @@ type ConfirmRefusal = (typeof confirmRefusals)[number];
 export async function confirmAttach(
   token: string,
 ): Promise<AttachConfirmResult> {
-  const response = await apiPostRaw("/attach/confirm", { token }, ABSENCE);
+  const response = await apiPostRaw(
+    "/attach/confirm",
+    { token },
+    ATTACH_ABSENCE,
+  );
   if (response === undefined) {
     return undefined;
   }
@@ -88,5 +76,5 @@ export async function confirmAttach(
 }
 
 export async function dismissAttachPrompt(): Promise<boolean> {
-  return await apiPost("/attach/dismiss", {}, ABSENCE);
+  return await apiPost("/attach/dismiss", {}, ATTACH_ABSENCE);
 }

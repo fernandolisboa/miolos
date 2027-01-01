@@ -54,7 +54,7 @@ const accountClient = vi.hoisted(() => ({
     vi.fn<(granted: boolean) => Promise<boolean | undefined>>(),
   detachAccountEmail: vi.fn<() => Promise<boolean>>(),
 }));
-vi.mock("../src/account/account-client", () => accountClient);
+vi.mock("@miolos/play/account/account-client", () => accountClient);
 
 vi.mock("@miolos/play/session/bootstrap", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@miolos/play/session/bootstrap")>()),
