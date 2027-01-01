@@ -526,8 +526,8 @@ describe("the e-mail card with an e-mail", () => {
     expect(app.readPlayRecord("binairo", finishedGame.date)).toBeDefined();
   });
 
-  it("T-MOB-S1866 never says an e-mail was removed when the session had died before", async () => {
-    const { app } = await openAjustes({
+  it("T-MOB-S1866 a sign-out that finds the session dead leaves the new account alone, and the phone still knows it left the other", async () => {
+    const { app, api } = await openAjustes({
       "/account/state": byToken(has(EMAIL), has(null)),
       "/completions": byToken(refuses(401, "no-session"), recorded),
       "/session/native": (sent) =>
@@ -544,6 +544,10 @@ describe("the e-mail card with an e-mail", () => {
     await press(signOut.confirm);
     shown(signIn.lead);
     gone(words.detach.done);
+    expect(api.to("/session/native").map(({ method }) => method)).toEqual([
+      "POST",
+    ]);
+    expect(Storage.getItemSync("miolos:account")).toBe(JSON.stringify("ended"));
   });
 });
 

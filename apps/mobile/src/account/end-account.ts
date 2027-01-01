@@ -13,6 +13,7 @@ import { turnSyncOff } from "@miolos/play/settings/account-sync";
 
 import { forgetKnownDay } from "../day/known-day";
 import {
+  accountCount,
   endingSession,
   forgetSession,
   onSessionDead,
@@ -37,8 +38,9 @@ export async function deleteAccountHere(): Promise<AccountDeletion> {
 
 // Outside the ending, so a game refused by a dead session still finds an account.
 export async function signOutHere(): Promise<SignOut> {
+  const account = accountCount();
   await flushPendingCompletions();
-  if (completionsPending()) {
+  if (completionsPending() || accountCount() !== account) {
     return "failed";
   }
   const end = await endingSession(async () => {

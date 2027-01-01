@@ -13,6 +13,10 @@ appId: app.miolos
     notVisible:
       id: "sign-in-code"
     timeout: 60000
+- extendedWaitUntil:
+    notVisible:
+      id: "account-room"
+    timeout: 60000
 # Large text puts the address below the fold.
 - scrollUntilVisible:
     element: "E-mail vinculado a esta conta:.*"

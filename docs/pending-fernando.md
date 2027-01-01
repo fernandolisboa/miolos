@@ -175,7 +175,7 @@ Accumulated across handoffs 024, 026, 028, 034; none ever marked done. One sessi
 | Item | Was pending in | Evidence done |
 |---|---|---|
 | End sessions older than the account's e-mail, once (#490, ADR-0203) | decision card, 2027-01-01 | 2027-01-01: Fernando chose "Encerrar uma vez" in the project thread. Migration 0021 does it on deploy |
-| The texts of the sign-in code, its e-mail and Privacidade (#490) | decision card, 2027-01-01 | 2027-01-01: Fernando chose "Aprovar os textos" in the project thread. It also covered *Sair neste celular* and the strip on Hoje |
+| The texts of the sign-in code, its e-mail and Privacidade (#490) | decision card, 2027-01-01 | 2027-01-01: Fernando chose "Aprovar os textos" in the project thread. It also covered *Sair neste celular* and the strip on Hoje. Later that day, "Aprovar os dois": the measurements sentence in Privacidade and the sign-out error |
 | Home page budget for the sign-in texts (#490) | standing approval, 2026-10-16 | 2027-01-01: under the same standing approval as #550's row, two new lines in the shared texts took `/` to 671.3 KB raw, so `MAX_HOME_BYTES` rose 671 → 672 KB (ADR-0112). No delta budget moved |
 | The streak reminder on a real phone (#32, ADR-0163) | works, 2026-12-29 | Fernando, in the project thread: the reminder was set up on an iPhone on 2026-12-28 and the notification arrived on 2026-12-29 |
 | Home page budget for the pending card (#550) | standing approval, 2026-10-16 | 2026-12-30: under Fernando's standing approval of page-budget raises (project chat, 2026-10-16 01:38Z, cmsg_01DRGCcviKrtSsxRYvuHiTahQWrMY4TMZN872stAhgn1f7), the pending state of a tapped card on Hoje took `/` to 670.3 KB raw, so `MAX_HOME_BYTES` rose 670 → 671 KB (ADR-0112). No delta budget moved. |

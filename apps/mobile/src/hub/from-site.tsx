@@ -16,6 +16,7 @@ import { type } from "../ui/type";
 
 function stripNow(): string | null {
   const account = readPhoneAccount();
+  // Read first: it also drops an expired address.
   const waiting = readSentCode() !== undefined || account === "entering";
   if (account === "ended") {
     return copy.fromSite.ended;
