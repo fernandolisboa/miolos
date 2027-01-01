@@ -1,5 +1,5 @@
 import {
-  formatLongDate,
+  formatTitleDate,
   formatWeekday,
   messages,
   routes,
@@ -166,7 +166,7 @@ function Heading({
         {date === undefined ? null : (
           <>
             <Text style={dateLine}>{`${formatWeekday(date)},`}</Text>
-            <Text style={dateLine}>{formatLongDate(date)}</Text>
+            <Text style={dateLine}>{formatTitleDate(date)}</Text>
           </>
         )}
       </View>

@@ -43,12 +43,12 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-PLAY` | `S1660`   | `S1641`        | never used            |
 | `T-WEB`  | `S2742`   | `S2724`        | `T-WEB-23`            |
 | `T-UI`   | `S474`    | `S473`         | never used            |
-| `T-MOB`  | `S1773`   | `S1772`        | never used            |
+| `T-MOB`  | `S1814`   | `S1813`        | never used            |
 | `T-LINT` | `S916`    | `S888`         | `T-LINT-10`           |
 
 #576 (Estatísticas waits for all its answers and draws once) spent **`T-WEB-S2682`** (`stats-page.test.tsx`: the waiting line is unseen for 200 ms and keeps the page long). Re-aimed in place: `T-WEB-S153` and `T-MOB-S1450` (the page waits whichever of the four answers is last), `T-WEB-S850`, `S162`, and `S2423` (the waiting card becomes the empty notice). `T-PLAY-S1498` is **burned**: a game's card no longer has a waiting state, and the blank rows and bars are `stats-bars.test.ts`'s.
 
-#578 (the year in Hoje's date and Sudoku notes at large text) spent **`T-WEB-S2722…S2724`** (`hoje.smoke.test.tsx`: `S2722`; `sudoku-screen.test.tsx`: `S2723`, `S2724`). `S2682…S2721` were reserved for #576 and #577, and `S2725…S2741` are **burned**. Re-aimed in place: `T-WEB-S34` reads the Sudoku's own card padding.
+#578 (the year in Hoje's date and Sudoku notes at large text) spent **`T-WEB-S2722…S2724`** (`hoje.smoke.test.tsx`: `S2722`; `sudoku-screen.test.tsx`: `S2723`, `S2724`). `S2682…S2721` were reserved for #576 and #577, and `S2725…S2741` are **burned**. Re-aimed in place: `T-WEB-S34` reads the Sudoku's own card padding. Its app half spent **`T-MOB-S1813`** (`hub.test.tsx`); `S1773…S1812` were reserved for #576 and #577.
 
 #550 (one title from the first paint to the board, and a pending state on Hoje, ADR-0199) spent **`T-WEB-S2623…S2624`** (`title-stays.test.tsx`: the server's `<h1>` survives hydration on every daily and archive screen), **`S2625…S2630`** (`free-chrome-stays.test.tsx`: the chrome across a level change, a board matched on its puzzle, a letter after Enter, the held row before its verdict, no key before the record is read, the variant menu across an arrow choice) and **`S2631…S2632`** (`hub-opening.test.tsx`: the tapped link is marked and announced, the card's press); its review spent **`S2633`** (`free-chrome-stays.test.tsx`: a board dropped before the next one settles never comes back), out of a reserved `S2623…S2642` whose rest is **burned**. Re-aimed in place: the tests that rendered a `PlaySkeleton` read the server render, and the ladder tests (`T-WEB-S483`, `S484`, `S740`, `S741`) pass no skeleton.
 
