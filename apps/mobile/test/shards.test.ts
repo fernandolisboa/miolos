@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import shards from "../.maestro/shards.json";
@@ -77,6 +84,90 @@ it("T-MOB-S1439 gives every scroll in a flow the time a slow device needs", () =
       .map(([step]) => `${flow}: ${step}`),
   );
   expect(short).toEqual([]);
+});
+
+const withSubFlows = (flow: string): string[] => [
+  flow,
+  ...subFlows(flow).flatMap(withSubFlows),
+];
+
+// A just booted simulator once answered after 17 seconds, longer than a plain assert waits.
+it("T-MOB-S1439b gives every check in a shard's first flow a time of its own", () => {
+  const first = [shards.jogos[0]!, shards.aparencia[0]!].flatMap(withSubFlows);
+  expect(first).toContain("tema");
+  const text = first.map(read).join("\n");
+  expect(text).not.toMatch(/- assert(Not)?Visible:/);
+  const times = [...text.matchAll(/timeout: (\d+)/g)].map(([, ms]) => +ms!);
+  expect(Math.min(...times)).toBeGreaterThanOrEqual(30000);
+});
+
+it.each([
+  [
+    "ios",
+    "warm-up: the result of this run does not count\nrun warm-up motor\nnext\n",
+  ],
+  ["android", "next\n"],
+])(
+  "T-MOB-S1439c runs one flow that does not count on a just booted simulator (%s)",
+  (platform, expected) => {
+    const script = readFileSync(
+      join(__dirname, "../scripts/maestro.sh"),
+      "utf8",
+    );
+    const [warmUp] = /^warm_up\(\) \{$[\s\S]*?^\}$/m.exec(script)!;
+    const out = mkdtempSync(join(tmpdir(), "shard-"));
+    try {
+      const said = execFileSync(
+        "bash",
+        [
+          "-c",
+          `set -euo pipefail\nplatform=${platform} out="$1"\nrun() { echo "run $*"; mkdir "$out/$1"; return 1; }\n${warmUp}\nwarm_up\necho next`,
+          "bash",
+          out,
+        ],
+        { encoding: "utf8" },
+      );
+      expect(said).toBe(expected);
+      expect(readdirSync(out)).toEqual([]);
+    } finally {
+      rmSync(out, { recursive: true });
+    }
+    expect(script).toMatch(/^start_api\nwarm_up\n/m);
+    expect(shards.jogos).toContain(/run warm-up (\S+)/.exec(warmUp)![1]);
+  },
+);
+
+const DRIVER =
+  "error: -[maestro_driver_iosUITests.maestro_driver_iosUITests testHttpServer] : ";
+
+it.each([
+  [`${DRIVER}Failed to get screenshot: Timed out`, true],
+  [
+    `${DRIVER}Failed to resolve query: Timed out while evaluating UI query.`,
+    true,
+  ],
+  [
+    "\tmaestro-driver-iosUITests-Runner (6612) encountered an error (Early unexpected exit, operation never finished bootstrapping)",
+    true,
+  ],
+  [`${DRIVER}Failed to resolve query: No matches found`, false],
+  ['Assertion is false: "Como jogar" is visible', false],
+])("T-MOB-S1439a tells a dead driver from a failed check: %s", (line, dead) => {
+  const [fault] = /^device_fault\(\) \{$[\s\S]*?^\}$/m.exec(
+    readFileSync(join(__dirname, "../scripts/maestro.sh"), "utf8"),
+  )!;
+  const out = mkdtempSync(join(tmpdir(), "shard-"));
+  try {
+    writeFileSync(join(out, "xctest_runner.log"), `${line}\n`);
+    const said = execFileSync(
+      "bash",
+      ["-c", `out="$1"\n${fault}\ndevice_fault . || true`, "bash", out],
+      { encoding: "utf8" },
+    );
+    expect(said).toBe(dead ? `${line}\n` : "");
+  } finally {
+    rmSync(out, { recursive: true });
+  }
 });
 
 it.each([

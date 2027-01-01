@@ -620,16 +620,18 @@ describe("the hint names its pista (T-WEB-S579)", () => {
   it("writes a letter of the selected pista and reads out which, keeping the selection", () => {
     const { container } = render(<CrosswordScreen daily={DAILY} />);
     tap(cellAt(7));
-    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
-      "",
-    );
+    expect(
+      container.querySelector('main [aria-live="polite"]')?.textContent,
+    ).toBe("");
 
     fireEvent.click(
       screen.getByText(messages.play.hint.available(FREE_HINTS_PER_PUZZLE)),
     );
 
     expect(cellAt(2).getAttribute("aria-label")).toBe(copy.cellAria(1, 3, "t"));
-    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
+    expect(
+      container.querySelector('main [aria-live="polite"]')?.textContent,
+    ).toBe(
       "Uma letra da pista 2 vertical, que também ajuda na 1 horizontal: linha 1, coluna 3.",
     );
     expect(screen.getByRole("status").textContent).toContain(

@@ -2,7 +2,7 @@
 
 import type { DailyBinairoResponse } from "@miolos/core";
 import { useBinairoPlay } from "@miolos/play/binairo/use-binairo-play";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 
 import { DailyScreen } from "../play/daily-screen";
 import { PlayView } from "./play-view";
@@ -12,7 +12,7 @@ export function BinairoScreen({
 }: {
   readonly daily: DailyBinairoResponse;
 }) {
-  const claim = useServerDayClaim(daily.date, "binairo");
+  const claim = useDailyClaim(daily.date, "binairo");
   const play = useBinairoPlay(daily, claim !== undefined);
 
   return (

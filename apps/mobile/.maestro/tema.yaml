@@ -1,5 +1,8 @@
 appId: app.miolos
 ---
+- extendedWaitUntil:
+    visible: "${TEMA}"
+    timeout: 60000
 - tapOn: "${TEMA}"
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${TEMA}-1
@@ -15,12 +18,16 @@ appId: app.miolos
     direction: DOWN
     timeout: 90000
 - tapOn: "Como jogar"
-- assertVisible: "Preencha a grade.*"
+- extendedWaitUntil:
+    visible: "Preencha a grade.*"
+    timeout: 60000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${TEMA}-3
 - tapOn:
     point: "50%,80%"
-- assertNotVisible: "Preencha a grade.*"
+- extendedWaitUntil:
+    notVisible: "Preencha a grade.*"
+    timeout: 60000
 - scrollUntilVisible:
     element: "Claro"
     direction: UP

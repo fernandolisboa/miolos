@@ -1,8 +1,8 @@
 "use client";
 
 import type { DailyTermoResponse } from "@miolos/core";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { messages } from "@miolos/play/i18n";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
 import { elapsedMs } from "@miolos/play/play/timer";
 import { useTermoPlay } from "@miolos/play/termo/use-termo-play";
 
@@ -20,7 +20,7 @@ const { Conclusion: TermoConclusion, preload: preloadTermoConclusion } =
   );
 
 export function TermoScreen({ daily }: { readonly daily: DailyTermoResponse }) {
-  const claim = useServerDayClaim(daily.date, "termo");
+  const claim = useDailyClaim(daily.date, "termo");
   const play = useTermoPlay(daily, claim !== undefined);
   const { state } = play;
 

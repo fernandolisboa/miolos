@@ -3,7 +3,7 @@
 import type { DayGameState, Game } from "@miolos/core";
 import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { messages } from "@miolos/play/i18n";
-import { dayEntries, nextPendingDaily } from "@miolos/play/play/conclusion-day";
+import { dayEntries } from "@miolos/play/play/conclusion-day";
 import { useDayState } from "@miolos/play/play/day-state";
 import { remoteFace } from "@miolos/play/play/stamp-face";
 import type { ConclusionCopy } from "@miolos/play/play/types";
@@ -37,7 +37,14 @@ export function RemoteConclusionView({
   const remote = messages.conclusion.remote;
 
   const termoGuesses = termoGuessesOn(stats, date);
-  const entryOf = dayEntries({ day: dayState, termoGuesses });
+  const entryOf = dayEntries({
+    day: dayState,
+    ended: {
+      game,
+      entry: { status: claim.status, elapsedMs: claim.elapsedMs },
+    },
+    termoGuesses,
+  });
 
   return (
     <main
@@ -72,11 +79,7 @@ export function RemoteConclusionView({
         )}
       </article>
 
-      <ConclusionAside
-        streak
-        entryOf={entryOf}
-        next={nextPendingDaily(entryOf)}
-      />
+      <ConclusionAside date={date} streak entryOf={entryOf} />
     </main>
   );
 }

@@ -146,7 +146,10 @@ describe("the archive's play chrome (T-WEB-S185)", () => {
     (_game, archiveScreen, dailyScreen) => {
       const withoutIds = (html: string) => html.replace(/_r_\w+?_/g, "_r_");
       const archived = withoutIds(render(archiveScreen).container.innerHTML);
-      const shipped = withoutIds(render(dailyScreen).container.innerHTML);
+      // Only the daily sits under the past-day notice (#577).
+      const underTheNotice =
+        render(dailyScreen).container.firstElementChild?.lastElementChild;
+      const shipped = withoutIds(underTheNotice?.outerHTML ?? "");
 
       const noteBlock = new RegExp(
         `<p class="[^"]*">${messages.archive.play.note}</p>`,

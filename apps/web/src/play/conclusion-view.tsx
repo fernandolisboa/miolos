@@ -1,19 +1,15 @@
 "use client";
 
 import type { Game } from "@miolos/core";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { termoGuessesOn } from "@miolos/play/hub/done-summary";
 import { messages, playRoutes } from "@miolos/play/i18n";
 import {
   dayEntries,
   endedEntry,
-  nextPendingDaily,
   playedOutcome,
 } from "@miolos/play/play/conclusion-day";
-import {
-  refreshServerDay,
-  useDayState,
-  useServerDayClaim,
-} from "@miolos/play/play/day-state";
+import { refreshServerDay, useDayState } from "@miolos/play/play/day-state";
 import { outcomeFace, timedFace } from "@miolos/play/play/stamp-face";
 import { startCompletionSync } from "@miolos/play/play/sync";
 import type {
@@ -76,7 +72,7 @@ export function ConclusionView({
   const hydrated = snapshot.hydrated;
   const record = snapshot.hydrated ? snapshot.record : undefined;
   const dayState = useDayState(date);
-  const claim = useServerDayClaim(date, game);
+  const claim = useDailyClaim(date, game);
 
   useEffect(() => {
     return startCompletionSync();
@@ -155,7 +151,6 @@ export function ConclusionView({
     ended: { game, entry: endedEntry(outcome, stamp?.elapsedMs) },
     termoGuesses: termoGuessesOn(stats, date),
   });
-  const next = nextPendingDaily(dayEntry);
 
   return (
     <main
@@ -212,9 +207,9 @@ export function ConclusionView({
       </article>
 
       <ConclusionAside
+        date={date}
         streak={syncOutcome === "recorded"}
         entryOf={dayEntry}
-        next={next}
         share={
           <ShareButton
             game={game}

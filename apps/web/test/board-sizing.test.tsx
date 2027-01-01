@@ -91,7 +91,15 @@ describe("the board well sizes every board from the space it has (T-WEB-S596)", 
   });
 
   it("measures the page against the small viewport, so a collapsing URL bar never resizes a board", () => {
-    expect(decl(bodyOf(SHARED_CSS, ".page"), "min-height")).toBe("100svh");
+    expect(decl(bodyOf(SHARED_CSS, ".page"), "min-height")).toBe(
+      "var(--page-min-height, 100svh)",
+    );
+    const underTheNotice = bodyOf(
+      stylesheet("src/play/past-day.module.css"),
+      ".past",
+    );
+    expect(decl(underTheNotice, "--page-min-height")).toBe("0");
+    expect(decl(underTheNotice, "min-height")).toBe("100svh");
     expect(SHARED_CSS).not.toContain("dvh");
   });
 });

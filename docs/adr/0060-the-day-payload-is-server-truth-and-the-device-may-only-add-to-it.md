@@ -1,6 +1,7 @@
 # ADR-0060 — The day payload is server truth for today, and the device may only add to it
 
 **Status:** Accepted — 2026-08-19 (issue #83, shipped in #135)
+**Amended at #577** — consequence (d), on the site: the dailies and their endings read the day store too, through `useDailyClaim` and `usePastDay` (`packages/play/src/day/`), so ADR-0191 decision 7 holds there as in the app. The archive and free play still never do.
 **Amended by:** [ADR-0197](./0197-hoje-shows-no-guessed-streak-no-past-day-and-no-welcome-after-a-finished-daily.md) (#538) — consequence (d), on the site: Hoje also reads the day store's date outside `day-state.ts`, to render again when the day has turned.
 **Amended by:** [ADR-0194](./0194-the-app-reads-the-archive-over-public-uncached-routes.md) (#491) — consequence (d), for the app only: the archive shares the daily's screen root there, and still never reads the day store.
 **Amended by:** [ADR-0191](./0191-the-app-carries-its-session-in-the-transport-and-hoje-shows-only-the-servers-day.md) (#488) — decision 5: the app stores the day answer, and reads it again after a settled record and after a puzzle newer than the day; consequence (d): there the known day, the streak and the dailies read the day store too, and an archive screen must not.

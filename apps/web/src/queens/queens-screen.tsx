@@ -1,7 +1,7 @@
 "use client";
 
 import type { DailyQueensResponse } from "@miolos/core";
-import { useServerDayClaim } from "@miolos/play/play/day-state";
+import { useDailyClaim } from "@miolos/play/day/use-daily-claim";
 import { useQueensPlay } from "@miolos/play/queens/use-queens-play";
 
 import { DailyScreen } from "../play/daily-screen";
@@ -12,7 +12,7 @@ export function QueensScreen({
 }: {
   readonly daily: DailyQueensResponse;
 }) {
-  const claim = useServerDayClaim(daily.date, "queens");
+  const claim = useDailyClaim(daily.date, "queens");
   const play = useQueensPlay(daily, claim !== undefined);
 
   return (

@@ -343,7 +343,7 @@ describe("the name is composed once, in the wrapper (T-WEB-S326)", () => {
     expect(screenSource).not.toContain("motifName");
     expect(screenSource).not.toContain("namedAria");
 
-    expect(screenSource).toContain("useServerDayClaim");
+    expect(screenSource).toContain("useDailyClaim");
 
     const wrapper = source("src/nonogram/nonogram-conclusion.tsx");
     expect(wrapper.split("dayPicture(")).toHaveLength(2);

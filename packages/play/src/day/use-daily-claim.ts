@@ -1,6 +1,7 @@
 import type { DayGameState, Game } from "@miolos/core";
-import { useDayTruth } from "@miolos/play/day/day-truth";
 import { useState } from "react";
+
+import { useDayTruth } from "./day-truth";
 
 // The last answer for the puzzle's own date outlives the day moving on.
 export function useDailyClaim(
