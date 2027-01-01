@@ -16,12 +16,11 @@ import { type } from "../ui/type";
 
 function stripNow(): string | null {
   const account = readPhoneAccount();
+  const waiting = readSentCode() !== undefined || account === "entering";
   if (account === "ended") {
     return copy.fromSite.ended;
   }
-  const invited =
-    readSentCode() !== undefined ||
-    (account === undefined && !hasConcludedRecord());
+  const invited = waiting || (account === undefined && !hasConcludedRecord());
   return invited ? copy.fromSite.invite : null;
 }
 

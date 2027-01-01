@@ -6,7 +6,7 @@ import {
 import { readSettings } from "@miolos/play/settings/settings";
 import { readSyncState } from "@miolos/play/settings/sync-state";
 
-import { startPhoneAccount } from "../account/phone-account";
+import { startSignOut } from "../account/end-account";
 import { startKnownDay } from "../day/known-day";
 import { applyDeviceChoices } from "../settings/device-choices";
 import { startStreak } from "../streak/streak";
@@ -21,7 +21,7 @@ export function startPlatform(): void {
   readSettings();
   applyDeviceChoices();
   openMs = performance.now() - at;
-  startPhoneAccount();
+  startSignOut();
   startKnownDay();
   startStreak();
   startAccountSync();

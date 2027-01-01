@@ -15,9 +15,11 @@ import { forgetKnownDay } from "../day/known-day";
 import {
   endingSession,
   forgetSession,
+  onSessionDead,
   sessionWasLost,
 } from "../platform/session";
 import { openStorage } from "../platform/storage";
+import { readPhoneAccount } from "./phone-account";
 import { signOut, type SignOut } from "./sign-out-client";
 
 export async function deleteAccountHere(): Promise<AccountDeletion> {
@@ -26,7 +28,7 @@ export async function deleteAccountHere(): Promise<AccountDeletion> {
     if (outcome === "failed") {
       return outcome;
     }
-    const lost = sessionWasLost();
+    const lost = sessionWasLost() || readPhoneAccount() === "ended";
     await forgetAccount();
     return lost ? "gone" : outcome;
   });
@@ -47,6 +49,16 @@ export async function signOutHere(): Promise<SignOut> {
     return outcome;
   });
   return end ?? "failed";
+}
+
+export function startSignOut(): void {
+  onSessionDead(() => {
+    if (readPhoneAccount() !== "leaving" || completionsPending()) {
+      return false;
+    }
+    void forgetAccount();
+    return true;
+  });
 }
 
 async function forgetAccount(): Promise<void> {

@@ -259,6 +259,21 @@ describe("a deletion while other requests are out", () => {
   });
 });
 
+it("T-MOB-S1863 a deletion never claims an account this phone had already lost, not even after a restart", async () => {
+  const { api, app } = await signedIn({
+    "/day": (sent) =>
+      bearerOf(sent) === OLD ? noSession(sent) : answers(aDay(TODAY))(sent),
+  });
+  Storage.setItemSync("miolos:account", '"signed-in"');
+  await app.http.send(`${API_URL}/day`);
+  await wait();
+  launch();
+
+  await expect(deleteHere()).resolves.toBe("gone");
+  expect(api.to("/account/delete").map(bearerOf)).toEqual([NEXT]);
+  await expect(deleteHere()).resolves.toBe("deleted");
+});
+
 describe("the token of a deleted account", () => {
   it("T-MOB-S1427 leaves the Keychain before another account is made", async () => {
     const { api, app } = await signedIn({});

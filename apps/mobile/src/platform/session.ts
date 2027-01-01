@@ -8,6 +8,11 @@ import type { HttpRequest, HttpResponse } from "@miolos/play/platform";
 import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
 
+import {
+  noteEmail,
+  noteEntering,
+  noteSessionLost,
+} from "../account/phone-account";
 import { onAppState } from "./app-state";
 import { send } from "./network";
 import { apiUrl } from "./request";
@@ -50,9 +55,15 @@ let gate: Promise<void> | undefined;
 let out = 0;
 let onIdle: (() => void) | undefined;
 let onSaved: (() => void) | undefined;
+let takeOver: (() => boolean) | undefined;
 
 // This run found its session dead and put a new account in its place.
 export const sessionWasLost = (): boolean => lost;
+
+// The work runs before a dead session is replaced; true says it ended the account itself.
+export function onSessionDead(work: () => boolean): void {
+  takeOver = work;
+}
 
 export const useAccountEpoch = (): number =>
   useSyncExternalStore(onAccountReplaced, () => epoch);
@@ -128,6 +139,7 @@ async function confirmCode(code: string, saved: () => void): Promise<Exchange> {
   if (held === undefined) {
     return undefined;
   }
+  const refused = noteEntering();
   const response = await send(
     `${apiUrl()}/attach/confirm-code`,
     withBearer(held, {
@@ -149,12 +161,14 @@ async function confirmCode(code: string, saved: () => void): Promise<Exchange> {
       minted = false;
       return undefined;
     }
+    refused();
     return { refused: response };
   }
   stopSaving();
   token = adopted.sessionToken;
   minted = false;
   lost = false;
+  noteEmail(true);
   onSaved = saved;
   await save(token);
   epoch += 1;
@@ -241,6 +255,9 @@ function replacement(refused: string): Promise<string | undefined> | undefined {
   if (pending === undefined && token !== refused) {
     return Promise.resolve(token);
   }
+  if (pending === undefined && takeOver?.()) {
+    return Promise.resolve(undefined);
+  }
   return pending === undefined && minted ? undefined : once(mint);
 }
 
@@ -276,6 +293,7 @@ async function mint(): Promise<string | undefined> {
   minted = true;
   if (dead !== undefined) {
     lost = true;
+    noteSessionLost();
     tellReplaced();
   }
   await save(token);

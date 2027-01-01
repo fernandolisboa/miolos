@@ -4,15 +4,18 @@ import {
 } from "@miolos/core";
 import { apiDeleteRaw, parseJsonResponse } from "@miolos/play/api/client";
 
+import { noteEmail, noteLeaving } from "./phone-account";
+
 export type SignOut = "out" | "no-email" | "failed";
 
 export async function signOut(): Promise<SignOut> {
+  noteLeaving();
   const response = await apiDeleteRaw(
     "/session/native",
     { confirm: true },
     "the phone cannot sign out",
   );
-  if (response === undefined) {
+  if (response === undefined || response.status >= 500) {
     return "failed";
   }
   if (response.ok) {
@@ -27,7 +30,7 @@ export async function signOut(): Promise<SignOut> {
   if (response.status === 401 && refusal?.error === "no-session") {
     return "out";
   }
-  return response.status === 409 && refusal?.error === "no-email"
-    ? "no-email"
-    : "failed";
+  const noEmail = response.status === 409 && refusal?.error === "no-email";
+  noteEmail(!noEmail);
+  return noEmail ? "no-email" : "failed";
 }

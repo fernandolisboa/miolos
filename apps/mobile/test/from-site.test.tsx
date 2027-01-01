@@ -121,6 +121,14 @@ describe("the strip for who already plays on the site", () => {
     expect(strip(invite)).toBeNull();
   });
 
+  it("T-MOB-S1864 is there after a confirm with no answer, even when the code is too old", async () => {
+    await openHoje({}, (app) => {
+      app.writePlayRecord(finishedGame);
+      Storage.setItemSync(ACCOUNT, '"entering"');
+    });
+    expect(strip(invite)).toBeOnTheScreen();
+  });
+
   it("T-MOB-S1854 says the phone left the account when its session died elsewhere", async () => {
     await openHoje(
       {
