@@ -81,7 +81,7 @@ attempt() {
 }
 
 # A simulator stalls in its first ten minutes, and most failed iOS shards broke
-# there. This run carries it past them. See ADR-0172.
+# there. This run takes up most of them. See ADR-0172.
 warm_up() {
   [ "$platform" = ios ] || return 0
   echo "warm-up: the result of this run does not count"

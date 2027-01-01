@@ -133,6 +133,7 @@ it.each([
       rmSync(out, { recursive: true });
     }
     expect(script).toMatch(/^start_api\nwarm_up\n/m);
+    expect(shards.jogos).toContain(/run warm-up (\S+)/.exec(warmUp)![1]);
   },
 );
 
