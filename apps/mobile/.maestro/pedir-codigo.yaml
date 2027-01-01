@@ -1,0 +1,29 @@
+# From the top of Ajustes, types ${output.email} and asks for a code.
+appId: app.miolos
+---
+- scrollUntilVisible:
+    element:
+      id: "sign-in-email"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+- tapOn:
+    id: "sign-in-email"
+- inputText: ${output.email}
+- pressKey: Enter
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Quero vincular este e-mail.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
+# The first match is the row's name, the second its switch.
+- tapOn:
+    text: "Quero vincular este e-mail.*"
+    index: 1
+- runFlow: { file: tocar.yaml, env: { ALVO: "Me manda o código" } }
+- extendedWaitUntil:
+    visible:
+      id: "sign-in-code"
+    timeout: 60000
+- waitForAnimationToEnd

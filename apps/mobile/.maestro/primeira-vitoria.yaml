@@ -14,6 +14,7 @@ appId: app.miolos
 - scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - runFlow: { file: jogar.yaml, env: { JOGO: Binairo } }
 - tapOn:

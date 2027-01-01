@@ -1,0 +1,15 @@
+# Types the code of the last mail and signs in.
+appId: app.miolos
+---
+- runScript: codigo.js
+- tapOn:
+    id: "sign-in-code"
+- inputText: ${output.codigo}
+# iOS has no key that closes the number pad: a tap on plain text does, on both.
+- tapOn: "Mandamos um código para .*"
+- waitForAnimationToEnd
+- runFlow: { file: tocar.yaml, env: { ALVO: "Entrar" } }
+- extendedWaitUntil:
+    visible: "E-mail vinculado a esta conta:.*"
+    timeout: 60000
+- waitForAnimationToEnd

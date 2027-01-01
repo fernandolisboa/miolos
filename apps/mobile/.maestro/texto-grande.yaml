@@ -130,6 +130,12 @@ onFlowComplete:
 - runFlow: { file: tocar.yaml, env: { ALVO: "Menu" } }
 - tapOn: "Ajustes"
 - waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-texto-email
+- evalScript: ${output.email = "jogadora" + Date.now() + "@example.com"}
+- runFlow: pedir-codigo.yaml
+- takeScreenshot: ${PLATFORM}-texto-codigo
+- runFlow: usar-codigo.yaml
+- takeScreenshot: ${PLATFORM}-texto-entrou
 - scrollUntilVisible:
     element: "Escuro"
     direction: DOWN
