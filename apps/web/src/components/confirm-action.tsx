@@ -23,14 +23,14 @@ export function ConfirmAction({
 }: {
   labels: ConfirmActionLabels;
   run: () => Promise<boolean>;
-  onDone: () => void;
+  onDone?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
 
   async function runAction(): Promise<void> {
     setPhase("running");
     if (await run()) {
-      onDone();
+      onDone?.();
     } else {
       setPhase("error");
     }

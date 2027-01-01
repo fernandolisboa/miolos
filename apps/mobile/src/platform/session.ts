@@ -1,5 +1,6 @@
 import {
   apiErrorResponseSchema,
+  nativeAttachConfirmResponseSchema,
   nativeSessionResponseSchema,
 } from "@miolos/core";
 import { parseJsonResponse } from "@miolos/play/api/client";
@@ -7,12 +8,18 @@ import type { HttpRequest, HttpResponse } from "@miolos/play/platform";
 import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
 
+import {
+  noteEmail,
+  noteEntering,
+  noteSessionAlive,
+  noteSessionLost,
+} from "../account/phone-account";
 import { onAppState } from "./app-state";
 import { send } from "./network";
 import { apiUrl } from "./request";
 
 const PUBLIC_PATH =
-  /^(?:app\/status|session\/native|hints|daily\/[a-z]+|archive(?:\/[a-z]+)?(?:\?date=[^/]*)?)$/;
+  /^(?:app\/status|hints|daily\/[a-z]+|archive(?:\/[a-z]+)?(?:\?date=[^/]*)?)$/;
 
 // Never the mint's own status: the completion sync drops a game on some 4xx.
 const NO_ACCOUNT: HttpResponse = {
@@ -44,15 +51,36 @@ let epoch = 0;
 let ending = false;
 let accounts = 0;
 let erased: Promise<void> | undefined;
+let lost = false;
+let gate: Promise<void> | undefined;
+let out = 0;
+let onIdle: (() => void) | undefined;
+let onSaved: (() => void) | undefined;
+let takeOver: (() => boolean) | undefined;
+
+// This run found its session dead and put a new account in its place.
+export const sessionWasLost = (): boolean => lost;
+
+// The work runs before a dead session is replaced; true says it ended the account itself.
+export function onSessionDead(work: () => boolean): void {
+  takeOver = work;
+}
 
 export const useAccountEpoch = (): number =>
   useSyncExternalStore(onAccountReplaced, () => epoch);
 
+export const accountCount = (): number => accounts;
+
 export const useAccountCount = (): number =>
-  useSyncExternalStore(onAccountReplaced, () => accounts);
+  useSyncExternalStore(onAccountReplaced, accountCount);
 
 // Meanwhile a refused token is not replaced: the deletion would go again on the new account.
-export async function endingSession<T>(work: () => Promise<T>): Promise<T> {
+export async function endingSession<T>(
+  work: () => Promise<T>,
+): Promise<T | undefined> {
+  if (ending || gate !== undefined) {
+    return undefined;
+  }
   ending = true;
   try {
     return await work();
@@ -64,8 +92,8 @@ export async function endingSession<T>(work: () => Promise<T>): Promise<T> {
 export async function forgetSession(): Promise<void> {
   epoch += 1;
   token = undefined;
-  stopRetrying?.();
-  stopRetrying = undefined;
+  lost = false;
+  stopSaving();
   erased = SecureStore.deleteItemAsync(storageKey()).catch(() => {});
   await erased;
   tellReplaced();
@@ -78,6 +106,77 @@ function tellReplaced(): void {
   }
 }
 
+export type Exchange =
+  { readonly merged: boolean } | { readonly refused: HttpResponse } | undefined;
+
+// A finished game sent to the old account after the merge copied it would be
+// lost, so requests wait outside from before the confirm until the new token.
+export async function exchangeSession(
+  code: string,
+  saved: () => void,
+): Promise<Exchange> {
+  if (ending || gate !== undefined) {
+    return undefined;
+  }
+  let release: () => void = () => {};
+  gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  try {
+    if (out > 0) {
+      await new Promise<void>((resolve) => {
+        onIdle = resolve;
+      });
+    }
+    return await confirmCode(code, saved);
+  } finally {
+    gate = undefined;
+    release();
+  }
+}
+
+async function confirmCode(code: string, saved: () => void): Promise<Exchange> {
+  const held = await currentToken().catch(() => undefined);
+  if (held === undefined) {
+    return undefined;
+  }
+  const refused = noteEntering();
+  const response = await send(
+    `${apiUrl()}/attach/confirm-code`,
+    withBearer(held, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    }),
+  ).catch(() => undefined);
+  const adopted = response?.ok
+    ? await parseJsonResponse(response, nativeAttachConfirmResponseSchema)
+    : undefined;
+  if (adopted === undefined) {
+    if (
+      response === undefined ||
+      response.ok ||
+      response.status === 401 ||
+      response.status >= 500
+    ) {
+      minted = false;
+      return undefined;
+    }
+    refused();
+    return { refused: response };
+  }
+  stopSaving();
+  token = adopted.sessionToken;
+  minted = false;
+  lost = false;
+  noteEmail(true);
+  onSaved = saved;
+  await save(token);
+  epoch += 1;
+  tellReplaced();
+  return { merged: adopted.merged };
+}
+
 export async function sendWithSession(
   url: string,
   request?: HttpRequest,
@@ -86,10 +185,22 @@ export async function sendWithSession(
   if (!url.startsWith(api) || PUBLIC_PATH.test(url.slice(api.length))) {
     return await send(url, request);
   }
+  while (gate !== undefined) {
+    await gate;
+  }
   const asked = epoch;
   const isOpen = () => epoch === asked;
-  const response = await sendAsAccount(url, request, isOpen);
-  return isOpen() ? response : NO_ACCOUNT;
+  out += 1;
+  try {
+    const response = await sendAsAccount(url, request, isOpen);
+    return isOpen() ? response : NO_ACCOUNT;
+  } finally {
+    out -= 1;
+    if (out === 0) {
+      onIdle?.();
+      onIdle = undefined;
+    }
+  }
 }
 
 async function sendAsAccount(
@@ -102,6 +213,9 @@ async function sendAsAccount(
     return NO_ACCOUNT;
   }
   const response = await send(url, withBearer(held, request));
+  if (response.ok && !ending) {
+    noteSessionAlive();
+  }
   if (response.status !== 401 || !(await saysNoSession(response))) {
     return response;
   }
@@ -145,6 +259,9 @@ function replacement(refused: string): Promise<string | undefined> | undefined {
   if (pending === undefined && token !== refused) {
     return Promise.resolve(token);
   }
+  if (pending === undefined && takeOver?.()) {
+    return Promise.resolve(undefined);
+  }
   return pending === undefined && minted ? undefined : once(mint);
 }
 
@@ -179,6 +296,8 @@ async function mint(): Promise<string | undefined> {
   token = session.sessionToken;
   minted = true;
   if (dead !== undefined) {
+    lost = true;
+    noteSessionLost();
     tellReplaced();
   }
   await save(token);
@@ -196,12 +315,18 @@ async function save(value: string): Promise<void> {
     return;
   }
   if (saved) {
-    stopRetrying?.();
-    stopRetrying = undefined;
+    onSaved?.();
+    stopSaving();
   } else {
     stopRetrying ??= onAppState(
       (state) => state === "active",
       () => void save(value),
     );
   }
+}
+
+function stopSaving(): void {
+  stopRetrying?.();
+  stopRetrying = undefined;
+  onSaved = undefined;
 }

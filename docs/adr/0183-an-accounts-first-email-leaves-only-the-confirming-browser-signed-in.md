@@ -1,7 +1,7 @@
 # ADR-0183 — An account's first email leaves only the confirming browser signed in
 
 **Status:** Accepted — 2026-12-24
-**Amended by:** [ADR-0203](./0203-the-app-signs-in-with-a-code-and-a-link-signs-nobody-else-out.md) (#490) — the Context: a merge no longer signs the other sessions of the account out. Decision 1 stands for an account's first email; decision 3's check now lives in `completeAttach`, which a code confirms through too. The Consequences: the attach form no longer says that the browser that asked is signed out, only that the account opens where the link is confirmed
+**Amended by:** [ADR-0203](./0203-the-app-signs-in-with-a-code-and-a-link-signs-nobody-else-out.md) (#490) — the Context: a merge no longer signs the other sessions of the account out. Decision 1 stands for an account's first email; decision 3's check now lives in `completeAttach`, which a code confirms through too. The Consequences: the attach form no longer says that the browser that asked is signed out, only that the account opens where the link is confirmed, and "it is not built" is true of the site alone: the app has the code
 **Depends on:** [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md), [ADR-0089](./0089-sign-in-with-google-links-an-id-and-an-identified-account-wins-the-merge.md), [ADR-0182](./0182-a-merge-drops-the-requesters-reminder-devices.md)
 **Amends:** ADR-0050 decision 13 (_"The plain-attach no-collision path keeps its sessions"_) and ADR-0089 (where a Google account attaches its email); [ADR-0166](./0166-two-carriers-for-one-session.md) decision 4 (_"The bearer only picks the carrier"_: with Google linked it is also the proof of decision 3)
 

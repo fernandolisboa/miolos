@@ -13,13 +13,13 @@ const account = vi.hoisted(() => ({
   unlink: vi.fn(),
 }));
 
-vi.mock("../src/account/account-client", () => ({
+vi.mock("@miolos/play/account/account-client", () => ({
   fetchAccountState: account.state,
+  fetchGoogleState: account.google,
   detachAccountEmail: account.detach,
   setReminderConsent: vi.fn(),
 }));
 vi.mock("../src/account/google-client", () => ({
-  fetchGoogleState: account.google,
   unlinkGoogle: account.unlink,
   googleStartUrl: () => undefined,
 }));

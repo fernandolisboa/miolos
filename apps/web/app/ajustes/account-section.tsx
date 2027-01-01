@@ -1,78 +1,16 @@
 "use client";
 
-import type { AccountStateResponse } from "@miolos/core";
-import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
+import { useAccountEmail } from "@miolos/play/account/use-account-email";
 import { messages } from "@miolos/play/i18n";
-import { useState } from "react";
 
-import { announceAccountChange } from "../../src/account/account-changes";
-import {
-  detachAccountEmail,
-  fetchAccountState,
-  setReminderConsent,
-} from "../../src/account/account-client";
 import { AttachForm, ConsentCheckbox } from "../../src/attach/attach-form";
 import { ConfirmAction } from "../../src/components/confirm-action";
 import styles from "./page.module.css";
 
 const copy = messages.settings.account;
 
-function ReminderConsent({
-  checked,
-  onAnswer,
-  onFailure,
-}: {
-  checked: boolean;
-  onAnswer: (granted: boolean) => void;
-  onFailure: () => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function change(granted: boolean): Promise<void> {
-    setBusy(true);
-    const answer = await setReminderConsent(granted);
-    setFailed(answer === undefined);
-    if (answer === undefined) {
-      await onFailure();
-    } else {
-      onAnswer(answer);
-    }
-    setBusy(false);
-  }
-
-  return (
-    <>
-      <ConsentCheckbox
-        id="settings-email-reminder"
-        label={messages.attach.reminderLabel}
-        checked={checked}
-        disabled={busy}
-        onChange={(granted) => {
-          void change(granted);
-        }}
-      />
-      {failed && (
-        <p className={styles.note} role="status">
-          {copy.reminderError}
-        </p>
-      )}
-    </>
-  );
-}
-
 function AccountBody() {
-  const fetched = useMountFetch(fetchAccountState);
-  const [current, setCurrent] = useState<AccountStateResponse>();
-  const [detached, setDetached] = useState(false);
-  const account = current ?? fetched;
-
-  async function refresh(): Promise<void> {
-    const fresh = await fetchAccountState();
-    if (fresh) {
-      setCurrent(fresh);
-    }
-  }
+  const { account, detached, detach, reminder } = useAccountEmail();
 
   if (account === undefined) {
     return null;
@@ -99,33 +37,22 @@ function AccountBody() {
         {copy.attached}{" "}
         <strong className={styles.email}>{account.email}</strong>
       </p>
-      <ReminderConsent
+      <ConsentCheckbox
+        id="settings-email-reminder"
+        label={messages.attach.reminderLabel}
         checked={account.reminderConsent}
-        onAnswer={(reminderConsent) => {
-          setCurrent((prev) => {
-            const base = prev ?? account;
-            return base.email === null ? base : { ...base, reminderConsent };
-          });
+        disabled={reminder.busy}
+        onChange={(granted) => {
+          void reminder.change(granted);
         }}
-        onFailure={refresh}
       />
+      {reminder.failed && (
+        <p className={styles.note} role="status">
+          {copy.reminderError}
+        </p>
+      )}
       <p className={styles.note}>{copy.lostDevice}</p>
-      <ConfirmAction
-        labels={copy.detach}
-        run={async () => {
-          const done = await detachAccountEmail();
-          if (!done) {
-            await refresh();
-            announceAccountChange();
-          }
-          return done;
-        }}
-        onDone={() => {
-          setDetached(true);
-          announceAccountChange();
-          setCurrent({ email: null, reminderConsent: false });
-        }}
-      />
+      <ConfirmAction labels={copy.detach} run={detach} />
     </>
   );
 }

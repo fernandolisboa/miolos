@@ -18,9 +18,11 @@ appId: app.miolos
 
 - tapOn: "Menu"
 - tapOn: "Ajustes"
-- extendedWaitUntil:
-    visible: "Escuro"
-    timeout: 30000
+- scrollUntilVisible:
+    element: "Escuro"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
 - tapOn: "Escuro"
 - stopApp
 - launchApp
@@ -29,9 +31,11 @@ appId: app.miolos
     timeout: 60000
 - tapOn: "Menu"
 - tapOn: "Ajustes"
-- extendedWaitUntil:
-    visible: "Escuro"
-    timeout: 30000
+- scrollUntilVisible:
+    element: "Escuro"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
 # iOS gives a radio no checked attribute: it says so in the value, and the chosen
 # one is the only one to the right of Claro.
 - runFlow:

@@ -1,0 +1,43 @@
+# A phone that already won today's Binairo signs in to the account of a player of
+# the site who won it too, and signs out again. The site stays signed in.
+appId: app.miolos
+---
+- runScript: site.js
+- runScript: codigo.js
+- runScript: site-entra.js
+- runFlow: primeira-vitoria.yaml
+- runScript: resumo.js
+- evalScript: ${output.contasAntes = output.contas}
+- evalScript: ${output.partidasAntes = output.partidas}
+
+- tapOn: "Menu"
+- tapOn: "Ajustes"
+- runFlow: pedir-codigo.yaml
+- takeScreenshot: ${PLATFORM}-entrar-codigo
+- runFlow: usar-codigo.yaml
+- assertVisible: "Tudo certo — sua sequência voltou."
+- takeScreenshot: ${PLATFORM}-entrar-conta
+# The same game on both accounts counts once.
+- runScript: resumo.js
+- assertTrue:
+    condition: ${output.contas == output.contasAntes && output.partidas == output.partidasAntes - 1 && output.sequencia == 1}
+    label: "the phone's account went into the site's, with its game and its streak"
+- runScript: site-aberto.js
+- assertTrue:
+    condition: ${output.siteAberto}
+    label: "the site is still signed in"
+
+- runFlow: { file: tocar.yaml, env: { ALVO: "Sair neste celular" } }
+- waitForAnimationToEnd
+- runFlow: { file: tocar.yaml, env: { ALVO: "Sair" } }
+- extendedWaitUntil:
+    visible: "Você saiu. Até a próxima!"
+    timeout: 60000
+- runFlow: topo.yaml
+- tapOn: "Voltar para Hoje"
+- extendedWaitUntil:
+    visible: "0 de 7 concluídos"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "sequência de 0 dias"
+    timeout: 60000

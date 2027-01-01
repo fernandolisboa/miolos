@@ -489,6 +489,38 @@ describe("three sends an hour, for links and codes together (ADR-0203)", () => {
     );
   });
 
+  it("T-API-S1279c: what another account asked for the deleted account's e-mail is scrambled too, opens nothing and still counts", async () => {
+    const holder = await createSession(held);
+    const [coded, linked, apart] = [
+      await createSession(),
+      await createSession(),
+      await createSession(),
+    ];
+    const code = await sentCode(coded.token);
+    expect((await requestLink(linked.token)).status).toBe(200);
+    await sentCode(apart.token, "outra@example.com");
+    const end = { confirm: true };
+    expect((await send(deletePost, { bearer: holder.token }, end)).status).toBe(
+      200,
+    );
+
+    const mark = `sha256:${await hashSessionToken(EMAIL)}`;
+    const rows = await ctx.db.select().from(attachTokens);
+    expect(new Map(rows.map(({ email, userId }) => [email, userId]))).toEqual(
+      new Map([
+        [mark, null],
+        ["outra@example.com", apart.userId],
+      ]),
+    );
+    await refused(
+      await confirmCode(coded.token, code),
+      410,
+      "invalid-or-expired",
+    );
+    expect((await requestCode(coded.token)).status).toBe(200);
+    await refused(await requestCode(linked.token), 429, "too-many-requests");
+  });
+
   it("T-API-S1279a: a link asked by an account that was then deleted opens nothing", async () => {
     const site = await createSession();
     await requestLink(site.token);

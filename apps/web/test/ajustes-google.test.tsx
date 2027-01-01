@@ -1,3 +1,4 @@
+import { fetchGoogleState } from "@miolos/play/account/account-client";
 import { messages } from "@miolos/play/i18n";
 import {
   act,
@@ -13,11 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GoogleSection } from "../app/ajustes/google-section";
 import PrivacyPage from "../app/privacidade/page";
-import {
-  fetchGoogleState,
-  googleStartUrl,
-  unlinkGoogle,
-} from "../src/account/google-client";
+import { googleStartUrl, unlinkGoogle } from "../src/account/google-client";
 import { jsonResponse } from "./fetch-stub";
 
 const API_URL = "https://api.example.test";

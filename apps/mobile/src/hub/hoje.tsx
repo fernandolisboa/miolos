@@ -8,6 +8,7 @@ import { Notice } from "../day/notice";
 import { useAccountEpoch } from "../platform/session";
 import { useAnnouncement } from "../play/use-announcement";
 import { DayProgress, MetaText } from "./day-progress";
+import { FromSite } from "./from-site";
 import { CardGrid, HubBoard } from "./hub-board";
 import { HubPage } from "./hub-page";
 import { OnboardingCard } from "./onboarding-card";
@@ -19,6 +20,7 @@ export function Hoje() {
 
   return (
     <HubPage date={date} meta={<Meta known={known} />}>
+      <FromSite />
       {known.state === "none" ? (
         <View style={{ marginTop: 26 }}>
           <FailureCard because={known.because} onRetry={retryKnownDay} />

@@ -66,6 +66,8 @@ export function onRecordSettled(listener: () => void): void {
   settledListeners.add(listener);
 }
 
+export const completionsPending = (): boolean => pendingQueue().length > 0;
+
 export function flushPendingCompletions(record?: PlayRecord): Promise<void> {
   if (record?.pendingSync === true) {
     memoryQueue.set(queueKey(record), record);

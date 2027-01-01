@@ -756,13 +756,13 @@ export const messages = {
       account:
         "A conta anônima e o seu histórico de jogos — quais puzzles você concluiu, quando, em quanto tempo e com quantas dicas ou tentativas, e em que dias você abriu o Miolos. É disso que a sequência é calculada. Puzzles antigos concluídos pelo arquivo são registrados do mesmo jeito, e ficam de fora da sequência.",
       appKey:
-        "No aplicativo, a chave que abre a sua conta fica guardada no cofre do próprio celular. No iPhone ela continua lá mesmo se você apagar o aplicativo, e a sua sequência volta quando você instalar de novo; ela também vai no backup criptografado do iPhone. Excluir a conta pelo aplicativo apaga a chave, e o aplicativo começa uma conta nova, vazia.",
+        "No aplicativo, a chave que abre a sua conta fica guardada no cofre do próprio celular. No iPhone ela continua lá mesmo se você apagar o aplicativo, e a sua sequência volta quando você instalar de novo; ela também vai no backup criptografado do iPhone. Excluir a conta pelo aplicativo, ou sair dela em Ajustes, apaga a chave, e o aplicativo começa uma conta nova, vazia.",
       email:
         "O seu e-mail, somente se você escolher vinculá-lo. Ninguém precisa vincular e-mail para jogar.",
       google:
         "O código que identifica a sua conta Google, somente se você escolher entrar com o Google. Não recebemos do Google o seu nome, a sua foto nem o seu e-mail. Para desconectar, use Ajustes.",
 
-      telemetry: `Medições técnicas mínimas de uso e desempenho: quando um puzzle começa e quando termina, quanto tempo levou, quando uma sequência se quebra, e quando você ativa o lembrete ou vincula um e-mail. Não gravamos a sua tela, as suas sessões, nem o conteúdo dos puzzles. Essas medições ficam ligadas à sua conta anônima, nunca ao seu e-mail, e são processadas pelo PostHog, um provedor fora do Brasil (Estados Unidos). Para parar de enviar, desligue as medições de uso em Ajustes: isso vale para as medições seguintes, nesta conta. Se você limpar o navegador ou os dados do aplicativo, nasce uma conta anônima nova, com as medições ligadas, até você entrar de novo na sua conta. Excluir a conta apaga tudo o que guardamos aqui; para apagar também o que já está com o provedor, escreva para ${contactEmail}.`,
+      telemetry: `Medições técnicas mínimas de uso e desempenho: quando um puzzle começa e quando termina, quanto tempo levou, quando uma sequência se quebra, e quando você ativa o lembrete ou vincula um e-mail. Não gravamos a sua tela, as suas sessões, nem o conteúdo dos puzzles. Essas medições ficam ligadas à sua conta anônima, nunca ao seu e-mail, e são processadas pelo PostHog, um provedor fora do Brasil (Estados Unidos). Para parar de enviar, desligue as medições de uso em Ajustes: isso vale para as medições seguintes, nesta conta. Se você limpar o navegador ou os dados do aplicativo, ou sair da conta no aplicativo, nasce uma conta anônima nova, com as medições ligadas, até você entrar de novo na sua conta. Excluir a conta apaga tudo o que guardamos aqui; para apagar também o que já está com o provedor, escreva para ${contactEmail}.`,
 
       medals:
         "As medalhas: a maioria é calculada do seu histórico de jogos; algumas são concedidas manualmente pela equipe e ficam registradas na sua conta. Todas são apagadas junto com a conta.",
@@ -797,7 +797,7 @@ export const messages = {
     },
     noPassword: {
       heading: "O que não existe aqui",
-      body: "Não existe senha no Miolos — o acesso é pelo link mágico por e-mail ou pela sua conta Google. Não vendemos os seus dados a ninguém.",
+      body: "Não existe senha no Miolos: o acesso é pelo link mágico ou pelo código que mandamos por e-mail, ou pela sua conta Google. Não vendemos os seus dados a ninguém.",
     },
     revision:
       "Esta política cresce junto com o produto: uma versão completa acompanha as próximas funcionalidades.",

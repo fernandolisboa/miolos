@@ -26,6 +26,7 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - tapOn: "Jogar Binairo"
 - extendedWaitUntil:

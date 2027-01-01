@@ -11,6 +11,7 @@
     "campo-minado",
     "termo",
     "conta",
+    "entrar",
     "diarios",
     "arquivo",
     "dia"
@@ -30,7 +31,7 @@
     "conta-aparencia"
   ],
   "screens": {
-    "android": { "jogos": 61, "390": 126, "360": 126 },
-    "ios": { "jogos": 59, "aparencia": 126 }
+    "android": { "jogos": 66, "390": 132, "360": 132 },
+    "ios": { "jogos": 64, "aparencia": 132 }
   }
 }

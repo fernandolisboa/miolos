@@ -316,7 +316,8 @@ describe("the Sincronizar com a conta switch in Ajustes (T-WEB-S1031)", () => {
   it("starts off, turns sync on and off, and the Jogos card shows it above the game switches", async () => {
     stubAccount(null);
     vi.resetModules();
-    vi.doMock("../src/account/account-client", () => ({
+    vi.doMock("@miolos/play/account/account-client", () => ({
+      fetchGoogleState: () => Promise.resolve("unlinked"),
       fetchAccountState: () =>
         Promise.resolve({ email: "a@b.co", reminderConsent: false }),
     }));

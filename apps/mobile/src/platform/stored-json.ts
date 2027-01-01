@@ -12,6 +12,12 @@ export function readStored<T>(
   }, undefined);
 }
 
+export function removeStored(key: string): void {
+  safely(() => {
+    openStorage().removeItem(key);
+  }, undefined);
+}
+
 export function writeStored(key: string, value: unknown): void {
   safely(() => {
     const json = JSON.stringify(value);

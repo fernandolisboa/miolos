@@ -239,7 +239,7 @@ describe("a deletion while other requests are out", () => {
     expect(api.to("/stats")).toHaveLength(0);
   });
 
-  it("T-MOB-S1426 a deletion pressed while a dead session is replaced deletes the account that took its place", async () => {
+  it("T-MOB-S1426 a deletion pressed while a dead session is replaced deletes the empty account that took its place, and does not claim the other one", async () => {
     const mint = held();
     const { api, app } = await signedIn({
       "/day": (sent) =>
@@ -253,10 +253,25 @@ describe("a deletion while other requests are out", () => {
     expect(api.to("/account/delete")).toHaveLength(0);
     mint.resolve(api.mint(api.sent[0]!));
 
-    await expect(ended).resolves.toBe("deleted");
+    await expect(ended).resolves.toBe("gone");
     expect((await day).status).not.toBe(401);
     expect(api.to("/account/delete").map(bearerOf)).toEqual([NEXT]);
   });
+});
+
+it("T-MOB-S1863 a deletion never claims an account this phone had already lost, not even after a restart", async () => {
+  const { api, app } = await signedIn({
+    "/day": (sent) =>
+      bearerOf(sent) === OLD ? noSession(sent) : answers(aDay(TODAY))(sent),
+  });
+  Storage.setItemSync("miolos:account", '"signed-in"');
+  await app.http.send(`${API_URL}/day`);
+  await wait();
+  launch();
+
+  await expect(deleteHere()).resolves.toBe("gone");
+  expect(api.to("/account/delete").map(bearerOf)).toEqual([NEXT]);
+  await expect(deleteHere()).resolves.toBe("deleted");
 });
 
 describe("the token of a deleted account", () => {

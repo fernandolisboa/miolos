@@ -1,16 +1,11 @@
 "use client";
 
-import { attachRequestSchema } from "@miolos/core";
+import { useAttachForm } from "@miolos/play/attach/use-attach-form";
 import { messages, routes } from "@miolos/play/i18n";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
 
 import { requestAttachLink } from "./attach-client";
 import styles from "./attach-form.module.css";
-
-type Phase = "form" | "sending" | "sent";
-type AttachError =
-  "generic" | "invalidEmail" | "rateLimited" | "alreadyAttached";
 
 export function ConsentCheckbox({
   id,
@@ -43,42 +38,18 @@ export function ConsentCheckbox({
 }
 
 export function AttachForm({ onDismiss }: { onDismiss?: () => void }) {
-  const [phase, setPhase] = useState<Phase>("form");
-  const [sentTo, setSentTo] = useState("");
-  const [email, setEmail] = useState("");
-  const [recovery, setRecovery] = useState(false);
-  const [reminder, setReminder] = useState(false);
-  const [error, setError] = useState<AttachError | null>(null);
-
-  async function submit(event: FormEvent): Promise<void> {
-    event.preventDefault();
-
-    const parsed = attachRequestSchema.safeParse({
-      email,
-      recoveryConsent: recovery,
-      reminderConsent: reminder,
-    });
-    if (!parsed.success) {
-      setError("invalidEmail");
-      return;
-    }
-    setPhase("sending");
-    setError(null);
-    const result = await requestAttachLink(parsed.data);
-    if (result === "sent") {
-      setSentTo(parsed.data.email);
-      setPhase("sent");
-      return;
-    }
-    setPhase("form");
-    setError(
-      result === "rate-limited"
-        ? "rateLimited"
-        : result === "already-attached"
-          ? "alreadyAttached"
-          : "generic",
-    );
-  }
+  const {
+    phase,
+    sentTo,
+    email,
+    setEmail,
+    recovery,
+    setRecovery,
+    reminder,
+    setReminder,
+    error,
+    submit,
+  } = useAttachForm(requestAttachLink);
 
   if (phase === "sent") {
     return (
@@ -95,7 +66,8 @@ export function AttachForm({ onDismiss }: { onDismiss?: () => void }) {
       <form
         className={styles.form}
         onSubmit={(event) => {
-          void submit(event);
+          event.preventDefault();
+          void submit();
         }}
       >
         <label className={styles.emailLabel} htmlFor="attach-email">

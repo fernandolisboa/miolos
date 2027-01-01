@@ -36,8 +36,20 @@ appId: app.miolos
 - tapOn: "Menu"
 - tapOn: "Ajustes"
 - extendedWaitUntil:
-    visible: "Escuro"
+    visible: "Já joga no site com e-mail\\?.*"
     timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-email
+- evalScript: ${output.email = "jogadora" + Date.now() + "@example.com"}
+- runFlow: pedir-codigo.yaml
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-codigo
+- runFlow: usar-codigo.yaml
+- takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-entrou
+- scrollUntilVisible:
+    element: "Escuro"
+    direction: DOWN
+    centerElement: true
+    timeout: 90000
 - waitForAnimationToEnd
 - takeScreenshot: ${PLATFORM}-${SIZE}-${TEMA}-conta-ajustes
 # The first row under the tabs, so the tab is not in the last 34 points.

@@ -5,16 +5,13 @@ import {
   type AccountGoogleResponse,
   type GoogleSignInOutcome,
 } from "@miolos/core";
+import { announceAccountChange } from "@miolos/play/account/account-changes";
+import { fetchGoogleState } from "@miolos/play/account/account-client";
 import { useMountFetch } from "@miolos/play/api/use-mount-fetch";
 import { messages } from "@miolos/play/i18n";
 import { useEffect, useState } from "react";
 
-import { announceAccountChange } from "../../src/account/account-changes";
-import {
-  fetchGoogleState,
-  googleStartUrl,
-  unlinkGoogle,
-} from "../../src/account/google-client";
+import { googleStartUrl, unlinkGoogle } from "../../src/account/google-client";
 import { ConfirmAction } from "../../src/components/confirm-action";
 import { restoreSubscription } from "../../src/push/subscribe";
 import styles from "./page.module.css";

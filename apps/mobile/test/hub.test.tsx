@@ -11,6 +11,7 @@ import * as SecureStore from "expo-secure-store";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { copy } from "../src/copy";
 import { alpha } from "../src/theme";
 import { aDay, NOON_TODAY, TODAY, YESTERDAY } from "./a-day";
 import {
@@ -656,6 +657,7 @@ it("T-MOB-S1172b every word on the dark Hoje is in the dark theme's ink, at the 
     ["Dia Cheio", ink, 11],
     ["2", accentApp, 30],
     ["sequência", accentApp, 11],
+    [copy.fromSite.invite, ink, 14],
     ["Lógica", ink2, 11],
     ["Binairo", ink, 20],
     [messages.games.binairo.description, ink2, 13],
@@ -912,8 +914,8 @@ describe("the foot of the page", () => {
     expect(router.push).toHaveBeenLastCalledWith("/modo-livre");
     await fireEvent.press(screen.getByRole("link", { name: "Arquivo" }));
     expect(router.push).toHaveBeenLastCalledWith("/arquivo");
-    // The cards, the two doors and the two legal pages at the foot.
-    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 4);
+    // The strip, the cards, the two doors and the two legal pages at the foot.
+    expect(screen.getAllByRole("link")).toHaveLength(DAY_GAMES.length + 5);
     const sheets = screen.getByTestId("free-play-mark", hidden).children;
     expect(
       sheets.map((sheet) => flat(sheet as typeof door).backgroundColor),

@@ -32,6 +32,7 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Jogar Binairo"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - tapOn: "Jogar Binairo"
 - extendedWaitUntil:
@@ -111,6 +112,7 @@ onFlowComplete:
 - scrollUntilVisible:
     element: "Jogar Termo"
     direction: DOWN
+    centerElement: true
     timeout: 90000
 - runFlow: { file: jogar.yaml, env: { JOGO: Termo } }
 - runFlow: teclado.yaml
