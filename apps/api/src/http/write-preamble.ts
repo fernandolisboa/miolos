@@ -21,7 +21,13 @@ export async function writePreamble<T>(
   } = {},
 ): Promise<
   | { failure: Response }
-  | { failure?: undefined; db: Db; userId: string; body: T }
+  | {
+      failure?: undefined;
+      db: Db;
+      userId: string;
+      token: string;
+      body: T;
+    }
 > {
   if (crossSiteRefused(request)) {
     return { failure: errorResponse(403, "cross-site") };
@@ -40,8 +46,9 @@ export async function writePreamble<T>(
   const parsed = await parseJsonBody(request, schema);
 
   const db = getDb();
-  const userId = await requireUserId(db, tokenOf(request));
-  if (!userId) {
+  const token = tokenOf(request);
+  const userId = await requireUserId(db, token);
+  if (!token || !userId) {
     return { failure: errorResponse(401, "no-session") };
   }
 
@@ -49,5 +56,5 @@ export async function writePreamble<T>(
     return { failure: errorResponse(400, "invalid-body") };
   }
 
-  return { db, userId, body: parsed.data };
+  return { db, userId, token, body: parsed.data };
 }

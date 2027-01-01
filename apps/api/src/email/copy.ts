@@ -18,6 +18,25 @@ export function magicLinkBody(url: string): string {
   ].join("\n");
 }
 
+export function signInCodeSubject(code: string): string {
+  return `${code} é o seu código do Miolos`;
+}
+
+export function signInCodeBody(code: string): string {
+  return [
+    "Olá!",
+    "",
+    "Digite este código no aplicativo do Miolos para entrar com este e-mail:",
+    "",
+    code,
+    "",
+    "Ele vale por 30 minutos e funciona uma única vez.",
+    "Não passe este código para ninguém, nem para quem disser que é do Miolos: quem tem o código entra na sua conta.",
+    "Não pediu? É só ignorar. Sem o código, nada acontece.",
+    ...signature,
+  ].join("\n");
+}
+
 export const streakReminderSubject = "Sua sequência no Miolos está em risco";
 
 export function streakReminderBody(streak: number, webOrigin: string): string {

@@ -34,6 +34,10 @@ export type AttachConfirmResponse = z.infer<typeof attachConfirmResponseSchema>;
 export const nativeAttachConfirmResponseSchema =
   attachConfirmResponseSchema.extend({ sessionToken: opaqueTokenSchema });
 
+export const attachConfirmCodeSchema = z.strictObject({
+  code: z.string().regex(/^\d{8}$/),
+});
+
 export const attachStateResponseSchema = z.object({
   eligible: z.boolean(),
 });

@@ -441,13 +441,16 @@ describe("the reminder switch reads the browser and works from day one (T-WEB-S4
 });
 
 describe("the account section and the way to deletion (T-WEB-S403)", () => {
-  it("shows the attached email in full, the no-email line, or the neutral fallback", async () => {
+  it("shows the attached email in full with the way to sign a lost device out, the no-email line, or the neutral fallback", async () => {
     accountClient.fetchAccountState.mockResolvedValue({
       email: "jogadora@example.com",
       reminderConsent: true,
     });
     const attached = render(<AccountSection />);
     expect(await screen.findByText("jogadora@example.com")).toBeInTheDocument();
+    expect(
+      screen.getByText(messages.settings.account.lostDevice),
+    ).toBeInTheDocument();
     attached.unmount();
 
     accountClient.fetchAccountState.mockResolvedValue({
@@ -458,6 +461,7 @@ describe("the account section and the way to deletion (T-WEB-S403)", () => {
     expect(
       await screen.findByText(messages.settings.account.none),
     ).toBeInTheDocument();
+    expect(screen.queryByText(messages.settings.account.lostDevice)).toBeNull();
     none.unmount();
 
     accountClient.fetchAccountState.mockResolvedValue(undefined);

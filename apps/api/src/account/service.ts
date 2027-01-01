@@ -3,6 +3,7 @@ import {
   type GameSettingsPayload,
 } from "@miolos/core";
 import { eq, sql, users, type Db } from "@miolos/db";
+import { forgetAttachAddresses } from "@miolos/db/user";
 
 import { mergeGameSettings } from "./merge-game-settings";
 
@@ -178,4 +179,11 @@ export async function detachEmail(db: Db, userId: string): Promise<boolean> {
     select count(*)::int as detached from changed
   `);
   return result.rows[0]?.["detached"] === 1;
+}
+
+export async function deleteAccount(db: Db, userId: string): Promise<void> {
+  await db.execute(sql`
+    with forgotten as (${forgetAttachAddresses(userId)})
+    delete from users where id = ${userId}
+  `);
 }

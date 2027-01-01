@@ -1,6 +1,10 @@
 import { cronNotifyResponseSchema, type PushNudgePayload } from "@miolos/core";
 import { pushSubscriptions, sql, users } from "@miolos/db";
-import { nativePushTokens, notificationSends } from "@miolos/db/user";
+import {
+  attachTokens,
+  nativePushTokens,
+  notificationSends,
+} from "@miolos/db/user";
 import { createTestDb } from "@miolos/db/testing";
 import { NextRequest } from "next/server";
 import {
@@ -44,8 +48,9 @@ beforeAll(async () => {
 }, 30_000);
 
 beforeEach(async () => {
-  await ctx.db.execute(sql`truncate table users cascade`);
+  await ctx.db.execute(sql`truncate table users, attach_tokens cascade`);
   getDbCalls.count = 0;
+  vi.mocked(openNativeSenders).mockClear();
   vi.stubEnv("CRON_SECRET", SECRET);
   vi.stubEnv("VAPID_PUBLIC_KEY", "BTestPublicKey");
   vi.stubEnv("VAPID_PRIVATE_KEY", "test-private-key");
@@ -215,7 +220,7 @@ describe("GET /cron/notify — auth (plan 014 D15, the shared extraction)", () =
 });
 
 describe("GET /cron/notify — dormancy (the isPushConfigured triple)", () => {
-  it("T-API-S143: any VAPID var unset → 503 BEFORE any DB statement", async () => {
+  it("T-API-S143: any VAPID var unset → 503 before the tick opens a sender or claims a send", async () => {
     for (const missing of [
       "VAPID_PUBLIC_KEY",
       "VAPID_PRIVATE_KEY",
@@ -227,13 +232,13 @@ describe("GET /cron/notify — dormancy (the isPushConfigured triple)", () => {
       vi.stubEnv(missing, "restored");
     }
 
-    expect(getDbCalls.count).toBe(0);
+    expect(openNativeSenders).not.toHaveBeenCalled();
     expect(await ledgerRows()).toHaveLength(0);
   });
 });
 
 describe("GET /cron/notify — the email arm is required too (#199, ADR-0083)", () => {
-  it("T-API-S194: RESEND_API_KEY or WEB_ORIGIN unset → 503 BEFORE any DB statement, even with VAPID configured", async () => {
+  it("T-API-S194: RESEND_API_KEY or WEB_ORIGIN unset → 503 before the tick opens a sender or claims a send, even with VAPID configured", async () => {
     for (const missing of ["RESEND_API_KEY", "WEB_ORIGIN"]) {
       vi.stubEnv(missing, undefined);
       const response = await GET(notifyRequest(`Bearer ${SECRET}`));
@@ -241,8 +246,51 @@ describe("GET /cron/notify — the email arm is required too (#199, ADR-0083)", 
       vi.stubEnv(missing, "restored");
     }
 
-    expect(getDbCalls.count).toBe(0);
+    expect(openNativeSenders).not.toHaveBeenCalled();
     expect(await ledgerRows()).toHaveLength(0);
+  });
+});
+
+describe("GET /cron/notify — the sweep of old sign-in requests (ADR-0203)", () => {
+  async function askedAgo(interval: string): Promise<void> {
+    await ctx.db.execute(sql`
+      insert into attach_tokens (token_hash, email, created_at)
+      values (${interval}, 'ana@example.org', now() - ${interval}::interval)
+    `);
+  }
+
+  const kept = async () =>
+    (await ctx.db.select().from(attachTokens)).map((row) => row.tokenHash);
+
+  it("T-API-S1280: a request older than an hour goes even while the reminder is dormant, a newer one stays, and nobody else can sweep", async () => {
+    await askedAgo("61 minutes");
+    await askedAgo("59 minutes");
+    vi.stubEnv("VAPID_PUBLIC_KEY", undefined);
+
+    expect((await GET(notifyRequest("Bearer wrong"))).status).toBe(401);
+    expect(await kept()).toHaveLength(2);
+
+    expect((await GET(notifyRequest(`Bearer ${SECRET}`))).status).toBe(503);
+    expect(await kept()).toEqual(["59 minutes"]);
+  });
+
+  it("T-API-S1280a: a sweep that fails is logged and the tick still runs", async () => {
+    await createEmailCandidate();
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response(null)));
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(ctx.db, "delete").mockImplementationOnce(() => {
+      throw new Error("connection reset");
+    });
+
+    const response = await GET(notifyRequest(`Bearer ${SECRET}`));
+    expect(response.status).toBe(200);
+    const body = cronNotifyResponseSchema.parse(await response.json());
+    expect(body.email.sent).toBe(1);
+    expect(errorSpy).toHaveBeenCalledWith(
+      "cron notify: old sign-in requests were not swept",
+      expect.any(Error),
+    );
   });
 });
 
@@ -588,7 +636,7 @@ describe("GET /cron/notify — the native platforms (#480, ADR-0170)", () => {
       vi.stubEnv(missing, "restored");
     }
     expect(posted).toEqual([]);
-    expect(getDbCalls.count).toBe(0);
+    expect(openNativeSenders).not.toHaveBeenCalled();
   });
 
   it("T-API-S519: the native senders are closed after the tick, and also when it throws", async () => {

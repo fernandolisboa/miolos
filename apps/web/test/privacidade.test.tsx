@@ -33,6 +33,7 @@ describe("the privacy policy page (T-WEB-S141)", () => {
     );
 
     expect(markup).toContain(messages.privacy.deletion.selfService);
+    expect(markup).toContain(messages.privacy.deletion.recentRequest);
     expect(markup).toContain(messages.deleteAccount.heading);
 
     expect(markup).toContain(messages.privacy.consents.body);

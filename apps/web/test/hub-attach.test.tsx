@@ -128,6 +128,14 @@ describe("HubAttach form semantics (T-WEB-S137)", () => {
   });
 });
 
+describe("where a link opens the account (T-WEB-S2742)", () => {
+  it("says the account opens in the browser that confirms, and no longer that it closes elsewhere", () => {
+    expect(messages.attach.sentNote).toBe(
+      "Vale por 30 minutos e funciona uma única vez. A conta abre no navegador em que você confirmar.",
+    );
+  });
+});
+
 describe("HubAttach sent and error states (T-WEB-S138)", () => {
   it("the sent state replaces the form and shows the normalized address; errors render inline from messages", async () => {
     await renderEligibleCard();

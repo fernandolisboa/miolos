@@ -1,7 +1,7 @@
 import { accountDeleteResponseSchema, accountDeleteSchema } from "@miolos/core";
-import { eq, users } from "@miolos/db";
 import type { NextRequest } from "next/server";
 
+import { deleteAccount } from "../../../src/account/service";
 import { corsHeaders, preflightResponse } from "../../../src/cors";
 import { writePreamble } from "../../../src/http/write-preamble";
 import { buildSessionClearingCookie } from "../../../src/session/cookie";
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
   const { db, userId } = context;
 
-  await db.delete(users).where(eq(users.id, userId));
+  await deleteAccount(db, userId);
 
   const response = Response.json(
     accountDeleteResponseSchema.parse({ deleted: true }),

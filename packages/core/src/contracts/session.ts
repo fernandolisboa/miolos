@@ -12,3 +12,11 @@ export type SessionResponse = z.infer<typeof sessionResponseSchema>;
 export const nativeSessionResponseSchema = sessionResponseSchema.extend({
   sessionToken: opaqueTokenSchema,
 });
+
+export const nativeSessionEndSchema = z.strictObject({
+  confirm: z.literal(true),
+});
+
+export const nativeSessionEndResponseSchema = z.object({
+  ended: z.literal(true),
+});

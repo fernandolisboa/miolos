@@ -16,6 +16,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -151,11 +152,12 @@ export const attachTokens = pgTable(
   "attach_tokens",
   {
     tokenHash: text("token_hash").primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     email: text("email").notNull(),
     reminderConsent: boolean("reminder_consent").notNull().default(false),
+    attemptsLeft: smallint("attempts_left"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (t) => [index("attach_tokens_user_id_idx").on(t.userId)],

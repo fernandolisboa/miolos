@@ -3,22 +3,10 @@ import {
   attachConfirmSchema,
   nativeAttachConfirmResponseSchema,
 } from "@miolos/core";
-import {
-  isIdentityClashError,
-  isWinnerLivenessError,
-  mergeAccounts,
-} from "@miolos/db/user";
-import type { Db } from "@miolos/db";
 import type { NextRequest } from "next/server";
 
-import {
-  attachEmailToUser,
-  claimAttachToken,
-  findVerifiedHolder,
-  getAttachAccountState,
-  revokeSessionsForUser,
-  userOwnsSession,
-} from "../../../src/attach/service";
+import { completeAttach } from "../../../src/attach/complete";
+import { claimAttachToken } from "../../../src/attach/service";
 import {
   corsHeaders,
   isJsonContentType,
@@ -30,93 +18,13 @@ import { getDb } from "../../../src/db";
 import { buildSessionCookie } from "../../../src/session/cookie";
 import { crossSiteRefused } from "../../../src/session/origin-guard";
 import { presentedSession } from "../../../src/session/presented";
-import {
-  createSessionForUser,
-  requireUserId,
-} from "../../../src/session/service";
-import {
-  generateSessionToken,
-  hashSessionToken,
-} from "../../../src/session/token";
-import { captureEvent, runAfterResponse } from "../../../src/telemetry/capture";
+import { requireUserId } from "../../../src/session/service";
+import { hashSessionToken } from "../../../src/session/token";
 
 export const dynamic = "force-dynamic";
 
 export function OPTIONS(): Response {
   return preflightResponse();
-}
-
-function isVerifiedEmailUniqueViolation(error: unknown): boolean {
-  let current: unknown = error;
-  while (current instanceof Error) {
-    if (current.message.includes("users_verified_email_uq")) {
-      return true;
-    }
-    current = current.cause;
-  }
-  return false;
-}
-
-async function resolveWinner(
-  db: Db,
-  requesterId: string,
-  email: string,
-): Promise<
-  { winnerId: string; merged: boolean } | "gone" | "conflict" | "clash"
-> {
-  const holder = await findVerifiedHolder(db, email);
-  if (holder === undefined || holder === requesterId) {
-    return { winnerId: requesterId, merged: false };
-  }
-  try {
-    const { winnerId } = await mergeAccounts(
-      db,
-      requesterId,
-      holder,
-      requesterId,
-    );
-    return { winnerId, merged: true };
-  } catch (error) {
-    if (isIdentityClashError(error)) {
-      return "clash";
-    }
-    if (!isWinnerLivenessError(error)) {
-      console.error(
-        "attach confirm: mergeAccounts failed mid-operation",
-        error,
-      );
-      throw error;
-    }
-
-    if (!(await userOwnsSession(db, requesterId))) {
-      return "gone";
-    }
-    const freshHolder = await findVerifiedHolder(db, email);
-    if (freshHolder === undefined || freshHolder === requesterId) {
-      return { winnerId: requesterId, merged: false };
-    }
-    try {
-      const { winnerId } = await mergeAccounts(
-        db,
-        requesterId,
-        freshHolder,
-        requesterId,
-      );
-      return { winnerId, merged: true };
-    } catch (retryError) {
-      if (isIdentityClashError(retryError)) {
-        return "clash";
-      }
-      if (!isWinnerLivenessError(retryError)) {
-        console.error(
-          "attach confirm: mergeAccounts retry failed mid-operation",
-          retryError,
-        );
-        throw retryError;
-      }
-      return "conflict";
-    }
-  }
 }
 
 export async function POST(request: NextRequest): Promise<Response> {
@@ -147,78 +55,11 @@ export async function POST(request: NextRequest): Promise<Response> {
     return errorResponse(410, "invalid-or-expired");
   }
 
-  if (!(await userOwnsSession(db, claimed.userId))) {
-    return errorResponse(410, "invalid-or-expired");
+  const completed = await completeAttach(db, claimed, presented);
+  if (completed.failure) {
+    return completed.failure;
   }
-
-  const requesterAccount = await getAttachAccountState(db, claimed.userId);
-  if (
-    requesterAccount &&
-    requesterAccount.email !== null &&
-    requesterAccount.email !== claimed.email
-  ) {
-    return errorResponse(409, "email-already-attached");
-  }
-
-  const resolved = await resolveWinner(db, claimed.userId, claimed.email);
-  if (resolved === "gone") {
-    return errorResponse(410, "invalid-or-expired");
-  }
-  if (resolved === "conflict") {
-    return errorResponse(409, "confirm-conflict");
-  }
-  if (resolved === "clash") {
-    return errorResponse(409, "sign-in-attached");
-  }
-
-  // see ADR-0183
-  if (
-    !resolved.merged &&
-    requesterAccount?.email === null &&
-    requesterAccount.identified &&
-    (await requireUserId(db, presented)) !== claimed.userId
-  ) {
-    return errorResponse(409, "other-browser");
-  }
-
-  if (resolved.merged) {
-    await revokeSessionsForUser(db, resolved.winnerId);
-  }
-
-  try {
-    const attached = await attachEmailToUser(db, {
-      userId: resolved.winnerId,
-      email: claimed.email,
-      reminderConsent: claimed.reminderConsent,
-      tokenCreatedAt: claimed.createdAt,
-    });
-    if (!attached) {
-      return errorResponse(409, "email-already-attached");
-    }
-  } catch (error) {
-    if (isVerifiedEmailUniqueViolation(error)) {
-      return errorResponse(409, "confirm-conflict");
-    }
-    throw error;
-  }
-
-  const sessionToken = generateSessionToken();
-  await createSessionForUser(
-    db,
-    await hashSessionToken(sessionToken),
-    resolved.winnerId,
-  );
-
-  const winnerId = resolved.winnerId;
-  const merged = resolved.merged;
-  runAfterResponse(() =>
-    captureEvent({
-      db,
-      distinctId: winnerId,
-      event: "login_linked",
-      properties: { merged },
-    }),
-  );
+  const { merged, sessionToken } = completed;
 
   if (carrier === "bearer") {
     return appResponse(

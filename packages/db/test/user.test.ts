@@ -70,6 +70,8 @@ describe("surface tripwire (ADR-0026, plan 017 D17)", () => {
       "completions",
       "consentEvents",
 
+      "emailMark",
+      "forgetAttachAddresses",
       "getCompletion",
       "getUserSince",
       "grantHints",

@@ -3,6 +3,8 @@ import type { StreakReminder } from "@miolos/core";
 import {
   magicLinkBody,
   magicLinkSubject,
+  signInCodeBody,
+  signInCodeSubject,
   streakReminderBody,
   streakReminderSubject,
 } from "./copy";
@@ -50,18 +52,33 @@ async function requestResend(message: ResendMessage): Promise<number> {
   return response.status;
 }
 
+async function sendOrThrow(message: ResendMessage): Promise<void> {
+  const status = await requestResend(message);
+  if (status < 200 || status > 299) {
+    throw new Error(`email transport: Resend answered ${status}`);
+  }
+}
+
 export async function sendMagicLinkEmail(init: {
   to: string;
   url: string;
 }): Promise<void> {
-  const status = await requestResend({
+  await sendOrThrow({
     to: init.to,
     subject: magicLinkSubject,
     text: magicLinkBody(init.url),
   });
-  if (status < 200 || status > 299) {
-    throw new Error(`email transport: Resend answered ${status}`);
-  }
+}
+
+export async function sendSignInCodeEmail(init: {
+  to: string;
+  code: string;
+}): Promise<void> {
+  await sendOrThrow({
+    to: init.to,
+    subject: signInCodeSubject(init.code),
+    text: signInCodeBody(init.code),
+  });
 }
 
 export type ReminderSend = (reminder: StreakReminder) => Promise<boolean>;
