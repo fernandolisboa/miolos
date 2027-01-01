@@ -10,6 +10,12 @@ appId: app.miolos
 - waitForAnimationToEnd
 - runFlow: { file: tocar.yaml, env: { ALVO: "Entrar" } }
 - extendedWaitUntil:
-    visible: "E-mail vinculado a esta conta:.*"
+    notVisible:
+      id: "sign-in-code"
     timeout: 60000
+# Large text puts the address below the fold.
+- scrollUntilVisible:
+    element: "E-mail vinculado a esta conta:.*"
+    direction: DOWN
+    timeout: 90000
 - waitForAnimationToEnd

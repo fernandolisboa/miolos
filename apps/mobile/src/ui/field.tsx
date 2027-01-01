@@ -3,7 +3,7 @@ import { useState, type ComponentProps } from "react";
 import { TextInput } from "react-native";
 
 import { useTheme } from "../theme";
-import { MAX_SCALE } from "./text";
+import { MAX_SCALE, Text } from "./text";
 import { type } from "./type";
 
 export function Field({
@@ -43,5 +43,33 @@ export function Field({
         style,
       ]}
     />
+  );
+}
+
+// For a field on a card, whose paper would hide the field's own.
+export function LabelledField({
+  label,
+  style,
+  ...props
+}: ComponentProps<typeof Field>) {
+  const { palette } = useTheme();
+
+  return (
+    <>
+      <Text
+        aria-hidden
+        style={[type.kicker, { marginTop: spacing[4], color: palette.ink2 }]}
+      >
+        {label}
+      </Text>
+      <Field
+        {...props}
+        label={label}
+        style={[
+          { marginTop: spacing[2], backgroundColor: palette.paperDesk },
+          style,
+        ]}
+      />
+    </>
   );
 }

@@ -6,13 +6,11 @@ import { Platform, View } from "react-native";
 
 import { copy } from "../copy";
 import { useAnnouncement } from "../play/use-announcement";
-import { useTheme } from "../theme";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
+import { LabelledField } from "../ui/field";
 import { Line } from "../ui/line";
-import { Text, useTextFit } from "../ui/text";
-import { type } from "../ui/type";
-import { requestCode, type SignIn } from "./sign-in";
+import { useTextFit } from "../ui/text";
+import { requestCode, type SignInRefusal } from "./sign-in";
 
 const words = copy.signIn;
 const DIGITS = 8;
@@ -38,16 +36,10 @@ export function CodeStep({
 }: {
   readonly request: AttachRequest;
   readonly busy: boolean;
-  readonly onEnter: (
-    code: string,
-  ) => Promise<Exclude<
-    SignIn,
-    "merged" | "attached" | "already-attached"
-  > | null>;
+  readonly onEnter: (code: string) => Promise<SignInRefusal | null>;
   readonly onAlreadyAttached: () => void;
   readonly onLeave: () => void;
 }) {
-  const { palette } = useTheme();
   const { scale } = useTextFit();
   const [code, setCode] = useState("");
   const [sends, setSends] = useState(0);
@@ -87,13 +79,7 @@ export function CodeStep({
   return (
     <>
       <Line>{sent}</Line>
-      <Text
-        aria-hidden
-        style={[type.kicker, { marginTop: spacing[4], color: palette.ink2 }]}
-      >
-        {words.codeLabel}
-      </Text>
-      <Field
+      <LabelledField
         testID="sign-in-code"
         label={words.codeLabel}
         value={code}
@@ -108,7 +94,6 @@ export function CodeStep({
         autoComplete={Platform.OS === "ios" ? "one-time-code" : "email-otp"}
         style={{
           minHeight: touchTargetMin * scale,
-          marginTop: spacing[2],
           fontSize: 22,
           letterSpacing: 2,
           fontVariant: ["tabular-nums"],

@@ -4,6 +4,7 @@ import { fireEvent, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import Storage from "expo-sqlite/kv-store";
+import { ScrollView, View } from "react-native";
 
 import { copy } from "../src/copy";
 import { aDay, NOON_TODAY, TODAY } from "./a-day";
@@ -16,7 +17,7 @@ import {
   type Route,
   type Sent,
 } from "./api";
-import { finishedGame } from "./finished-game";
+import { finishedGame, recorded } from "./finished-game";
 import { answers, flat, inks, open, wait } from "./open-screen";
 
 jest.setTimeout(60_000);
@@ -41,6 +42,11 @@ const byAccount =
   (old: Route, next: Route): Route =>
   (sent: Sent) =>
     bearerOf(sent) === ADOPTED ? next(sent) : old(sent);
+
+const byToken =
+  (old: Route, next: Route): Route =>
+  (sent) =>
+    bearerOf(sent) === OLD ? old(sent) : next(sent);
 
 const sentCode = (minutesAgo = 1) =>
   JSON.stringify({
@@ -71,6 +77,7 @@ const openAjustes = (
       ...api,
     },
     before: () => {
+      standInPage();
       void SecureStore.setItemAsync(KEY, OLD);
       for (const [key, value] of Object.entries(stored)) {
         Storage.setItemSync(key, value);
@@ -95,6 +102,28 @@ const code = () => screen.getByLabelText(signIn.codeLabel);
 const shown = (text: string) =>
   expect(screen.getByText(text)).toBeOnTheScreen();
 const gone = (text: string) => expect(screen.queryByText(text)).toBeNull();
+
+const CARD_AT = 230;
+const scrollTo = jest.fn();
+// Read after the launch, which brings a fresh React Native.
+const standInPage = () => {
+  const methodsOf = (component: unknown) =>
+    (component as { prototype: Record<string, unknown> }).prototype;
+  Object.assign(methodsOf(ScrollView), {
+    scrollTo,
+    getInnerViewRef: () => ({}),
+  });
+  Object.assign(methodsOf(View), {
+    measureLayout: (_page: unknown, told: (...at: number[]) => void) => {
+      told(20, CARD_AT, 350, 400);
+    },
+  });
+};
+const scrollsOnce = async (act: () => Promise<void>) => {
+  scrollTo.mockClear();
+  await act();
+  expect(scrollTo.mock.calls).toEqual([[{ y: CARD_AT - 12, animated: false }]]);
+};
 
 beforeEach(() => {
   jest.useFakeTimers({ now: NOON_TODAY });
@@ -164,6 +193,21 @@ describe("the e-mail card with no e-mail", () => {
       expect(button(signIn.send)).toBeEnabled();
     },
   );
+});
+
+it("T-MOB-S1867 the form says it once when the account has an e-mail by now, and shows it", async () => {
+  const { api, said } = await openAjustes({
+    "/attach/request-code": refuses(409, "email-already-attached"),
+  });
+  await type(attach.emailLabel, EMAIL);
+  await flip(attach.recoveryLabel);
+  api.routes["/account/state"] = has("outra@example.com");
+  await press(signIn.send);
+  shown(attach.errors.alreadyAttached);
+  shown("outra@example.com");
+  expect(
+    said().filter((text) => text === attach.errors.alreadyAttached),
+  ).toHaveLength(1);
 });
 
 describe("the code step", () => {
@@ -322,6 +366,25 @@ describe("after the code", () => {
     shown(signIn.lead);
   });
 
+  it("T-MOB-S1868 an account signed in to after a deletion can be deleted too", async () => {
+    await openAjustes({
+      [CONFIRM]: answers({ merged: true, sessionToken: ADOPTED }),
+      "/account/state": byAccount(has(null), has(EMAIL)),
+      "/account/delete": answers({ deleted: true }),
+    });
+    await press(messages.deleteAccount.start);
+    await press(messages.deleteAccount.confirm);
+    shown(messages.deleteAccount.done);
+
+    await type(attach.emailLabel, EMAIL);
+    await flip(attach.recoveryLabel);
+    await press(signIn.send);
+    await type(signIn.codeLabel, "12345678");
+    await press(signIn.enter);
+    gone(messages.deleteAccount.done);
+    expect(button(messages.deleteAccount.start)).toBeEnabled();
+  });
+
   it("T-MOB-S1843 a code step left open goes with the account it belongs to", async () => {
     await openAjustes(
       { "/account/delete": answers({ deleted: true }) },
@@ -334,6 +397,39 @@ describe("after the code", () => {
   });
 });
 
+it("T-MOB-S1865 each step starts at the top of the page, and nothing else scrolls it", async () => {
+  const { api } = await openAjustes({
+    [CONFIRM]: answers({ merged: true, sessionToken: ADOPTED }),
+    "/account/state": byAccount(has(null), has(EMAIL)),
+    "/session/native": answers({ ended: true }),
+    "/account/delete": answers({ deleted: true }),
+  });
+  const ask = async () => {
+    await type(attach.emailLabel, EMAIL);
+    await flip(attach.recoveryLabel);
+    await press(signIn.send);
+  };
+  await type(attach.emailLabel, EMAIL);
+  expect(scrollTo).not.toHaveBeenCalled();
+  await scrollsOnce(ask);
+  await scrollsOnce(() => press(signIn.otherEmail));
+  await scrollsOnce(ask);
+  await type(signIn.codeLabel, "12345678");
+  await scrollsOnce(() => press(signIn.enter));
+  shown(confirm.merged.title);
+
+  await press(signOut.start);
+  await scrollsOnce(() => press(signOut.confirm));
+  shown(signOut.done);
+
+  api.routes["/session/native"] = api.mint;
+  scrollTo.mockClear();
+  await press(messages.deleteAccount.start);
+  await press(messages.deleteAccount.confirm);
+  shown(messages.deleteAccount.done);
+  expect(scrollTo).not.toHaveBeenCalled();
+});
+
 describe("the e-mail card with an e-mail", () => {
   const signedIn = { "miolos:account": '"signed-in"' };
 
@@ -341,6 +437,7 @@ describe("the e-mail card with an e-mail", () => {
     const state = held();
     await openAjustes({ "/account/state": state.route }, signedIn);
     gone(signIn.lead);
+    expect(flat(screen.getByTestId("account-room")).minHeight).toBe(350 * 2);
     state.resolve(reply(500, {}));
     await wait();
     shown(words.unavailable);
@@ -368,7 +465,7 @@ describe("the e-mail card with an e-mail", () => {
     shown(words.detach.confirmTitle);
     expect(api.to("/account/detach-email")).toHaveLength(0);
     api.routes["/account/state"] = has(null);
-    await press(words.detach.confirm);
+    await scrollsOnce(() => press(words.detach.confirm));
     shown(words.detach.done);
     shown(signIn.lead);
     expect(screen.queryByRole("switch", { name: SYNC })).toBeNull();
@@ -423,7 +520,30 @@ describe("the e-mail card with an e-mail", () => {
     gone(EMAIL);
     shown(signIn.lead);
     gone(signOut.done);
+    shown(words.detach.done);
+    expect(said()).toContain(words.detach.done);
+    expect(screen.queryByRole("switch", { name: SYNC })).toBeNull();
     expect(app.readPlayRecord("binairo", finishedGame.date)).toBeDefined();
+  });
+
+  it("T-MOB-S1866 never says an e-mail was removed when the session had died before", async () => {
+    const { app } = await openAjustes({
+      "/account/state": byToken(has(EMAIL), has(null)),
+      "/completions": byToken(refuses(401, "no-session"), recorded),
+      "/session/native": (sent) =>
+        sent.method === "DELETE"
+          ? refuses(409, "no-email")()
+          : reply(200, {
+              userId: "0f8fad5b-d9cb-469f-a165-70867728950e",
+              created: true,
+              sessionToken: TOKENS[0],
+            }),
+    });
+    app.writePlayRecord(finishedGame);
+    await press(signOut.start);
+    await press(signOut.confirm);
+    shown(signIn.lead);
+    gone(words.detach.done);
   });
 });
 
@@ -451,7 +571,7 @@ it.each([
     expect(colours.get(signIn.enter)).toBe(palette.paperDesk);
     expect(flat(code())).toMatchObject({
       color: palette.ink,
-      backgroundColor: palette.paperCard,
+      backgroundColor: palette.paperDesk,
       minHeight: 44 * 2,
     });
     expect(code().props.maxFontSizeMultiplier).toBe(2);

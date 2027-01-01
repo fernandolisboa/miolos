@@ -7,14 +7,11 @@ import { Keyboard, View } from "react-native";
 
 import { copy } from "../copy";
 import { useAnnouncement } from "../play/use-announcement";
-import { useTheme } from "../theme";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
+import { LabelledField } from "../ui/field";
 import { Line } from "../ui/line";
 import { SwitchRow } from "../ui/switch-row";
-import { Text } from "../ui/text";
 import { TextLink } from "../ui/text-link";
-import { type } from "../ui/type";
 import { requestCode } from "./sign-in";
 
 const words = messages.attach;
@@ -27,7 +24,6 @@ export function EmailForm({
   readonly onSent: (request: AttachRequest) => void;
   readonly onAlreadyAttached: () => void;
 }) {
-  const { palette } = useTheme();
   const form = useAttachForm(async (request) => {
     const result = await requestCode(request);
     if (result === "sent") {
@@ -39,7 +35,8 @@ export function EmailForm({
   });
   const sending = form.phase === "sending";
   const error =
-    form.error === null
+    // The card says this one itself.
+    form.error === null || form.error === "alreadyAttached"
       ? null
       : form.error === "generic"
         ? copy.signIn.notSent
@@ -50,13 +47,7 @@ export function EmailForm({
     <>
       <Line>{copy.signIn.lead}</Line>
       <Line quiet>{copy.signIn.goesAlong}</Line>
-      <Text
-        aria-hidden
-        style={[type.kicker, { marginTop: spacing[4], color: palette.ink2 }]}
-      >
-        {words.emailLabel}
-      </Text>
-      <Field
+      <LabelledField
         testID="sign-in-email"
         label={words.emailLabel}
         value={form.email}
@@ -66,7 +57,6 @@ export function EmailForm({
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="done"
-        style={{ marginTop: spacing[2] }}
       />
       <SwitchRow
         text={words.recoveryLabel}

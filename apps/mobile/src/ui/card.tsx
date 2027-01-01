@@ -2,8 +2,8 @@ import { shadows, spacing } from "@miolos/ui/tokens";
 import type { ReactNode } from "react";
 
 import { alpha, useTheme } from "../theme";
-import { Raised } from "../ui/raised";
-import { SectionHeading } from "../ui/section-heading";
+import { Raised } from "./raised";
+import { SectionHeading } from "./section-heading";
 
 export function Card({
   heading,

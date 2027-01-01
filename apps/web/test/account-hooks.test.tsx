@@ -1,6 +1,6 @@
 import { useAccountVersion } from "@miolos/play/account/account-changes";
 import { useAccountEmail } from "@miolos/play/account/use-account-email";
-import { useHasAccount } from "@miolos/play/account/use-has-account";
+import { useSyncRow } from "@miolos/play/account/use-sync-row";
 import { requestAttach } from "@miolos/play/attach/request-attach";
 import { useAttachForm } from "@miolos/play/attach/use-attach-form";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -129,6 +129,21 @@ it("T-PLAY-S1702 a removal empties the account and tells the page, and a failed 
   });
 });
 
+it("T-PLAY-S1704 an e-mail the server says is gone empties the account and tells the page, asking nothing more", async () => {
+  const result = await accountEmail();
+  const before = result.current.version;
+  sent.length = 0;
+  act(() => {
+    result.current.dropEmail();
+  });
+  expect(result.current).toMatchObject({
+    account: { email: null },
+    detached: true,
+    version: before + 1,
+  });
+  expect(sent).toEqual([]);
+});
+
 it.each([
   [EMAIL, "unlinked", true],
   [null, "linked", true],
@@ -139,12 +154,12 @@ it.each([
     routes["/account/state"] = () =>
       jsonResponse(200, { email, reminderConsent: false });
     routes["/account/google"] = () => jsonResponse(200, { google });
-    const { result } = renderHook(() => useHasAccount());
-    expect(result.current).toBe(false);
+    const { result } = renderHook(() => useSyncRow());
+    expect(result.current.shown).toBe(false);
     await waitFor(() => {
       expect(sent).toHaveLength(2);
     });
     await act(async () => {});
-    expect(result.current).toBe(expected);
+    expect(result.current.shown).toBe(expected);
   },
 );

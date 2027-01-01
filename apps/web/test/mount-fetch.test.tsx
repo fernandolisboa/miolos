@@ -122,7 +122,7 @@ describe("one mount, one read — and no call site can make it refetch (T-WEB-S3
 
     expect(sites.map((site) => site.sourcePath).sort()).toEqual([
       `${PLAY_SRC}/account/use-account-email.ts`,
-      `${PLAY_SRC}/account/use-has-account.ts`,
+      `${PLAY_SRC}/account/use-sync-row.ts`,
       `${PLAY_SRC}/account/use-telemetry-sending.ts`,
       `${PLAY_SRC}/api/use-fetched-free-hints.ts`,
       `${PLAY_SRC}/medals/use-medals.ts`,

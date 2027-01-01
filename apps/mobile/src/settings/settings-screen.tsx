@@ -1,15 +1,13 @@
 import { useAccountVersion } from "@miolos/play/account/account-changes";
-import { useHasAccount } from "@miolos/play/account/use-has-account";
+import { useSyncRow } from "@miolos/play/account/use-sync-row";
 import { useTelemetrySending } from "@miolos/play/account/use-telemetry-sending";
 import { messages, routes } from "@miolos/play/i18n";
-import { turnSyncOff, turnSyncOn } from "@miolos/play/settings/account-sync";
 import { gameRows, generalRows } from "@miolos/play/settings/game-settings";
 import {
   settingsGames,
   useSettings,
   type SettingsGame,
 } from "@miolos/play/settings/settings";
-import { useSyncState } from "@miolos/play/settings/sync-state";
 import { accentKey } from "@miolos/ui/accents";
 import { radii, shadows, spacing, touchTargetMin } from "@miolos/ui/tokens";
 import { router } from "expo-router";
@@ -23,6 +21,7 @@ import { useAccountCount } from "../platform/session";
 import { feel } from "../play/haptics";
 import { useAnnouncement } from "../play/use-announcement";
 import { alpha, useTheme } from "../theme";
+import { Card } from "../ui/card";
 import { PageFrame } from "../ui/page-frame";
 import { Line } from "../ui/line";
 import { Raised } from "../ui/raised";
@@ -35,7 +34,6 @@ import {
   readHaptics,
   readThemeChoice,
 } from "./device-choices";
-import { Card } from "./card";
 import { RadioOption } from "./radio-option";
 import { SettingRows } from "./setting-rows";
 import { Text } from "../ui/text";
@@ -163,15 +161,9 @@ function GamesCard() {
 }
 
 function SyncRow() {
-  const { on } = useSyncState();
-  const hasAccount = useHasAccount();
+  const { shown, on, toggle } = useSyncRow();
 
-  // A switch left on stays reachable, so it can always be turned off.
-  if (!on && !hasAccount) {
-    return null;
-  }
-
-  return (
+  return shown ? (
     <SettingRows
       rows={[
         {
@@ -179,17 +171,11 @@ function SyncRow() {
           kind: "switch",
           text: words.games.sync,
           checked: on,
-          set: (next) => {
-            if (next) {
-              void turnSyncOn();
-            } else {
-              turnSyncOff();
-            }
-          },
+          set: toggle,
         },
       ]}
     />
-  );
+  ) : null;
 }
 
 function GameTab({

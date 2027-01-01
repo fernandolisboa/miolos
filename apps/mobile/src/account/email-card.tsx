@@ -1,27 +1,30 @@
 import type { AttachRequest } from "@miolos/core";
 import { useAccountEmail } from "@miolos/play/account/use-account-email";
 import { messages } from "@miolos/play/i18n";
-import { spacing } from "@miolos/ui/tokens";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 
 import { copy } from "../copy";
 import { accountCount, useAccountCount } from "../platform/session";
 import { useAnnouncement } from "../play/use-announcement";
-import { Card } from "../settings/card";
-import { useTheme } from "../theme";
+import { Card } from "../ui/card";
 import { ConfirmAction } from "../ui/confirm-action";
+import { useTopOfDesk } from "../ui/desk";
 import { Line } from "../ui/line";
+import { Outcome } from "../ui/outcome";
 import { SwitchRow } from "../ui/switch-row";
-import { Text } from "../ui/text";
+import { Text, useTextFit } from "../ui/text";
 import { type } from "../ui/type";
 import { CodeStep } from "./code-step";
 import { EmailForm } from "./email-form";
 import { signOutHere } from "./end-account";
-import { noteEmail, readPhoneAccount } from "./phone-account";
+import { expectsEmail, noteEmail } from "./phone-account";
 import { forgetSentCode, readSentCode, signIn } from "./sign-in";
 
 const words = messages.settings.account;
 const { merged, attached } = messages.confirm;
+// What an account with an e-mail takes, so the page below keeps still while it loads.
+const ACCOUNT_HEIGHT = 350;
 
 const ENDINGS = {
   merged: { title: merged.title, body: [merged.body] },
@@ -29,11 +32,9 @@ const ENDINGS = {
     title: attached.title,
     body: [attached.body, copy.signIn.siteToo],
   },
-  "already-attached": {
-    title: null,
-    body: [messages.attach.errors.alreadyAttached],
-  },
-  left: { title: null, body: [copy.signOut.done] },
+  "already-attached": { body: [messages.attach.errors.alreadyAttached] },
+  left: { body: [copy.signOut.done] },
+  detached: { body: [words.detach.done] },
 } as const;
 
 type Ending = keyof typeof ENDINGS;
@@ -45,6 +46,8 @@ export function EmailCard() {
   const [sent, setSent] = useState(readSentCode);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<{ ending: Ending; at: number } | null>(null);
+  const [turn, setTurn] = useState(0);
+  const top = useTopOfDesk(turn);
   if (account !== seen) {
     setSeen(account);
     if (!busy) {
@@ -53,8 +56,10 @@ export function EmailCard() {
   }
   const ending = last?.at === account ? last.ending : null;
 
-  const say = (next: Ending) => {
-    setLast({ ending: next, at: accountCount() });
+  const go = (request: AttachRequest | undefined, next: Ending | null) => {
+    setSent(request);
+    setLast(next && { ending: next, at: accountCount() });
+    setTurn((before) => before + 1);
   };
 
   const enter = async (code: string) => {
@@ -66,81 +71,59 @@ export function EmailCard() {
       result === "attached" ||
       result === "already-attached"
     ) {
-      setSent(undefined);
-      say(result);
+      go(undefined, result);
       return null;
     }
     return result;
   };
 
   return (
-    <Card heading={words.heading}>
-      {ending === null ? null : <EndingWords ending={ending} />}
-      {sent === undefined || ending !== null ? (
-        <AccountEmail
-          key={account}
-          onSent={(request) => {
-            setLast(null);
-            setSent(request);
-          }}
-          onLeft={() => {
-            say("left");
-          }}
-        />
-      ) : (
-        <CodeStep
-          request={sent}
-          busy={busy}
-          onEnter={enter}
-          onAlreadyAttached={() => {
-            forgetSentCode();
-            setSent(undefined);
-            say("already-attached");
-          }}
-          onLeave={() => {
-            forgetSentCode();
-            setSent(undefined);
-          }}
-        />
-      )}
-    </Card>
-  );
-}
-
-function EndingWords({ ending }: { readonly ending: Ending }) {
-  const { palette } = useTheme();
-  const { title, body } = ENDINGS[ending];
-  useAnnouncement([title, ...body].filter(Boolean).join(" "));
-
-  return (
-    <>
-      {title === null ? null : (
-        <Text
-          style={[
-            type.invitation,
-            { fontSize: 19, marginTop: spacing[3], color: palette.ink },
-          ]}
-        >
-          {title}
-        </Text>
-      )}
-      {body.map((line) => (
-        <Line key={line}>{line}</Line>
-      ))}
-    </>
+    <View ref={top}>
+      <Card heading={words.heading}>
+        {ending === null ? null : <Outcome {...ENDINGS[ending]} />}
+        {sent === undefined || ending !== null ? (
+          <AccountEmail
+            key={account}
+            onSent={(request) => {
+              go(request, null);
+            }}
+            onEnd={(next) => {
+              // Its session may have died meanwhile, and then no e-mail was removed.
+              if (next === "left" || accountCount() === account) {
+                go(undefined, next);
+              }
+            }}
+          />
+        ) : (
+          <CodeStep
+            request={sent}
+            busy={busy}
+            onEnter={enter}
+            onAlreadyAttached={() => {
+              go(undefined, "already-attached");
+            }}
+            onLeave={() => {
+              forgetSentCode();
+              go(undefined, null);
+            }}
+          />
+        )}
+      </Card>
+    </View>
   );
 }
 
 function AccountEmail({
   onSent,
-  onLeft,
+  onEnd,
 }: {
   readonly onSent: (request: AttachRequest) => void;
-  readonly onLeft: () => void;
+  readonly onEnd: (ending: "left" | "detached" | "already-attached") => void;
 }) {
-  const { account, detached, detach, refresh, reminder } = useAccountEmail();
+  const { account, detach, dropEmail, refresh, reminder } = useAccountEmail();
+  const { scale } = useTextFit();
   const email = account?.email;
-  useAnnouncement(detached ? words.detach.done : null);
+  useAnnouncement(reminder.failed ? words.reminderError : null);
   useEffect(() => {
     if (email !== undefined) {
       noteEmail(email !== null);
@@ -148,20 +131,24 @@ function AccountEmail({
   }, [email]);
 
   if (!email) {
-    // Before the answer the phone goes by what it knows, so the page does not jump.
-    if (!account && readPhoneAccount() === "signed-in") {
-      return account === null ? <Line>{words.unavailable}</Line> : null;
+    if (!account && expectsEmail()) {
+      return account === null ? (
+        <Line>{words.unavailable}</Line>
+      ) : (
+        <View
+          testID="account-room"
+          style={{ minHeight: ACCOUNT_HEIGHT * scale }}
+        />
+      );
     }
     return (
-      <>
-        {detached ? <Line>{words.detach.done}</Line> : null}
-        <EmailForm
-          onSent={onSent}
-          onAlreadyAttached={() => {
-            void refresh();
-          }}
-        />
-      </>
+      <EmailForm
+        onSent={onSent}
+        onAlreadyAttached={() => {
+          void refresh();
+          onEnd("already-attached");
+        }}
+      />
     );
   }
 
@@ -184,26 +171,31 @@ function AccountEmail({
           void reminder.change(granted);
         }}
       />
-      <ReminderError failed={reminder.failed} />
+      {reminder.failed ? <Line quiet>{words.reminderError}</Line> : null}
       <Line quiet>{words.lostDevice}</Line>
       <ConfirmAction
         labels={copy.signOut}
         run={async () => {
           const end = await signOutHere();
           if (end === "no-email") {
-            await refresh();
+            dropEmail();
+            onEnd("detached");
           } else if (end === "out") {
-            onLeft();
+            onEnd("left");
           }
           return end !== "failed";
         }}
       />
-      <ConfirmAction labels={words.detach} run={detach} />
+      <ConfirmAction
+        labels={words.detach}
+        run={async () => {
+          const done = await detach();
+          if (done) {
+            onEnd("detached");
+          }
+          return done;
+        }}
+      />
     </>
   );
-}
-
-function ReminderError({ failed }: { readonly failed: boolean }) {
-  useAnnouncement(failed ? words.reminderError : null);
-  return failed ? <Line quiet>{words.reminderError}</Line> : null;
 }

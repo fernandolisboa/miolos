@@ -39,15 +39,20 @@ export function useAccountEmail() {
     setBusy(false);
   }
 
+  function dropEmail(): void {
+    setDetached(true);
+    setCurrent({ email: null, reminderConsent: false });
+    announceAccountChange();
+  }
+
   async function detach(): Promise<boolean> {
     const done = await detachAccountEmail();
     if (done) {
-      setDetached(true);
-      setCurrent({ email: null, reminderConsent: false });
+      dropEmail();
     } else {
       await refresh();
+      announceAccountChange();
     }
-    announceAccountChange();
     return done;
   }
 
@@ -55,6 +60,7 @@ export function useAccountEmail() {
     account,
     detached,
     detach,
+    dropEmail,
     refresh,
     reminder: { busy, failed, change: changeReminder },
   };
