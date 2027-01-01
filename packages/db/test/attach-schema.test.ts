@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { attachTokens, consentEvents, users } from "../src/schema";
+import { attachTokens, consentEvents, sessions, users } from "../src/schema";
 import { createTestDb } from "../src/testing";
 import { messages, thrownBy } from "./fixtures";
 
@@ -196,15 +196,18 @@ describe("consent_events (migration 0013, ADR-0082)", () => {
   });
 });
 
-async function backfill(): Promise<void> {
+async function runLastStatement(tag: string, says: string): Promise<void> {
   const migration = await readFile(
-    new URL("../migrations/0013_last_mercury.sql", import.meta.url),
+    new URL(`../migrations/${tag}.sql`, import.meta.url),
     "utf8",
   );
   const statement = migration.split("--> statement-breakpoint").at(-1) ?? "";
-  expect(statement).toContain('INSERT INTO "consent_events"');
+  expect(statement).toContain(says);
   await ctx.db.execute(sql.raw(statement));
 }
+
+const backfill = () =>
+  runLastStatement("0013_last_mercury", 'INSERT INTO "consent_events"');
 
 describe("migration 0013 backfills the consents that predate the log (ADR-0082)", () => {
   it("T-DB-S98: one granted event per held consent, at its consent instant; a consent already logged, or none held, gets nothing; a re-run adds nothing", async () => {
@@ -242,5 +245,32 @@ describe("migration 0013 backfills the consents that predate the log (ADR-0082)"
     ]);
     expect(of(logged)).toHaveLength(1);
     expect(of(none)).toEqual([]);
+  });
+});
+
+describe("migration 0021 applies ADR-0183 decision 1 to older accounts (ADR-0203)", () => {
+  it("T-DB-S923: a session from before the account's e-mail ends; a later one, and any on an account with no e-mail, stays", async () => {
+    const attachedAt = new Date("2026-12-01T12:00:00.000Z");
+    const before = new Date("2026-11-30T12:00:00.000Z");
+    const after = new Date("2026-12-01T12:00:01.000Z");
+    const attached = await createUser();
+    await ctx.db
+      .update(users)
+      .set({ email: "jogadora@example.com", recoveryConsentAt: attachedAt })
+      .where(eq(users.id, attached));
+    const anonymous = await createUser();
+    await ctx.db.insert(sessions).values([
+      { tokenHash: "old", userId: attached, createdAt: before },
+      { tokenHash: "confirmed", userId: attached, createdAt: after },
+      { tokenHash: "anonymous", userId: anonymous, createdAt: before },
+    ]);
+
+    await runLastStatement("0021_older_sessions", 'DELETE FROM "sessions"');
+
+    const kept = await ctx.db.select().from(sessions);
+    expect(kept.map((row) => row.tokenHash).sort()).toEqual([
+      "anonymous",
+      "confirmed",
+    ]);
   });
 });

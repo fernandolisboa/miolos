@@ -4,8 +4,7 @@ import type { NextRequest } from "next/server";
 import { generateSignInCode, hashSignInCode } from "../../../src/attach/code";
 import {
   getAttachAccountState,
-  openCode,
-  reserveSend,
+  reserveCode,
 } from "../../../src/attach/service";
 import { corsHeaders } from "../../../src/cors";
 import {
@@ -41,17 +40,15 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const code = generateSignInCode();
   const tokenHash = await hashSignInCode(userId, code);
-  const reserved = await reserveSend(db, {
+  const reserved = await reserveCode(db, {
     userId,
     email: body.email,
     reminderConsent: body.reminderConsent,
     tokenHash,
-    attemptsLeft: 0,
   });
   if (!reserved) {
     return errorResponse(429, "too-many-requests");
   }
-  await openCode(db, tokenHash);
 
   try {
     await sendSignInCodeEmail({ to: body.email, code });

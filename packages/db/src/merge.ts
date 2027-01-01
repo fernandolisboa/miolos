@@ -1,6 +1,7 @@
 import type { MergeableCompletion } from "@miolos/core";
 import { and, asc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 
+import { forgetAttachAddresses } from "./attach-tokens";
 import type { Db } from "./client";
 import {
   completions,
@@ -125,6 +126,8 @@ export async function mergeAccounts(
       await db.update(table).set({ userId: winnerId }).where(heldByLoser);
     }
   }
+
+  await db.execute(forgetAttachAddresses(loserId));
 
   await db.execute(sql`
     delete from completions w

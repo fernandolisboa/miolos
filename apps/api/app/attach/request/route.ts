@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 import {
   getAttachAccountState,
-  reserveSend,
+  reserveLink,
 } from "../../../src/attach/service";
 import { corsHeaders, preflightResponse } from "../../../src/cors";
 import { errorResponse } from "../../../src/http/responses";
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
 
   const token = generateSessionToken();
-  const reserved = await reserveSend(db, {
+  const reserved = await reserveLink(db, {
     userId,
     email: body.email,
     reminderConsent: body.reminderConsent,

@@ -278,7 +278,7 @@ describe("signing in to the app with a code sent by e-mail (ADR-0203)", () => {
 });
 
 describe("guesses at a code (ADR-0203)", () => {
-  it("T-API-S1273: five wrong guesses end every live code of the account; the right one costs the others nothing", async () => {
+  it("T-API-S1273: five wrong guesses end every live code of the account; the right one costs the others a guess", async () => {
     const app = await createSession();
     const first = await sentCode(app.token);
     const second = await sentCode(app.token);
@@ -313,7 +313,7 @@ describe("guesses at a code (ADR-0203)", () => {
         ),
       );
     await opened(await confirmCode(app.token, third));
-    expect(await guessesLeft()).toEqual([3, 0, 0]);
+    expect(await guessesLeft()).toEqual([2, 0, 0]);
   });
 
   it("T-API-S1274: ten wrong guesses at once count as five", async () => {
@@ -454,6 +454,38 @@ describe("three sends an hour, for links and codes together (ADR-0203)", () => {
     expect(rows.map((row) => row.userId)).toEqual([null, null, null, null]);
     expect(rows.map((row) => row.email).sort()).toEqual(
       [mark, mark, mark, "outra@example.com"].sort(),
+    );
+  });
+
+  it("T-API-S1279b: an account that took a phone in by code leaves no address behind either, and its e-mail no more sends", async () => {
+    await createSession(held);
+    const app = await createSession();
+    await sentCode(app.token, "errada@example.com");
+    const { sessionToken } = await opened(
+      await confirmCode(app.token, await sentCode(app.token)),
+    );
+    const addresses = async () =>
+      (await ctx.db.select().from(attachTokens)).map(({ userId, email }) => [
+        userId,
+        email.startsWith("sha256:"),
+      ]);
+    expect(await addresses()).toEqual([
+      [null, true],
+      [null, true],
+    ]);
+
+    await send(deletePost, { bearer: sessionToken }, { confirm: true });
+    expect(await ctx.db.select({ email: users.email }).from(users)).toEqual([
+      { email: null },
+    ]);
+
+    for (let i = 0; i < 2; i += 1) {
+      await sentCode((await createSession()).token);
+    }
+    await refused(
+      await requestCode((await createSession()).token),
+      429,
+      "too-many-requests",
     );
   });
 

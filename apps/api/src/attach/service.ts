@@ -1,5 +1,5 @@
 import { eq, sessions, sql, users, type Db } from "@miolos/db";
-import { attachTokens, holdsIdentityHandle } from "@miolos/db/user";
+import { attachTokens, emailMark, holdsIdentityHandle } from "@miolos/db/user";
 
 export async function cleanupStaleTokens(db: Db): Promise<void> {
   await db
@@ -9,10 +9,6 @@ export async function cleanupStaleTokens(db: Db): Promise<void> {
 
 const MAX_SENDS_PER_HOUR = 3;
 const GUESSES_PER_CODE = 5;
-
-export function emailMark(email: string | typeof attachTokens.email) {
-  return sql`'sha256:' || encode(sha256(convert_to(${email}, 'UTF8')), 'hex')`;
-}
 
 async function isOverLimit(
   db: Db,
@@ -30,16 +26,17 @@ async function isOverLimit(
   return Math.max(byUser, byEmail) > MAX_SENDS_PER_HOUR;
 }
 
+type Send = {
+  userId: string;
+  email: string;
+  reminderConsent: boolean;
+  tokenHash: string;
+};
+
 // The row is counted after it is written, so requests sent at once see each other.
-export async function reserveSend(
+async function reserve(
   db: Db,
-  row: {
-    userId: string;
-    email: string;
-    reminderConsent: boolean;
-    tokenHash: string;
-    attemptsLeft?: 0;
-  },
+  row: Send & { attemptsLeft?: 0 },
 ): Promise<boolean> {
   await cleanupStaleTokens(db);
   await db.insert(attachTokens).values(row);
@@ -52,11 +49,19 @@ export async function reserveSend(
   return false;
 }
 
-export async function openCode(db: Db, tokenHash: string): Promise<void> {
+export function reserveLink(db: Db, send: Send): Promise<boolean> {
+  return reserve(db, send);
+}
+
+export async function reserveCode(db: Db, send: Send): Promise<boolean> {
+  if (!(await reserve(db, { ...send, attemptsLeft: 0 }))) {
+    return false;
+  }
   await db
     .update(attachTokens)
     .set({ attemptsLeft: GUESSES_PER_CODE })
-    .where(eq(attachTokens.tokenHash, tokenHash));
+    .where(eq(attachTokens.tokenHash, send.tokenHash));
+  return true;
 }
 
 function isFresh() {
@@ -97,22 +102,18 @@ export async function claimCode(
   userId: string,
   tokenHash: string,
 ): Promise<Claim | "wrong" | "none"> {
-  // Guesses queue on the user's row: locking several codes at once can deadlock.
-  const live = sql`${attachTokens.userId} = (
-      select id from users where id = ${userId} for no key update
-    )
-    and ${attachTokens.attemptsLeft} > 0
-    and ${isFresh()}`;
-  const isRight = eq(attachTokens.tokenHash, tokenHash);
   const rows = await db
     .update(attachTokens)
     .set({
-      attemptsLeft: sql`case when ${isRight} then 0 else ${attachTokens.attemptsLeft} - 1 end`,
+      attemptsLeft: sql`case when ${attachTokens.tokenHash} = ${tokenHash} then 0 else ${attachTokens.attemptsLeft} - 1 end`,
     })
+    // Guesses queue on the user's row: locking several codes at once can deadlock.
     .where(
-      sql`${live} and (${isRight} or not exists (
-        select 1 from ${attachTokens} where ${live} and ${isRight}
-      ))`,
+      sql`${attachTokens.userId} = (
+          select id from users where id = ${userId} for no key update
+        )
+        and ${attachTokens.attemptsLeft} > 0
+        and ${isFresh()}`,
     )
     .returning();
   const claimed = rows.find((row) => row.tokenHash === tokenHash);

@@ -1,6 +1,7 @@
 # ADR-0182 — A merge drops the requester's reminder devices, and the browser registers again
 
 **Status:** Accepted — 2026-12-24 (issue #503)
+**Amended by:** [ADR-0203](./0203-the-app-signs-in-with-a-code-and-a-link-signs-nobody-else-out.md) (#490) — the Consequences: a later merge no longer revokes the session of a borrowed browser, so the session and the reminder both stay there until the e-mail is removed and added again
 **Depends on:** [ADR-0050](./0050-email-attach-magic-link-tokens-consents-and-the-lgpd-minimum.md), [ADR-0089](./0089-sign-in-with-google-links-an-id-and-an-identified-account-wins-the-merge.md)
 **Amends:** [ADR-0064](./0064-streak-at-risk-is-a-derived-decision.md) decision 2 (_"NOT revoked on merge"_) and [ADR-0170](./0170-native-push-is-two-more-transports-under-one-dispatcher.md) decision 7 (_"a merge moves tokens"_), for a merge that names an account to drop; [ADR-0049](./0049-account-merge-one-pure-function-one-idempotent-operation.md) decision 1 and ADR-0089 decision 3 (the variant now covers more than sessions) and ADR-0089's consequence that an anonymous device's subscription follows it into the Google account.
 

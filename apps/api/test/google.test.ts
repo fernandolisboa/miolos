@@ -27,7 +27,7 @@ import {
   startFlow,
   type Flow,
 } from "../src/google/oauth";
-import { attachEmailToUser, reserveSend } from "../src/attach/service";
+import { attachEmailToUser, reserveLink } from "../src/attach/service";
 import { resolveGoogleSignIn } from "../src/google/service";
 import { SESSION_COOKIE_NAME } from "../src/session/cookie";
 import { createSessionForUser, requireUserId } from "../src/session/service";
@@ -535,7 +535,7 @@ describe("GET /auth/google/callback", () => {
   it("T-API-S276: a magic link for the anonymous device, pending or minted after the sign-in, cannot attach an email anywhere", async () => {
     const device = await createUser();
     const raw = generateSessionToken();
-    await reserveSend(ctx.db, {
+    await reserveLink(ctx.db, {
       userId: device.userId,
       email: "outra-pessoa@example.com",
       reminderConsent: false,
@@ -545,7 +545,7 @@ describe("GET /auth/google/callback", () => {
     const linked = await signIn({ sub: "sub-1", session: device.token });
     expect(linked.headers.get("location")).toBe(`${WEB}/ajustes?google=ok`);
     const late = generateSessionToken();
-    await reserveSend(ctx.db, {
+    await reserveLink(ctx.db, {
       userId: device.userId,
       email: "outra-pessoa@example.com",
       reminderConsent: false,
