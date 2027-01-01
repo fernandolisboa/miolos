@@ -40,15 +40,15 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 | `T-CORE` | `S761`    | `S760`         | never used            |
 | `T-DB`   | `S924`    | `S923`         | `T-DB-21`             |
 | `T-API`  | `S1286`   | `S1285`        | `T-API-16`            |
-| `T-PLAY` | `S1704`   | `S1703`        | never used            |
+| `T-PLAY` | `S1705`   | `S1704`        | never used            |
 | `T-WEB`  | `S2743`   | `S2742`        | `T-WEB-23`            |
 | `T-UI`   | `S474`    | `S473`         | never used            |
-| `T-MOB`  | `S1856`   | `S1855`        | never used            |
+| `T-MOB`  | `S1869`   | `S1868`        | never used            |
 | `T-LINT` | `S916`    | `S888`         | `T-LINT-10`           |
 
 #490's first PR (sign-in codes in the API, ADR-0203) spent **`T-CORE-S760`** (`attach-contract.test.ts`), **`T-DB-S921…S923`** (`attach-schema.test.ts`; `S923` runs migration 0021), **`T-API-S1268…S1279`**, **`S1281…S1284`** with letter siblings (`attach-code.test.ts`: the code in each order with the link, guesses, limits, the three doors, signing out, the e-mail), **`S1280…S1280a`** (`cron-notify.test.ts`: the sweep), **`S1285`** (`local-api.test.ts`) and **`T-WEB-S2742`** (`hub-attach.test.tsx`). Re-aimed in place: `T-DB-S28` (a deletion keeps the row: `S922`), `T-API-S70`, `S71`, `S82` and `S322` (the winner's sessions stay, the requester's still die), `S77` (the address becomes a hash), `S143`, `S194` and `S516` (the sweep runs before the 503) and `S411` (the route also signs out). Widened: `T-WEB-S141` and `S403`. `T-PLAY-S1684…S1699` were reserved for #547 and are **burned**; the second PR starts at `T-PLAY-S1700` and `T-MOB-S1814`.
 
-#490's second PR (signing in to the app, ADR-0203) spent **`T-PLAY-S1700…S1703`** (`apps/web/test/account-hooks.test.tsx`: the shared form, reminder, removal and sync rule), **`T-MOB-S1814…S1822`** (`exchange-session.test.ts`), **`S1823…S1831`** (`phone-account.test.ts`), **`S1832…S1832a`** (`keyboard-room.test.tsx`), **`S1833…S1849`** (`email-card.test.tsx`) and **`S1850…S1855`** (`from-site.test.tsx`). Re-aimed in place: `T-MOB-S1426` (`gone`), `S1500` (the e-mail card comes first), `S1172b` and `S1176` (Hoje's strip) and `S1142` (the screenshot counts).
+#490's second PR (signing in to the app, ADR-0203) spent **`T-PLAY-S1700…S1703`** (`apps/web/test/account-hooks.test.tsx`: the shared form, reminder, removal and sync rule), **`T-MOB-S1814…S1822`** (`exchange-session.test.ts`), **`S1823…S1831`** (`phone-account.test.ts`), **`S1832…S1832a`** (`keyboard-room.test.tsx`), **`S1833…S1849`** (`email-card.test.tsx`) and **`S1850…S1855`** (`from-site.test.tsx`). Its review spent **`T-PLAY-S1704`**, **`T-API-S1279c`** (`attach-code.test.ts`: a deletion scrambles what others asked for that address) and **`T-MOB-S1856…S1862`** (`phone-account.test.ts`: an old code leaves no address, a sign-in or a sign-out with no answer), **`S1863`** (`end-account.test.tsx`), **`S1864`** (`from-site.test.tsx`) and **`S1865…S1868`** (`email-card.test.tsx`: each step at the top of the page). Re-aimed in place: `T-MOB-S1426` (`gone`), `S1500` (the e-mail card comes first), `S1172b` and `S1176` (Hoje's strip) and `S1142` (the screenshot counts).
 
 #577 (a daily open past midnight says the day turned) spent **`T-WEB-S2702…S2705`** (`day-turned.test.tsx`), out of a reserved `S2702…S2721` whose rest is **burned**. Re-aimed in place: `T-WEB-S185`, `S244`, `S579`, `S596`, `S924`. Its iOS runs also added **`T-MOB-S1439a…S1439c`** (`shards.test.ts`: which log lines mean that Maestro's driver died; the checks in a shard's first flow have their own time; an iOS shard warms up first). `S2683…S2701`, reserved for #576, are **burned** too.
 
