@@ -56,6 +56,12 @@ export function noteLeaving(): void {
   writeStored(KEY, "leaving");
 }
 
+export function noteSessionAlive(): void {
+  if (readPhoneAccount() === "leaving") {
+    writeStored(KEY, "signed-in");
+  }
+}
+
 export function noteSessionLost(): void {
   if (expectsEmail() || readPhoneAccount() === "entering") {
     writeStored(KEY, "ended");

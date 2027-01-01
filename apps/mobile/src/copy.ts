@@ -42,8 +42,7 @@ export const copy = {
     busy: "Saindo…",
     cancel: "Cancelar",
     done: "Você saiu. Até a próxima!",
-    error:
-      "Não deu para sair agora, e nada mudou. Confira a internet e tente de novo.",
+    error: "Não deu para sair agora. Confira a internet e tente de novo.",
   },
   erase: "apagar",
   queens: { place: "pôr rainha" },

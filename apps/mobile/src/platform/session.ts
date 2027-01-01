@@ -11,6 +11,7 @@ import { useSyncExternalStore } from "react";
 import {
   noteEmail,
   noteEntering,
+  noteSessionAlive,
   noteSessionLost,
 } from "../account/phone-account";
 import { onAppState } from "./app-state";
@@ -212,6 +213,9 @@ async function sendAsAccount(
     return NO_ACCOUNT;
   }
   const response = await send(url, withBearer(held, request));
+  if (response.ok && !ending) {
+    noteSessionAlive();
+  }
   if (response.status !== 401 || !(await saysNoSession(response))) {
     return response;
   }

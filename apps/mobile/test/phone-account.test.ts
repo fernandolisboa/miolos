@@ -396,6 +396,18 @@ describe("signing out on this phone", () => {
     },
   );
 
+  it("T-MOB-S1869 a sign-out that never arrived is forgotten once the account answers", async () => {
+    const { api, app } = await phone({ "/session/native": noAnswer });
+    play(app);
+    await expect(signOutHere()).resolves.toBe("failed");
+    expect(mark()).toBe("leaving");
+
+    await app.http.send(`${API_URL}/day`);
+    expect(mark()).toBe("signed-in");
+    expect(app.readPlayRecord("binairo", finishedGame.date)).toBeDefined();
+    expect(endings(api)).toHaveLength(1);
+  });
+
   it("T-MOB-S1861 a game finished after a sign-out with no answer is never wiped: it goes to the next account", async () => {
     const { api, app } = await phone({
       "/completions": (sent) =>
