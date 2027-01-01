@@ -37,14 +37,16 @@ The second `sort` is not decoration. `sort -u` alone is **lexical**, so it order
 
 | Area     | Next free | Highest in use | Bare series closed at |
 | -------- | --------- | -------------- | --------------------- |
-| `T-CORE` | `S760`    | `S389`         | never used            |
-| `T-DB`   | `S921`    | `S871`         | `T-DB-21`             |
-| `T-API`  | `S1268`   | `S1245`        | `T-API-16`            |
-| `T-PLAY` | `S1660`   | `S1641`        | never used            |
-| `T-WEB`  | `S2742`   | `S2724`        | `T-WEB-23`            |
+| `T-CORE` | `S761`    | `S760`         | never used            |
+| `T-DB`   | `S923`    | `S922`         | `T-DB-21`             |
+| `T-API`  | `S1286`   | `S1285`        | `T-API-16`            |
+| `T-PLAY` | `S1700`   | `S1683`        | never used            |
+| `T-WEB`  | `S2743`   | `S2742`        | `T-WEB-23`            |
 | `T-UI`   | `S474`    | `S473`         | never used            |
 | `T-MOB`  | `S1814`   | `S1813`        | never used            |
 | `T-LINT` | `S916`    | `S888`         | `T-LINT-10`           |
+
+#490's first PR (sign-in codes in the API, ADR-0203) spent **`T-CORE-S760`** (`attach-contract.test.ts`), **`T-DB-S921…S922`** (`attach-schema.test.ts`), **`T-API-S1268…S1279`**, **`S1281…S1284`** with letter siblings (`attach-code.test.ts`: the code in each order with the link, guesses, limits, the three doors, signing out, the e-mail), **`S1280…S1280a`** (`cron-notify.test.ts`: the sweep), **`S1285`** (`local-api.test.ts`) and **`T-WEB-S2742`** (`hub-attach.test.tsx`). Re-aimed in place: `T-DB-S28` (a deletion keeps the row: `S922`), `T-API-S70`, `S71`, `S82` and `S322` (the winner's sessions stay, the requester's still die), `S77` (the address becomes a hash), `S143`, `S194` and `S516` (the sweep runs before the 503) and `S411` (the route also signs out). Widened: `T-WEB-S141` and `S403`. `T-PLAY-S1684…S1699` were reserved for #547 and are **burned**; the second PR starts at `T-PLAY-S1700` and `T-MOB-S1814`.
 
 #577 (a daily open past midnight says the day turned) spent **`T-WEB-S2702…S2705`** (`day-turned.test.tsx`), out of a reserved `S2702…S2721` whose rest is **burned**. Re-aimed in place: `T-WEB-S185`, `S244`, `S579`, `S596`, `S924`. Its iOS runs also added **`T-MOB-S1439a…S1439c`** (`shards.test.ts`: which log lines mean that Maestro's driver died; the checks in a shard's first flow have their own time; an iOS shard warms up first). `S2683…S2701`, reserved for #576, are **burned** too.
 
