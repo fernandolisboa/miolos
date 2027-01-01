@@ -63,6 +63,7 @@ run() {
 # digitizer also disappears after every good touch. See ADR-0172.
 device_fault() {
   local driver="testHttpServer\] : Failed to (get (list of active applications|screenshot):|resolve query: Timed out)"
+  driver+="|maestro-driver-iosUITests-Runner \([0-9]+\) encountered an error"
   grep -rhsE -m1 "device offline|digitizer did disappear.* touching;|$driver" "$out/$1" |
     cut -c1-300
 }
@@ -77,6 +78,15 @@ attempt() {
     run "$@" && ! device_fault "$1" && return
   fi
   status=1
+}
+
+# A simulator stalls in its first ten minutes, and most failed iOS shards broke
+# there. This run carries it past them. See ADR-0172.
+warm_up() {
+  [ "$platform" = ios ] || return 0
+  echo "warm-up: the result of this run does not count"
+  run warm-up motor || true
+  rm -rf "${out:?}/warm-up"
 }
 
 list() {
@@ -152,6 +162,7 @@ cleanup() {
 }
 trap cleanup EXIT
 start_api
+warm_up
 
 case "$platform-$shard" in
   *-jogos)

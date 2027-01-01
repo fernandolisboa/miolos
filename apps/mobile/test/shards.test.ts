@@ -101,6 +101,41 @@ it("T-MOB-S1439b gives every check in a shard's first flow a time of its own", (
   expect(Math.min(...times)).toBeGreaterThanOrEqual(30000);
 });
 
+it.each([
+  [
+    "ios",
+    "warm-up: the result of this run does not count\nrun warm-up motor\nnext\n",
+  ],
+  ["android", "next\n"],
+])(
+  "T-MOB-S1439c runs one flow that does not count on a just booted simulator (%s)",
+  (platform, expected) => {
+    const script = readFileSync(
+      join(__dirname, "../scripts/maestro.sh"),
+      "utf8",
+    );
+    const [warmUp] = /^warm_up\(\) \{$[\s\S]*?^\}$/m.exec(script)!;
+    const out = mkdtempSync(join(tmpdir(), "shard-"));
+    try {
+      const said = execFileSync(
+        "bash",
+        [
+          "-c",
+          `set -euo pipefail\nplatform=${platform} out="$1"\nrun() { echo "run $*"; mkdir "$out/$1"; return 1; }\n${warmUp}\nwarm_up\necho next`,
+          "bash",
+          out,
+        ],
+        { encoding: "utf8" },
+      );
+      expect(said).toBe(expected);
+      expect(readdirSync(out)).toEqual([]);
+    } finally {
+      rmSync(out, { recursive: true });
+    }
+    expect(script).toMatch(/^start_api\nwarm_up\n/m);
+  },
+);
+
 const DRIVER =
   "error: -[maestro_driver_iosUITests.maestro_driver_iosUITests testHttpServer] : ";
 
@@ -108,6 +143,10 @@ it.each([
   [`${DRIVER}Failed to get screenshot: Timed out`, true],
   [
     `${DRIVER}Failed to resolve query: Timed out while evaluating UI query.`,
+    true,
+  ],
+  [
+    "\tmaestro-driver-iosUITests-Runner (6612) encountered an error (Early unexpected exit, operation never finished bootstrapping)",
     true,
   ],
   [`${DRIVER}Failed to resolve query: No matches found`, false],
